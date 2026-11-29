@@ -3267,6 +3267,7 @@ const BIG5 = [
     [FOREIGN(/\bmls\b|fox sports|\bespn\b(?! ?(u|news))|tudn|telemundo|universo|\bapple tv\b|\bfs1\b/i)]],
   ['البرازيلي', /البرازيلي/, /dubai sports?/i, 'دبي الرياضية',
     [FOREIGN(/premiere|sportv|\bespn\b ?brasil|globo|band sports|fox sports brasil/i)]],
+  ['الأسترالي', /الأسترالي|A-League/i, /dubai sports?/i, 'دبي الرياضية', []],   // Dubai Sports shows some of the A-League's games (and some Brazilian ones, above)
   ['الأرجنتيني', /الأرجنتيني/, /dubai sports?/i, 'دبي الرياضية',
     [FOREIGN(/\btyc\b|\bespn\b ?(arg|premium)|tnt sports (arg|argentina)|tv p[uú]blica|fox sports (arg|argentina)/i)]],
   ['الياباني', /الياباني/, /dazn/i, 'DAZN', [FOREIGN(/dazn|sky ?perfec|j sports|spotv|nhk bs/i)]],

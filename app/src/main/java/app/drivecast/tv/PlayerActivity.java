@@ -1903,12 +1903,22 @@ public class PlayerActivity extends Activity {
             if (!"latest".equals(st) && !"error".equals(st) && !"noadb".equals(st) && !"restart".equals(st) && System.currentTimeMillis() - t0 < 10 * 60_000) h.postDelayed(this, 1500);
         } });
     }
+    /** an array one longer: the first n kept (null → empty strings), `v` at n */
+    private static String[] ext(String[] a, int n, String v) {
+        String[] r = new String[n + 1]; for (int k = 0; k < n; k++) r[k] = a != null && k < a.length && a[k] != null ? a[k] : ""; r[n] = v == null ? "" : v; return r;
+    }
     private final Runnable jump = () -> {
         String d = digits; digits = ""; if (dig != null) dig.setVisibility(View.GONE);
         org.json.JSONObject own = d.length() == 3 ? chNumGet(this, d) : null;
         if (own != null) {   // 🔢 a channel's own number: here if the list has it, else the home page plays it
             String u = own.optString("url");
             for (int k = 0; k < urls.length; k++) if (u.equals(urls[k])) { i = k; play(); return; }
+            // not in this list: it joins the list and plays right here (before, the player closed, the home opened and the player came back)
+            if (!u.isEmpty()) try {
+                int n = urls.length; urls = java.util.Arrays.copyOf(urls, n + 1); urls[n] = u;
+                names = ext(names, n, own.optString("name")); logos = ext(logos, n, own.optString("logo")); groups = ext(groups, n, "🔢");
+                ccs = ext(ccs, n, ""); pls = ext(pls, n, ""); i = n; play(); return;
+            } catch (Throwable t) { Crash.note(this, "chnum add: " + t); }
             HomeActivity hm = HomeActivity.alive; if (hm != null) { finish(); hm.run("window.chNumPlay && chNumPlay(" + own + ")"); } return;
         }
         if (d.equals("999")) { updQuiet(); return; }   // ⬆️ the update in the background; the channel keeps playing
