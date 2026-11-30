@@ -393,6 +393,11 @@ public class HomeActivity extends Activity {
     }
 
     class Bridge {
+        /** 📜 a text file of the app's own assets (home/leagues.json …), "" when it is not there */
+        @JavascriptInterface public String asset(String p) {
+            if (p == null || !p.startsWith("home/") || p.contains("..")) return "";
+            try (java.io.InputStream in = getAssets().open(p)) { java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[8192]; int n; while ((n = in.read(b)) > 0) o.write(b, 0, n); return o.toString("UTF-8"); } catch (Exception e) { return ""; }
+        }
         /** 🎛️ the remote's keys: learn the next key pressed (→ keyLearned(id, name, src)), the map {"src:code": action}, the guard, the last keys */
         @JavascriptInterface public boolean keyLearn() { if (MouseService.on == null) return false; Keys.learn = true; return true; }
         @JavascriptInterface public void keyLearnStop() { Keys.learn = false; }

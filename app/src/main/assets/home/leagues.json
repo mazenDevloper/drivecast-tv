@@ -1,0 +1,594 @@
+{
+ "v": 1,
+ "updated": "2026-11-30",
+ "about": "قواعد الدوريات والناقلين. kind: rights = صاحب الحقوق (يُعرض دائماً) · network = شبكة عربية (احتياط إذا ما فيه عربي) · foreign = قنوات أجنبية احتياط. match: أي بند يطابق يكفي؛ داخل البند كل الحقول لازم تتحقق (slug · name · notName · country · countryOpt). verify=true: لم أتأكد منه.",
+ "leagues": [
+  {
+   "id": "ksa",
+   "label": "الدوري السعودي وكأس خادم الحرمين والسوبر والدرجة الأولى",
+   "kind": "rights",
+   "channels": [
+    "Thmanyah 1",
+    "Thmanyah 2",
+    "Thmanyah 3"
+   ],
+   "match": [
+    {
+     "slug": [
+      "ksa.1",
+      "ksa.2",
+      "ksa.kings_cup"
+     ]
+    },
+    {
+     "name": "saudi (pro|professional) league|roshn|yelo|دوري روشن|الدوري السعودي"
+    },
+    {
+     "country": "saudi",
+     "name": "^(pro|professional) league$|king'?s cup|super cup|first division"
+    }
+   ],
+   "alwaysList": true,
+   "country": "sa",
+   "season": "2026/27",
+   "note": "ثمانية تحتكر النقل"
+  },
+  {
+   "id": "super-cups-es-it",
+   "label": "السوبر الإسباني والسوبر الإيطالي",
+   "kind": "rights",
+   "channels": [
+    "Thmanyah 1",
+    "Thmanyah 2",
+    "Thmanyah 3"
+   ],
+   "match": [
+    {
+     "slug": [
+      "esp.super_cup",
+      "ita.super_cup"
+     ]
+    },
+    {
+     "name": "supercopa de espa|spanish super ?cup|supercoppa|italian super ?cup|السوبر الإسباني|السوبر الايطالي|السوبر الإيطالي"
+    },
+    {
+     "name": "^super ?cup$|^supercopa$|^supercoppa$",
+     "country": "spain|españa|ital"
+    }
+   ],
+   "alwaysList": true
+  },
+  {
+   "id": "ger",
+   "label": "الدوري الألماني",
+   "kind": "rights",
+   "channels": [
+    "MBC Action",
+    "Shahid"
+   ],
+   "match": [
+    {
+     "slug": [
+      "ger.1"
+     ]
+    },
+    {
+     "name": "^(german |1\\. ?)?bundesliga$",
+     "countryOpt": "german|deutschland"
+    }
+   ],
+   "alwaysList": true,
+   "country": "de"
+  },
+  {
+   "id": "ita",
+   "label": "الدوري الإيطالي",
+   "kind": "rights",
+   "channels": [
+    "STARZPLAY Sport 1",
+    "Alrabiaa Sport"
+   ],
+   "match": [
+    {
+     "slug": [
+      "ita.1"
+     ]
+    },
+    {
+     "name": "^(italian )?serie a( tim| enilive)?$",
+     "countryOpt": "ital"
+    }
+   ],
+   "alwaysList": true,
+   "country": "it",
+   "note": "الرابعة سبورت (الشبكة العراقية) تنقله أيضاً — حسب مازن"
+  },
+  {
+   "id": "uae",
+   "label": "الدوري الإماراتي وكؤوسه",
+   "kind": "rights",
+   "channels": [
+    "Abu Dhabi Sports 1",
+    "Dubai Sports 1",
+    "Sharjah Sports"
+   ],
+   "match": [
+    {
+     "slug": [
+      "uae.1"
+     ]
+    },
+    {
+     "name": "\\buae\\b|adnoc|arabian gulf league|الدوري الإماراتي"
+    },
+    {
+     "country": "united arab emirates|^uae$"
+    }
+   ],
+   "alwaysList": true,
+   "country": "ae"
+  },
+  {
+   "id": "omn",
+   "label": "الدوري العماني وكأس السلطان",
+   "kind": "rights",
+   "channels": [
+    "Oman Sport"
+   ],
+   "match": [
+    {
+     "name": "\\boman|omantel|sultan qaboos|عمان|عُمان"
+    },
+    {
+     "country": "^oman$"
+    }
+   ],
+   "alwaysList": true,
+   "country": "om"
+  },
+  {
+   "id": "sco",
+   "label": "الدوري الاسكتلندي وكأس الرابطة والسوبر",
+   "kind": "rights",
+   "channels": [
+    "Sharjah Sports"
+   ],
+   "match": [
+    {
+     "slug": [
+      "sco.1",
+      "sco.cis"
+     ]
+    },
+    {
+     "name": "scottish (premiership|league cup)|^spfl"
+    },
+    {
+     "country": "scotland",
+     "name": "^premiership$|league cup|super cup"
+    }
+   ],
+   "alwaysList": true,
+   "country": "gb-sct",
+   "note": "جدول الشارقة الرياضية 2026/27"
+  },
+  {
+   "id": "arg-dubai",
+   "label": "الدوري الأرجنتيني",
+   "kind": "rights",
+   "channels": [
+    "Dubai Sports"
+   ],
+   "match": [
+    {
+     "slug": [
+      "arg.1"
+     ]
+    },
+    {
+     "name": "liga profesional|primera divisi[oó]n|torneo (apertura|clausura)|copa de la liga",
+     "country": "argentin"
+    }
+   ],
+   "country": "ar",
+   "note": "دبي الرياضية تنقله في المنطقة"
+  },
+  {
+   "id": "ned",
+   "label": "الدوري الهولندي",
+   "kind": "network",
+   "channels": [
+    "Dubai Sports"
+   ],
+   "match": [
+    {
+     "slug": [
+      "ned.1"
+     ]
+    },
+    {
+     "name": "eredivisie"
+    }
+   ],
+   "country": "nl"
+  },
+  {
+   "id": "qat",
+   "label": "الدوري القطري",
+   "kind": "network",
+   "channels": [
+    "Alkass"
+   ],
+   "match": [
+    {
+     "name": "stars league|qsl|الدوري القطري"
+    },
+    {
+     "country": "^qatar$",
+     "name": "league|cup"
+    }
+   ],
+   "country": "qa"
+  },
+  {
+   "id": "egy",
+   "label": "الدوري المصري",
+   "kind": "network",
+   "channels": [
+    "ON Time Sports"
+   ],
+   "match": [
+    {
+     "slug": [
+      "egy.1"
+     ]
+    },
+    {
+     "name": "egyptian premier|الدوري المصري"
+    },
+    {
+     "country": "^egypt$",
+     "name": "premier league"
+    }
+   ],
+   "country": "eg"
+  },
+  {
+   "id": "ger-it-cups",
+   "label": "كأس ألمانيا وكأس إيطاليا",
+   "kind": "network",
+   "channels": [
+    "Abu Dhabi Sports"
+   ],
+   "match": [
+    {
+     "slug": [
+      "ger.dfb_pokal",
+      "ita.coppa_italia"
+     ]
+    },
+    {
+     "name": "dfb.?pokal|german cup|coppa italia"
+    }
+   ]
+  },
+  {
+   "id": "bein",
+   "label": "beIN: الإنجليزي والإسباني والفرنسي والتركي وأوروبا وآسيا وأفريقيا والكؤوس الإنجليزية",
+   "kind": "network",
+   "channels": [
+    "beIN SPORTS"
+   ],
+   "match": [
+    {
+     "slug": [
+      "eng.1",
+      "esp.1",
+      "fra.1",
+      "fra.2",
+      "tur.1",
+      "eng.2",
+      "eng.3",
+      "eng.4",
+      "eng.fa",
+      "eng.league_cup",
+      "uefa.",
+      "afc.",
+      "caf."
+     ]
+    },
+    {
+     "name": "^(english )?premier league$",
+     "countryOpt": "england"
+    },
+    {
+     "name": "^(spanish )?la ?liga( ea sports)?$|^primera divisi[oó]n$",
+     "countryOpt": "spain|españa"
+    },
+    {
+     "name": "^(french )?ligue [12]",
+     "countryOpt": "france"
+    },
+    {
+     "name": "s[uü]per ?lig",
+     "countryOpt": "turk|türk"
+    },
+    {
+     "name": "^(efl )?championship$|league one|league two|carabao|efl cup|^fa cup$",
+     "countryOpt": "england"
+    },
+    {
+     "name": "uefa|^champions league$|^europa league$|conference league",
+     "notName": "afc|caf|concacaf|asian|african"
+    },
+    {
+     "name": "^afc |\\bafc champions|acl elite|asian champions|^caf |\\bcaf champions|\\bcaf confederation cup$"
+    }
+   ]
+  },
+  {
+   "id": "por",
+   "label": "الدوري البرتغالي",
+   "kind": "foreign",
+   "channels": [
+    "Sport TV1"
+   ],
+   "match": [
+    {
+     "slug": [
+      "por.1"
+     ]
+    },
+    {
+     "name": "primeira liga|liga portugal|betclic",
+     "countryOpt": "portugal"
+    }
+   ],
+   "country": "pt"
+  },
+  {
+   "id": "arg-foreign",
+   "label": "الدوري الأرجنتيني",
+   "kind": "foreign",
+   "channels": [
+    "TyC Sports Internacional",
+    "ESPN Premium",
+    "TNT Sports"
+   ],
+   "match": [
+    {
+     "slug": [
+      "arg.1"
+     ]
+    },
+    {
+     "name": "liga profesional|primera divisi[oó]n|torneo (apertura|clausura)|copa de la liga",
+     "country": "argentin"
+    }
+   ],
+   "country": "ar"
+  },
+  {
+   "id": "usa",
+   "label": "الدوري الأمريكي",
+   "kind": "foreign",
+   "channels": [
+    "Apple TV"
+   ],
+   "match": [
+    {
+     "slug": [
+      "usa.1"
+     ]
+    },
+    {
+     "name": "^mls$|major league soccer"
+    }
+   ],
+   "country": "us"
+  },
+  {
+   "id": "bel",
+   "label": "الدوري البلجيكي",
+   "kind": "foreign",
+   "channels": [
+    "DAZN"
+   ],
+   "match": [
+    {
+     "slug": [
+      "bel.1"
+     ]
+    },
+    {
+     "name": "jupiler|belgian pro league|first division a"
+    },
+    {
+     "name": "^pro league$",
+     "country": "belgi"
+    }
+   ],
+   "country": "be"
+  },
+  {
+   "id": "bra-dubai",
+   "label": "الدوري البرازيلي",
+   "kind": "network",
+   "channels": [
+    "Dubai Sports"
+   ],
+   "match": [
+    {
+     "slug": [
+      "bra.1"
+     ]
+    },
+    {
+     "name": "brasileir[aã]o"
+    },
+    {
+     "name": "^s[eé]rie a$",
+     "country": "brazil|brasil"
+    }
+   ],
+   "country": "br",
+   "note": "دبي الرياضية تنقل بعض المباريات — حسب مازن"
+  },
+  {
+   "id": "bra",
+   "label": "الدوري البرازيلي",
+   "kind": "foreign",
+   "channels": [
+    "Premiere",
+    "Globo"
+   ],
+   "match": [
+    {
+     "slug": [
+      "bra.1"
+     ]
+    },
+    {
+     "name": "brasileir[aã]o"
+    },
+    {
+     "name": "^s[eé]rie a$",
+     "country": "brazil|brasil"
+    }
+   ],
+   "country": "br"
+  },
+  {
+   "id": "mex",
+   "label": "الدوري المكسيكي",
+   "kind": "foreign",
+   "channels": [
+    "TUDN",
+    "Canal 5",
+    "Azteca 7",
+    "ViX"
+   ],
+   "match": [
+    {
+     "slug": [
+      "mex.1"
+     ]
+    },
+    {
+     "name": "liga mx"
+    }
+   ],
+   "country": "mx",
+   "season": "Apertura 2026",
+   "free": [
+    "Canal 5",
+    "Azteca 7"
+   ],
+   "note": "تلفزيون مفتوح: Televisa (Canal 5) وTV Azteca (Azteca 7)؛ مدفوع: TUDN وESPN وFox وViX وPrime Video — Excelsior 2026"
+  },
+  {
+   "id": "uzb",
+   "label": "الدوري الأوزبكي",
+   "kind": "network",
+   "channels": [
+    "Alrabiaa Sport"
+   ],
+   "match": [
+    {
+     "name": "uzbek|الدوري الأوزبكي|الدوري الأوزبكستاني"
+    },
+    {
+     "country": "uzbek",
+     "name": "league|cup"
+    }
+   ],
+   "country": "uz",
+   "note": "الرابعة سبورت (شبكة الرابعة العراقية) — حسب مازن",
+   "verify": true
+  },
+  {
+   "id": "aus",
+   "label": "الدوري الأسترالي",
+   "kind": "network",
+   "channels": [
+    "Dubai Sports"
+   ],
+   "match": [
+    {
+     "name": "a-?league|الدوري الأسترالي"
+    },
+    {
+     "country": "australia",
+     "name": "league"
+    }
+   ],
+   "country": "au",
+   "note": "دبي الرياضية تنقل بعض المباريات — حسب مازن"
+  },
+  {
+   "id": "lbn",
+   "label": "الدوري اللبناني",
+   "kind": "network",
+   "channels": [
+    "Tele Liban"
+   ],
+   "match": [
+    {
+     "name": "leban.*(league|premier)|الدوري اللبناني|alfa.*(league|premier)"
+    },
+    {
+     "country": "leban",
+     "name": "league|premier"
+    }
+   ],
+   "country": "lb",
+   "verify": true,
+   "note": "لم أتأكد من الناقل الحالي؛ مباريات تُنقل أيضاً على FIFA+"
+  },
+  {
+   "id": "syr",
+   "label": "الدوري السوري",
+   "kind": "network",
+   "channels": [
+    "Ana Syria"
+   ],
+   "match": [
+    {
+     "name": "syria.*(league|premier)|الدوري السوري|syrian"
+    },
+    {
+     "country": "^syria",
+     "name": "league|premier"
+    }
+   ],
+   "country": "sy",
+   "season": "2026/27",
+   "note": "«أنا سوريا» تملك حقوق 2026/27 — annahar.com"
+  },
+  {
+   "id": "ven",
+   "label": "الدوري الفنزويلي",
+   "kind": "foreign",
+   "channels": [
+    "Liga FUTVE (YouTube)",
+    "IVC Networks"
+   ],
+   "match": [
+    {
+     "name": "liga futve|venezuela.*(liga|primera)|الدوري الفنزويلي"
+    },
+    {
+     "country": "venezuela",
+     "name": "liga|primera"
+    }
+   ],
+   "country": "ve",
+   "free": [
+    "Liga FUTVE (YouTube)"
+   ],
+   "season": "2026",
+   "note": "يوتيوب Liga FUTVE الرسمي مجاناً؛ IVC Networks مدفوعة وغير حصرية — tuapppara.com"
+  }
+ ]
+}
