@@ -2647,9 +2647,16 @@ function iptvUi() {
 }
 /** ⚡ a long list drawn a screenful at a time: the first 36 cards, then 36 more each time the focus (or the scroll) comes near the
  *  end — «كل القنوات» used to put up to 300 cards (and the other rows more) on the page at once, ~11 000 elements, and the TV froze */
+// 🪶 a long list that grew while browsing shrinks back to its first rows once its page has been hidden for a while (the rest redraws on focus/scroll as before)
+const CHUNKS = new Set();
+function trimHidden() {
+  CHUNKS.forEach(box => { if (!box.isConnected) return void CHUNKS.delete(box); const pg = box.closest('.page'); if (!pg || pg.classList.contains('on') || box._n <= box._step) return;
+    box._n = Math.min(box._step, box._items.length); box.innerHTML = box._items.slice(0, box._n).map(box._mk).join(''); });
+}
 function chunkList(box, items, mk, empty = '', step = 36) {
   if (!box) return;
   box._items = items; box._mk = mk; box._n = Math.min(step, items.length); box._step = step;
+  CHUNKS.add(box);
   box.innerHTML = items.slice(0, box._n).map(mk).join('') || empty;
   if (!box._chunked) {
     box._chunked = true;
@@ -4648,6 +4655,7 @@ function show(page, soft) {
   document.body.classList.toggle('board', page === 'board'); document.body.classList.toggle('chome', page === 'home');
   if (page === 'board') loadBoard();
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + page));
+  clearTimeout(show.tr); show.tr = setTimeout(trimHidden, 45e3);
   document.querySelectorAll('.tab[data-page]').forEach(t => t.classList.toggle('on', t.dataset.page === page));
   document.body.classList.toggle('deep', page !== 'home' || $('#homeScroll').scrollTop > 60);
   if (page === 'matches' && Date.now() - (window.__mAt || 0) > 90e3) { window.__mAt = Date.now(); loadMatches(); }   // ⚡ shown as it was if drawn in the last 90 s (it refreshes on its own)
