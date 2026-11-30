@@ -186,6 +186,7 @@ html.tfont h1,html.tfont h2,html.tfont h3,html.tfont .bhead b,html.tfont .spirit
 .match .t .s{font-variant-numeric:tabular-nums;font-size:var(--t3)}
 .match small{font-size:var(--t1);color:var(--dim)} .match.live small{color:var(--accent)}
 .page{display:none;flex-direction:column;gap:var(--s2);min-height:0}.page.on{display:flex}
+#hint{position:fixed;bottom:8px;inset-inline:0;text-align:center;font-size:15px;opacity:.55;pointer-events:none;z-index:5}body.ambient #hint,body.board #hint{display:none}
 .sal{font-size:var(--t1);color:#cfd6de;margin-top:6px}
 .nextm{flex:1;min-width:0;border-radius:var(--r);border:1px solid var(--line);padding:24px 30px;display:flex;flex-direction:column;justify-content:space-between;gap:var(--s1);color:var(--ink);font-family:inherit;text-align:right}
 .nextm small{font-size:var(--t1);color:var(--accent);font-weight:600}.nextm .lg{font-size:var(--t1);color:var(--dim)}
@@ -694,6 +695,7 @@ body:not(.mode-series):not(.couch) #shSer,body:not(.mode-series) #shMbc{display:
 <div class="screen">
   <div class="top">
     <div class="clock"><b id="time">--:--</b><span id="date"></span><div class="line" id="line"></div><button class="f updb" id="updBadge" data-act="upd" hidden></button></div>
+    <div id="hint" aria-hidden="true"></div>
     <nav class="tabs" id="tabs">
       <button class="tab f on" data-page="home">الرئيسية</button>
       <button class="tab f" data-page="board">لوحتي</button>
@@ -1051,6 +1053,7 @@ function gtvUi() {
   if (hsel) { const n = $('#gtv ' + hsel); if (n) n.focus({ preventScroll: true }); }
   else if (!had || had === document.body) $('#gtv .f')?.focus({ preventScroll: true });
 }
+setTimeout(() => hintUi("home"), 0);
 setTimeout(gtvUi, 1500); setInterval(() => { if (LITE && !document.hidden && $('#p-home').classList.contains('on')) gtvUi(); }, 15e3);
 function couchRows() {
   if (LITE) try { gtvUi(); } catch (e) {}
@@ -4651,7 +4654,10 @@ function tabHover(t) {
   TABT = setTimeout(() => { if (document.activeElement !== t) return; if (!$('#p-' + page)?.classList.contains('on')) show(page, true); }, 120);
 }
 document.addEventListener('focusin', e => { const t = e.target; if (t && t.classList && t.classList.contains('tab')) tabHover(t); });
+const HINTS = { home: 'OK فتح · الأرقام: قناة · الأسهم تنقّل', iptv: 'OK تشغيل · OK مطوّلة: خيارات · الأرقام: اختصار', matches: 'OK القنوات · OK مطوّلة: تنبيه 🔔 · ◀▶ الأيام', quran: 'OK تشغيل · ▲▼ اختيار', subs: 'OK فتح · ▲▼ اختيار', apps: 'OK فتح التطبيق' };
+function hintUi(page) { const h = $('#hint'); if (h) h.textContent = (HINTS[page] || '') + (page === 'home' ? '' : ' · OK مطوّلة: الرئيسية'); }
 function show(page, soft) {
+  hintUi(page);
   document.body.classList.toggle('board', page === 'board'); document.body.classList.toggle('chome', page === 'home');
   if (page === 'board') loadBoard();
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + page));
@@ -5809,10 +5815,12 @@ async function ctxDo(k) {
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && HOLD === 'done') { e.preventDefault(); e.stopImmediatePropagation(); return; }   // the long press's own OK, still held
   if (e.key !== 'Enter' || S('hold', 'menu') === 'off' || CTX) return;
-  const b = document.activeElement; if (!b || !b.dataset || !(b.dataset.ilist || b.dataset.rec || b.dataset.act === 'gset' || (LITE && b.dataset.pkg) || (b.dataset.epg && TV.recAdd) || b.dataset.act === 'nextm' || b.dataset.mi != null || (b.dataset.mg != null && b.dataset.mg !== 'all'))) return;
+  const b = document.activeElement; const menu = !!b && !!b.dataset && !!(b.dataset.ilist || b.dataset.rec || b.dataset.act === 'gset' || (LITE && b.dataset.pkg) || (b.dataset.epg && TV.recAdd) || b.dataset.act === 'nextm' || b.dataset.mi != null || (b.dataset.mg != null && b.dataset.mg !== 'all'));
+  const goHome = !menu && !!b && !/^(INPUT|TEXTAREA|SELECT)$/.test(b.tagName) && !document.body.classList.contains('chome') && !document.body.classList.contains('ambient') && !document.querySelector('.player.on');   // 🏠 any other button: a long OK goes home
+  if (!menu && !goHome) return;
   e.preventDefault(); e.stopImmediatePropagation();
   if (HOLD) return;   // the repeats of an OK being held
-  HOLD = setTimeout(() => { HOLD = 'done'; try { holdPlay(b); } catch (er) {} }, 600);
+  HOLD = setTimeout(() => { HOLD = 'done'; try { if (menu) holdPlay(b); else { show('home'); setTimeout(() => $('#tabs .tab.on')?.focus(), 0); } } catch (er) {} }, 600);
 }, true);
 document.addEventListener('keyup', e => {
   if (e.key !== 'Enter' || !HOLD) return;
