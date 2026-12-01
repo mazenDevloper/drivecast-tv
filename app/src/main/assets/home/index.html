@@ -186,7 +186,7 @@ html.tfont h1,html.tfont h2,html.tfont h3,html.tfont .bhead b,html.tfont .spirit
 .match .t .s{font-variant-numeric:tabular-nums;font-size:var(--t3)}
 .match small{font-size:var(--t1);color:var(--dim)} .match.live small{color:var(--accent)}
 .page{display:none;flex-direction:column;gap:var(--s2);min-height:0}.page.on{display:flex}
-#hint{position:fixed;bottom:8px;inset-inline:0;text-align:center;font-size:15px;opacity:.55;pointer-events:none;z-index:5}body.ambient #hint,body.board #hint{display:none}
+#hint{position:fixed;bottom:8px;inset-inline:0;text-align:center;font-size:15px;opacity:.55;pointer-events:none;z-index:5}body.ambient #hint,body.board #hint{display:none}#hint{transition:opacity .5s ease}#hint.off{opacity:0}
 .sal{font-size:var(--t1);color:#cfd6de;margin-top:6px}
 .nextm{flex:1;min-width:0;border-radius:var(--r);border:1px solid var(--line);padding:24px 30px;display:flex;flex-direction:column;justify-content:space-between;gap:var(--s1);color:var(--ink);font-family:inherit;text-align:right}
 .nextm small{font-size:var(--t1);color:var(--accent);font-weight:600}.nextm .lg{font-size:var(--t1);color:var(--dim)}
@@ -626,6 +626,7 @@ body.couch.chome #time,body.couch.chome #date{visibility:hidden}
 .cScene .cFg{background-image:url(wall/couch-fg.webp)}
 .cScene .cScrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 52%,rgba(8,10,24,.55) 78%,rgba(8,10,24,.78) 100%);transition:background .6s}
 body.couch.cdeep .cScene .cScrim{background:rgba(8,10,24,.62)}
+.cScene .gclock,.cScene .cDate{transition:opacity .3s ease}body.couch.cdeep .cScene .gclock,body.couch.cdeep .cScene .cDate{opacity:0}
 .gclock{position:absolute;top:var(--ct,13vh);left:0;right:0;transform:translateX(var(--cdx,0px));text-align:var(--cx,center);padding:0 6vw;white-space:nowrap;direction:ltr;
   font-family:"Antonio","Arial Narrow",sans-serif;font-weight:300;font-size:var(--cs,34vh);line-height:.82;letter-spacing:-.02em}
 .gclock .fill{display:block;padding:.2em 0;margin:-.2em 0;color:transparent;background:url(wall/couch-glass.webp) 0 0/100vw 100vh no-repeat fixed;
@@ -635,7 +636,7 @@ body.couch.cdeep .cScene .cScrim{background:rgba(8,10,24,.62)}
 .gclock .sheen{color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(165deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,0) 75%,rgba(255,255,255,.10) 100%)}
 .cDate{position:absolute;top:calc(var(--ct,13vh) - 9.5vh);left:0;right:0;transform:translateX(var(--cdx,0px));text-align:center;font-size:var(--t3);font-weight:600;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.3)}
 .cDate span{display:inline-block;padding:6px 24px;border-radius:var(--r);background:rgba(30,20,28,.28);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);box-shadow:inset 0 0 0 1px rgba(255,220,230,.18)}
-body.couch #homeScroll{padding-top:var(--cpad,60vh)!important}
+body.couch #homeScroll{padding-top:var(--cpad,54.5vh)!important}
 body.couch #p-home .glass,body.couch .mrow .mc,body.couch .vcard{background:rgba(30,20,28,.32)!important;-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
   box-shadow:inset 0 0 0 1px rgba(255,210,220,.16),inset 0 1px 0 rgba(255,220,230,.14),0 22px 56px rgba(0,0,0,.28)!important}
 body.couch #p-home h2{text-shadow:0 2px 14px rgba(0,0,0,.45)}
@@ -1190,6 +1191,7 @@ setTimeout(() => hlLoad(), 6000); setInterval(() => hlLoad(), 30 * 60e3);
 document.addEventListener('focusin', e => { if (!couchOn()) return; const sc = $('#homeScroll'); if (!sc || !sc.contains(e.target)) return;
   const row = e.target.closest('#homeScroll > div'), pad = parseFloat(getComputedStyle(sc).paddingTop) || 0;
   requestAnimationFrame(() => { if (row && row.offsetTop - sc.offsetTop - pad < 260) sc.scrollTop = 0; document.body.classList.toggle('cdeep', sc.scrollTop > 200); }); });
+{ const sc = $('#homeScroll'); if (sc) sc.addEventListener('scroll', () => { if (couchOn()) document.body.classList.toggle('cdeep', sc.scrollTop > 200); }, { passive: true }); }
 function tick() {
   const d = NOW(); couchTick();
   $('#time').textContent = d.toLocaleTimeString('ar', { hour: 'numeric', minute: '2-digit', hour12: S('clock', '12') !== '24' });
@@ -3821,7 +3823,7 @@ const LEAGUES = (() => {
   try {
     let t = ''; try { t = window.TV && TV.asset ? TV.asset('home/leagues.json') : ''; } catch (e) {}
     if (!t) { const x = new XMLHttpRequest(); x.open('GET', 'leagues.json', false); x.send(); t = x.responseText; }
-    return JSON.parse(t);
+    const j = JSON.parse(t); return j && Array.isArray(j.leagues) ? j : { leagues: [] };   // anything else (a «404», an error page): no table, the page goes on
   } catch (e) { return { leagues: [] }; }
 })();
 const RXC = {}, rxo = s => RXC[s] || (RXC[s] = new RegExp(s, 'i'));
@@ -4657,7 +4659,7 @@ function tabHover(t) {
 }
 document.addEventListener('focusin', e => { const t = e.target; if (t && t.classList && t.classList.contains('tab')) tabHover(t); });
 const HINTS = { home: 'OK فتح · الأرقام: قناة · الأسهم تنقّل', iptv: 'OK تشغيل · OK مطوّلة: خيارات · الأرقام: اختصار', matches: 'OK القنوات · OK مطوّلة: تنبيه 🔔 · ◀▶ الأيام', quran: 'OK تشغيل · ▲▼ اختيار', subs: 'OK فتح · ▲▼ اختيار', apps: 'OK فتح التطبيق' };
-function hintUi(page) { const h = $('#hint'); if (h) h.textContent = (HINTS[page] || '') + (page === 'home' ? '' : ' · OK مطوّلة: الرئيسية'); }
+function hintUi(page) { const h = $('#hint'); if (h) { h.classList.remove('off'); clearTimeout(hintUi.t); hintUi.t = setTimeout(() => h.classList.add('off'), 5000); } if (h) h.textContent = (HINTS[page] || '') + (page === 'home' ? '' : ' · OK مطوّلة: الرئيسية'); }
 function show(page, soft) {
   hintUi(page);
   document.body.classList.toggle('board', page === 'board'); document.body.classList.toggle('chome', page === 'home');
@@ -5599,8 +5601,8 @@ function move(dir, full) {
       cand.sort((p, q) => gap(p) - gap(q));
       const levels = []; for (const c of cand) { const L = levels[levels.length - 1]; if (L && gap(c) - gap(L[0]) <= 20) L.push(c); else levels.push([c]); }
       const over = c => Math.min(c.r.right, a.right) - Math.max(c.r.left, a.left) > 0, near = L => L.reduce((b, c) => Math.abs(c.dx) < Math.abs(b.dx) ? c : b);
-      for (const L of levels) { const o = L.filter(over); if (o.length) { pick = near(o); break; } }
-      if (!pick && levels.length) pick = near(levels[0]);
+      // 🧭 row by row: the next row down (up) always — the card right under this one when there is one, else that row's nearest (a row was skipped when nothing sat exactly under the card: «أقرب مباراة» from the matches)
+      if (levels.length) { const o = levels[0].filter(over); pick = o.length ? near(o) : near(levels[0]); }
     }
     best = pick && pick.el;
   } else for (const el of pool) {
@@ -5626,7 +5628,8 @@ function move(dir, full) {
   const gl = best.closest('.glist');
   if (gl) { const ip = $('#iPanes'), br = gl.closest('.ibrowse'); if (ip && br && (gl.getBoundingClientRect().bottom > innerHeight || gl.getBoundingClientRect().top < 0)) ip.scrollTop = br.offsetTop;   // the column whole on the screen first
     const r = best.getBoundingClientRect(), g = gl.getBoundingClientRect(); if (r.top < g.top + 10) gl.scrollTop -= g.top + 10 - r.top; else if (r.bottom > g.bottom - 10) gl.scrollTop += r.bottom - g.bottom + 10; return; }   // only the folders' column moves
-  best.scrollIntoView({ block: dir === 'up' || dir === 'down' ? 'center' : 'nearest', inline: 'nearest', behavior: 'auto' });   // at once: the remote never waits for a scroll
+  best.scrollIntoView({ block: dir === 'up' || dir === 'down' ? 'center' : 'nearest', inline: 'nearest', behavior: 'auto' });
+  if (couchOn()) { const sc = $('#homeScroll'), row = sc && best.closest('#homeScroll > div'); if (row) { const pad = parseFloat(getComputedStyle(sc).paddingTop) || 0; if (row.offsetTop - sc.offsetTop - pad < 260) sc.scrollTop = 0; document.body.classList.toggle('cdeep', sc.scrollTop > 200); } }   // same frame: no jump   // at once: the remote never waits for a scroll
 }
 let HOLD = null, MVF = 0, HOLDS = 0, HOLDL = 0;
 function holdPlay(b) {
@@ -5909,11 +5912,18 @@ document.addEventListener('focusin', e => {
   const pg = el.closest('.page'); if (pg) PAGEMEM[pg.id] = el;
 });
 // called by move(): the element the move picked, or the one remembered in its row / its tab
+// the page's first card: the top row (what shows first under the bar), and in it the first card in reading order (RTL: the rightmost)
+function firstCard(pg) {
+  if (!pg) return null; const tb = $('#tabs').getBoundingClientRect().bottom;
+  let best = null, bt = Infinity;
+  for (const el of pg.querySelectorAll('.f')) { if (el.disabled || !visible(el)) continue; const r = el.getBoundingClientRect(); if (r.bottom < tb) continue; if (r.top < bt - 12) { bt = r.top; best = el; } }
+  return best;   // DOM order wins inside a row: the first one found at the top level is the row's first card
+}
 function memPick(cur, best, dir) {
   try {
     if (!best) return best;
     if (best.classList.contains('tab') && !cur.classList.contains('tab')) { const t = document.querySelector('.tab.on'); if (t && t !== best && visible(t)) return t; }   // 🎯 coming back down to the tab bar lands on the tab of the page you are in (not the first tab, which would switch the page)
-    if (cur.classList.contains('tab') && dir === 'down') { const pg = document.querySelector('.page.on'), m = pg && PAGEMEM[pg.id]; if (m && pg.contains(m) && visible(m) && !m.disabled) return m; return best; }
+    if (cur.classList.contains('tab') && dir === 'down') { const pg = document.querySelector('.page.on'), m = pg && PAGEMEM[pg.id]; if (m && pg.contains(m) && visible(m) && !m.disabled) return m; const fr = firstCard(pg); return fr || best; }
     if (dir !== 'up' && dir !== 'down') return best;
     const r1 = rowOf(cur), r2 = rowOf(best);
     if (r2 && r2 !== r1) { const m = ROWMEM.get(r2); if (m && m !== best && r2.contains(m) && visible(m) && !m.disabled) { const a = m.getBoundingClientRect(); const k = ringZoom(); if (a.right * k > 0 && a.left * k < innerWidth) return m; } }
