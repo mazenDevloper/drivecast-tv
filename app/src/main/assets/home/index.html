@@ -3710,7 +3710,8 @@ async function loadMatches() {
     setTimeout(couchRows, 0);
     MLIST = ms.slice().sort((a, b) => ((b.status === 'live') - (a.status === 'live')) || (isMine(b) - isMine(a)) || ((a.status === 'finished') - (b.status === 'finished')) || (a.timestamp - b.timestamp)).slice(0, 60);
     for (const m of MLIST) m.det = MDET.get(m.id) || m.det;
-    const was = document.activeElement && document.activeElement.dataset.mi;
+    // 🎯 keep the cursor on the same match across a redraw (a live match appearing shifts every index): remember it by id, with its bell/scroll
+    const ae = document.activeElement, inBox = !!ae && box.contains(ae), wrap = inBox && ae.closest('.mwrap'), wasId = wrap && wrap.querySelector('[data-mid]')?.dataset.mid, wasBell = inBox && ae.dataset.mbell != null, wasI = inBox ? ae.dataset.mi : null, sc0 = $('#matchScroll')?.scrollTop || 0;
     // ⏱ a timeline: «الآن» (live) first, then each hour of the day in order, the finished ones last (faded)
     const big = m => BIGL.test(m.league?.name || '') ? 1 : 0;
     MLIST.sort((a, b) => ((b.status === 'live') - (a.status === 'live')) || ((a.status === 'finished') - (b.status === 'finished')) || (a.status === 'live' ? 0 : hourOf(a) - hourOf(b)) || (isMine(b) - isMine(a)) || (big(b) - big(a)) || (a.timestamp - b.timestamp));
@@ -3723,14 +3724,15 @@ async function loadMatches() {
         const sub = live ? `● مباشر ${mMin(m) != null ? AR(mMin(m)) + '′' : ''}` : fin ? 'انتهت' : (MTAB === 'tom' ? 'بكرة' : MTAB === 'yday' ? 'أمس' : 'عُمان') + ' ' + (m.omanTime || '');
         const go = matchRoute(m), lk = matchLinks(m), chs = mChannels(m).slice(0, 3);
         const tm = t => `<div class="tm"><img src="${esc(t?.logo || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${esc(t?.name || '')}</span></div>`;
-        return `<div class="mwrap"><button class="mcard f ${live ? 'live' : ''} ${fin ? 'fin' : ''} ${isMine(m) ? 'mine' : ''}" data-mi="${i}">
+        return `<div class="mwrap"><button class="mcard f ${live ? 'live' : ''} ${fin ? 'fin' : ''} ${isMine(m) ? 'mine' : ''}" data-mi="${i}" data-mid="${esc(String(m.id))}">
           <div class="lg">${m.league?.logo ? `<img src="${esc(m.league.logo)}" alt="" onerror="this.remove()">` : '🏆'}<span>${esc(m.league?.name || '')}</span><b>${live ? '● مباشر' : fin ? 'انتهت' : isMine(m) ? '⭐ فريقك' : 'قريباً'}</b></div>
           <div class="row">${tm(m.home)}<div class="mid"><span class="big">${big}</span><small>${sub}</small></div>${tm(m.away)}</div>
           <div class="chs">${fin ? '<span class="go hl">🎬 ملخص الأهداف</span>' : ''}${go && go.links ? lk.slice(0, 1).map((x, k) => { const im = m.chl && m.chl[x.want] ? `<img src="${esc(m.chl[x.want])}" alt="" onerror="this.remove()">` : ''; return x.c ? `<span class="${k === lk.findIndex(y => y.c) ? 'go' : 'go2'}">${im}▶ ${esc(chEn(x.c.name))}${x.c.star ? ' ⭐' : ''}${x.hand ? ' ✎' : ''}</span>` : `<span class="nolink">${im || '📺 '}${esc(chEn(x.want))}</span>`; }).join('') + (lk.length > 1 ? `<span class="more">+${AR(lk.length - 1)} المزيد · ضغطة مطوّلة</span>` : '') : ''}${go && go.links ? '' : go ? `<span class="go">${go.epg ? '📅 حسب الدليل · ' : go.local ? (go.checked ? '🌍 محلية 🟢 · ' : '🌍 محلية · ') : ''}${go.want && m.chl && m.chl[go.want] ? `<img src="${esc(m.chl[go.want])}" alt="" onerror="this.remove()">` : ''}▶ ${esc(chEn(go.label))}</span>` : ''}${chs.filter(c => !go || (c !== go.want && c !== go.label)).map(c => `<span>${m.chl && m.chl[c] ? `<img src="${esc(m.chl[c])}" alt="" onerror="this.remove()">` : '📺 '}${esc(chEn(c))}</span>`).join('')}${go && go.pool && go.pool.length > 1 ? `<span>+${AR(go.pool.length - 1)} قناة من ${esc(go.local)} · ↑↓ داخل المشغّل</span>` : ''}${!go && !chs.length ? '<span>📺 ما لقيت ناقل ولا قناة محلية في قنواتك</span>' : ''}</div></button>${fin ? '' : `<button class="mpen f" data-mpen="${i}" title="اختر القناة يدوياً">✎</button><button class="mpen mbell f ${REMIND().includes(mKey(m)) ? 'on' : ''}" data-mbell="${i}" title="جرس الأهداف">${REMIND().includes(mKey(m)) ? '🔔' : '🔕'}</button>`}</div>`;
       };
     box.innerHTML = groups.map(g => `<div class="mhour ${g.k === 'live' ? 'live' : g.k === 'fin' ? 'fin' : ''}"><div class="mh"><b>${g.k === 'live' ? '🔴 الآن' : g.k === 'fin' ? 'انتهت' : hourAr(+g.k.slice(1))}</b><i></i>${g.k !== 'live' && g.k !== 'fin' && +g.k.slice(1) === nowH ? '<em>هذي الساعة</em>' : ''}<small>${AR(g.items.length)} مباراة</small></div><div class="mgrid">${g.items.map(([m, i]) => card(m, i)).join('')}</div></div>`).join('') || `<div class="empty">${MTAB === 'live' ? 'ما فيه مباراة مباشرة الحين' : MTAB === 'mine' ? 'ما فيه مباريات لفرقك اليوم' : 'ما لقيت مباريات'}</div>`;
     const n = $('#mnote'); if (n) n.textContent = MLIST.length ? `${AR(MLIST.length)} مباراة · OK يشغّل القناة الناقلة` : '';
-    if (was != null) box.querySelector(`[data-mi="${was}"]`)?.focus();
+    if (inBox) { const cards = [...box.querySelectorAll('[data-mid]')]; let t = wasId && cards.find(x => x.dataset.mid === wasId); if (!t) t = cards.find(x => x.dataset.mi === wasI) || cards[Math.min(+wasI || 0, cards.length - 1)];
+      if (t) { (wasBell && t.parentElement.querySelector('[data-mbell]') || t).focus({ preventScroll: true }); const sc = $('#matchScroll'); if (sc) sc.scrollTop = sc0; } }
     if (!loadMatches.busy && MLIST.some(m => !MDET.has(m.id))) { loadMatches.busy = 1; try { if (!ILIST.length) { listsAt = 0; await loadLists(); } if (await mDetails(MLIST)) await loadMatches(); } finally { loadMatches.busy = 0; } }
   } catch (e) { box.innerHTML = '<div class="empty">لا اتصال بالإنترنت</div>'; }
 }
@@ -5374,13 +5376,14 @@ function ibUi() {
 }
 setInterval(ibUi, 60e3); setTimeout(ibUi, 2500);
 function ambient(on) {
-  if (on) skyNote();
+  if (on) { skyNote(); if (!document.body.classList.contains('ambient')) AMBPG = document.querySelector('.page.on')?.id.slice(2) || 'home'; }
   document.body.classList.toggle('ambient', on);
   if (on && window.DCW) DCW.leave();   // 🧩 the widgets live on the first level: editing ends here
   document.body.classList.toggle('livepic', on && S('livepic', LITE ? 'off' : 'on') !== 'off');
   if (on) { ambWidgets(); loadPhrase(); ambIqTick(); ambNoteUi(); ibUi(); loadAyah().then(spiritUi); document.activeElement?.blur(); show('home'); $('#homeScroll').scrollTop = 0; document.body.classList.remove('deep'); }
-  else $('.tab.on')?.focus();
+  else { if (AMBPG && AMBPG !== 'home') show(AMBPG, true); AMBPG = null; $('.tab.on')?.focus(); }   // 🎯 coming back from the clock lands on the page you left, not on the home
 }
+let AMBPG = null;
 // ---- 📺 the Channels tab: a side menu of the lists and one list beside it. ▲▼ in the menu shows its list at once, ◀ or OK goes
 // into it, ▶ from its edge or Back comes back to the menu. Each list remembers the card you were on.
 let IPANE = (() => { try { const k = localStorage.getItem('ipane') || 'allwrap'; return /^(allwrap|epgwrap|m3uwrap|m3uvwrap)$/.test(k) ? k : 'allwrap'; } catch (e) { return 'allwrap'; } })();   // the merged panes now live in «كل القنوات»
@@ -5909,6 +5912,7 @@ document.addEventListener('focusin', e => {
 function memPick(cur, best, dir) {
   try {
     if (!best) return best;
+    if (best.classList.contains('tab') && !cur.classList.contains('tab')) { const t = document.querySelector('.tab.on'); if (t && t !== best && visible(t)) return t; }   // 🎯 coming back down to the tab bar lands on the tab of the page you are in (not the first tab, which would switch the page)
     if (cur.classList.contains('tab') && dir === 'down') { const pg = document.querySelector('.page.on'), m = pg && PAGEMEM[pg.id]; if (m && pg.contains(m) && visible(m) && !m.disabled) return m; return best; }
     if (dir !== 'up' && dir !== 'down') return best;
     const r1 = rowOf(cur), r2 = rowOf(best);
