@@ -61,8 +61,8 @@ body.deep .veil{background:linear-gradient(180deg,rgba(10,14,19,.4) 0%,rgba(10,1
 .clock b{display:block;font-size:44px;font-variant-numeric:tabular-nums}
 .clock span{font-size:var(--t1);color:var(--dim)}
 .mswitch{display:flex;gap:var(--s1);padding:5px;border-radius:999px;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.14);margin-inline-start:14px}
-.mswitch .mtab{border:0;border-radius:999px;padding:10px 18px;font:inherit;font-size:var(--t1);font-weight:700;color:#fff;background:transparent}
-.mswitch .mtab small{font-size:.62em;opacity:.65;margin-inline-start:6px}
+.mswitch .mtab{border:0;border-radius:999px;padding:12px 18px;min-height:48px;font:inherit;font-size:var(--t1);font-weight:700;color:#fff;background:transparent}
+.mswitch .mtab small{font-size:var(--t1);opacity:.7;margin-inline-start:6px}
 .mswitch .mtab.on{background:#ffd23f;color:#111}.mswitch .mtab:focus{outline:3px solid #fff;outline-offset:1px}
 .tabs{display:flex;gap:var(--s1);padding:6px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
 .tab{white-space:nowrap;padding:12px 22px;border-radius:999px;font-size:var(--t2);font-weight:600;color:#d6dbe1;border:0;background:none;font-family:inherit}
@@ -124,7 +124,7 @@ html.tfont h1,html.tfont h2,html.tfont h3,html.tfont .bhead b,html.tfont .spirit
 .card.radio.yt .pic::after{content:"";position:relative;width:0;height:0;border-style:solid;border-width:15px 0 15px 26px;border-color:transparent transparent transparent #fff;margin-left:6px;text-shadow:none;z-index:1}
 /* 🔊 sound only: on the cover's corner, its own button (the remote reaches it with ↑ from the card) */
 .cw{position:relative;flex:none;display:flex}
-.snd{position:absolute;top:12px;left:12px;height:46px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(10,14,19,.62);backdrop-filter:blur(10px);color:#fff;font:600 18px inherit;font-family:inherit;z-index:2}
+.snd{position:absolute;top:12px;left:12px;height:48px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(10,14,19,.62);backdrop-filter:blur(10px);color:#fff;font-family:inherit;font-weight:600;font-size:var(--t1);z-index:2}
 .snd.on{background:#3ddc97;color:#06281b;border-color:#3ddc97}
 .snd:focus{outline:4px solid #fff;outline-offset:2px}
 .card.radio .pic::after{content:"▶";position:relative;font-size:var(--t3);color:#fff;opacity:.95;text-shadow:0 2px 10px rgba(0,0,0,.6)}
@@ -186,7 +186,7 @@ html.tfont h1,html.tfont h2,html.tfont h3,html.tfont .bhead b,html.tfont .spirit
 .match .t .s{font-variant-numeric:tabular-nums;font-size:var(--t3)}
 .match small{font-size:var(--t1);color:var(--dim)} .match.live small{color:var(--accent)}
 .page{display:none;flex-direction:column;gap:var(--s2);min-height:0}.page.on{display:flex}
-#hint{position:fixed;bottom:8px;inset-inline:0;text-align:center;font-size:15px;opacity:.55;pointer-events:none;z-index:5}body.ambient #hint,body.board #hint{display:none}#hint{transition:opacity .5s ease}#hint.off{opacity:0}
+#hint{position:fixed;bottom:8px;inset-inline:0;text-align:center;font-size:var(--t1);opacity:.7;pointer-events:none;z-index:5}body.ambient #hint,body.board #hint{display:none}#hint{transition:opacity .5s ease}#hint.off{opacity:0}
 .sal{font-size:var(--t1);color:#cfd6de;margin-top:6px}
 .nextm{flex:1;min-width:0;border-radius:var(--r);border:1px solid var(--line);padding:24px 30px;display:flex;flex-direction:column;justify-content:space-between;gap:var(--s1);color:var(--ink);font-family:inherit;text-align:right}
 .nextm small{font-size:var(--t1);color:var(--accent);font-weight:600}.nextm .lg{font-size:var(--t1);color:var(--dim)}
@@ -346,7 +346,7 @@ input[readonly]:not([type=time]){caret-color:transparent}
 .ichan.big:focus{transform:scale(1.035)}
 .lcw{display:flex;flex-direction:column;gap:var(--s1);flex:none}
 .epgnav{display:flex;align-items:center;justify-content:space-between;gap:var(--s1);padding:0 6px;font-size:var(--t1);color:rgba(255,255,255,.6)}
-.lar{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:8px 18px;font:inherit;font-size:var(--t1);min-width:120px}
+.lar{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:8px 18px;min-height:48px;font:inherit;font-size:var(--t1);min-width:120px}
 .lar:focus{background:#fff;color:#111;transform:scale(1.06)} .lar[disabled]{opacity:.3}
 .ichan.big.moving{outline:4px dashed #ffd60a;outline-offset:6px;transform:scale(1.06) translateY(-6px)!important}
 #liveNote{color:#ffd60a;font-size:var(--t1);margin-inline-start:12px}
@@ -526,6 +526,7 @@ body.ambient .phrase.on{display:block}
 .pill .gold{color:var(--gold)}
 .pill .tx{display:flex;flex-direction:column;gap:var(--s1);min-width:0}.pill .tx span{font-size:var(--t2)}
 /* 📺 the Channels tab: a side menu of the lists, one list beside it (made for a TV box remote) */
+.flg{display:none!important}.ico{width:1em;height:1em;vertical-align:-.12em;display:inline-block}
 .liteonly{display:none}html.lite .liteonly{display:block}
 /* 🪶 Lite = Google TV's home: the bar (search · tabs · ⚙ the device's own settings), then three rows — favourite channels, apps, matches */
 .gico,#gtv{display:none}
@@ -786,7 +787,7 @@ body:not(.mode-series):not(.couch) #shSer,body:not(.mode-series) #shMbc{display:
       <div class="ibrowse"><div class="glist" id="m3uvGroups"></div><div class="grid ch" id="m3uvList"></div></div></div></div>
   </div></section>
   <section class="page" id="p-matches"><div class="scroll" id="matchScroll">
-    <div class="mtabs" id="mtabs"><button class="chip f on" data-mt="all">⚽ كل مباريات اليوم</button><button class="chip f" data-mt="live">🔴 مباشر الآن</button><button class="chip f" data-mt="mine">⭐ فرقي</button><button class="chip f" data-mt="yday">⏪ أمس</button><button class="chip f" data-mt="tom">📅 بكرة</button><button class="chip f" data-mt="refresh">↻ تحديث</button><span id="mnote"></span></div>
+    <div class="mtabs" id="mtabs"><button class="chip f on" data-mt="all">كل مباريات اليوم</button><button class="chip f" data-mt="live">مباشر الآن</button><button class="chip f" data-mt="mine">فرقي</button><button class="chip f" data-mt="yday">أمس</button><button class="chip f" data-mt="tom">بكرة</button><button class="chip f" data-mt="refresh">↻ تحديث</button><span id="mnote"></span></div>
     <div id="s-matches"></div>
   </div></section>
   <section class="page" id="p-board"><div class="scroll" id="boardScroll">
@@ -841,12 +842,25 @@ body:not(.mode-series):not(.couch) #shSer,body:not(.mode-series) #shMbc{display:
 <script src="cw/widgets.js"></script>
 <script src="cw/dcw.js"></script>
 <script>
+// 🧾 an error caught and let go is no longer lost: the last 50 are kept (window.__errs: time, message, where) for the crash report / DevTools
+const __errs = []; window.__errs = __errs;
+function swallow(e) { try { __errs.push([Date.now(), String(e && e.message || e).slice(0, 160), String(e && e.stack || '').split('\n')[1] || '']); if (__errs.length > 50) __errs.shift(); } catch (x) { /* never throws */ } }
+// ⏱ one clock for the page's repeating jobs: every setInterval of the page (all of them 1 s or slower) is a job of one timer that wakes
+// only when the next job is due — instead of ~30 timers firing on their own; a job's error is kept, the others still run
+(function () {
+  const jobs = new Map(), nST = window.setTimeout.bind(window), nCT = window.clearTimeout.bind(window), nSI = window.setInterval.bind(window), nCI = window.clearInterval.bind(window);
+  let id = 0, timer = null, due = Infinity;
+  const plan = () => { let next = Infinity; for (const j of jobs.values()) if (j.at < next) next = j.at; if (next === Infinity) return; if (timer && next >= due) return; if (timer) nCT(timer); due = next; timer = nST(run, Math.max(0, next - performance.now())); };
+  function run() { timer = null; due = Infinity; const now = performance.now(); for (const [k, j] of jobs) { if (now + 4 < j.at) continue; j.at = now + j.ms; try { j.fn(...j.a); } catch (e) { swallow(e); } } plan(); }
+  window.setInterval = (fn, ms, ...a) => { if (typeof fn !== 'function' || !(+ms >= 1000)) return nSI(fn, ms, ...a); const k = 'job' + (++id); jobs.set(k, { fn, ms: +ms, at: performance.now() + +ms, a }); plan(); return k; };
+  window.clearInterval = k => { if (typeof k === 'string' && jobs.delete(k)) return; nCI(k); };
+})();
 // ⌨️ a text field is only selected when the focus reaches it (no keyboard popping up while moving with the arrows);
 // OK twice (or a double tap) opens it for writing, leaving it closes it again. The phone remote's typing still fills it.
 (() => {
   const FIELD = 'input:not([type=time]):not([type=checkbox]):not([type=range]),textarea';
   const lock = el => { if (el && el.matches && el.matches(FIELD) && !el.dataset.typing) { el.readOnly = true; el.inputMode = 'none'; } };
-  const open = el => { el.dataset.typing = '1'; el.readOnly = false; el.inputMode = el.type === 'url' ? 'url' : 'search'; el._opening = 1; el.blur(); setTimeout(() => { el._opening = 0; el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} }, 30); hint(el, ''); };
+  const open = el => { el.dataset.typing = '1'; el.readOnly = false; el.inputMode = el.type === 'url' ? 'url' : 'search'; el._opening = 1; el.blur(); setTimeout(() => { el._opening = 0; el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) { swallow(e); } }, 30); hint(el, ''); };
   const hint = (el, t) => { let h = document.getElementById('typeHint'); if (!h) { h = document.createElement('div'); h.id = 'typeHint'; document.body.appendChild(h); }
     h.textContent = t; h.classList.toggle('on', !!t); clearTimeout(h._t); if (t) h._t = setTimeout(() => h.classList.remove('on'), 1800); };
   let lastOk = 0, lastEl = null;
@@ -879,7 +893,7 @@ body:not(.mode-series):not(.couch) #shSer,body:not(.mode-series) #shMbc{display:
     const b = e.target.closest && e.target.closest('button, .f, [data-i], [data-mi], [data-ilist], [data-app]');
     st = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, t: e.target, b, moved: false, ax: '' };
     clearTimeout(st.hold);
-    st.hold = setTimeout(() => { if (!st || st.moved || !st.b) return; eat = true; try { st.b.focus({ preventScroll: true }); if (typeof holdPlay === 'function') holdPlay(st.b); } catch (x) {} }, 650);
+    st.hold = setTimeout(() => { if (!st || st.moved || !st.b) return; eat = true; try { st.b.focus({ preventScroll: true }); if (typeof holdPlay === 'function') holdPlay(st.b); } catch (x) { swallow(x); } }, 650);
   }, true);
   addEventListener('pointermove', e => {
     if (!st) return;
@@ -904,7 +918,7 @@ body:not(.mode-series):not(.couch) #shSer,body:not(.mode-series) #shMbc{display:
     if (sc && !sc.nat) { e.preventDefault(); sc.e.scrollBy(ax === 'x' ? { left: e.deltaX || e.deltaY } : { top: e.deltaY }); } }, { passive: false, capture: true });
 })();
 // 🧯 a page error is kept with the TV's problems (Crash.java), which go to DriveCast's server on their own — at most 10 a session
-(() => { let n = 0; const send = m => { try { if (n++ < 10 && window.TV && TV.jsError) TV.jsError(String(m).slice(0, 400)); } catch (e) {} };
+(() => { let n = 0; const send = m => { try { if (n++ < 10 && window.TV && TV.jsError) TV.jsError(String(m).slice(0, 400)); } catch (e) { swallow(e); } };
   addEventListener('error', e => send((e.message || 'error') + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')));
   addEventListener('unhandledrejection', e => send('promise: ' + (e.reason && (e.reason.message || e.reason) || '')));
 })();
@@ -939,9 +953,9 @@ if (LITE) document.documentElement.classList.add('lite');
 // ---- the settings (kept on the TV: the adhan, the player and the mouse read the same ones)
 let SET = {};
 function loadSet() { setTimeout(() => window.DCW && DCW.refresh(), 0); setTimeout(() => document.body.classList.toggle('dev', S('dev', 'off') === 'on'), 0); setTimeout(() => document.documentElement.classList.toggle('noanim', S('anim', 'off') !== 'on'), 0); try { SET = JSON.parse(window.TV && TV.prefs ? TV.prefs() : (localStorage.set || '{}')) || {}; } catch (e) { SET = {}; } }
-let QMODE = ''; try { QMODE = new URLSearchParams(location.search).get('mode') || ''; } catch (e) {}   // ?mode=series (the web page): that mode, whatever the TV has
+let QMODE = ''; try { QMODE = new URLSearchParams(location.search).get('mode') || ''; } catch (e) { swallow(e); }   // ?mode=series (the web page): that mode, whatever the TV has
 const S = (k, d) => (k === 'mode' && QMODE) || (SET[k] ?? d);
-function setPref(k, v) { SET[k] = v; if (k === 'anim') document.documentElement.classList.toggle('noanim', v !== 'on'); if ((k === 'fx' || k === 'ring' || k === 'hud') && typeof fxApply === 'function') setTimeout(fxApply, 0); try { window.TV && TV.setPref ? TV.setPref(k, String(v)) : (localStorage.set = JSON.stringify(SET)); } catch (e) {} }
+function setPref(k, v) { SET[k] = v; if (k === 'anim') document.documentElement.classList.toggle('noanim', v !== 'on'); if ((k === 'fx' || k === 'ring' || k === 'hud') && typeof fxApply === 'function') setTimeout(fxApply, 0); try { window.TV && TV.setPref ? TV.setPref(k, String(v)) : (localStorage.set = JSON.stringify(SET)); } catch (e) { swallow(e); } }
 loadSet();
 // one clock for the whole page (a test can move it: window.__simTime)
 const NOW = () => window.__simTime ? window.__simTime() : new Date();
@@ -960,7 +974,7 @@ const NOW = () => window.__simTime ? window.__simTime() : new Date();
     let t = this; for (const k of path) t = t && t.children ? t.children[k] : null;
     const same = el => el && el.focus && (!keyed || JSON.stringify(el.dataset || {}) === ds);
     if (!same(t)) { t = null; if (keyed) for (const el of this.querySelectorAll('[data-sep],[data-ser],[data-id],[data-k],[tabindex],button,a')) if (JSON.stringify(el.dataset || {}) === ds) { t = el; break; } }
-    if (t && t.focus && document.activeElement !== t) { try { t.focus({ preventScroll: true }); } catch (e) {} }
+    if (t && t.focus && document.activeElement !== t) { try { t.focus({ preventScroll: true }); } catch (e) { swallow(e); } }
     if (big) { this.__ih = v; this.__ic = this.childElementCount; } else this.__ih = null;
   } });
 })();
@@ -1000,7 +1014,7 @@ function couchTick() {
   if (!couchOn()) return; const d = NOW();
   const t = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hourCycle: S('clock', '12') !== '24' ? 'h12' : 'h23' }).replace(/\s?(am|pm)$/i, '');   // 12:05 at noon (en-GB's 12-hour clock says 0:05)
   const g = $('#gClock'); if (g && g.dataset.t !== t) { g.dataset.t = t; g.querySelectorAll('span').forEach(x => x.textContent = t); }
-  let hijri = ''; try { hijri = d.toLocaleDateString('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long' }); } catch (e) {}
+  let hijri = ''; try { hijri = d.toLocaleDateString('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long' }); } catch (e) { swallow(e); }
   const c = $('#cDate'); if (c) c.textContent = d.toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long' }) + (hijri ? ' · ' + hijri : '') + (S('clock', '12') !== '24' ? (d.getHours() < 12 ? ' · ص' : ' · م') : '');
 }
 // 🪶 Lite's home (Google TV's): ⭐ the favourite channels (the Arabic ones, beIN LIVE EVENT · Alwan · Thmanyah · beIN SPORTS first;
@@ -1028,12 +1042,12 @@ const GAPPOFF = () => { try { return new Set(JSON.parse(S('gappoff', '[]')) || [
 const GAPPORD = () => { try { return JSON.parse(S('gappord', '[]')) || []; } catch (e) { return []; } };
 function gtvApps() { const off = GAPPOFF(), ord = GAPPORD(), l = APPS.filter(a => !off.has(a.pkg)); return [...ord.map(p => l.find(a => a.pkg === p)).filter(Boolean), ...l.filter(a => !ord.includes(a.pkg))].slice(0, 24); }
 function gtvCarrier(m) {
-  let a = null; try { a = (matchLinks(m) || []).find(x => x.c && !/^yt-live:/.test(x.c.url || '') && gtvArab(x.c)); } catch (e) {}
+  let a = null; try { a = (matchLinks(m) || []).find(x => x.c && !/^yt-live:/.test(x.c.url || '') && gtvArab(x.c)); } catch (e) { swallow(e); }
   return a ? a.c : gtvAlwan();
 }
 function gtvUi() {
   if (!LITE || !$('#gtv')) return;
-  if (!(MLIST || []).length && Date.now() - (gtvUi.mAt || 0) > 5 * 60e3) { gtvUi.mAt = Date.now(); try { loadMatches(); } catch (e) {} }
+  if (!(MLIST || []).length && Date.now() - (gtvUi.mAt || 0) > 5 * 60e3) { gtvUi.mAt = Date.now(); try { loadMatches(); } catch (e) { swallow(e); } }
   GTVF = gtvFav();
   GTVM = (MLIST || []).filter(m => m.status !== 'finished' || Date.now() / 1000 - m.timestamp < 3 * 3600).slice(0, 14).map(m => [m, gtvCarrier(m)]);
   const apps = gtvApps();
@@ -1050,15 +1064,15 @@ function gtvUi() {
       <div>${m.away?.logo ? `<img src="${esc(m.away.logo)}" alt="" loading="lazy">` : ''}${esc(m.away?.name || '')}</div></div>
       <div class="gc">${live ? '🔴 ' + (mMin(m) != null ? mMin(m) + '′ · ' : '') : fin ? 'انتهت · ' : ''}${c ? '▶ ' + esc(chEn(c.name)) : 'ما لقيت قناة عربية'}</div></button>`; }).join('')
     || '<div class="gempty">ما فيه مباريات اليوم</div>';
-  if ((GTVF.length || apps.length) && !gtvUi.ready) { gtvUi.ready = 1; try { TV.ready && TV.ready(); } catch (e) {} }   // 🖼 the cover over the restarting page fades
+  if ((GTVF.length || apps.length) && !gtvUi.ready) { gtvUi.ready = 1; try { TV.ready && TV.ready(); } catch (e) { swallow(e); } }   // 🖼 the cover over the restarting page fades
   if (hsel) { const n = $('#gtv ' + hsel); if (n) n.focus({ preventScroll: true }); }
   else if (!had || had === document.body) $('#gtv .f')?.focus({ preventScroll: true });
 }
 setTimeout(() => hintUi("home"), 0);
 setTimeout(gtvUi, 1500); setInterval(() => { if (LITE && !document.hidden && $('#p-home').classList.contains('on')) gtvUi(); }, 15e3);
 function couchRows() {
-  if (LITE) try { gtvUi(); } catch (e) {}
-  if (typeof hlUi === 'function') try { hlUi(); } catch (e) {}
+  if (LITE) try { gtvUi(); } catch (e) { swallow(e); }
+  if (typeof hlUi === 'function') try { hlUi(); } catch (e) { swallow(e); }
   if (!couchOn()) return;
   const mt = $('#shMt'), vd = $('#shVod');
   const ms = MTAB === 'all' ? MLIST.map((m, i) => [m, i]).filter(([m]) => m.status !== 'finished' || Date.now() / 1000 - m.timestamp < 3 * 3600).slice(0, 14) : [];
@@ -1082,7 +1096,7 @@ function vodSet(l) {
 // 🎬 ملخصات beIN (the sports mode): beIN SPORTS' own YouTube channel — its latest summaries, the newest first, played in the
 // TV's YouTube player like every «data-yt» card; asked again every 30 min
 let HL = [], HLAT = 0;
-try { const c = JSON.parse(localStorage.hl || 'null'); if (c && c.v) { HL = c.v; HLAT = c.at; } } catch (e) {}
+try { const c = JSON.parse(localStorage.hl || 'null'); if (c && c.v) { HL = c.v; HLAT = c.at; } } catch (e) { swallow(e); }
 const HLCH = ['UCJUCcJUeh0Cz2xyKwkw5Q1w'];   // beIN SPORTS (عربي)
 async function hlLoad(force) {
   if (!couchOn()) return; if (!force && HL.length && Date.now() - HLAT < 30 * 60e3) return hlUi();
@@ -1090,7 +1104,7 @@ async function hlLoad(force) {
   for (const id of HLCH) { const x = await getText('https://www.youtube.com/feeds/videos.xml?channel_id=' + id); if (!x) continue;
     for (const e of x.split('<entry>').slice(1)) { const vid = (/<yt:videoId>([^<]+)/.exec(e) || [])[1], t = (/<title>([^<]+)/.exec(e) || [])[1], at = Date.parse((/<published>([^<]+)/.exec(e) || [])[1] || '');
       if (vid && t) all.push({ id: vid, t: t.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim(), at: at || 0 }); } }
-  if (all.length) { const seen = new Set(); HL = all.filter(v => !seen.has(v.id) && seen.add(v.id)).sort((a, b) => b.at - a.at).slice(0, 30); HLAT = Date.now(); try { localStorage.hl = JSON.stringify({ at: HLAT, v: HL }); } catch (e) {} }
+  if (all.length) { const seen = new Set(); HL = all.filter(v => !seen.has(v.id) && seen.add(v.id)).sort((a, b) => b.at - a.at).slice(0, 30); HLAT = Date.now(); try { localStorage.hl = JSON.stringify({ at: HLAT, v: HL }); } catch (e) { swallow(e); } }
   hlUi();
 }
 // ⏺ «تسجيلاتي»: what the TV recorded in the background (Recorder.java) — the guide's programmes (kept 2 days) and the goals of
@@ -1108,7 +1122,7 @@ function recState(r) {
 let RECON = false;
 function recLoad() {
   if (!TV.recList) return false;
-  let j = '[]'; try { j = TV.recList() || '[]'; } catch (e) {}
+  let j = '[]'; try { j = TV.recList() || '[]'; } catch (e) { swallow(e); }
   const changed = j !== RECJ; RECJ = j;
   try { RECS = JSON.parse(j) || []; } catch (e) { RECS = []; }
   return changed;
@@ -1156,7 +1170,7 @@ async function epgRec(x) {
   }
   recLoad(); recUi(1); epgUi(); $(`[data-epg="${x.v}"]`)?.focus();
 }
-setTimeout(() => { try { new IntersectionObserver(es => { const on = es.some(e => e.isIntersecting); if (on !== RECON) { RECON = on; if (on) recUi(1); } }, { root: $('#homeScroll'), rootMargin: '0px 0px 300px 0px' }).observe($('#recEnd')); } catch (e) {} }, 3000);
+setTimeout(() => { try { new IntersectionObserver(es => { const on = es.some(e => e.isIntersecting); if (on !== RECON) { RECON = on; if (on) recUi(1); } }, { root: $('#homeScroll'), rootMargin: '0px 0px 300px 0px' }).observe($('#recEnd')); } catch (e) { swallow(e); } }, 3000);
 setInterval(() => { if (RECON && !document.hidden) recUi(); }, 20e3);
 // ⚽ the 🔔 matches live now: their carrier (the lists' channel) handed to the recorder, which keeps 5 minutes of it for the goals
 const RECCH = {};
@@ -1167,12 +1181,12 @@ async function recFeed(live) {
     const k = mKey(m); let x = RECCH[k];
     if (!x || Date.now() - x.at > 10 * 60e3) {
       x = { at: Date.now(), url: '' };
-      try { const r = matchRoute(m); if (r && r.c) { const c = await resolveChannel(r.c); if (/^https?:/.test(c.url || '') && !/youtube\.com|youtu\.be/.test(c.url)) x = { at: Date.now(), url: c.url, ch: c.name, logo: c.logo || m.home?.logo || '' }; } } catch (e) {}
+      try { const r = matchRoute(m); if (r && r.c) { const c = await resolveChannel(r.c); if (/^https?:/.test(c.url || '') && !/youtube\.com|youtu\.be/.test(c.url)) x = { at: Date.now(), url: c.url, ch: c.name, logo: c.logo || m.home?.logo || '' }; } } catch (e) { swallow(e); }
       RECCH[k] = x;
     }
     if (x.url) out.push({ k, t: `${m.home?.name || ''} × ${m.away?.name || ''}`, ch: x.ch, logo: x.logo, url: x.url });
   }
-  if (out.length) try { TV.recWatch(JSON.stringify(out)); } catch (e) {}
+  if (out.length) try { TV.recWatch(JSON.stringify(out)); } catch (e) { swallow(e); }
 }
 function hlAgo(t) { const m = Math.max(1, Math.round((Date.now() - t) / 60e3)); return m < 60 ? 'قبل ' + AR(m) + ' د' : m < 1440 ? 'قبل ' + AR(Math.round(m / 60)) + ' س' : 'قبل ' + AR(Math.round(m / 1440)) + ' يوم'; }
 function hlUi() {
@@ -1195,7 +1209,7 @@ document.addEventListener('focusin', e => { if (!couchOn()) return; const sc = $
 function tick() {
   const d = NOW(); couchTick();
   $('#time').textContent = d.toLocaleTimeString('ar', { hour: 'numeric', minute: '2-digit', hour12: S('clock', '12') !== '24' });
-  let hijri = ''; try { hijri = d.toLocaleDateString('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) {}
+  let hijri = ''; try { hijri = d.toLocaleDateString('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { swallow(e); }
   $('#date').textContent = d.toLocaleDateString('ar', { weekday: 'long' }) + ' · ' + hijri + ' · ' + d.toLocaleDateString('ar', { day: 'numeric', month: 'long' });
   prayersUi(); dayLine(); applyWall();
   const wd = d.toLocaleDateString('ar', { weekday: 'long' });
@@ -1206,24 +1220,24 @@ function tick() {
 }
 let P = {};
 function loadPhrase() {
-  let t = ''; try { t = TV.phrase ? TV.phrase() : (localStorage.phrase || ''); } catch (e) {}
+  let t = ''; try { t = TV.phrase ? TV.phrase() : (localStorage.phrase || ''); } catch (e) { swallow(e); }
   const el = $('#phrase'); el.textContent = t; el.classList.toggle('on', !!t.trim());
   // one line: the size steps down until the whole line fits the space
   el.style.fontSize = '60px'; requestAnimationFrame(() => { let f = 60; while (el.scrollWidth > el.clientWidth && f > 34) { f -= 4; el.style.fontSize = f + 'px'; } });
 }
 function loadFont() {
-  let t = ''; try { t = TV.titleFont ? TV.titleFont() : ''; } catch (e) {}
-  if (t) try { const f = new FontFace('ThmanyahTitle', `url(${t})`, { weight: '100 900' }); f.load().then(x => { document.fonts.add(x); document.documentElement.classList.add('tfont'); kashTitles(); }).catch(() => {}); } catch (e) {}
-  let u = ''; try { u = TV.font ? TV.font() : ''; } catch (e) {}
+  let t = ''; try { t = TV.titleFont ? TV.titleFont() : ''; } catch (e) { swallow(e); }
+  if (t) try { const f = new FontFace('ThmanyahTitle', `url(${t})`, { weight: '100 900' }); f.load().then(x => { document.fonts.add(x); document.documentElement.classList.add('tfont'); kashTitles(); }).catch(() => {}); } catch (e) { swallow(e); }
+  let u = ''; try { u = TV.font ? TV.font() : ''; } catch (e) { swallow(e); }
   if (!u) return;
-  try { for (const fam of ['Thmanyah Sans', 'UserFont']) { const f = new FontFace(fam, `url(${u})`); f.load().then(x => document.fonts.add(x)).catch(() => {}); } } catch (e) {}
+  try { for (const fam of ['Thmanyah Sans', 'UserFont']) { const f = new FontFace(fam, `url(${u})`); f.load().then(x => document.fonts.add(x)).catch(() => {}); } } catch (e) { swallow(e); }
 }
 function loadPrayers() { try { P = JSON.parse(TV.prayers()) || {}; } catch (e) { P = {}; } if (SIM) { simDay = ''; simPrayers(); } prayersUi(); weather(); }
 async function loadSettings() { const ms = await getJ('https://studio.c-p.workers.dev/bin/69c782cbb7ec241ddcb0b99a'); if (ms && Array.isArray(ms.prayerSettings)) { PSET = ms.prayerSettings; prayersUi(); } }
 // ---- ⏱ the time simulation (settings): the screen lives at another date and time, and the clock runs on from there (at a chosen
 // speed) — the wallpaper, sun, moon, stars, prayer countdown, and the adhan / iqamah when their times come. Kept until it is stopped.
 let SIM = null;
-try { SIM = JSON.parse(localStorage.sim || 'null'); } catch (e) {}
+try { SIM = JSON.parse(localStorage.sim || 'null'); } catch (e) { swallow(e); }
 const simNow = () => SIM ? new Date(SIM.start + (Date.now() - SIM.at) * SIM.speed) : new Date();
 function simApply() {
   if (SIM) window.__simTime = simNow; else if (window.__simTime === simNow) delete window.__simTime;
@@ -1233,10 +1247,10 @@ function simApply() {
 }
 function simSet(start, speed) {
   SIM = { start: +start, at: Date.now(), speed: speed ?? (SIM ? SIM.speed : 1) };
-  try { localStorage.sim = JSON.stringify(SIM); } catch (e) {}
+  try { localStorage.sim = JSON.stringify(SIM); } catch (e) { swallow(e); }
   simLast = +start; simApply();
 }
-function simOff() { SIM = null; try { localStorage.removeItem('sim'); } catch (e) {} simApply(); loadPrayers(); }
+function simOff() { SIM = null; try { localStorage.removeItem('sim'); } catch (e) { swallow(e); } simApply(); loadPrayers(); }
 /** the prayer times of the simulated day (from the TV's own when it is today; else aladhan.com for that day, same place and method) */
 let simDay = '';
 async function simPrayers() {
@@ -1269,7 +1283,7 @@ function simTick() {
 function dayWithHijri(n, from) {
   for (let k = 0; k < 40; k++) {
     const d = new Date(from.getTime() + k * 864e5);
-    let h = 0; try { h = +new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric' }).format(d).replace(/\D/g, ''); } catch (e) {}
+    let h = 0; try { h = +new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric' }).format(d).replace(/\D/g, ''); } catch (e) { swallow(e); }
     if (h === n) return d;
   }
   return from;
@@ -1335,12 +1349,12 @@ function weather() {
       const c = j.current; if (!c) return;
       if (c.temperature_2m != null) $('#wx').textContent = (P.city || '') + ' ' + AR(Math.round(c.temperature_2m)) + '°';
       WX = { cloud: +c.cloud_cover || 0, code: +c.weather_code || 0, vis: c.visibility == null ? 20000 : +c.visibility, t: c.temperature_2m, wind: +c.wind_speed_10m || 8 };
-      try { localStorage.wx = JSON.stringify({ ...WX, at: Date.now() }); } catch (e) {}
+      try { localStorage.wx = JSON.stringify({ ...WX, at: Date.now() }); } catch (e) { swallow(e); }
       if (getWall() === 'rawas') realSky();
       ambWidgets();
     }).catch(() => {});
 }
-try { const w = JSON.parse(localStorage.wx || 'null'); if (w && Date.now() - w.at < 3 * 3600e3) WX = w; } catch (e) {}
+try { const w = JSON.parse(localStorage.wx || 'null'); if (w && Date.now() - w.at < 3 * 3600e3) WX = w; } catch (e) { swallow(e); }
 const wxNow = () => window.__wx || WX || { cloud: 0, code: 0, vis: 20000 };
 /** the weather as words (for the line under the date) */
 function wxWords(w, always) {
@@ -1493,7 +1507,7 @@ addEventListener('resize', rkFit);
 
 // ---- wallpapers: Omar Al-Rawas mosque (Salalah), and noor-tv's three (MIT, majedphotos); «أوقات اليوم» follows the time of day
 const WALLS = [['rawas', 'جامع عمر الرواس (صورك الحقيقية مع الوقت)'], ['rawas-art', 'جامع عمر الرواس (رسم يتبع الشمس)'], ['awqat', 'أوقات اليوم'], ['zakhrafa', 'الزخرفة'], ['masjid-layl', 'مسجد الليل'], ['none', 'بلا خلفية']];
-function getWall() { let w = 'rawas'; try { w = localStorage.wall || w; } catch (e) {} return S('wall', w); }
+function getWall() { let w = 'rawas'; try { w = localStorage.wall || w; } catch (e) { swallow(e); } return S('wall', w); }
 function applyWall() {
   const w = getWall(), h = NOW().getHours();
   const real = w === 'rawas';
@@ -1749,7 +1763,7 @@ function liveSky() {
 // the line over the clock (noor-tv): Friday, the white days (13-15 of the hijri month), in gold
 function dayLine() {
   const d = NOW(); let hd = 0;
-  try { hd = +new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric' }).format(d).replace(/\D/g, ''); } catch (e) {}
+  try { hd = +new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric' }).format(d).replace(/\D/g, ''); } catch (e) { swallow(e); }
   const parts = [];
   if (d.getDay() === 5) parts.push('جمعة مباركة 🌿');
   if (hd >= 13 && hd <= 15) parts.push('الأيام البيض 🤍');
@@ -1770,10 +1784,10 @@ async function loadReciters() {
   const list = arr(d?.recitations).map(r => ['d' + r.id, (r.translated_name?.name || r.reciter_name) + (STYLE[r.style] ? ' (' + STYLE[r.style] + ')' : ''), 'd', String(r.id)]);
   const q = await getJ('https://api.qurancdn.com/api/qdc/audio/reciters?locale=ar'), seen = new Set(list.map(r => r[1]));
   for (const r of arr(q?.reciters)) { const n = (r.translated_name?.name || r.name) + (STYLE[r.style?.name] ? ' (' + STYLE[r.style.name] + ')' : ''); if (r.id && !seen.has(n)) { seen.add(n); list.push(['q' + r.id, n, 'q', String(r.id)]); } }
-  if (list.length) { RECITERS.splice(0, RECITERS.length, ...list); if (!RECITERS.some(r => r[0] === getRec())) try { localStorage.rec = RECITERS.find(r => r[3] === '7')?.[0] || RECITERS[0][0]; } catch (e) {} quranUi(); }
+  if (list.length) { RECITERS.splice(0, RECITERS.length, ...list); if (!RECITERS.some(r => r[0] === getRec())) try { localStorage.rec = RECITERS.find(r => r[3] === '7')?.[0] || RECITERS[0][0]; } catch (e) { swallow(e); } quranUi(); }
 }
 // the phone remote's «القرآن»: a reciter + a surah, played here as sound
-window.playRemote = async (rec, n) => { await loadReciters(); if (rec) try { localStorage.rec = rec; } catch (e) {} playSurah(Math.max(1, Math.min(114, +n || 1))); };
+window.playRemote = async (rec, n) => { await loadReciters(); if (rec) try { localStorage.rec = rec; } catch (e) { swallow(e); } playSurah(Math.max(1, Math.min(114, +n || 1))); };
 function getRec() { try { return localStorage.rec || RECITERS[0][0]; } catch (e) { return RECITERS[0][0]; } }
 const audio = new Audio(); let playing = null;
 async function surahUrl(r, n) {
@@ -1801,7 +1815,7 @@ const QDC = 'https://api.qurancdn.com/api/qdc/audio/reciters/';
 /** every recitation's link and length (4 requests, kept 10 days on the screen) */
 async function radioTable() {
   if (RTAB) return RTAB;
-  try { const c = JSON.parse(localStorage.radioTab || 'null'); if (c && Date.now() - c.at < 10 * 864e5 && c.t.length > 400) return RTAB = c.t; } catch (e) {}
+  try { const c = JSON.parse(localStorage.radioTab || 'null'); if (c && Date.now() - c.at < 10 * 864e5 && c.t.length > 400) return RTAB = c.t; } catch (e) { swallow(e); }
   const t = [];
   for (const r of RREC) {
     const d = await getJ(QDC + r + '/audio_files');
@@ -1810,7 +1824,7 @@ async function radioTable() {
     const ms = (f.find(x => x.chapter_id === 2)?.duration || 0) > 100000;   // lengths in ms or in seconds: al-Baqarah tells
     f.forEach(x => t.push([+r, x.chapter_id, x.audio_url, Math.round(ms ? x.duration / 1000 : x.duration)]));
   }
-  try { localStorage.radioTab = JSON.stringify({ at: Date.now(), t }); } catch (e) {}
+  try { localStorage.radioTab = JSON.stringify({ at: Date.now(), t }); } catch (e) { swallow(e); }
   return RTAB = t;
 }
 /** what is on air now: { r, s, url, at (seconds into it), len } */
@@ -1845,7 +1859,7 @@ async function radioTune(ended) {
   audio.onloadedmetadata = () => {
     audio.onloadedmetadata = null;
     const at = n.at < 0 ? Math.random() * (audio.duration || 0) * .9 : n.at;
-    if (at > 0 && isFinite(audio.duration) && at < audio.duration - 2) try { audio.currentTime = at; } catch (e) {}
+    if (at > 0 && isFinite(audio.duration) && at < audio.duration - 2) try { audio.currentTime = at; } catch (e) { swallow(e); }
   };
   try { await audio.play(); } catch (e) { if (my === rTuning) radioBlocked(); }
   radioUi();
@@ -1909,7 +1923,7 @@ async function qaLoad(rid, s) {
     if (QA.key !== k) return;
     QA.t = arr(a?.audio_files?.[0]?.verse_timings).map(x => [x.verse_key, +x.timestamp_from, +x.timestamp_to]);
     QA.v = Object.fromEntries(arr(v?.verses).map(x => [x.verse_key, x.text_uthmani])); QA.s = s;
-  } catch (e) {}
+  } catch (e) { swallow(e); }
 }
 function qaShow(key) {
   const el = $('#qAyah'); if (!el) return;
@@ -1957,7 +1971,7 @@ const TTL = [   // [pattern, memory ms, kept on the device ms]
 ];
 const ttlOf = u => { for (const t of TTL) if (t[0].test(u)) return t; return [null, 4e3, 0]; };
 const dxGet = u => { try { const o = JSON.parse(localStorage.getItem('dcx:' + u) || 'null'); return o && Date.now() - o.t < o.ttl ? o.v : null; } catch (e) { return null; } };
-const dxSet = (u, v, ttl) => { try { if (typeof v === 'string' && v.length < 300000) localStorage.setItem('dcx:' + u, JSON.stringify({ t: Date.now(), ttl, v })); } catch (e) { } };
+const dxSet = (u, v, ttl) => { try { if (typeof v === 'string' && v.length < 300000) localStorage.setItem('dcx:' + u, JSON.stringify({ t: Date.now(), ttl, v })); } catch (e) { swallow(e); } };
 (() => { const of = window.fetch.bind(window), C = new Map();
   window.fetch = (u, o) => {
     if (typeof u !== 'string' || (o && ((o.method && o.method !== 'GET') || o.body || o.signal || o.cache))) return of(u, o);
@@ -2069,7 +2083,7 @@ let ILIST = [], IGROUP = LITE ? 'gen' : 'all', IFAV = [];   // 🪶 lite: «📺
 // 📡 a channel's own headers, as IPTV players read them: #EXTVLCOPT:http-user-agent= / http-referrer= / http-origin=,
 // #EXTHTTP:{"User-Agent": …}, #KODIPROP:…stream_headers=User-Agent=…&Referer=…, and «url|User-Agent=…&Referer=…»
 const HDRKEY = { 'user-agent': 'ua', 'http-user-agent': 'ua', 'referer': 'ref', 'referrer': 'ref', 'http-referrer': 'ref', 'http-referer': 'ref', 'origin': 'org', 'http-origin': 'org' };
-function hdrPairs(s, h) { for (const p of String(s || '').split('&')) { const i = p.indexOf('='); if (i < 1) continue; const k = HDRKEY[p.slice(0, i).trim().toLowerCase()]; if (k) { let v = p.slice(i + 1).trim(); try { v = decodeURIComponent(v); } catch (e) {} h[k] = v; } } }
+function hdrPairs(s, h) { for (const p of String(s || '').split('&')) { const i = p.indexOf('='); if (i < 1) continue; const k = HDRKEY[p.slice(0, i).trim().toLowerCase()]; if (k) { let v = p.slice(i + 1).trim(); try { v = decodeURIComponent(v); } catch (e) { swallow(e); } h[k] = v; } } }
 // 🎬 an IPTV list's films and series (Xtream «/movie/», «/series/», .mp4 / .mkv, groups VOD / SERIES / أفلام / مسلسلات)
 const isVod = c => /\.(mp4|mkv|avi|mov|m4v|wmv|flv)(\?|$)|\/(movie|movies|series|vod)\//i.test(c.url || '') || /(^|[^a-z])(vod|series|movies?|films?|cinema|netflix|box ?office|tv ?shows?)([^a-z]|$)|أفلام|افلام|فيلم|مسلسل|سينما|مدبلج/i.test(c.group || '');
 const M3URE = {};   // the attributes' patterns made once (not three new ones per line of a 30 000-line list)
@@ -2078,7 +2092,7 @@ function parseM3u(t) {
   for (const raw of String(t || '').split(/\r?\n/)) {
     const l = raw.trim(); if (!l) continue;
     if (/^#EXTVLCOPT:/i.test(l)) { const m = l.slice(11).match(/^([\w-]+)=(.*)$/); if (m && HDRKEY[m[1].toLowerCase()]) hdr[HDRKEY[m[1].toLowerCase()]] = m[2].trim(); continue; }
-    if (/^#EXTHTTP:/i.test(l)) { try { const o = JSON.parse(l.slice(9)); for (const k in o) { const x = HDRKEY[k.toLowerCase()]; if (x) hdr[x] = String(o[k]); } } catch (e) {} continue; }
+    if (/^#EXTHTTP:/i.test(l)) { try { const o = JSON.parse(l.slice(9)); for (const k in o) { const x = HDRKEY[k.toLowerCase()]; if (x) hdr[x] = String(o[k]); } } catch (e) { swallow(e); } continue; }
     if (/^#KODIPROP:.*stream_headers=/i.test(l)) { hdrPairs(l.split(/stream_headers=/i)[1], hdr); continue; }
     if (l.startsWith('#EXTINF')) { const a = k => (l.match(M3URE[k] || (M3URE[k] = new RegExp(k + '="([^"]*)"'))) || [])[1] || ''; meta = { name: l.slice(l.lastIndexOf(',') + 1).trim(), logo: a('tvg-logo'), group: a('group-title') || 'أخرى', id: a('tvg-id').split('@')[0], cc: ((a('tvg-country').match(/^[a-z]{2}$/i) || [])[0] || (a('tvg-id').match(/\.([a-z]{2})(@|$)/i) || [])[1] || '').toLowerCase() }; }
     else if (!l.startsWith('#') && meta) {
@@ -2119,13 +2133,13 @@ async function pullFavs() {
   const fav = await getJ(BIN(BINS.iptv) + '?t=' + Date.now());
   if (!realList(fav)) return false;
   if (S('favsync', '') !== '1') {
-    let old = []; try { old = JSON.parse(S('favs', '[]')) || []; } catch (e) {}
+    let old = []; try { old = JSON.parse(S('favs', '[]')) || []; } catch (e) { swallow(e); }
     const list = cloudFavs(fav), have = new Set(list.map(favKey));
     const add = old.filter(c => c && c.name && c.url && !have.has(favKey(c)));
     if (!add.length || await saveCloud([...list, ...add.map(favRec)])) { setPref('favsync', '1'); if (add.length) fav.iptv = [...list, ...add.map(favRec)]; }
   }
   fromCloud(fav); favUi(); liveUi();
-  if ($('#s-ifav')) $('#s-ifav').innerHTML = IFAV.map((c, i) => ichHtml(c, i, 'fav')).join('') || '<div class="empty">لا مفضّلة — أضفها من DriveCast</div>';
+  if ($('#s-ifav')) chunkList($('#s-ifav'), IFAV, (c, i) => ichHtml(c, i, 'fav'), '<div class="empty">لا مفضّلة — أضفها من DriveCast</div>');
   return true;
 }
 async function toggleFav(c) {
@@ -2152,7 +2166,7 @@ function watchFavs() {
     let ws; try { ws = new WebSocket('wss://studio.c-p.workers.dev/live'); } catch (e) { setTimeout(go, 60000); return; }
     ws.onmessage = e => {
       if (typeof e.data !== 'string' || e.data.length > 400 || e.data.indexOf('"bin"') < 0) return;
-      try { const m = JSON.parse(e.data); if (m.type === 'bin' && m.id === BINS.iptv && !/^dctv-/.test(m.from || '')) pullFavs(); } catch (x) {}
+      try { const m = JSON.parse(e.data); if (m.type === 'bin' && m.id === BINS.iptv && !/^dctv-/.test(m.from || '')) pullFavs(); } catch (x) { swallow(x); }
     };
     ws.onclose = () => setTimeout(go, 30000);
   };
@@ -2166,7 +2180,7 @@ let PINNO = null;   // name → its fixed number (1 = the first pinned), like a 
 const pinNo = c => { if (!PINNO) { PINNO = new Map(); pinRaw().forEach((p, k) => PINNO.set(favKey(p), k + 1)); } return (c && PINNO.get(favKey(c))) || 0; };
 const isPin = c => pinNo(c) > 0;
 function togglePin(c) {
-  setTimeout(() => { try { liveUi(); } catch (e) {} }, 0);
+  setTimeout(() => { try { liveUi(); } catch (e) { swallow(e); } }, 0);
   const k = favKey(c), all = pinRaw(), on = !all.some(p => favKey(p) === k);
   const keep = { name: c.name, url: /^(dyn|yt-search):/.test(c.url) ? c.url : c.url, logo: c.logo || '', group: c.group || '', dyn: c.dyn ? 1 : undefined };
   setPref('pins', JSON.stringify(on ? [...all, keep].slice(0, 99) : all.filter(p => favKey(p) !== k))); PINNO = null;
@@ -2176,7 +2190,7 @@ function pinUi() {
   const raw = pinRaw(), pools = [DYNCH, GSP, MYFAV, typeof allChannels === 'function' ? allChannels() : []];
   const stale = p => p && (p.dyn || /^dyn:/.test(p.url || ''));   // an old «رياضية متجددة» pin: the same channel from the M3U lists now (its own name there: «thamanyah 1 hd»…)
   let allc = null;
-  PINS = raw.map(p => { if (stale(p)) { try { allc = allc || (typeof allChannels === 'function' ? allChannels() : []); const m = bestFor(p.name, allc) || looseFor(p.name, allc); if (m) return m; } catch (e) {} return null; } return p; }).filter(Boolean).map(p => { for (const l of pools) { const x = (l || []).find(y => favKey(y) === favKey(p) && !/^dyn:/.test(y.url) || favKey(y) === favKey(p) && y.dyn); if (x) return x; } return p; });
+  PINS = raw.map(p => { if (stale(p)) { try { allc = allc || (typeof allChannels === 'function' ? allChannels() : []); const m = bestFor(p.name, allc) || looseFor(p.name, allc); if (m) return m; } catch (e) { swallow(e); } return null; } return p; }).filter(Boolean).map(p => { for (const l of pools) { const x = (l || []).find(y => favKey(y) === favKey(p) && !/^dyn:/.test(y.url) || favKey(y) === favKey(p) && y.dyn); if (x) return x; } return p; });
   const w = $('#pinwrap'); if (w) w.hidden = !PINS.length;
   const box = $('#s-pin'); if (box) { box.innerHTML = PINS.map((c, i) => ichHtml(c, i, 'pin')).join(''); box.querySelectorAll('[data-ilist="pin"]').forEach(b => { const c = PINS[+b.dataset.i]; if (c && (c.st === 'ok' || GSP.includes(c))) b.classList.add('ok'); }); }
 }
@@ -2185,7 +2199,7 @@ function pinUi() {
 let MOST = [], MOSTM = new Map();
 const dayPart = () => { const h = NOW().getHours(); return h >= 5 && h < 12 ? 0 : h >= 12 && h < 17 ? 1 : h >= 17 && h < 22 ? 2 : 3; };
 function mostUi() {
-  let st = {}; try { st = JSON.parse(TV.watchStats ? TV.watchStats() : '{}') || {}; } catch (e) {}
+  let st = {}; try { st = JSON.parse(TV.watchStats ? TV.watchStats() : '{}') || {}; } catch (e) { swallow(e); }
   const pk = 'p' + dayPart(), pools = [DYNCH, GSP, MYFAV, ILIST];
   MOST = Object.entries(st).filter(([, o]) => (o.m || 0) >= 5).map(([name, o]) => ({ name, sc: (o.m || 0) + 3 * (o[pk] || 0), m: o.m || 0 }))
     .sort((a, b) => b.sc - a.sc).slice(0, 12)
@@ -2208,15 +2222,15 @@ async function m3uText(u, f) {
   const ok = t => !!t && /#EXTM3U|#EXTINF/i.test(String(t).slice(0, 4000));
   let t = await getText(f || u);
   if (!ok(t)) { await new Promise(r => setTimeout(r, 2500)); t = await getText(f || u); }
-  if (ok(t)) { if (t.length < 3.5e6) try { localStorage.setItem('m3uc:' + u, t); localStorage.setItem('m3uct:' + u, String(Date.now())); } catch (e) {} M3UOLD[u] = 0; return t; }
-  let c = null; try { c = localStorage.getItem('m3uc:' + u); } catch (e) {}
+  if (ok(t)) { if (t.length < 3.5e6) try { localStorage.setItem('m3uc:' + u, t); localStorage.setItem('m3uct:' + u, String(Date.now())); } catch (e) { swallow(e); } M3UOLD[u] = 0; return t; }
+  let c = null; try { c = localStorage.getItem('m3uc:' + u); } catch (e) { swallow(e); }
   if (c) { M3UOLD[u] = +(localStorage.getItem('m3uct:' + u) || 1); return c; }
   return t;
 }
 const M3UOLD = {};   // address → when its kept copy is from (shown when the server failed)
 async function m3uResolve(u) {
   if (isM3uFile(u)) return u;
-  let c = null; try { c = JSON.parse(localStorage.getItem('m3ur:' + u) || 'null'); } catch (e) {}
+  let c = null; try { c = JSON.parse(localStorage.getItem('m3ur:' + u) || 'null'); } catch (e) { swallow(e); }
   if (c && Date.now() - c.t < 24 * 3600e3) { M3UFILE[u] = c.f; return c.f; }
   let f = '';
   try {
@@ -2238,12 +2252,12 @@ async function m3uResolve(u) {
       const links = [...new Set([...String(html || '').matchAll(/href=["']([^"'#?]+\.m3u8?)["']/gi)].map(x => new URL(x[1], base).href))];
       let bt = -1;
       for (const l of links.slice(0, 12)) {
-        let t = 0; try { t = Date.parse((await fetch(l, { method: 'HEAD' })).headers.get('last-modified') || '') || 0; } catch (e) {}
+        let t = 0; try { t = Date.parse((await fetch(l, { method: 'HEAD' })).headers.get('last-modified') || '') || 0; } catch (e) { swallow(e); }
         if (t > bt || !f) { bt = Math.max(bt, t); f = l; }
       }
     }
-  } catch (e) {}
-  if (f) { M3UFILE[u] = f; try { localStorage.setItem('m3ur:' + u, JSON.stringify({ t: Date.now(), f })); } catch (e) {} }
+  } catch (e) { swallow(e); }
+  if (f) { M3UFILE[u] = f; try { localStorage.setItem('m3ur:' + u, JSON.stringify({ t: Date.now(), f })); } catch (e) { swallow(e); } }
   return f || (c && c.f) || u;
 }
 // ☁️ the web version: a file from this computer / phone, kept in the cloud with the TV's key, then added to the lists
@@ -2264,8 +2278,8 @@ document.addEventListener('change', e => { if (e.target && e.target.id === 'm3uF
 const m3uHlsOn = u => { try { return (JSON.parse(localStorage.getItem('m3uhls') || '[]')).includes(u); } catch (e) { return false; } };
 const m3uHls = (u, t) => typeof t === 'string' && m3uHlsOn(u) ? t.replace(/(\/live\/[^\/\s]+\/[^\/\s]+\/\d+)\.ts\b/g, '$1.m3u8').replace(/output=ts\b/g, 'output=m3u8') : t;
 function m3uHlsToggle(u) {
-  let l = []; try { l = JSON.parse(localStorage.getItem('m3uhls') || '[]'); } catch (e) {}
-  l = l.includes(u) ? l.filter(x => x !== u) : [...l, u]; try { localStorage.setItem('m3uhls', JSON.stringify(l)); } catch (e) {}
+  let l = []; try { l = JSON.parse(localStorage.getItem('m3uhls') || '[]'); } catch (e) { swallow(e); }
+  l = l.includes(u) ? l.filter(x => x !== u) : [...l, u]; try { localStorage.setItem('m3uhls', JSON.stringify(l)); } catch (e) { swallow(e); }
   m3uUi(); listsAt = 0; loadLists();
 }
 function m3uEdit(u) { const q = $('#m3uIn'); if (!q) return; q.value = u; m3uDel(u); q.focus(); const n = $('#m3un'); if (n) n.textContent = '· عدّل الرابط ثم اضغط «إضافة»'; }
@@ -2283,7 +2297,7 @@ let STARL = [];
 const MGRP = () => { try { return JSON.parse(localStorage.getItem('mgroups') || '{}'); } catch (e) { return {}; } };
 function mgroupToggle(u, g) {
   const m = MGRP(), l = new Set(m[u] || []); l.has(g) ? l.delete(g) : l.add(g); m[u] = [...l]; if (!m[u].length) delete m[u];
-  try { localStorage.setItem('mgroups', JSON.stringify(m)); } catch (e) {}
+  try { localStorage.setItem('mgroups', JSON.stringify(m)); } catch (e) { swallow(e); }
   if (!m3uList().includes(u) && m[u]) { setPref('m3u', [...m3uList(), u].join(' ')); }   // the list joins «قوائمي» to be read with the others
   window.__mgk = ''; m3uvUi(); $(`#m3uvGroups [data-mg="${CSS.escape(g)}"]`)?.focus();
   $('#m3uvSay').textContent = l.has(g) ? `⚽ «${g}» صار مصدر قنوات المباريات` : `«${g}» ما عاد مصدر المباريات`;
@@ -2304,14 +2318,14 @@ window.onM3u = () => { loadSet(); m3uUi(); listsAt = 0; loadLists(); };
 // the next six hours of each in a row, each programme as wide as it lasts. ⏰ reminders: a minute before, an alert
 // (over a playing channel too) — OK plays that channel.
 let EPGL = [], REMS = [];
-try { REMS = JSON.parse(localStorage.getItem('epgrem') || '[]') || []; } catch (e) {}
-const remSave = () => { try { localStorage.setItem('epgrem', JSON.stringify(REMS.filter(r => r.at * 1000 > Date.now() - 600e3))); } catch (e) {} };
+try { REMS = JSON.parse(localStorage.getItem('epgrem') || '[]') || []; } catch (e) { swallow(e); }
+const remSave = () => { try { localStorage.setItem('epgrem', JSON.stringify(REMS.filter(r => r.at * 1000 > Date.now() - 600e3))); } catch (e) { swallow(e); } };
 function epgUi() {
   const box = $('#s-epg'); if (!box) return;
   // ⚡ the guide grid (~3 500 elements) only while its pane is open; drawn again when it opens (iPane)
   if (!$('#epgwrap')?.classList.contains('on') || !$('#p-iptv')?.classList.contains('on')) { if (box.firstChild) box.innerHTML = ''; return; }
   if (!Object.keys(EPG || {}).length) { box.innerHTML = '<div class="empty">أجيب الدليل…</div>'; return; }
-  try { recLoad(); } catch (e) {}
+  try { recLoad(); } catch (e) { swallow(e); }
   const seen = new Set(), pools = [...PINS, ...MOST, ...MYFAV, ...IFAV, ...DYNCH, ...ILIST.filter(c => isOk(c)), ...ILIST];
   EPGL = [];
   for (const c of pools) { if (!c || seen.has(favKey(c))) continue; const rows = epgRows(c).filter(r => r[0] < Date.now() / 1000 + 6 * 3600); if (!rows.length) continue; seen.add(favKey(c)); EPGL.push(c); if (EPGL.length >= 400) break; }
@@ -2374,7 +2388,7 @@ window.hubOffer = (it, from) => {
 };
 function favUi() {
   loadFavs();
-  $('#s-myfav').innerHTML = MYFAV.map((c, i) => ichHtml(c, i, 'my')).join('') || '<div class="empty">اضغط مطوّلاً على أي قناة ← ⭐ أضف للمفضّلة</div>';
+  chunkList($('#s-myfav'), MYFAV, (c, i) => ichHtml(c, i, 'my'), '<div class="empty">اضغط مطوّلاً على أي قناة ← ⭐ أضف للمفضّلة</div>');
 }
 // ---- the daily scan: every channel opened once a day; works → green dot, does not → red dot
 let SCAN = {}, SCANT = 0;
@@ -2400,7 +2414,7 @@ function markScan() {
 }
 // ⚡ the arrows first: while they're in use (and 6 s after) the scan waits and its results aren't read
 let LASTKEY = 0, HOLDAT = 0;
-document.addEventListener('keydown', () => { const t = Date.now(); LASTKEY = t; if (t - HOLDAT > 1500 && window.TV && TV.scanHold) { HOLDAT = t; try { TV.scanHold(6000); } catch (e) {} } }, true);
+document.addEventListener('keydown', () => { const t = Date.now(); LASTKEY = t; if (t - HOLDAT > 1500 && window.TV && TV.scanHold) { HOLDAT = t; try { TV.scanHold(6000); } catch (e) { swallow(e); } } }, true);
 const busyKeys = () => Date.now() - LASTKEY < 4000;
 // ---- filters (checkboxes) on the scan's findings + a name search
 const FILT = { ok: true, k4: false, fhd: false, hd: false, hdr: false, b10: false, avc: false, hevc: false, q: '' };
@@ -2457,7 +2471,7 @@ function scanAll() {
   SCANQ = went ? null : urls;   // a scan of the day is running: the full one starts the moment it ends
   window.__scanSay = went ? `⏳ بدأ الفحص: ${AR(urls.length)} قناة` : '⏳ فيه فحص شغّال — الفحص الكامل يبدأ أول ما يخلص';
   SCANMAN = 1; SCANPASS = 1; SCANST = { running: true, done: 0, total: urls.length };
-  try { loadDyn(true); loadGarden(true); } catch (e) {}
+  try { loadDyn(true); loadGarden(true); } catch (e) { swallow(e); }
   iPane('allwrap'); filtUi(); iRailUi();
   setTimeout(scanPoll, 1500);
 }
@@ -2471,12 +2485,12 @@ async function scanPoll() {
     if (!s.running && SCANMAN === 1) { SCANMAN = 2; iptvUi(); m3uvRedraw(); filtUi(); const sy = $('#m3uvSay'); if (sy && M3UV.all.length) { const ok = M3UV.all.filter(c => { const v = SCAN[c.url]; return v === 1 || (v && typeof v === 'object'); }).length, bad = M3UV.all.filter(c => SCAN[c.url] === 0).length; sy.textContent = `✅ خلص الفحص: 🟢 ${AR(ok)} شغّالة · 🔴 ${AR(bad)} ما ترد في هذي القائمة — «✅ تعمل فقط» يخفي الميتة`; } }
     if (s.running) setTimeout(scanPoll, SCANMAN === 1 ? 4000 : 15000); else { if (scanNext()) return setTimeout(scanPoll, 4000); if (filtOn()) { iptvUi(); big5Ui(); } }
     if (!window.__isearch) { window.__isearch = 1; const q = $('#s-isearch'); if (q) q.addEventListener('input', () => { clearTimeout(window.__qt); window.__qt = setTimeout(() => { FILT.q = q.value; iptvUi(); }, 350); }); }
-  } catch (e) { }
+  } catch (e) { swallow(e); }
 }
 // The scan goes in passes. 1st: every channel's first address (Free-TV's, or the one that worked yesterday). 2nd: only the red
 // ones, each from its next source. 3rd: the ones still red, from the source after that… until no source is left. What worked
 // becomes the channel's own first address — kept for tomorrow, so each channel has its own order of sources.
-let BEST = {}; try { BEST = JSON.parse(localStorage.getItem('best') || '{}') || {}; } catch (e) {}
+let BEST = {}; try { BEST = JSON.parse(localStorage.getItem('best') || '{}') || {}; } catch (e) { swallow(e); }
 let SCANPASS = 1;
 const srcOf = c => [...new Set([c.url, ...(ALT.get(chKey(c.name)) || [])])].filter(u => /^https?:/i.test(u) && !/youtu/i.test(u));
 function bestApply() {   // red first address + a green one among its sources → that one leads (and is remembered)
@@ -2486,7 +2500,7 @@ function bestApply() {   // red first address + a green one among its sources �
     const good = srcOf(c).find(u => { const v = SCAN[u]; return v === 1 || (v && typeof v === 'object'); });
     if (good) { c.url = good; BEST[chKey(c.name)] = good; n++; }
   }
-  if (n) { try { localStorage.setItem('best', JSON.stringify(BEST)); } catch (e) {} }
+  if (n) { try { localStorage.setItem('best', JSON.stringify(BEST)); } catch (e) { swallow(e); } }
   return n;
 }
 function scanNext() {
@@ -2501,11 +2515,11 @@ function scanNext() {
 }
 function homeScan() {
   if (!window.TV || !TV.scanStart || TV === FAKE) return;
-  try { if (Date.now() - (+localStorage.getItem('homeScanAt') || 0) < 12 * 3600e3) return; } catch (e) {}
+  try { if (Date.now() - (+localStorage.getItem('homeScanAt') || 0) < 12 * 3600e3) return; } catch (e) { swallow(e); }
   const pool = [...STARL, ...ILIST, ...IFAV].filter(c => c && /^https?:/i.test(c.url) && !/youtu/i.test(c.url));
   const urls = [...new Set(HOME_TOP.flatMap(re => pool.filter(c => re.test(c.name.replace(/^\s*\W+\s*/, ''))).slice(0, 6).map(c => c.url)))].slice(0, 90);
   if (!urls.length || !TV.scanStart(JSON.stringify(urls), false)) return;
-  try { localStorage.setItem('homeScanAt', Date.now()); } catch (e) {}
+  try { localStorage.setItem('homeScanAt', Date.now()); } catch (e) { swallow(e); }
   setTimeout(function again() { if (typeof busyKeys === 'function' && busyKeys()) return setTimeout(again, 5000); scanPoll(); liveUi(); }, Math.max(60e3, urls.length * 1500));
 }
 function scanMaybe() {   // once a day: all the channels the TV knows (favourites, lists, sports, big five)
@@ -2528,7 +2542,7 @@ function liveHtml(c, i) {
   const live0 = all[0] && all[0][0] <= now, rows = all.slice(k0);
   const r = k0 === 0 ? (live0 ? rows[0] : null) : rows[0], nx = k0 === 0 ? (live0 ? rows[1] : rows[0]) : rows[1];
   const art = (r && r[3]) || '', pct = r && k0 === 0 ? Math.min(100, Math.max(2, (now - r[0]) / (r[1] - r[0]) * 100)) : 0;
-  const nav = all.length > 1 ? `<div class="epgnav"><button class="f lar" data-lar="-1" data-li="${i}"${k0 ? '' : ' disabled'}>⏮ السابق</button><span>${AR(k0 + 1)} / ${AR(all.length)}</span><button class="f lar" data-lar="1" data-li="${i}"${k0 >= all.length - 1 ? ' disabled' : ''}>التالي ⏭</button></div>` : '';
+  const nav = all.length > 1 ? `<div class="epgnav"><button class="f lar" data-lar="-1" data-li="${i}"${k0 ? '' : ' disabled'}>‹ السابق</button><span>${AR(k0 + 1)} / ${AR(all.length)}</span><button class="f lar" data-lar="1" data-li="${i}"${k0 >= all.length - 1 ? ' disabled' : ''}>التالي ›</button></div>` : '';
   return `<div class="lcw">` + liveCard(c, i, r, nx, art, pct, k0, now) + nav + `</div>`;
 }
 // the cards whose programme has just changed: it rises into place (once)
@@ -2546,13 +2560,13 @@ function plogoPreload() {
   let k = 0; const one = () => { if (k >= urls.length) return; if (typeof busyKeys === 'function' && busyKeys()) return setTimeout(one, 1500); const im = new Image(); im.decoding = 'async'; im.src = urls[k++]; setTimeout(one, 120); };
   setTimeout(one, 3000);
 }
-setInterval(() => { try { if (riseCheck()) liveRefresh(); } catch (e) {} }, 30000);
+setInterval(() => { try { if (riseCheck()) liveRefresh(); } catch (e) { swallow(e); } }, 30000);
 function liveCard(c, i, r, nx, art, pct, k0, now) {
   const big = !(art && S('hart', 'on') !== 'off') && logoOf(c);
   return `<button class="ichan big f${isFav(c) ? ' fav' : ''}${isPin(c) ? ' pinned' : ''}${scanCls(c)}${art ? ' hasart' : ''}${big ? ' nolart' : ''}" data-ilist="live" data-i="${i}">`
     + (art && S('hart', 'on') !== 'off' ? artImg(art, 'art') : logoOf(c) ? logoImg(c, 'logo-big') : '')
     + `<span class="top">${logoImg(c, '', true)}${pinNo(c) ? `<b class="pno">${pinNo(c)}</b>` : ''}<span class="cn">${flagOf(c) ? `<i class="flg">${flagOf(c)}</i>` : ''}${esc(c.name)}</span></span>`
-    + (r ? `<span class="pnow${!k0 && RISE.has(favKey(c)) ? ' rise' : ''}">${r[4] ? `<img class="plogo" src="${esc(r[4])}" alt="" decoding="async" onload="this.parentNode.classList.add('haslogo')" onerror="this.remove()">` : ''}<small>${k0 ? `⏭ ${hm(r[0])} – ${hm(r[1])} · بعد ${minutesAr(Math.max(1, Math.round((r[0] - now) / 60)))}` : `▶ الآن · باقي ${minutesAr(Math.max(1, Math.round((r[1] - now) / 60)))}`}</small><b dir="auto">${esc(r[2])}</b>${k0 ? '' : `<i class="pbar"><i style="width:${pct.toFixed(0)}%"></i></i>`}</span>` : `<span class="pnow"><b class="dim">${esc(attrText(c) || 'بث مباشر')}</b></span>`)
+    + (r ? `<span class="pnow${!k0 && RISE.has(favKey(c)) ? ' rise' : ''}">${r[4] ? `<img class="plogo" src="${esc(r[4])}" alt="" decoding="async" onload="this.parentNode.classList.add('haslogo')" onerror="this.remove()">` : ''}<small>${k0 ? `${hm(r[0])} – ${hm(r[1])} · بعد ${minutesAr(Math.max(1, Math.round((r[0] - now) / 60)))}` : `الآن · باقي ${minutesAr(Math.max(1, Math.round((r[1] - now) / 60)))}`}</small><b dir="auto">${esc(r[2])}</b>${k0 ? '' : `<i class="pbar"><i style="width:${pct.toFixed(0)}%"></i></i>`}</span>` : `<span class="pnow"><b class="dim">${esc(attrText(c) || 'بث مباشر')}</b></span>`)
     + (nx ? `<span class="pnx" dir="auto"><b class="nxl">التالي ${hm(nx[0])}</b> ${esc(nx[2])}</span>` : '') + `</button>`;
 }
 // 🏷️ the logo library (tools/logos.py → branch «epg» logos.json): a channel's logo found by its name — tv-logos' transparent ones
@@ -2561,7 +2575,7 @@ let LOGOS = null, LOGOI = null, logosAt = 0; const LOGOC = new Map();
 async function loadLogos() {
   if (Date.now() - logosAt < 12 * 3600e3 && LOGOS) return; logosAt = Date.now();
   const d = await getJ('https://raw.githubusercontent.com/mazenDevloper/drivecast-tv/epg/logos.json');
-  if (d && typeof d === 'object') { LOGOS = d; LOGOI = null; LOGOC.clear(); try { liveRefresh(true); } catch (e) {} } else logosAt = 0;
+  if (d && typeof d === 'object') { LOGOS = d; LOGOI = null; LOGOC.clear(); try { liveRefresh(true); } catch (e) { swallow(e); } } else logosAt = 0;
 }
 function logoOf(c) {
   if (!c) return '';
@@ -2576,7 +2590,10 @@ function logoOf(c) {
 // decoded at each scroll, slowed the arrows; the original if the service fails
 const smallLogo = u => /^https?:/.test(u || '') ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=240&h=160&fit=inside&output=webp&q=80` : u;
 const logoImg = (c, cls, hide) => { const u = logoOf(c); return u ? `<img${cls ? ` class="${cls}"` : ''} src="${esc(smallLogo(u))}" data-raw="${esc(u)}" data-raw2="${esc(c.logo && c.logo !== u ? c.logo : '')}" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.raw){this.src=this.dataset.raw;this.dataset.raw=''}else if(this.dataset.raw2){this.src=this.dataset.raw2;this.dataset.raw2=''}else ${hide ? "this.style.visibility='hidden'" : 'this.remove()'}">` : ''; };
-const ichHtml = (c, i, list) => `<button class="ichan f${isFav(c) ? ' fav' : ''}${isPin(c) ? ' pinned' : ''}${scanCls(c)}" data-ilist="${list}" data-i="${i}">${logoImg(c, '', true)}${pinNo(c) ? `<b class="pno">${pinNo(c)}</b>` : ''}<span class="nm">${flagOf(c) ? `<i class="flg">${flagOf(c)}</i>` : ''}${esc(c.name)}${epgNow(c) ? `<small class="epg">▸ ${esc(epgNow(c))}</small>` : ''}<small class="at">${esc(attrText(c))}</small></span><span class="pin" data-pin title="${isPin(c) ? 'إلغاء التثبيت في الأعلى' : 'ثبّت في الأعلى'}">${isPin(c) ? '📌' : '⬆'}</span><span class="pen" data-pen title="اربط دليل البرامج">✏️</span><span class="star" data-star title="المفضّلة">${isFav(c) ? '★' : '☆'}</span></button>`;
+const ICO_UP = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+  ICO_PIN = '<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M16 3l5 5-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z"/></svg>',
+  ICO_PEN = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>';
+const ichHtml = (c, i, list) => `<button class="ichan f${isFav(c) ? ' fav' : ''}${isPin(c) ? ' pinned' : ''}${scanCls(c)}" data-ilist="${list}" data-i="${i}">${logoImg(c, '', true)}${pinNo(c) ? `<b class="pno">${pinNo(c)}</b>` : ''}<span class="nm">${flagOf(c) ? `<i class="flg">${flagOf(c)}</i>` : ''}${esc(c.name)}${epgNow(c) ? `<small class="epg">▸ ${esc(epgNow(c))}</small>` : ''}<small class="at">${esc(attrText(c))}</small></span><span class="pin" data-pin title="${isPin(c) ? 'إلغاء التثبيت في الأعلى' : 'ثبّت في الأعلى'}">${isPin(c) ? ICO_PIN : ICO_UP}</span><span class="pen" data-pen title="اربط دليل البرامج">${ICO_PEN}</span><span class="star" data-star title="المفضّلة">${isFav(c) ? '★' : '☆'}</span></button>`;
 /** every channel in one list: the dynamic sports channels first, then the Arabic lists, then the world's sports channels */
 // 📺 «كل القنوات» is the one place for every channel the TV knows — the lists, the sports ones, the big five's, the 4K ones, YouTube's
 // live matches, your own lists, favourites, pinned, most watched — sorted into kinds (a channel can be in several: a pinned 4K
@@ -2645,7 +2662,7 @@ function iptvUi() {
   const gn = {}; for (const c of ALL) for (const k of c.cats) gn[k] = (gn[k] || 0) + 1;
   const groups = [...(NUML.length ? [['num', '🔢 بالأرقام']] : []), ...HUBC.filter(([k]) => k === 'all' || gn[k])]; gn.num = NUML.length;
   const gk = groups.map(([k]) => k + (k === 'all' ? ALL.length : gn[k])).join('|');
-  if (gk !== window.__gk) { window.__gk = gk; $('#s-igroups').innerHTML = groups.map(([k, t]) => `<button class="chip f ${k === IGROUP ? 'on' : ''}" data-igroup="${k}">${t}<small>${AR(k === 'all' ? ALL.length : gn[k])}</small></button>`).join(''); }
+  if (gk !== window.__gk) { window.__gk = gk; $('#s-igroups').innerHTML = groups.map(([k, t]) => `<button class="chip f ${k === IGROUP ? 'on' : ''}" data-igroup="${k}">${String(t).replace(/^[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200d]+\s*/u, '')}<small>${AR(k === 'all' ? ALL.length : gn[k])}</small></button>`).join(''); }
   else document.querySelectorAll('#s-igroups .chip').forEach(b => b.classList.toggle('on', b.dataset.igroup === IGROUP));
   filtUi();
   let pool = IGROUP === 'num' && !FILT.q.trim() ? NUML : ALL.filter(c => FILT.q.trim() || IGROUP === 'all' || c.cats.has(IGROUP));   // a name search looks in every kind
@@ -2859,7 +2876,7 @@ async function loadGarden(force) {
   if (gspBusy || (!force && Date.now() - gspAt < 30 * 60e3)) return; gspBusy = true; gspAt = Date.now();
   const say = t => { const n = $('#gspn'); if (n) n.textContent = '· ' + t; };
   try {
-    let mem = null; try { mem = JSON.parse(localStorage.getItem('gsp') || 'null'); } catch (e) {}
+    let mem = null; try { mem = JSON.parse(localStorage.getItem('gsp') || 'null'); } catch (e) { swallow(e); }
     if (!force && mem && Date.now() - mem.at < 3 * 3600e3 && mem.list.length) { GSP = mem.list; gspUi(true); say(`🟢 ${AR(GSP.length)} قناة تعمل`); return; }
     const d = await getJ(GARDEN); if (!Array.isArray(d)) { say('ما قدرت أجيب القائمة'); gspUi(true); return; }
     const all = d.map(x => ({ name: GAR_AR[x.name] || x.name, cc: String(x.country || '').toLowerCase(), ar: (x.languages || []).includes('ara') ? 0 : 1, cands: (x.sources?.streams || []).filter(u => /^https?:/.test(u)), ytid: ((x.sources?.youtube || [])[0] || '').split('/embed/')[1] }))
@@ -2875,7 +2892,7 @@ async function loadGarden(force) {
       }
     };
     await Promise.all([work(), work(), work(), work()]);
-    show(); pinUi(); try { localStorage.setItem('gsp', JSON.stringify({ at: Date.now(), list: GSP })); } catch (e) {}
+    show(); pinUi(); try { localStorage.setItem('gsp', JSON.stringify({ at: Date.now(), list: GSP })); } catch (e) { swallow(e); }
   } finally { gspBusy = false; }
 }
 // the flag of a channel's country: from its list's country code, else its Arabic group's
@@ -2932,7 +2949,7 @@ function epgId(c) {
 }
 // ✏️ the guide linked by hand (the pencil on a channel): { channel key: guide id | '-' }
 const epgMap = () => { try { return JSON.parse(localStorage.epgmap || '{}'); } catch (e) { return {}; } };
-function epgMapSet(c, id) { const m = epgMap(); if (id == null) delete m[chKey(c.name)]; else m[chKey(c.name)] = id; try { localStorage.epgmap = JSON.stringify(m); } catch (e) {} NID.clear(); }
+function epgMapSet(c, id) { const m = epgMap(); if (id == null) delete m[chKey(c.name)]; else m[chKey(c.name)] = id; try { localStorage.epgmap = JSON.stringify(m); } catch (e) { swallow(e); } NID.clear(); }
 // the guide's country from its id (MBC1.ae, OmanTV.om, x.AE1.…, x.BEIN1.… = Qatar's beIN MENA)
 const epgCc = id => /^x\.BEIN/i.test(id) ? 'qa' : (/^x\.([A-Z]{2})\d/.exec(id) || /\.([a-z]{2})$/.exec(id) || [])[1]?.toLowerCase() || '';
 const NUMW = t => (t.match(/\b\d+\b/g) || []).join(',');
@@ -3017,8 +3034,8 @@ async function loadLists() {
   const cl = mineU.find(u => /\/hub\/m3u\?.*&id=/.test(u));
   if (cl) getJ(cl.replace(/&id=[^&]+/, '&list=1')).then(d => { for (const it of (d && d.lists) || []) for (const u of mineU) if (u.endsWith('&id=' + it.id)) M3UNAME[u] = it.name; m3uUi(); }).catch(() => {});
   STARL = []; const MG = MGRP();
-  try { vodSet(mineT.flatMap((t, k) => parseM3u(t).filter(isVod).map(c => ({ ...c, pl: plName(mineU[k]) })))); } catch (e) {}
-  try { serSet(mineT.flatMap((t, k) => /الحلقة|الحلقه|حلقة|حلقه|\bS\d{1,2} ?E\d|episode|\/series\//i.test(t) ? parseM3u(t).map(c => ({ ...c, pl: plName(mineU[k]) })) : [])); } catch (e) {}
+  try { vodSet(mineT.flatMap((t, k) => parseM3u(t).filter(isVod).map(c => ({ ...c, pl: plName(mineU[k]) })))); } catch (e) { swallow(e); }
+  try { serSet(mineT.flatMap((t, k) => /الحلقة|الحلقه|حلقة|حلقه|\bS\d{1,2} ?E\d|episode|\/series\//i.test(t) ? parseM3u(t).map(c => ({ ...c, pl: plName(mineU[k]) })) : [])); } catch (e) { swallow(e); }
   mineT.forEach((t, k) => { const l = parseM3u(t).filter(c => !isVod(c)).map(c => ({ ...c, pl: plName(mineU[k]) })), gs = MG[mineU[k]];
     if (gs && gs.length) STARL = STARL.concat(l.filter(c => /^https?:/.test(c.url) && gs.includes(c.group)).map(c => ({ ...c, mine: 1, star: 1 })));
     else if (mineU[k] === m3uStar()) STARL = STARL.concat(l.filter(c => /^https?:/.test(c.url)).map(c => ({ ...c, og: c.group, group: '📂 قائمتي', mine: 1, star: 1 }))); M3UN[mineU[k]] = l.length; if (/\/hub\/m3u\?/.test(mineU[k]) && !M3UNAME[mineU[k]]) M3UNAME[mineU[k]] = 'قائمة ' + AR(k + 1); l.forEach(c => { if (!/^https?:/.test(c.url) || seen.has(c.url)) return; seen.add(c.url); alt(c); ILIST.push({ ...c, og: c.group, group: '📂 قائمتي', mine: 1 }); }); });
@@ -3034,7 +3051,7 @@ async function loadLists() {
   iptvHdrSend(ILIST);
   lead(); liveUi(); setTimeout(homeScan, 20000); iptvUi(); mostUi(); epgUi(); scanMaybe(); loadDyn(); loadGarden(); loadEpg(); loadSpg(); loadK4(); loadLogos();
   setTimeout(() => { if (!$('#p-iptv').classList.contains('on') && !busyKeys()) { window.__iAt = Date.now(); loadIptv(); } }, 12000);   // ⚡ the channels page drawn ahead, hidden: the first visit is instant
-  setTimeout(() => { try { loadYtLive().then(() => { if ($('#p-iptv').classList.contains('on')) iptvUi(); }); } catch (e) {} }, 15000);
+  setTimeout(() => { try { loadYtLive().then(() => { if ($('#p-iptv').classList.contains('on')) iptvUi(); }); } catch (e) { swallow(e); } }, 15000);
 }
 // the home shelf: Al Quran Al Kareem (Makkah, live from the Haram), Oman TV, Oman TV Live, Al Jazeera, MBC, Oman Sport — from the Arabic lists first, DriveCast's favourites when a list
 // does not have it; then your other DriveCast favourites
@@ -3110,7 +3127,7 @@ function reorderStart(i) {
 }
 function reorderEnd() {
   REORD = null; document.body.classList.remove('reorder');
-  try { localStorage.setItem('homeorder2', JSON.stringify(LIVE.map(favKey))); } catch (e) {}
+  try { localStorage.setItem('homeorder2', JSON.stringify(LIVE.map(favKey))); } catch (e) { swallow(e); }
   const say = $('#liveNote'); if (say) say.textContent = '';
   liveRefresh(true);
 }
@@ -3133,7 +3150,7 @@ function homeHide(c, off) {
   setPref('homehide', JSON.stringify([...h].slice(-300))); liveUi();
 }
 /** the player's «🏠»: on the home row → off it; not there → back and pinned */
-window.homeFromPlayer = c => { try { const k = favKey(c); if (LIVE.some(x => favKey(x) === k)) homeHide(c); else { homeHide(c, false); if (!isPin(c)) togglePin(c); } iptvUi(); } catch (e) {} };
+window.homeFromPlayer = c => { try { const k = favKey(c); if (LIVE.some(x => favKey(x) === k)) homeHide(c); else { homeHide(c, false); if (!isPin(c)) togglePin(c); } iptvUi(); } catch (e) { swallow(e); } };
 // 🔢 the home's channels by number: «أضف للرئيسية برقم…» on any channel (long OK), «غيّر رقمها» on one already there — then the number
 const homeList = () => LITE ? gtvFav() : LIVE;
 function homeAdd(c) {
@@ -3144,10 +3161,10 @@ function homeAdd(c) {
 function homePlace(c, n) {
   homeAdd(c);
   setTimeout(() => {
-    if (!LITE) try { liveUi(); } catch (e) {}
+    if (!LITE) try { liveUi(); } catch (e) { swallow(e); }
     const k = favKey(c), keys = homeList().map(favKey).filter(x => x !== k); keys.splice(Math.max(0, n - 1), 0, k);
     if (LITE) { setPref('gord', JSON.stringify(keys)); GTVSIG = ''; gtvUi(); }
-    else { try { localStorage.setItem('homeorder2', JSON.stringify(keys)); } catch (e) {} liveUi(); }
+    else { try { localStorage.setItem('homeorder2', JSON.stringify(keys)); } catch (e) { swallow(e); } liveUi(); }
     toast('🔢 «' + c.name + '» صارت رقم ' + n + ' في الرئيسية');
   }, 300);
 }
@@ -3224,7 +3241,7 @@ window.voiceQuery = list => {
     if (hit2) { toast('📅 «' + hit2[1][2] + '» الساعة ' + hm(hit2[1][0]) + ' على ' + hit2[0].name, 7000); return; } }
   // not sure: the channels' search with the words (everything that has them)
   toast('🎙️ «' + qs[0] + '» — هذي نتائج البحث');
-  show('iptv'); try { iPane('allwrap'); } catch (e) {}
+  show('iptv'); try { iPane('allwrap'); } catch (e) { swallow(e); }
   const q = $('#s-isearch'); if (q) { q.value = voiceText(qs[0]) || qs[0]; FILT.q = q.value; iptvUi(); setTimeout(() => { const f = $('#s-ilist .f'); if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); } }, 200); }
 };
 window.voiceNone = () => toast('🎙️ ما فيه خدمة تعرّف على الصوت في هالجهاز — تكلّم من ريموت الجوال: «🔎 ابحث»', 6000);
@@ -3250,7 +3267,7 @@ function liveUi() {
   if (SERIES()) nowUi();
   const was = document.activeElement, keepI = was && was.closest && was.closest('#s-live') ? was.dataset.i : null;
   $('#s-live').innerHTML = LIVE.map((c, i) => liveHtml(c, i)).join('') || '<div class="empty">لا اتصال بالإنترنت</div>';
-  if (LIVE.length && !LITE && !liveUi.ready) { liveUi.ready = 1; setTimeout(() => { try { TV.ready && TV.ready(); } catch (e) {} }, 300); }   // 🖼 the cover fades
+  if (LIVE.length && !LITE && !liveUi.ready) { liveUi.ready = 1; setTimeout(() => { try { TV.ready && TV.ready(); } catch (e) { swallow(e); } }, 300); }   // 🖼 the cover fades
   if (keepI != null) { const b = $(`#s-live [data-i="${keepI}"]`) || $('#s-live .ichan'); if (b) b.focus({ preventScroll: true }); }
   else if (window.__first && !LASTKEY && LIVE.length && $('#p-home').classList.contains('on') && (was === document.body || (was && was.matches && was.matches('.tab.on')))) window.__first = 0;   // nothing pressed yet: the first channel again
   if (!window.__first && LIVE.length && $('#p-home').classList.contains('on') && !LASTKEY) { window.__first = 1; const f = $('#s-live .ichan'); if (f) { f.focus({ preventScroll: true }); f.scrollIntoView({ block: 'center', inline: 'nearest' }); } }   // the first selection: the home's first channel
@@ -3350,9 +3367,9 @@ function big5Ui() {
 }
 async function loadIptv() {
   pinUi(); favUi(); big5Ui(); loadSports().then(() => loadDyn()); loadYtLive(); dynUi();
-  $('#s-ifav').innerHTML = IFAV.map((c, i) => ichHtml(c, i, 'fav')).join('') || '<div class="empty">لا مفضّلة — أضفها من DriveCast</div>';
+  chunkList($('#s-ifav'), IFAV, (c, i) => ichHtml(c, i, 'fav'), '<div class="empty">لا مفضّلة — أضفها من DriveCast</div>');
   iptvUi(); await loadLists(); big5Ui();
-  $('#s-ifav').innerHTML = IFAV.map((c, i) => ichHtml(c, i, 'fav')).join('') || '<div class="empty">لا مفضّلة — أضفها من DriveCast</div>';
+  chunkList($('#s-ifav'), IFAV, (c, i) => ichHtml(c, i, 'fav'), '<div class="empty">لا مفضّلة — أضفها من DriveCast</div>');
 }
 
 // ---- the next match of your «island» teams (DriveCast), and the channel that shows it in the region
@@ -3392,9 +3409,9 @@ async function loadNext(tries = 0) {
     }
     if (!m) m = arr(now?.matches).find(x => x.favorite && x.status === 'upcoming');
   } catch (e) { m = null; }
-  if (m) { NEXTM = m; try { localStorage.nextm = JSON.stringify(m); } catch (e) {} nextCarriers(m); }
+  if (m) { NEXTM = m; try { localStorage.nextm = JSON.stringify(m); } catch (e) { swallow(e); } nextCarriers(m); }
   else if (!ok) {
-    if (!NEXTM) try { const c = JSON.parse(localStorage.nextm || 'null'); if (c && c.timestamp * 1000 > Date.now() - 3 * 3600e3) NEXTM = c; } catch (e) {}
+    if (!NEXTM) try { const c = JSON.parse(localStorage.nextm || 'null'); if (c && c.timestamp * 1000 > Date.now() - 3 * 3600e3) NEXTM = c; } catch (e) { swallow(e); }
     if (tries < 4) setTimeout(() => loadNext(tries + 1), 20000 * (tries + 1));
   } else NEXTM = null;
   nextUi();
@@ -3405,7 +3422,7 @@ async function nextCarriers(m) {
     const lists = await Promise.all([mFetch('all'), mFetch('tom')]);
     const w = lists.flatMap(d => (d && d.matches) || []).find(x => x.ww && mSame(x, m));
     if (w && NEXTM === m) { m.channels = w.channels; m.chl = w.chl; m.ww = 1; if (w.league?.logo) m.league = { ...m.league, logo: w.league.logo }; nextUi(); }
-  } catch (e) {}
+  } catch (e) { swallow(e); }
 }
 function nextTv(m) {
   const go = matchRoute(m), chs = mChannels(m).filter(c => !go || c !== go.want).slice(0, go ? 1 : 2);
@@ -3515,7 +3532,7 @@ async function playMatchChannel(other) {
 // ---- shelves
 // ▶ the last thing watched — a YouTube video (YouTube itself carries on where it stopped) or a TV channel — is the home shelf's first card
 function lastGet() { try { return JSON.parse(localStorage.last || 'null'); } catch (e) { return null; } }
-function lastSet(x) { try { localStorage.last = JSON.stringify({ ...x, at: Date.now() }); } catch (e) {} setTimeout(homeCards, 600); }
+function lastSet(x) { try { localStorage.last = JSON.stringify({ ...x, at: Date.now() }); } catch (e) { swallow(e); } setTimeout(homeCards, 600); }
 function lastPlay() {
   const x = lastGet(); if (!x) return;
   if (x.k === 'yt') return TV.youtube(x.id);
@@ -3570,13 +3587,13 @@ function appsHtml(n) {
 }
 function loadApps() {
   try { APPS = JSON.parse(TV.apps()); } catch (e) { APPS = []; }
-  setTimeout(() => { try { homeCards(); } catch (e) {} }, 0);   // the YouTube card opens the YouTube app this TV has
+  setTimeout(() => { try { homeCards(); } catch (e) { swallow(e); } }, 0);   // the YouTube card opens the YouTube app this TV has
   // the most used first: a simple count kept on the TV
-  let use = {}; try { use = JSON.parse(localStorage.use || '{}'); } catch (e) {}
+  let use = {}; try { use = JSON.parse(localStorage.use || '{}'); } catch (e) { swallow(e); }
   APPS.sort((a, b) => (use[b.pkg] || 0) - (use[a.pkg] || 0) || (b.tv - a.tv) || a.label.localeCompare(b.label, 'ar'));
   $('#s-apps').innerHTML = appsHtml(24) ||   // the home: the 24 most used (all 200 were drawn — a heavy page, a slow remote)
     '<div class="empty">لا تطبيقات</div>';
-  setTimeout(() => { try { gtvUi(); } catch (e) {} }, 0);
+  setTimeout(() => { try { gtvUi(); } catch (e) { swallow(e); } }, 0);
   $('#s-apps2').innerHTML = appsHtml(200) || '<div class="empty">ما لقيت تطبيقات على الجهاز — افتح «الإعدادات» وجرّب مرة ثانية</div>';
   for (const id of ['#sugg1', '#sugg2']) if ($(id)) $(id).innerHTML = suggestHtml();
 }
@@ -3688,13 +3705,13 @@ async function dayFix(d, plus) {
 async function mFetch(k) {
   if (mCache[k] && Date.now() - mCache[k].at < (k === 'tom' ? 3 * 60e3 : k === 'mine' ? 15e3 : 40e3)) return mCache[k].d;
   let d = null;
-  if (k === 'mine') { try { d = await (await fetch('https://studio.c-p.workers.dev/now?lang=27')).json(); } catch (e) {} d = d && { matches: (d.matches || []).map(m => ({ ...m, channels: m.channels || [], mine: 1 })) }; }
+  if (k === 'mine') { try { d = await (await fetch('https://studio.c-p.workers.dev/now?lang=27')).json(); } catch (e) { swallow(e); } d = d && { matches: (d.matches || []).map(m => ({ ...m, channels: m.channels || [], mine: 1 })) }; }
   else {
     // winwin.com first: every match of the day in Arabic, with the channels that carry it worldwide (names + logos);
     // DriveCast's own list when it does not answer
     d = await winwinDay(k === 'tom' ? 1 : k === 'yday' ? -1 : 0);
     if ((!d || !d.matches.length) && k !== 'yday') d = await getJ(DCAPI + '?limit=30&all=1' + (k === 'tom' ? '&day=1' : ''));
-    try { d = await dayFix(d, k === 'tom' ? 1 : k === 'yday' ? -1 : 0); } catch (e) {}
+    try { d = await dayFix(d, k === 'tom' ? 1 : k === 'yday' ? -1 : 0); } catch (e) { swallow(e); }
   }
   if (d && d.matches) mCache[k] = { at: Date.now(), d };
   return d || (mCache[k] && mCache[k].d);
@@ -3721,6 +3738,9 @@ async function loadMatches() {
     setTimeout(couchRows, 0);
     MLIST = ms.slice().sort((a, b) => ((b.status === 'live') - (a.status === 'live')) || (isMine(b) - isMine(a)) || ((a.status === 'finished') - (b.status === 'finished')) || (a.timestamp - b.timestamp)).slice(0, 60);
     for (const m of MLIST) m.det = MDET.get(m.id) || m.det;
+    // ⚡ each match's carriers worked out in short slices, the screen free between them (the whole day's list at once froze it ~½ s at start-up);
+    // drawn after (from the answers just kept); a newer load that started meanwhile wins
+    { const ML = MLIST; let t = performance.now(); for (const m of ML) { try { matchLinks(m); } catch (e) { swallow(e); } if (performance.now() - t > 30) { await new Promise(r => setTimeout(r, 0)); t = performance.now(); } } if (MLIST !== ML) return; }
     // 🎯 keep the cursor on the same match across a redraw (a live match appearing shifts every index): remember it by id, with its bell/scroll
     const ae = document.activeElement, inBox = !!ae && box.contains(ae), wrap = inBox && ae.closest('.mwrap'), wasId = wrap && wrap.querySelector('[data-mid]')?.dataset.mid, wasBell = inBox && ae.dataset.mbell != null, wasI = inBox ? ae.dataset.mi : null, sc0 = $('#matchScroll')?.scrollTop || 0;
     // ⏱ a timeline: «الآن» (live) first, then each hour of the day in order, the finished ones last (faded)
@@ -3761,7 +3781,7 @@ async function matchAlerts() {
       if (!m.mine || m.status === 'finished') continue;
       const left = m.timestamp - now; if (left > 330 || left < -120) continue;
       const key = 'malert:' + tKey(m.home?.name) + tKey(m.away?.name) + Math.round(m.timestamp / 3600);
-      try { if (localStorage.getItem(key)) continue; localStorage.setItem(key, '1'); } catch (e) {}
+      try { if (localStorage.getItem(key)) continue; localStorage.setItem(key, '1'); } catch (e) { swallow(e); }
       const r = matchRoute(m), t = `⚽ ${m.home?.name} × ${m.away?.name} ${left > 60 ? 'بعد ' + minutesAr(Math.round(left / 60)) : 'تبدأ الآن'}${r ? ' · ' + r.label : ''}`;
       OFFER = m;
       if (TV.playerAlert && TV.playerAlert(t)) continue;
@@ -3781,17 +3801,17 @@ async function matchAlerts() {
       TV.setMatches(JSON.stringify(pm.map(m => { const k = tKey(m.home?.name) + '|' + tKey(m.away?.name) + '|' + m.timestamp; MPL.set(k, m);
         const ln = matchLinks(m).filter(x => x.c);
         return { k, t: `${m.mine ? '⭐ ' : ''}${m.home?.name} ${m.status === 'live' ? AR(m.score?.home ?? 0) + '-' + AR(m.score?.away ?? 0) : '×'} ${m.away?.name}${m.status === 'live' && m.elapsed != null ? ' · ' + AR(m.elapsed) + '′' : m.status !== 'live' ? ' · ' + hm(m.timestamp) : ''}`, lg: m.league?.name || '', ch: ln.map(x => ({ n: chEn(String(x.want).replace(/^🌍 /, '')), name: chEn(x.c.name), p: /^https?:/.test(x.c.url || '') ? { url: x.c.url, ua: x.c.ua || '', ref: x.c.ref || '', org: x.c.org || '', name: x.c.name, logo: x.c.logo || '', group: x.c.group || '', cc: ccOf(x.c), epg: epgRows(x.c).slice(0, 5), alts: altsOf(x.c) } : null })) }; })));
-    } catch (e) {}
+    } catch (e) { swallow(e); }
     if (TV.setTicker) TV.setTicker(live.map(m => `${m.mine ? '⭐ ' : ''}${m.home?.name} ${AR(m.score?.home ?? 0)}-${AR(m.score?.away ?? 0)} ${m.away?.name}${m.elapsed != null ? ' ' + AR(m.elapsed) + '′' : ''}`).join('     ⚽     '));
-  } catch (e) {}
+  } catch (e) { swallow(e); }
 }
 const MPL = new Map();
 /** the player's options: a match's k-th channel (the match's other channels after it, for ▲▼) */
 window.playMatchCh = (key, k) => { const m = MPL.get(key); if (!m) return; const ln = matchLinks(m).filter(x => x.c), c = ln[k] && ln[k].c; if (!c) return; const pool = ln.map(x => x.c).filter((x, i, a) => a.indexOf(x) === i); playChannel([c, ...pool.filter(x => x !== c)], 0); };
 /** the player's options: «رتّب قنوات الرئيسية» — the channel picked up on the home row (put there first if it isn't) */
 window.reorderFromPlayer = c => { try { show('home'); let i = LIVE.findIndex(x => favKey(x) === favKey(c)); if (i < 0) { if (!isPin(c)) togglePin(c); iptvUi(); liveUi(); i = LIVE.findIndex(x => favKey(x) === favKey(c)); }
-  setTimeout(() => { const b = $(`#s-live [data-i="${i}"]`); if (b) { b.focus({ preventScroll: true }); reorderStart(i); } }, 400); } catch (e) {} };
-window.pinFromPlayer = c => { try { togglePin(c); iptvUi(); liveUi(); favUi(); } catch (e) {} };
+  setTimeout(() => { const b = $(`#s-live [data-i="${i}"]`); if (b) { b.focus({ preventScroll: true }); reorderStart(i); } }, 400); } catch (e) { swallow(e); } };
+window.pinFromPlayer = c => { try { togglePin(c); iptvUi(); liveUi(); favUi(); } catch (e) { swallow(e); } };
 window.playOffer = () => { if (OFFERP) { const f = OFFERP; OFFERP = null; return f(); } const m = OFFER; if (!m) return; MLIST = [m]; playMatch(0); };
 setInterval(matchAlerts, 30e3); setTimeout(matchAlerts, 15e3);
 // long press on a match: every carrier (OK plays it when the lists or an app have it) and the scorers / line-ups
@@ -3830,7 +3850,7 @@ const slug = (l, ...ids) => {
 // 📜 the rights table lives in leagues.json (next to this page): edit it, no code. Read at once (the TV's own asset, or the file beside the page on the web).
 const LEAGUES = (() => {
   try {
-    let t = ''; try { t = window.TV && TV.asset ? TV.asset('home/leagues.json') : ''; } catch (e) {}
+    let t = ''; try { t = window.TV && TV.asset ? TV.asset('home/leagues.json') : ''; } catch (e) { swallow(e); }
     if (!t) { const x = new XMLHttpRequest(); x.open('GET', 'leagues.json', false); x.send(); t = x.responseText; }
     const j = JSON.parse(t); return j && Array.isArray(j.leagues) ? j : { leagues: [] };   // anything else (a «404», an error page): no table, the page goes on
   } catch (e) { return { leagues: [] }; }
@@ -3878,7 +3898,9 @@ const BRANDS = [
 const NOISE = new Set(["hd", "fhd", "uhd", "sd", "hq", "4k", "8k", "hevc", "h265", "h264", "1080", "1080p", "720", "720p", "480p", "tv", "channel", "ch", "live", "ar", "arab", "arabic", "mena", "me", "backup", "raw", "vip", "plus", "fps", "50fps", "60fps", "قناة", "مباشر"]);
 const VARIANTS = new Set(["premium", "max", "xtra", "extra", "english", "en", "french", "fr", "news", "kids", "movies", "4k"]);
 
-function channelTokens(name) {
+const CTKC = new Map();
+function channelTokens(name) { let v = CTKC.get(name); if (v === undefined) { if (CTKC.size > 30000) CTKC.clear(); v = channelTokens0(name); CTKC.set(name, v); } return v.slice(); }   // a copy: callers may change it
+function channelTokens0(name) {
   let s = ` ${name.toLowerCase()} `
     .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x660))
     .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x6f0))
@@ -3936,8 +3958,10 @@ const ARAB_NAMES = /\b(oman|kuwait|bahrain|qatar|jordan|iraq|yemen|libya|syria|s
 /** the lite edition keeps a channel: from the Arabic lists (iptv-org's Arabic / Gulf ones, Free-TV's Arab countries) or Arabic by its name */
 const liteOk = c => !!c && (c.arl || (c.ar != null && c.ar < 99) || isArabChannel(c.name || ''));
 /** 📡 the channels' own headers to the TV (the player and the scan use them) */
-function iptvHdrSend(list) { try { if (!TV.iptvHeaders) return; const o = {}; let n = 0; for (const c of list || []) if (c && c.url && (c.ua || c.ref || c.org)) { o[c.url] = [c.ua || '', c.ref || '', c.org || '']; n++; } if (n) TV.iptvHeaders(JSON.stringify(o)); } catch (e) {} }
-function isArabChannel(name) {
+function iptvHdrSend(list) { try { if (!TV.iptvHeaders) return; const o = {}; let n = 0; for (const c of list || []) if (c && c.url && (c.ua || c.ref || c.org)) { o[c.url] = [c.ua || '', c.ref || '', c.org || '']; n++; } if (n) TV.iptvHeaders(JSON.stringify(o)); } catch (e) { swallow(e); } }
+const IAC = new Map();
+function isArabChannel(name) { let v = IAC.get(name); if (v === undefined) { if (IAC.size > 30000) IAC.clear(); v = isArabChannel0(name); IAC.set(name, v); } return v; }
+function isArabChannel0(name) {
   if (/[؀-ۿ]/.test(name)) return true; // written in Arabic
   // beIN also runs foreign feeds (USA, France, Turkey, Asia...): those are not the Arab channels
   if (/\b(usa|us|france|french|fr|turkey|türkiye|turkiye|asia|australia|espa[nñ]ol|canada|uk|english|xtra|connect)\b/i.test(name) && /b[ea]in/i.test(name)) return false;
@@ -4082,15 +4106,33 @@ function lev(a, b, max) {
   for (let i = 1; i <= a.length; i++) { const q = [i]; let mn = i; for (let j = 1; j <= b.length; j++) { q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (q[j] < mn) mn = q[j]; } if (mn > max) return max + 1; p = q; }
   return p[b.length];
 }
+// ⚡ the preferred folders' channels, with their numbers and keys worked out once per set of lists (each match's carrier went through
+// every channel again: 1.5 s of the start-up); a match's answer kept a minute
+let PRIOX = null, PRIOK = '';
+const PRIOR = new Map();
+function prioIdx(pools) {
+  const k = pools.length + ':' + (pools[0] && pools[0].url) + ':' + (pools[pools.length - 1] && pools[pools.length - 1].url);
+  if (PRIOX && k === PRIOK) return PRIOX;
+  PRIOK = k; PRIOX = []; PRIOR.clear();
+  for (const c of pools) {
+    if (!c || !c.name || !/^https?:/.test(c.url || '') || /geo-blocked/i.test(c.name) || !PRIO_G.test(c.group || '')) continue;
+    PRIOX.push({ c, cn: chToks(c.name).w.filter(isNum).join(','), ck: wkey(c.name).replace(/\s+/g, '') });
+  }
+  return PRIOX;
+}
 function prioFor(want, pools) {
+  const idx = prioIdx(pools), rk = want, hit = PRIOR.get(rk);
+  if (hit && Date.now() - hit.t < 60e3) return hit.c;
+  const r = prioFor0(want, idx); if (PRIOR.size > 3000) PRIOR.clear(); PRIOR.set(rk, { t: Date.now(), c: r }); return r;
+}
+function prioFor0(want, idx) {
   const t = chToks(want), wn = t.w.filter(isNum).join(','), wk = wkey(want).replace(/\s+/g, '');
   if (wk.length < 3) return null;
   let best = null, bs = 0;
-  for (const c of pools) {
-    if (!c || !c.name || !/^https?:/.test(c.url || '') || /geo-blocked/i.test(c.name) || !PRIO_G.test(c.group || '')) continue;
-    const ct = chToks(c.name), cn = ct.w.filter(isNum).join(',');
+  for (const x of idx) {
+    const c = x.c, cn = x.cn;
     if (cn !== wn && !(wn === '' && cn === '1') && !(cn === '' && wn === '1')) continue;
-    const ck = wkey(c.name).replace(/\s+/g, ''), d = lev(wk, ck, 3);
+    const ck = x.ck, d = lev(wk, ck, 3);
     if (d > 3 || (wk.length <= 4 && d > 1)) continue;
     const sc = 100 - d * 10 + (c.st === 'ok' || (typeof isOk === 'function' && isOk(c)) ? 20 : 0) - (c.st === 'bad' || SCAN[c.url] === 0 ? 40 : 0);
     if (sc > bs) { bs = sc; best = c; }
@@ -4099,7 +4141,7 @@ function prioFor(want, pools) {
 }
 const listsSig = () => m3uList().slice().sort().join('|');
 const jget = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
-const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { swallow(e); } };
 function carrierFind(want, pools) {
   const k = vkey(want); if (!k) return null;
   const F = jget('mfound') || {};
@@ -4128,7 +4170,7 @@ function srchFor(want) {
 }
 // ✎ a carrier chosen by hand (the pencil on a match card): kept by the carrier's name, used for every match it carries
 const lgKey = m => 'lg:' + String(m.league?.name || '').replace(/\s*[·\-].*$/, '').trim();
-let MPICK = {}; try { MPICK = JSON.parse(localStorage.mpick || '{}') || {}; } catch (e) {}
+let MPICK = {}; try { MPICK = JSON.parse(localStorage.mpick || '{}') || {}; } catch (e) { swallow(e); }
 const mpKey = w => String(w || '').startsWith('lg:') ? String(w) : wkey(String(w || '').replace(/^🌍\s*/, '')) || String(w || '').toLowerCase();
 const THMDYN = c => c && c.dyn && /ثمانية|thmanyah/i.test(c.name || '');
 function mpFind(want, pools) { const p = MPICK[mpKey(want)]; if (!p) return null; return pools.find(c => c && c.url === p.url) || pools.find(c => c && c.name === p.name && !c.dyn) || null; }
@@ -4223,7 +4265,7 @@ async function mDetails(list) {
 // live match — ▲▼ in the player go through them all
 // ⚽ the channels pinned for matches (player menu «⚽ ثبّت للمباريات»): with every match, right after its own carriers
 const MPINS = () => { try { return JSON.parse(localStorage.mpins || '[]'); } catch (e) { return []; } };
-window.mpinFromPlayer = (c, on) => { const k = favKey(c), l = MPINS().filter(x => favKey(x) !== k); if (on) l.unshift({ name: c.name, url: c.url, logo: c.logo || '', group: c.group || '' }); try { localStorage.mpins = JSON.stringify(l.slice(0, 12)); } catch (e) {} };
+window.mpinFromPlayer = (c, on) => { const k = favKey(c), l = MPINS().filter(x => favKey(x) !== k); if (on) l.unshift({ name: c.name, url: c.url, logo: c.logo || '', group: c.group || '' }); try { localStorage.mpins = JSON.stringify(l.slice(0, 12)); } catch (e) { swallow(e); } };
 function matchPool(m, r) {
   const tag = x => `⚽ ${x.home?.name || ''} × ${x.away?.name || ''}`;
   const own = (r.pool || [r.c]).map(c => ({ ...c, group: tag(m) })), seen = new Set(own.map(c => c.url));
@@ -4265,7 +4307,7 @@ let RGOALS = [], RGAT = 0;
 const RGD = (() => { try { return JSON.parse(localStorage.rgdur || '{}'); } catch (e) { return {}; } })();
 async function rgDur(l) {
   for (const x of l.slice(0, 10)) { if (RGD[x.id]) continue; const t = await getText('https://www.youtube.com/watch?v=' + x.id).catch(() => null), m = t && /"lengthSeconds":"(\d+)"/.exec(t); if (m) RGD[x.id] = +m[1]; }
-  const k = Object.keys(RGD); if (k.length > 300) k.slice(0, k.length - 300).forEach(i => delete RGD[i]); try { localStorage.rgdur = JSON.stringify(RGD); } catch (e) {}
+  const k = Object.keys(RGD); if (k.length > 300) k.slice(0, k.length - 300).forEach(i => delete RGD[i]); try { localStorage.rgdur = JSON.stringify(RGD); } catch (e) { swallow(e); }
 }
 async function rgLoad() {
   if (rgLoad.busy) return; rgLoad.busy = 1;
@@ -4281,11 +4323,11 @@ async function rgLoad() {
 window.remoteGoals = () => { if (Date.now() - RGAT > 4 * 60e3) rgLoad().catch(() => {}); return JSON.stringify({ g: RGOALS.map(x => ({ ...x, d: RGD[x.id] || 0 })), at: RGAT }); };
 window.remoteGoalPlay = id => { if (/^[\w-]{11}$/.test(String(id || '').trim())) { lastSet({ k: 'yt', id: String(id).trim(), t: '' }); TV.youtube(String(id).trim()); } };
 window.remoteMatches = () => {
-  if ((!MLIST || !MLIST.length) && Date.now() - (window.__rmAt || 0) > 60e3) { window.__rmAt = Date.now(); try { loadMatches(); } catch (e) {} }
+  if ((!MLIST || !MLIST.length) && Date.now() - (window.__rmAt || 0) > 60e3) { window.__rmAt = Date.now(); try { loadMatches(); } catch (e) { swallow(e); } }
   if ((MLIST || []).length && Date.now() - (window.__rmFix || 0) > 15e3) { window.__rmFix = Date.now(); liveFix(MLIST).catch(() => {}); }   // the next ask carries the new scores
   const ord = m => m.status === 'live' ? 0 : m.status === 'upcoming' ? 1 : 2;
   const out = (MLIST || []).map((m, i) => [m, i]).sort((x, y) => ord(x[0]) - ord(y[0]) || (ord(x[0]) === 2 ? y[0].timestamp - x[0].timestamp : 0)).slice(0, 50).map(([m, i]) => {
-    let v = []; if (m.status !== 'finished') try { v = matchLinks(m).filter(x => x.c); } catch (e) {}
+    let v = []; if (m.status !== 'finished') try { v = matchLinks(m).filter(x => x.c); } catch (e) { swallow(e); }
     return { ...rmRow(m, i), ch: v.slice(0, 8).map(x => chEn(x.c.name)) };
   });
   return JSON.stringify({ loading: !MLIST || !MLIST.length, m: out });
@@ -4305,13 +4347,18 @@ const rCh = (c, i) => ({ i, n: c.name, l: c.logo || '', now: epgNow(c) || '', ok
 const RDICT = { 'مصر': 'egypt misr', 'السعودية': 'saudi ksa', 'سعودي': 'saudi ksa', 'عمان': 'oman', 'الإمارات': 'uae emirates', 'الامارات': 'uae emirates', 'قطر': 'qatar', 'الكويت': 'kuwait', 'البحرين': 'bahrain', 'الأردن': 'jordan', 'الاردن': 'jordan', 'لبنان': 'lebanon', 'سوريا': 'syria', 'العراق': 'iraq', 'المغرب': 'morocco maroc', 'الجزائر': 'algeria algerie', 'تونس': 'tunisia tunisie', 'ليبيا': 'libya', 'السودان': 'sudan', 'اليمن': 'yemen', 'فلسطين': 'palestine', 'تركيا': 'turkey turk', 'أخبار': 'news', 'اخبار': 'news', 'إخبارية': 'news', 'الإخبارية': 'news', 'رياضة': 'sport sports', 'رياضية': 'sport sports', 'الرياضية': 'sport sports', 'أطفال': 'kids cartoon', 'اطفال': 'kids cartoon', 'كرتون': 'cartoon kids', 'أفلام': 'movies cinema film', 'افلام': 'movies cinema film', 'مسلسلات': 'series drama', 'دراما': 'drama', 'وثائقي': 'documentary docu', 'وثائقية': 'documentary docu', 'قرآن': 'quran', 'القرآن': 'quran', 'أغاني': 'music', 'موسيقى': 'music', 'طبخ': 'food cooking', 'الجزيرة': 'jazeera', 'العربية': 'arabiya', 'دبي': 'dubai', 'أبوظبي': 'abu dhabi', 'ابوظبي': 'abu dhabi', 'الشارقة': 'sharjah', 'مباشر': 'live', 'مباشرة': 'live' };
 const RDICT_EN = Object.entries(RDICT).reduce((o, [a, e]) => { e.split(' ').forEach(w => { (o[w] = o[w] || []).push(a); }); return o; }, {});
 const AR2L = { 'ب': 'b', 'ت': 't', 'ث': 't', 'ج': 'j', 'ح': '', 'خ': 'k', 'د': 'd', 'ذ': 'd', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 's', 'ص': 's', 'ض': 'd', 'ط': 't', 'ظ': 'z', 'غ': 'j', 'ف': 'f', 'ق': 'k', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'پ': 'b', 'ڤ': 'f', 'گ': 'j', 'چ': 's' };
-function skel(s) {
-  s = String(s || '').toLowerCase().replace(/(^|\s)ال/g, '$1').replace(/(^|\s)(al|el)[\s-]?(?=[a-z]{3})/g, '$1');
+const SKC = new Map();
+function skel(s) { s = String(s || ''); let v = SKC.get(s); if (v === undefined) { if (SKC.size > 30000) SKC.clear(); v = skel0(s); SKC.set(s, v); } return v; }
+function skel0(s) {
+  s = s.toLowerCase().replace(/(^|\s)ال/g, '$1').replace(/(^|\s)(al|el)[\s-]?(?=[a-z]{3})/g, '$1');
   let o = '';
   for (const ch of s) o += ch in AR2L ? AR2L[ch] : /[a-z0-9]/.test(ch) ? ch : '';
   return o.replace(/ph/g, 'f').replace(/[sc]h/g, 's').replace(/th/g, 't').replace(/kh/g, 'k').replace(/gh/g, 'j').replace(/p/g, 'b').replace(/c/g, 's').replace(/q/g, 'k').replace(/g/g, 'j').replace(/v/g, 'f').replace(/x/g, 'ks')
     .replace(/[aeiouyhw]/g, '').replace(/(.)\1+/g, '$1');
 }
+// a name's normalised text, skeleton and word skeletons — once per name
+const NPC = new Map();
+function nameParts(name) { name = String(name || ''); let z = NPC.get(name); if (!z) { if (NPC.size > 30000) NPC.clear(); const n = arN(name); z = { n, ns: skel(name), ws: n.split(/[\s\-_|:]+/).map(skel) }; NPC.set(name, z); } return z; }
 const arN = s => String(s || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[ً-ْـ]/g, '');
 function rMatcher(q) {
   q = String(q || '').trim(); const raw = arN(q), words = raw.split(/\s+/).filter(Boolean);
@@ -4319,15 +4366,16 @@ function rMatcher(q) {
   for (const [a, e] of Object.entries(RDICT)) if (raw.includes(arN(a))) e.split(' ').forEach(w => vars.add(raw.replace(arN(a), w)));
   for (const w of words) (RDICT_EN[w] || []).forEach(a => vars.add(raw.replace(w, arN(a))));
   const sk = [...vars].map(skel).filter(x => x.length >= 2);
-  return name => { const n = arN(name); if ([...vars].some(v => n.includes(v))) return 2;
-    const ns = skel(name), ws = arN(name).split(/[\s\-_|:]+/).map(skel);
+  const va = [...vars];
+  return name => { const z = nameParts(name), n = z.n; if (va.some(v => n.includes(v))) return 2;
+    const ns = z.ns, ws = z.ws;
     return sk.some(x => (x.length >= 3 && ns.includes(x)) || ns.startsWith(x) || ws.some(w => w.startsWith(x))) ? 1 : 0; };
 }
 // 🔔 reminders: a match the phone asked about — the TV offers it at kick-off, and every goal (also to the phone)
 const mKey = m => (m.home?.name || '') + '|' + (m.away?.name || '');
 function mBell(i) {
   const m = MLIST[i]; if (!m) return; const k = mKey(m); let r = REMIND(); const on = !r.includes(k); r = on ? [...r, k].slice(-20) : r.filter(x => x !== k);
-  try { localStorage.setItem('mremind', JSON.stringify(r)); } catch (e) {}
+  try { localStorage.setItem('mremind', JSON.stringify(r)); } catch (e) { swallow(e); }
   if (r.length) remindLoop(true);
   document.querySelectorAll(`.mbell[data-mbell="${i}"]`).forEach(b => { b.classList.toggle('on', on); b.textContent = on ? '🔔' : '🔕'; });
   toast(on ? '🔔 جرس شغّال: أنبّهك عند البداية ومع كل هدف' : '🔕 انلغى الجرس', 2200);
@@ -4341,7 +4389,7 @@ const rgClip = x => { if (!x.h || !x.a) return ''; const H = rMatcher(x.h), A = 
 window.remoteGoalNow = () => { if (Date.now() - RGAT > 90e3) rgLoad().catch(() => {}); return JSON.stringify({ g: GOALNOW.map((x, i) => ({ i, t: x.t, at: x.at, v: rgClip(x) })) }); };
 window.remoteGoalReplay = i => { const x = GOALNOW[+i]; if (x && x.f) { if (TV.replayNext) TV.replayNext(); x.f(); } };
 function rOffer(t, logo, f, goal, meta) {
-  if (goal && TV.recGoal) try { TV.recGoal(String(meta && meta.k || ''), t); } catch (e) {}   // ⏺ the clip of this goal (the carrier's last minutes)
+  if (goal && TV.recGoal) try { TV.recGoal(String(meta && meta.k || ''), t); } catch (e) { swallow(e); }   // ⏺ the clip of this goal (the carrier's last minutes)
   if (goal && f) { const g = f; f = () => { if (TV.replayNext) TV.replayNext(); return g(); }; GOALNOW.unshift({ t, at: Date.now(), f: g, ...(meta || {}) }); GOALNOW.length = Math.min(GOALNOW.length, 20); }
   OFFERP = f;
   if (goal && TV.playerGoal && TV.playerGoal(t)) return;   // ⚽ over a channel: the card, «حوّل للقناة» ready for OK, 6 s
@@ -4404,7 +4452,7 @@ function bellSync(rem) {
 let HUBPOLL = 0;
 async function hubPoll() {
   if (Date.now() - HUBPOLL < 18e3) return; HUBPOLL = Date.now();
-  try { const d = await (await fetch('https://studio.c-p.workers.dev/push/latest', { cache: 'no-store' })).json(); for (const a of (d.alerts || []).slice().reverse()) hubMatch(a); } catch (e) {}
+  try { const d = await (await fetch('https://studio.c-p.workers.dev/push/latest', { cache: 'no-store' })).json(); for (const a of (d.alerts || []).slice().reverse()) hubMatch(a); } catch (e) { swallow(e); }
 }
 // ⚽ your 🔔 matches and your teams', live: each one's own 365Scores page every 20 s (as quick as DriveCast's goal
 // notifications) — the minute and the score in the player's corner, and the goal card the moment it lands
@@ -4439,7 +4487,7 @@ async function remindRun() {
   if (TV.playerScores) try { TV.playerScores(JSON.stringify(watch.filter(m => m.status === 'live').slice(0, 3).map(m => ({
     hl: m.home?.logo || '', al: m.away?.logo || '', h: m.home?.name || '', a: m.away?.name || '', s: `${m.score?.home ?? 0} - ${m.score?.away ?? 0}`,
     t: m.st365 && !/^\d/.test(m.st365) ? m.st365 : m.elapsed != null ? m.elapsed + '′' : '',
-    e: m.st365 && !/^\d/.test(m.st365) ? 0 : +m.elapsed || 0, at: m.elAt || Date.now() })))); } catch (e) {}
+    e: m.st365 && !/^\d/.test(m.st365) ? 0 : +m.elapsed || 0, at: m.elAt || Date.now() })))); } catch (e) { swallow(e); }
   const now = {};
   recFeed(watch.filter(m => m.status === 'live')).catch(() => {});   // ⏺ the goals of these matches, kept as clips
   for (const m of watch) {
@@ -4469,7 +4517,7 @@ async function remindRun() {
 }
 setInterval(() => remindLoop(), 10e3);   // (with a channel in front the page sleeps: the player itself calls remindLoop every 20 s)
 window.remoteCall = q => {
-  let a = {}; try { a = JSON.parse(q || '{}'); } catch (e) {}
+  let a = {}; try { a = JSON.parse(q || '{}'); } catch (e) { swallow(e); }
   const out = o => JSON.stringify(o);
   switch (a.f) {
     case 'playlists': { const m = new Map(); for (const c of rPool()) m.set(plOfC(c), (m.get(plOfC(c)) || 0) + 1); return out({ l: [...m].map(([n, c]) => ({ n, c })).sort((x, y) => y.c - x.c) }); }
@@ -4483,7 +4531,7 @@ window.remoteCall = q => {
     case 'search': {
       const t = rMatcher(a.q), pool = rPool();
       const ms = (MLIST || []).map((m, i) => [m, i]).filter(([m]) => m.status !== 'finished' && (t(m.home?.name) || t(m.away?.name) || t(m.league?.name)))
-        .slice(0, 6).map(([m, i]) => { let v = []; try { v = matchLinks(m).filter(x => x.c); } catch (e) {} return { i, h: m.home?.name || '', a: m.away?.name || '', st: m.status, s: m.status === 'live' && m.score ? `${m.score.home ?? 0} - ${m.score.away ?? 0}` : '', t: m.timestamp ? hm24(m.timestamp) : '', ch: v.slice(0, 6).map(x => chEn(x.c.name)) }; });
+        .slice(0, 6).map(([m, i]) => { let v = []; try { v = matchLinks(m).filter(x => x.c); } catch (e) { swallow(e); } return { i, h: m.home?.name || '', a: m.away?.name || '', st: m.status, s: m.status === 'live' && m.score ? `${m.score.home ?? 0} - ${m.score.away ?? 0}` : '', t: m.timestamp ? hm24(m.timestamp) : '', ch: v.slice(0, 6).map(x => chEn(x.c.name)) }; });
       const cs = pool.map((c, i) => [c, i, t(c.name)]).filter(x => x[2]).sort((x, y) => y[2] - x[2] || (isOk(y[0]) - isOk(x[0]))).slice(0, 60).map(([c, i]) => rCh(c, i));
       return out({ m: ms, c: cs });
     }
@@ -4506,7 +4554,7 @@ window.remoteCall = q => {
       return out({ m: l.slice(0, 60).map(m => rmRow(m, -1)) });
     }
     case 'goals': { if (!a.h || !a.a) return out({ ok: 0 }); goals({ home: { name: String(a.h) }, away: { name: String(a.a) } }); return out({ ok: 1 }); }   // 🎬 the summary, played here
-    case 'remind': { const k = a.k; let r = REMIND(); r = r.includes(k) ? r.filter(x => x !== k) : [...r, k].slice(-20); try { localStorage.setItem('mremind', JSON.stringify(r)); } catch (e) {} if (r.length) remindLoop(true); return out({ on: r.includes(k) ? 1 : 0 }); }
+    case 'remind': { const k = a.k; let r = REMIND(); r = r.includes(k) ? r.filter(x => x !== k) : [...r, k].slice(-20); try { localStorage.setItem('mremind', JSON.stringify(r)); } catch (e) { swallow(e); } if (r.length) remindLoop(true); return out({ on: r.includes(k) ? 1 : 0 }); }
   }
   return out({});
 };
@@ -4546,12 +4594,12 @@ async function goals(m) {
 // ---- «لوحتي»
 let BOARD = { bg: 'white', items: [] };
 function loadBoard() {
-  let t = ''; try { t = TV.board ? TV.board() : (localStorage.board || ''); } catch (e) {}
-  try { BOARD = Object.assign({ bg: 'white', items: [] }, JSON.parse(t || '{}')); } catch (e) {}
+  let t = ''; try { t = TV.board ? TV.board() : (localStorage.board || ''); } catch (e) { swallow(e); }
+  try { BOARD = Object.assign({ bg: 'white', items: [] }, JSON.parse(t || '{}')); } catch (e) { swallow(e); }
   if (!BOARD.v2) { if (BOARD.bg === 'blush') BOARD.bg = 'white'; BOARD.v2 = 1; }   // the board is white now (the old pink was the default, not a choice)
   boardUi();
 }
-function saveBoard() { const j = JSON.stringify(BOARD); try { TV.saveBoard ? TV.saveBoard(j) : (localStorage.board = j); } catch (e) {} }
+function saveBoard() { const j = JSON.stringify(BOARD); try { TV.saveBoard ? TV.saveBoard(j) : (localStorage.board = j); } catch (e) { swallow(e); } }
 const tilt = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) | 0; return ((Math.abs(h) % 9) - 4) * 0.8; };
 function boardUi() {
   const bg = $('#boardBg'); bg.className = 'boardBg ' + (BOARD.bg === 'custom' && BOARD.bgImg ? 'custom' : BOARD.bg || 'white');
@@ -4786,7 +4834,7 @@ function allSections() {
     ]],
     ['🎮', 'أزرار الريموت', keyRows()],
     ['🔢', 'اختصارات الأرقام', shortRows()],
-    ['🌐', 'الويب', (() => { let w = {}; try { w = JSON.parse(TV.webInfo ? TV.webInfo() : '{}'); } catch (e) {} return [
+    ['🌐', 'الويب', (() => { let w = {}; try { w = JSON.parse(TV.webInfo ? TV.webInfo() : '{}'); } catch (e) { swallow(e); } return [
       { i: 'الحالة', t: S('web', 'on') === 'off' ? 'مطفّي' : w.online ? '✅ التلفزيون متصل — تقدر تتحكم فيه من أي مكان' : '… يتصل' },
       { i: 'الرابط', t: (w.url || '').replace('https://', '') },
       ...(TV.phoneUrl() ? [{ qr: TV.phoneUrl().replace(/\/?$/, '') + '/pair?back=' + encodeURIComponent('https://mazendevloper.github.io/drivecast-tv/remote/'), l: '📱 امسحه بكاميرا الجوال وأنت على واي فاي البيت: ينربط الريموت مرة وحدة ويشتغل بعدها من أي مكان' }] : []),
@@ -4836,8 +4884,8 @@ function keyRows() {
   r.push({ i: 'آخر الأزرار المضغوطة', t: (TV.keyLog && TV.keyLog()) || '—', log: 1 });
   return r;
 }
-let KNAMES = {}; try { KNAMES = JSON.parse(localStorage.knames || '{}'); } catch (e) {}
-window.keyLearned = (id, name, src) => { KLEARNING = false; KLEARN = { id, name, src }; KNAMES[id] = name; try { localStorage.knames = JSON.stringify(KNAMES); } catch (e) {} if ($('#panel').classList.contains('on')) { setsBody(); $('#sbody [data-sact^="km="]')?.focus(); } };
+let KNAMES = {}; try { KNAMES = JSON.parse(localStorage.knames || '{}'); } catch (e) { swallow(e); }
+window.keyLearned = (id, name, src) => { KLEARNING = false; KLEARN = { id, name, src }; KNAMES[id] = name; try { localStorage.knames = JSON.stringify(KNAMES); } catch (e) { swallow(e); } if ($('#panel').classList.contains('on')) { setsBody(); $('#sbody [data-sact^="km="]')?.focus(); } };
 function keyAct(a) {
   if (a === 'km-learn') { if (!TV.keyLearn()) { toast('⚠️ فعّل الماوس أول (من «الماوس والريموت»)'); return; } KLEARNING = true; setsBody(); setTimeout(() => { if (KLEARNING) { KLEARNING = false; TV.keyLearnStop(); if ($('#panel').classList.contains('on')) setsBody(); } }, 15000); return; }
   if (a === 'km-cancel') { KLEARN = null; setsBody(); $('#sbody [data-sact="km-learn"]')?.focus(); return; }
@@ -4858,7 +4906,7 @@ function setsBody() { $('#sbody').innerHTML = sections()[SEC][2].filter(r => !r.
 // 📱 a QR code drawn on the TV (qr.js: qrcode-generator, MIT), loaded the first time one is shown
 function qrFill() {
   const boxes = [...document.querySelectorAll('.qrbox[data-qr]')]; if (!boxes.length) return;
-  const draw = () => boxes.forEach(b => { try { const q = qrcode(0, 'M'); q.addData(b.dataset.qr); q.make(); b.innerHTML = q.createSvgTag({ cellSize: 6, margin: 3, scalable: true }); } catch (e) {} });
+  const draw = () => boxes.forEach(b => { try { const q = qrcode(0, 'M'); q.addData(b.dataset.qr); q.make(); b.innerHTML = q.createSvgTag({ cellSize: 6, margin: 3, scalable: true }); } catch (e) { swallow(e); } });
   if (window.qrcode) return draw();
   const sc = document.createElement('script'); sc.src = 'qr.js'; sc.onload = draw; document.head.appendChild(sc);
 }
@@ -4887,12 +4935,12 @@ function applySet(k, v) {
   if (k === 'boardbg') { loadBoard(); BOARD.bg = v; BOARD.v2 = 1; saveBoard(); boardUi(); return; }
   if (k === 'homeunhide') { if (v === 'all') { setPref('homehide', '[]'); liveUi(); toast('↩ رجعت كل القنوات للرئيسية'); } return; }
   setPref(k, v);
-  if (k === 'wall') { try { localStorage.wall = v; } catch (e) {} applyWall(); }
+  if (k === 'wall') { try { localStorage.wall = v; } catch (e) { swallow(e); } applyWall(); }
   if (k === 'clock') { tick(); nextUi(); }
   if (/^(h-|phrase-on|zoom|big5)/.test(k)) homeLayout();
   if (/^(uiscale|hcard|hart|hlogo|motion|lite|livebg)$/.test(k)) { uiApply(); liveRefresh(); }
   if (/^(cclk|c-)/.test(k)) { couchApply(); couchRows(); }
-  if (k === 'mode') { try { homeLayout(); } catch (e) {} uiApply(); liveUi(); nextUi(); homeOrder(); try { couchRows(); serUi(); hlUi(); modeTabs(); } catch (e) {} }
+  if (k === 'mode') { try { homeLayout(); } catch (e) { swallow(e); } uiApply(); liveUi(); nextUi(); homeOrder(); try { couchRows(); serUi(); hlUi(); modeTabs(); } catch (e) { swallow(e); } }
   if (/^(pos-|tab-)/.test(k)) homeOrder();
   if (/^iq/.test(k)) prayersUi();
 }
@@ -4948,7 +4996,7 @@ let NUMS = '', NUMT = null;
 // the whole code decides — a leading 0 is a code of its own (01 ≠ 1). The list is in Settings → «اختصارات الأرقام»
 function tabGo(pg) { if (document.body.classList.contains('ambient')) ambient(false); if (YTP) ytClose(); show(pg); $(`.tab[data-page="${pg}"]`)?.focus(); }
 async function chByName(re, label) {
-  if (!ILIST.length) { try { await loadLists(); } catch (e) {} }
+  if (!ILIST.length) { try { await loadLists(); } catch (e) { swallow(e); } }
   const all = ILIST.filter(c => c && re.test(c.name || ''));
   const c = all.find(c => /bein|بي ?إن/i.test(c.name)) || all[0];
   if (!c) { toast('⚠️ ما لقيت قناة ' + label + ' في قوائمك'); return; }
@@ -4961,10 +5009,10 @@ const SHORTS = [
   { c: '000', l: '🛠 إعدادات الأندرويد (البوكس)', go: () => TV.settings() },
   { c: '011', l: '⚽ وضع الرياضة', go: () => setMode('sports') },
   { c: '022', l: '📺 وضع المسلسلات', go: () => setMode('series') },
-  { c: '033', l: '🔢 القنوات بترتيب أرقامها (أول قناة لها رقم أولاً)', go: () => { IGROUP = 'num'; tabGo('iptv'); setTimeout(() => { try { iPane('allwrap'); iptvUi(); const c = $('#s-ilist .f'); if (c) { c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'center' }); } } catch (e) {} }, 250); } },
+  { c: '033', l: '🔢 القنوات بترتيب أرقامها (أول قناة لها رقم أولاً)', go: () => { IGROUP = 'num'; tabGo('iptv'); setTimeout(() => { try { iPane('allwrap'); iptvUi(); const c = $('#s-ilist .f'); if (c) { c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'center' }); } } catch (e) { swallow(e); } }, 250); } },
   { c: '999', l: '⬆️ حدّث التطبيق لآخر إصدار — بدون موافقة ولا زر', go: () => updAuto999() },
   { c: '001', l: '📖 القرآن', go: () => tabGo('quran') },
-  { c: '007', l: '📁 ملفاتي (Resilio Sync)', go: () => { const r = (APPS || []).find(x => x.pkg === 'com.resilio.sync'); if (r || TV.open) { try { TV.open('com.resilio.sync'); } catch (e) {} } else if (TV.storeFind) TV.storeFind('com.resilio.sync'); } },
+  { c: '007', l: '📁 ملفاتي (Resilio Sync)', go: () => { const r = (APPS || []).find(x => x.pkg === 'com.resilio.sync'); if (r || TV.open) { try { TV.open('com.resilio.sync'); } catch (e) { swallow(e); } } else if (TV.storeFind) TV.storeFind('com.resilio.sync'); } },
   { c: '009', l: '🧹 نظّف وسرّع البوكس بضغطة', go: () => smartClean() },
   { c: '002', l: '📺 كل القنوات', go: () => tabGo('iptv') },
   { c: '003', l: '⚽ المباريات', go: () => tabGo('matches') },
@@ -4992,7 +5040,7 @@ function modeTabs() { const m = S('mode', MODE0); for (const b of document.query
 function setMode(which) {
   const m = which === 'series' ? 'series' : SPORTSMODE(); QMODE = '';
   if (S('mode', MODE0) !== m) setPref('mode', m);
-  try { homeLayout(); uiApply(); liveUi(); nextUi(); homeOrder(); couchRows(); serUi(); } catch (e) {}
+  try { homeLayout(); uiApply(); liveUi(); nextUi(); homeOrder(); couchRows(); serUi(); } catch (e) { swallow(e); }
   if (typeof mbcLoad === 'function') mbcLoad();
   if (typeof hlUi === 'function') hlUi();
   modeTabs(); toast(m === 'series' ? '📺 وضع المسلسلات' : '⚽ وضع الرياضة', 1800);
@@ -5008,7 +5056,7 @@ window.chNumPlay = o => { if (!o || !o.url) return; if (document.body.classList.
 function updAuto999() {
   if (!TV.updAuto) { toast('⬆️ افتح الإعدادات ← تحديث'); return; }
   TV.updAuto(); toast('⬆️ أدوّر على آخر نسخة…');
-  let n = 0; const t = setInterval(() => { let j = {}; try { j = JSON.parse(TV.updStatus()); } catch (e) {}
+  let n = 0; const t = setInterval(() => { let j = {}; try { j = JSON.parse(TV.updStatus()); } catch (e) { swallow(e); }
     const [hv, lt] = String(j.note || '').split('|'), two = lt != null;
     const m = { check: '⬆️ أدوّر على آخر نسخة…', latest: '✅ عندك آخر نسخة' + (two ? ' (رقم ' + hv + ')' : ''),
       found: two ? `⬆️ عندك نسخة رقم ${hv} — وفيه نسخة رقم ${lt} · أبدأ التحديث` : '⬆️ فيه نسخة جديدة · أبدأ التحديث',
@@ -5018,7 +5066,7 @@ function updAuto999() {
     if (m) toast(m);
     if (/latest|error|noadb/.test(j.stage) || ++n > 400) clearInterval(t); }, 1200);
 }
-window.shortcutGo = code => { if (/^[1-9]\d{0,2}$/.test(code) && TV.chNum) { let o = null; try { o = JSON.parse(TV.chNum(code) || 'null'); } catch (e) {} if (o) return chNumPlay(o); }
+window.shortcutGo = code => { if (/^[1-9]\d{0,2}$/.test(code) && TV.chNum) { let o = null; try { o = JSON.parse(TV.chNum(code) || 'null'); } catch (e) { swallow(e); } if (o) return chNumPlay(o); }
   const [r, m] = shortFind(code); if (r) r.go(m); else toast('🔢 ' + code + ' — ما له اختصار'); };
 function shortRows() { return [{ i: 'كيف', t: 'اكتب الرقم في الريموت (في الرئيسية أو أثناء القناة). الصفر في البداية له معنى: 1 غير 01 غير 001' }, ...SHORTS.map(r => ({ i: r.s || r.c, t: r.l }))]; }
 function numberKey(n) {
@@ -5045,7 +5093,7 @@ window.onTvBack = () => { if (window.DCW && DCW.back()) return; if (CTX) return 
 // 🌙 at night (11 pm → fajr) the whole screen is veiled a little, so a lit TV in a dark room does not glare
 function nightTick() {
   const now = window.__simTime ? new Date(window.__simTime()) : new Date(), m = now.getHours() * 60 + now.getMinutes();
-  let fajr = 5 * 60; try { const t = (P && P.fajr) || ''; const [hh, mm] = String(t).split(':').map(Number); if (hh >= 0) fajr = hh * 60 + (mm || 0); } catch (e) {}
+  let fajr = 5 * 60; try { const t = (P && P.fajr) || ''; const [hh, mm] = String(t).split(':').map(Number); if (hh >= 0) fajr = hh * 60 + (mm || 0); } catch (e) { swallow(e); }
   document.body.classList.toggle('nightdim', S('nightdim', 'on') === 'on' && (m >= 23 * 60 || m < fajr));
 }
 setInterval(nightTick, 60e3); setTimeout(nightTick, 1500);
@@ -5056,7 +5104,7 @@ function netState(on) {
   if (!on) { b.className = 'on'; b.textContent = '📡 لا يوجد إنترنت — أرجع أحمّل كل شي أول ما يرجع'; return; }
   if (!b.classList.contains('on')) return;
   b.className = 'on back'; b.textContent = '✅ رجع الإنترنت — أحدّث القنوات والمواعيد';
-  try { loadApps(); loadPrayers(); liveUi(); loadDyn(true); loadGarden(true); } catch (e) {}
+  try { loadApps(); loadPrayers(); liveUi(); loadDyn(true); loadGarden(true); } catch (e) { swallow(e); }
   OFFT = setTimeout(() => { b.className = ''; }, 3500);
 }
 addEventListener('offline', () => netState(false)); addEventListener('online', () => netState(true));
@@ -5081,7 +5129,7 @@ function backFocus() {
 }
 // the Channels tab's lists: folded until opened (OK on the title), and each one remembers being open
 const FOLDS = [];   // (the lists folded here before; now each is a panel of the side menu)
-let OPEN = {}; try { OPEN = JSON.parse(localStorage.getItem('folds') || '{}') || {}; } catch (e) {}
+let OPEN = {}; try { OPEN = JSON.parse(localStorage.getItem('folds') || '{}') || {}; } catch (e) { swallow(e); }
 function foldInit() {
   for (const id of FOLDS) {
     const w = $('#' + id), h = w && w.querySelector(':scope>h2'); if (!h || w.classList.contains('fold')) continue;
@@ -5103,7 +5151,7 @@ function foldToggle(id, open) {
   else if (was === 'epgwrap') $('#s-epg').innerHTML = '';   // ⚡ leaving the guide frees its grid
   const w = $('#' + id); if (!w) return;
   const on = open ?? w.classList.contains('closed'); w.classList.toggle('closed', !on);
-  OPEN[id] = on; try { localStorage.setItem('folds', JSON.stringify(OPEN)); } catch (e) {}
+  OPEN[id] = on; try { localStorage.setItem('folds', JSON.stringify(OPEN)); } catch (e) { swallow(e); }
   foldCounts();
 }
 setTimeout(foldInit, 0); setInterval(() => { if (!busyKeys()) foldCounts(); }, 8000);
@@ -5116,7 +5164,7 @@ document.addEventListener('focusin', e => {   // the focus left an open list: it
 document.addEventListener('click', e => { const h = e.target.closest && e.target.closest('h2[data-fold]'); if (h && !e.target.closest('button')) foldToggle(h.dataset.fold); });
 // the colour keys (the Hisense remote over CEC; HomeActivity calls this): red YouTube, green the channels, yellow the Quran, blue the matches
 window.onTvColor = c => {
-  try { if (typeof CTX !== 'undefined' && CTX) ctxClose(); if (document.body.classList.contains('ambient')) ambient(false); } catch (e) {}
+  try { if (typeof CTX !== 'undefined' && CTX) ctxClose(); if (document.body.classList.contains('ambient')) ambient(false); } catch (e) { swallow(e); }
   if (c === 'red') { const yt = APPS.find(a => /youtube/i.test(a.pkg) && !/music|kids|creator/i.test(a.pkg)); return TV.open(yt ? yt.pkg : 'com.google.android.youtube.tv'); }
   show(c === 'green' ? 'iptv' : c === 'yellow' ? 'quran' : 'matches');
 };
@@ -5128,8 +5176,8 @@ window.onTvWake = why => {
   const b = $('#offline'); if (b) { b.className = 'on back'; b.textContent = '▶ أرجّعك على ' + x.name + '…'; setTimeout(() => b.className = '', 3000); }
   setTimeout(go, why === 'boot' ? 2500 : 800);
 };
-setTimeout(() => { try { if (window.TV && TV.wake && TV.wake() === 'boot') onTvWake('boot'); } catch (e) {} }, 3500);
-window.onTvResume = () => { loadSet(); PINNO = null; loadApps(); loadPrayers(); nightTick(); try { liveUi(); if ($('#p-iptv').classList.contains('on')) { dynUi(); iptvUi(); } } catch (e) {} setTimeout(backFocus, 120); };
+setTimeout(() => { try { if (window.TV && TV.wake && TV.wake() === 'boot') onTvWake('boot'); } catch (e) { swallow(e); } }, 3500);
+window.onTvResume = () => { loadSet(); PINNO = null; loadApps(); loadPrayers(); nightTick(); try { liveUi(); if ($('#p-iptv').classList.contains('on')) { dynUi(); iptvUi(); } } catch (e) { swallow(e); } setTimeout(backFocus, 120); };
 // the phone remote (http://<tv>:8080 → «ريموت»): the same as the TV's remote, plus shortcuts
 window.onRemote = k => {
   if (window.DCW && DCW.editing()) { if (k === 'back') DCW.back(); return; }   // 🧩 editing the widgets: by touch / mouse
@@ -5137,7 +5185,7 @@ window.onRemote = k => {
   const dir = { up: 'up', down: 'down', left: 'left', right: 'right' }[k];
   if (dir) return move(dir);
   if (k === 'ok') { if (document.body.classList.contains('ambient')) return ambient(false); return document.activeElement?.click(); }
-  if (k === 'hold') { const b = document.activeElement; if (b && b.dataset && S('hold', 'menu') !== 'off') { try { holdPlay(b); } catch (e) {} } return; }   // the phone remote's long OK
+  if (k === 'hold') { const b = document.activeElement; if (b && b.dataset && S('hold', 'menu') !== 'off') { try { holdPlay(b); } catch (e) { swallow(e); } } return; }   // the phone remote's long OK
   if (k === 'back') return window.onTvBack();
   if (k === 'menu') return window.onTvMenu();
   if (k === 'ambient') return ambient(!document.body.classList.contains('ambient'));
@@ -5159,7 +5207,7 @@ document.addEventListener('click', e => {
   if (b.dataset.act === 'close') return settings(false);
   if (b.dataset.act === 'system') return TV.settings();
   if (b.dataset.act === 'phone') return settings(true);
-  if (b.dataset.wall) { try { localStorage.wall = b.dataset.wall; } catch (x) {} applyWall(); return settings(true); }
+  if (b.dataset.wall) { try { localStorage.wall = b.dataset.wall; } catch (x) { swallow(x); } applyWall(); return settings(true); }
   if (b.dataset.yt) { lastSet({ k: 'yt', id: b.dataset.yt, t: (b.querySelector('span,b')?.textContent || '').replace(/^● مباشر\s*/, '').trim() }); return TV.youtube(b.dataset.yt); }
   if (b.dataset.act === 'homeapp') return homeAppPick();
   if (b.dataset.happ) { setPref('homeapp', b.dataset.happ); ytClose(); return hrecUi(); }
@@ -5168,7 +5216,7 @@ document.addEventListener('click', e => {
   if (b.dataset.ytq) return TV.link('https://www.youtube.com/results?search_query=' + encodeURIComponent(b.dataset.ytq));
   if (b.dataset.act === 'ytclose') return ytClose();
   if (b.dataset.ch) return TV.channel ? TV.channel(b.dataset.ch) : TV.link('https://www.youtube.com/channel/' + b.dataset.ch);
-  if (b.dataset.rec) { try { localStorage.rec = b.dataset.rec; } catch (x) {} if (playing) playSurah(playing); return quranUi(); }
+  if (b.dataset.rec) { try { localStorage.rec = b.dataset.rec; } catch (x) { swallow(x); } if (playing) playSurah(playing); return quranUi(); }
   if (b.dataset.sura && b.closest('#s-quran') && playing === +b.dataset.sura && !audio.paused) return closePlayer();   // the card again: stop
   if (b.dataset.sura) return playSurah(+b.dataset.sura);
   if (b.dataset.act === 'pl-toggle' && SND) { if (audio.paused) { audio.play(); b.textContent = 'إيقاف'; } else { audio.pause(); b.textContent = 'تشغيل'; } return; }
@@ -5209,7 +5257,7 @@ document.addEventListener('click', e => {
   if (b.dataset.vod != null) { const c = VODL[+b.dataset.vod]; if (c && TV.vod) return TV.vod(JSON.stringify([{ url: c.url, name: c.name, st: 0 }]), 0); return playChannel(VODL, +b.dataset.vod); }   // 🎬 a film of your lists
   if (b.dataset.act === 'm3u-add') return m3uAdd($('#m3uIn').value);
   if (b.dataset.act === 'm3u-file') return $('#m3uFileIn').click();
-  if (b.dataset.act === 'm3u-star') { const u = b.dataset.u; try { localStorage.setItem('m3ustar', m3uStar() === u ? '' : u); } catch (e) {} listsAt = 0; loadLists(); m3uUi(); return; }
+  if (b.dataset.act === 'm3u-star') { const u = b.dataset.u; try { localStorage.setItem('m3ustar', m3uStar() === u ? '' : u); } catch (e) { swallow(e); } listsAt = 0; loadLists(); m3uUi(); return; }
   if (b.dataset.act === 'm3u-del') return m3uDel(b.dataset.u);
   if (b.dataset.act === 'm3u-hls') return m3uHlsToggle(b.dataset.u);
   if (b.dataset.act === 'm3u-edit') return m3uEdit(b.dataset.u);
@@ -5229,7 +5277,7 @@ document.addEventListener('click', e => {
   if (b.dataset.be) return editAct(b.dataset.be);
   if (b.dataset.bec) { EDIT.color = b.dataset.bec; return editColors(); }
   if (b.dataset.bee) { EDIT.emoji = b.dataset.bee; return editColors(); }
-  if (b.dataset.pkg) { let use = {}; try { use = JSON.parse(localStorage.use || '{}'); } catch (x) {} use[b.dataset.pkg] = (use[b.dataset.pkg] || 0) + 1; try { localStorage.use = JSON.stringify(use); } catch (x) {} return TV.open(b.dataset.pkg); }
+  if (b.dataset.pkg) { let use = {}; try { use = JSON.parse(localStorage.use || '{}'); } catch (x) { swallow(x); } use[b.dataset.pkg] = (use[b.dataset.pkg] || 0) + 1; try { localStorage.use = JSON.stringify(use); } catch (x) { swallow(x); } return TV.open(b.dataset.pkg); }
   if (b.dataset.city) { const c = CITIES.find(x => x[0] === b.dataset.city); TV.setCity(String(c[1]), String(c[2]), c[3], c[0]); setTimeout(() => { loadPrayers(); settings(true); }, 1500); }
 });
 
@@ -5318,7 +5366,7 @@ async function loadAyah() {
     const [q, t] = (d && d.data) || []; if (!q || !q.text) return;
     if (q.text.length > 260) return loadAyahNext(slot);   // a long ayah does not fit the card: the next one
     AYAH = { text: q.text.replace(/^﻿/, ''), sura: q.surah?.name || '', num: q.numberInSurah, tf: String(t?.text || '').trim() }; ayahKey = String(slot);
-  } catch (e) {}
+  } catch (e) { swallow(e); }
 }
 async function loadAyahNext(slot) { ayahKey = ''; const o = slot; for (let k = 1; k < 6; k++) { const n = 1 + (((o + k * 7919) * 2654435761) >>> 0) % 6236; const d = await getJ(`https://api.alquran.cloud/v1/ayah/${n}/editions/quran-uthmani,ar.muyassar`); const [q, t] = (d && d.data) || []; if (q && q.text && q.text.length <= 260) { AYAH = { text: q.text.replace(/^﻿/, ''), sura: q.surah?.name || '', num: q.numberInSurah, tf: String(t?.text || '').trim() }; ayahKey = String(o); return; } } }
 function spiritUi() {
@@ -5376,8 +5424,8 @@ const ibKey = () => 'ibada:' + new Date(NOW().getTime()).toDateString();
 function ibGet() { try { return JSON.parse(localStorage.getItem(ibKey()) || '[]'); } catch (e) { return []; } }
 function ibToggle(k) {
   const d = ibGet(), on = !d.includes(k); const n = on ? [...d, k] : d.filter(x => x !== k);
-  try { localStorage.setItem(ibKey(), JSON.stringify(n)); } catch (e) {} ibUi();
-  try { TV.setPref && TV.setPref('ibada', JSON.stringify({ day: ibKey(), done: n })); } catch (e) {}
+  try { localStorage.setItem(ibKey(), JSON.stringify(n)); } catch (e) { swallow(e); } ibUi();
+  try { TV.setPref && TV.setPref('ibada', JSON.stringify({ day: ibKey(), done: n })); } catch (e) { swallow(e); }
 }
 window.onIbada = k => { if (IBADA.some(x => x[0] === k)) ibToggle(k); };
 function ibUi() {
@@ -5403,7 +5451,7 @@ const IPLAST = {};
 function iPane(id) {
   if (id === 'search') id = 'allwrap';
   if (!id || !$('#' + id) || !$('#' + id).classList.contains('ipane') || !$(`#iRail .ri[data-ipane="${id}"]`)) id = 'allwrap';
-  const was = IPANE; IPANE = id; try { localStorage.setItem('ipane', id); } catch (e) {}
+  const was = IPANE; IPANE = id; try { localStorage.setItem('ipane', id); } catch (e) { swallow(e); }
   document.querySelectorAll('#iPanes>.ipane').forEach(p => p.classList.toggle('on', p.id === id));
   document.querySelectorAll('#iRail .ri').forEach(r => r.classList.toggle('on', r.dataset.ipane === id));
   if (was !== id) $('#iPanes').scrollTop = 0;
@@ -5487,7 +5535,7 @@ async function m3uvQuiet() {
     const u = m3uvRecent()[0]; if (!u || M3UV.all.length) return;
     const t = await m3uText(u, await m3uResolve(u)), l = parseM3u(t).filter(c => /^(https?|rtmps?|rtsp):/i.test(c.url) && !isVod(c)).map(c => ({ ...c, pl: plName(u) }));
     if (l.length && !M3UV.all.length) { Object.assign(M3UV, { url: u, all: l }); MIDX = null; if ($('#p-matches').classList.contains('on')) loadMatches(); }
-  } catch (e) {}
+  } catch (e) { swallow(e); }
 }
 setTimeout(m3uvQuiet, 25e3); setInterval(() => { if (!M3UV.all.length) m3uvQuiet(); }, 3 * 3600e3);
 async function m3uvOpen(u) {
@@ -5499,7 +5547,7 @@ async function m3uvOpen(u) {
   if (!l.length) { say(t ? 'هذا الرابط مو قائمة M3U، أو ما فيها قنوات' : 'ما قدرت أفتح الرابط — تأكد منه ومن الإنترنت'); return; }
   iptvHdrSend(l);
   Object.assign(M3UV, { url: u, all: l, group: 'all', q: '', f: {}, lim: 300 }); $('#m3uvQ').value = ''; window.__mgk = '';
-  try { localStorage.setItem('m3uvRecent', JSON.stringify([u, ...m3uvRecent().filter(x => x !== u)].slice(0, 8))); } catch (e) {}
+  try { localStorage.setItem('m3uvRecent', JSON.stringify([u, ...m3uvRecent().filter(x => x !== u)].slice(0, 8))); } catch (e) { swallow(e); }
   m3uvSaveUi(); $('#m3uvScan').hidden = false; $('#m3uvBody').hidden = false;
   say(`✅ ${AR(l.length)} قناة في ${AR(new Set(l.map(c => c.group)).size)} مجموعة — ◀▶ بين المجموعات والقنوات · OK يشغّل · ▲▼ في المشغّل للقناة اللي بعدها`);
   m3uvRecentUi(); m3uvUi(); iRailUi();
@@ -5742,7 +5790,7 @@ function newsMaybe() {
   $('#ctxBody').innerHTML = NEWS_ROWS.map(([ic, t], k) => `<button class="f" data-ctx="news"><i>${ic}</i>${t}</button>`).join('') + '<button class="f" data-ctx="news"><i>✓</i><b>تمام</b></button>';
   $('#ctx').classList.add('on'); $('#ctxBody').scrollTop = 0; $('#ctxBody .f')?.focus();
 }
-setTimeout(() => { try { if (window.TV && TV.prefs) newsMaybe(); } catch (e) {} }, 6000);
+setTimeout(() => { try { if (window.TV && TV.prefs) newsMaybe(); } catch (e) { swallow(e); } }, 6000);
 // ✎ choose a match's carrier by hand: its carriers, then a search in every list; the choice is kept for that carrier's name
 let MPK = null;
 function mpickOpen(i) {
@@ -5778,7 +5826,7 @@ function mpickDo(b) {
   const k = +b.dataset.mpk; if (k === -1) { $('#mpkQ')?.focus(); return; }
   if (k === -2) delete MPICK[mpKey(MPK.want)];
   else { const c = MPK.hits[k]; if (!c) return; MPICK[mpKey(MPK.want)] = { url: c.url, name: c.name }; toast('✎ ' + chEn(MPK.want) + ' ← ' + c.name + ' (محفوظ للمرات الجاية)', 3000); }
-  try { localStorage.mpick = JSON.stringify(MPICK); } catch (e) {}
+  try { localStorage.mpick = JSON.stringify(MPICK); } catch (e) { swallow(e); }
   for (const m of MLIST || []) delete m.__lk;
   ctxClose(); MPK = null; loadMatches();
 }
@@ -5836,7 +5884,7 @@ document.addEventListener('keydown', e => {
   if (!menu && !goHome) return;
   e.preventDefault(); e.stopImmediatePropagation();
   if (HOLD) return;   // the repeats of an OK being held
-  HOLD = setTimeout(() => { HOLD = 'done'; try { if (menu) holdPlay(b); else { show('home'); setTimeout(() => $('#tabs .tab.on')?.focus(), 0); } } catch (er) {} }, 600);
+  HOLD = setTimeout(() => { HOLD = 'done'; try { if (menu) holdPlay(b); else { show('home'); setTimeout(() => $('#tabs .tab.on')?.focus(), 0); } } catch (er) { swallow(er); } }, 600);
 }, true);
 document.addEventListener('keyup', e => {
   if (e.key !== 'Enter' || !HOLD) return;
@@ -5877,7 +5925,7 @@ function fxApply() {
     let n = 0, t0 = 0, slow = 0, last = 0;
     const f = t => { if (!t0) t0 = t; else if (t - last > 24) slow++; last = t; if (++n < 40) requestAnimationFrame(f); else { if (slow > 10) FX.score += 2; else if (slow > 4) FX.score += 1; fxApply(); } };
     requestAnimationFrame(f);
-  } catch (e) {}
+  } catch (e) { swallow(e); }
   fxApply();
 })();
 
@@ -5937,7 +5985,7 @@ function memPick(cur, best, dir) {
     if (dir !== 'up' && dir !== 'down') return best;
     const r1 = rowOf(cur), r2 = rowOf(best);
     if (r2 && r2 !== r1) { const m = ROWMEM.get(r2); if (m && m !== best && r2.contains(m) && visible(m) && !m.disabled) { const a = m.getBoundingClientRect(); const k = ringZoom(); if (a.right * k > 0 && a.left * k < innerWidth) return m; } }
-  } catch (e) {}
+  } catch (e) { swallow(e); }
   return best;
 }
 
@@ -6015,7 +6063,7 @@ function epOf(c) {
   return t.length < 2 || !e ? null : { title: t, s: s || 1, e, key: serNorm(t) };
 }
 let SER = [], SERIDX = new Map(), SERV = null, SERW = {};
-try { SERW = JSON.parse(S('serw', '{}')) || {}; } catch (e) {}
+try { SERW = JSON.parse(S('serw', '{}')) || {}; } catch (e) { swallow(e); }
 function serSet(l) {
   const M = new Map(), seen = new Set(); SERIDX = new Map();
   l.forEach((c, k) => { if (!c || !/^https?:/.test(c.url) || seen.has(c.url)) return; seen.add(c.url); const x = epOf(c); if (!x || !x.key) return;
@@ -6101,9 +6149,9 @@ const SHAR = /عربي|خليجي|مصري|سوري|سعودي|لبناني|كو
 const shNorm = t => serNorm(String(t || '').replace(/^\s*(مسلسل|برنامج|فيلم)\s+/, '').replace(/\s*[-–:|،(\[].*$/, '').replace(/\s*(الحلقة|الحلقه|حلقة|ح)\s*\d+.*$/, '').replace(/\s*(الموسم|الجزء)\s*\S+$/, ''));
 const shSame = (a, b) => !!a && !!b && (a === b || (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a))));
 let SHC = null, SHROW = [];
-try { const c = JSON.parse(localStorage.shcat || 'null'); if (c && c.v) SHC = c.v; } catch (e) {}
+try { const c = JSON.parse(localStorage.shcat || 'null'); if (c && c.v) SHC = c.v; } catch (e) { swallow(e); }
 async function shahidCat(force) {
-  try { const c = JSON.parse(localStorage.shcat || 'null'); if (!force && c && Date.now() - c.at < 24 * 3600e3) return SHC = c.v; } catch (e) {}
+  try { const c = JSON.parse(localStorage.shcat || 'null'); if (!force && c && Date.now() - c.at < 24 * 3600e3) return SHC = c.v; } catch (e) { swallow(e); }
   const one = (type, sub, page) => { const f = { pageNumber: page, pageSize: 50, productType: type, sorts: [{ order: 'DESC', type: 'SORTDATE' }] }; if (sub) f.productSubType = sub;
     return getJ('https://api3.shahid.net/proxy/v2.1/product/filter?filter=' + encodeURIComponent(JSON.stringify(f)) + '&language=ar&country=OM').then(d => arr(d && d.productList && d.productList.products)).catch(() => []); };
   const jobs = [];
@@ -6111,7 +6159,7 @@ async function shahidCat(force) {
     jobs.push(() => one(t, sub, pg).then(l => l.filter(x => x && x.title).map(x => { const g = (x.genres || []).map(y => y.title).join(' · ');
       return { k, t: x.title, n: shNorm(x.title), logo: x.logoTitleImage || '', po: (x.image && (x.image.thumbnailImage || x.image.landscapeClean)) || '', g, ar: /[ء-ي]/.test(x.title) || SHAR.test(g), soon: /قريباً/.test(g) }; })));
   const v = []; for (let i = 0; i < jobs.length; i += 3) { const got = await Promise.all(jobs.slice(i, i + 3).map(f => f())); got.forEach(l => v.push(...l)); await new Promise(r => setTimeout(r, 400)); }   // 3 at a time, a breath between
-  if (v.length > 50) { SHC = v; try { localStorage.shcat = JSON.stringify({ at: Date.now(), v: v.map(x => ({ ...x, g: '' })) }); } catch (e) {} }
+  if (v.length > 50) { SHC = v; try { localStorage.shcat = JSON.stringify({ at: Date.now(), v: v.map(x => ({ ...x, g: '' })) }); } catch (e) { swallow(e); } }
   return SHC || [];
 }
 /** the MBC channels' programmes from now on: name → { c: the channel, at, t } (the first time each is on) */
@@ -6153,7 +6201,7 @@ const mbcPrio = () => String(S('mbcprio', 'The Floor')).split(/[,،\n]+/).map(t 
 let XS = [], XSCAT = {}, XSAT = 0, XSB = '';
 function xsBase() {
   const us = [...(typeof m3uvRecent === 'function' ? m3uvRecent() : []), ...(typeof m3uList === 'function' ? m3uList() : []), M3UV.url].filter(Boolean);
-  for (const u of us) { try { const x = new URL(u); const un = x.searchParams.get('username'), pw = x.searchParams.get('password'); if (/get\.php|player_api/.test(x.pathname) && un && pw) return { o: x.origin, un, pw, api: x.origin + '/player_api.php?username=' + encodeURIComponent(un) + '&password=' + encodeURIComponent(pw) }; } catch (e) {} }
+  for (const u of us) { try { const x = new URL(u); const un = x.searchParams.get('username'), pw = x.searchParams.get('password'); if (/get\.php|player_api/.test(x.pathname) && un && pw) return { o: x.origin, un, pw, api: x.origin + '/player_api.php?username=' + encodeURIComponent(un) + '&password=' + encodeURIComponent(pw) }; } catch (e) { swallow(e); } }
   return null;
 }
 async function xsLoad() {
@@ -6169,12 +6217,12 @@ async function xsLoad() {
   XS = l.filter(x => x && x.name && x.series_id).map(x => ({ id: x.series_id, t: String(x.name).trim(), n: shNorm(x.name), cover: x.cover || '', cat: XSCAT[x.category_id] || '', at: +x.last_modified || 0 }));
   for (const x of XS) { const parts = x.t.split(/\s*[-–|]\s*/).map(serNorm).filter(q => q.length >= 3); x.ns = [x.n, ...parts]; x.now = /تعرض حاليا|حاليا|برامج|tv ?show/i.test(x.cat); x.ar = /[ء-ي]/.test(x.t); }
   XSB = b.api; XSAT = Date.now();
-  try { localStorage.xs = JSON.stringify({ at: XSAT, b: XSB, v: XS.map(({ id, t, cover, cat, at }) => ({ id, t, cover, cat, at })) }); } catch (e) {}
+  try { localStorage.xs = JSON.stringify({ at: XSAT, b: XSB, v: XS.map(({ id, t, cover, cat, at }) => ({ id, t, cover, cat, at })) }); } catch (e) { swallow(e); }
   return XS;
   } finally { xsLoad.busy = 0; }
 }
 function xsPrep(x) { x.n = shNorm(x.t); x.ns = [x.n, ...x.t.split(/\s*[-–|]\s*/).map(serNorm).filter(q => q.length >= 3)]; x.now = /تعرض حاليا|حاليا|برامج|tv ?show/i.test(x.cat); x.ar = /[ء-ي]/.test(x.t); return x; }
-try { const c = JSON.parse(localStorage.xs || 'null'); if (c && c.v) { XS = c.v.map(xsPrep); XSB = c.b; XSAT = c.at; } } catch (e) {}
+try { const c = JSON.parse(localStorage.xs || 'null'); if (c && c.v) { XS = c.v.map(xsPrep); XSB = c.b; XSAT = c.at; } } catch (e) { swallow(e); }
 /** the server's series for a name: the whole name, or either side of a «-» (Uzak Sehir - المدينة البعيدة - مدبلج), the newest */
 function xsFind(n) {
   if (!n || !XS.length) return null; let best = null;
@@ -6228,7 +6276,7 @@ async function mbcLoad() { if (!SERIES() && !couchOn()) return; await Promise.al
 // so the heaviness while moving around shows on the TV itself
 (function () {
   let box = null, fps = 0, fr = 0, t0 = performance.now(), lt = [], slow = [], keyAt = 0, raf = 0;
-  try { new PerformanceObserver(l => l.getEntries().forEach(e => lt.push([performance.now(), e.duration]))).observe({ entryTypes: ['longtask'] }); } catch (e) {}
+  try { new PerformanceObserver(l => l.getEntries().forEach(e => lt.push([performance.now(), e.duration]))).observe({ entryTypes: ['longtask'] }); } catch (e) { swallow(e); }
   const tick = () => { fr++; raf = requestAnimationFrame(tick); };
   addEventListener('keydown', () => { if (!box) return; keyAt = performance.now(); requestAnimationFrame(() => requestAnimationFrame(() => { const d = performance.now() - keyAt, a = document.activeElement; if (d > 120) { slow.push(Math.round(d) + 'ms ' + ((a && (a.dataset.act || a.dataset.id || a.className || a.tagName)) + '').slice(0, 24)); if (slow.length > 4) slow.shift(); } })); }, true);
   setInterval(() => {
