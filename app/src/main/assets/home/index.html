@@ -154,7 +154,7 @@ html.tfont h1,html.tfont h2,html.tfont h3,html.tfont .bhead b,html.tfont .spirit
 .epgp b{font-size:var(--t1);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .epgp .eplg{height:24px;max-width:84px;width:auto;object-fit:contain;vertical-align:middle;margin-left:8px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}.epgp small{font-size:var(--t1);color:#9aa3ad}
 .epgp.now{background:rgba(52,140,255,.22);border-color:rgba(90,160,255,.45)}.epgp.now small{color:#cfe3ff}
-.epgp.rem{box-shadow:inset 0 0 0 2px #ffd60a}.epgp.recd{box-shadow:inset 0 0 0 2px #ff453a}
+.epgp.rem{box-shadow:inset 0 0 0 2px #ffd60a}.ichan[data-num]{position:relative}.ichan[data-num]::after{content:attr(data-num);position:absolute;top:8px;inset-inline-start:8px;min-width:40px;padding:2px 10px;border-radius:999px;background:#fff;color:#111;font:700 var(--t1)/1.3 inherit;text-align:center;direction:ltr}.epgp.recd{box-shadow:inset 0 0 0 2px #ff453a}
 .vid.rec{position:relative}.vid.rec img{object-fit:contain;background:#16202b;padding:26px 40px;box-sizing:border-box}.vid.rec em{display:block;padding:0 14px 12px;font-size:var(--t1);opacity:.75;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vid.rec .rbadge{position:absolute;margin:10px;padding:2px 10px;border-radius:10px;background:#e0263f;font-size:var(--t1);font-weight:700}.vid.rec .rbadge.g{background:#1f9d55}
 .epgp:focus{outline:none;background:#fff;color:#111;transform:scale(1.03)}.epgp:focus small{color:#444}
 .epgh{display:flex;gap:var(--s1);margin-inline-start:258px;font-size:var(--t1);color:var(--dim)}
@@ -709,7 +709,7 @@ body:not(.mode-series):not(.couch) #shSer,body:not(.mode-series) #shMbc{display:
       <button class="gico f" data-act="gsearch" aria-label="بحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       <button class="gico f" data-act="gset" aria-label="إعدادات الجهاز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </nav>
-    <div class="mswitch" id="mSwitch"><button class="f mtab" data-mode="sports">⚽ رياضة<small>11</small></button><button class="f mtab" data-mode="series">📺 مسلسلات<small>22</small></button></div>
+    <div class="mswitch" id="mSwitch"><button class="f mtab" data-mode="sports">⚽ رياضة<small>011</small></button><button class="f mtab" data-mode="series">📺 مسلسلات<small>022</small></button></div>
     <div><div class="wx" id="wx"></div><div class="sal">اللهم صلِّ وسلّم على نبينا محمد ﷺ</div></div>
   </div>
 
@@ -2630,25 +2630,34 @@ function allChannels() {
 }
 const CATRANK = Object.fromEntries(HUBC.map(([k], i) => [k, i]));
 const catOf = c => { let b = 99; for (const k of c.cats || []) if (k !== 'pin' && k !== 'fav' && k !== 'most' && k !== 'mine' && k !== 'k4' && CATRANK[k] < b) b = CATRANK[k]; return b; };
+// 🔢 the channels' own numbers (set in the player: ☰ → «اختصار لهذه القناة»), read from the TV
+function chNumMap() { try { return JSON.parse((TV.chNums && TV.chNums()) || '{}') || {}; } catch (e) { return {}; } }
+function numList(ALL) {
+  const m = chNumMap(); return Object.keys(m).filter(k => /^[1-9]\d{0,2}$/.test(k)).sort((a, b) => a - b).map(k => {
+    const o = m[k] || {}, c = ALL.find(x => x.url === o.url) || ALL.find(x => x.name === o.name) || { name: o.name || k, url: o.url, logo: '', group: '🔢', cats: new Set() };
+    return { ...c, __num: k }; }).filter(c => c.url);
+}
 function iptvUi() {
   const ALL = allChannels();
-  if (!HUBC.some(([k]) => k === IGROUP)) IGROUP = 'all';
+  const NUML = numList(ALL);
+  if (IGROUP === 'num' && !NUML.length) IGROUP = 'all';
+  if (IGROUP !== 'num' && !HUBC.some(([k]) => k === IGROUP)) IGROUP = 'all';
   const gn = {}; for (const c of ALL) for (const k of c.cats) gn[k] = (gn[k] || 0) + 1;
-  const groups = HUBC.filter(([k]) => k === 'all' || gn[k]);
+  const groups = [...(NUML.length ? [['num', '🔢 بالأرقام']] : []), ...HUBC.filter(([k]) => k === 'all' || gn[k])]; gn.num = NUML.length;
   const gk = groups.map(([k]) => k + (k === 'all' ? ALL.length : gn[k])).join('|');
   if (gk !== window.__gk) { window.__gk = gk; $('#s-igroups').innerHTML = groups.map(([k, t]) => `<button class="chip f ${k === IGROUP ? 'on' : ''}" data-igroup="${k}">${t}<small>${AR(k === 'all' ? ALL.length : gn[k])}</small></button>`).join(''); }
   else document.querySelectorAll('#s-igroups .chip').forEach(b => b.classList.toggle('on', b.dataset.igroup === IGROUP));
   filtUi();
-  let pool = ALL.filter(c => FILT.q.trim() || IGROUP === 'all' || c.cats.has(IGROUP));   // a name search looks in every kind
+  let pool = IGROUP === 'num' && !FILT.q.trim() ? NUML : ALL.filter(c => FILT.q.trim() || IGROUP === 'all' || c.cats.has(IGROUP));   // a name search looks in every kind
   if (FILT.q.trim()) { const seen = new Set(pool.map(c => c.url)); pool = pool.concat([...MYFAV, ...IFAV].filter(c => c && c.url && !seen.has(c.url) && seen.add(c.url))); }   // a name search also looks in the favourites
-  pool = pool.filter(passFilt);
+  if (!(IGROUP === 'num' && !FILT.q.trim())) pool = pool.filter(passFilt);
   // «الكل»: by kind (Arab sports, the big five, Arab general…); inside a kind the working ones first (green), then not checked yet
   // 📅 inside each kind the channels with a guide first, then the working ones (green), then not checked yet
   const hasG = c => { try { const r = EPG && EPG[epgId(c)]; return r && r.length && r[r.length - 1][1] > Date.now() / 1000 ? 0 : 1; } catch (e) { return 1; } };
-  pool = pool.map((c, i) => [IGROUP === 'all' ? catOf(c) : 0, hasG(c), isOk(c) ? 0 : 1, i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || a[3] - b[3]).map(x => x[4]);
+  if (IGROUP !== 'num') pool = pool.map((c, i) => [IGROUP === 'all' ? catOf(c) : 0, hasG(c), isOk(c) ? 0 : 1, i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || a[3] - b[3]).map(x => x[4]);
   const shown = pool.slice(0, 300);
   window.__shown = shown;
-  chunkList($('#s-ilist'), shown, (c, i) => ichHtml(c, i, 'shown'), `<div class="empty">${FILT.q.trim() ? 'ما لقيت قناة بهذا الاسم' : ALL.length ? 'ما فيه قنوات بهذا الفلتر' : 'جارٍ التحميل…'}</div>`);
+  chunkList($('#s-ilist'), shown, (c, i) => c.__num ? ichHtml(c, i, 'shown').replace('<button ', `<button data-num="${c.__num}" `) : ichHtml(c, i, 'shown'), `<div class="empty">${FILT.q.trim() ? 'ما لقيت قناة بهذا الاسم' : ALL.length ? 'ما فيه قنوات بهذا الفلتر' : 'جارٍ التحميل…'}</div>`);
 }
 /** ⚡ a long list drawn a screenful at a time: the first 36 cards, then 36 more each time the focus (or the scroll) comes near the
  *  end — «كل القنوات» used to put up to 300 cards (and the other rows more) on the page at once, ~11 000 elements, and the TV froze */
@@ -4950,8 +4959,9 @@ const SHORTS = [
   { c: '0', l: '⚙️ إعدادات DriveCast', go: () => settings(true) },
   { c: '00', l: '⚙️ إعدادات DriveCast', go: () => { SEC = 0; settings(true); } },   // always from the first section
   { c: '000', l: '🛠 إعدادات الأندرويد (البوكس)', go: () => TV.settings() },
-  { c: '11', l: '⚽ وضع الرياضة', go: () => setMode('sports') },
-  { c: '22', l: '📺 وضع المسلسلات', go: () => setMode('series') },
+  { c: '011', l: '⚽ وضع الرياضة', go: () => setMode('sports') },
+  { c: '022', l: '📺 وضع المسلسلات', go: () => setMode('series') },
+  { c: '033', l: '🔢 القنوات بترتيب أرقامها (أول قناة لها رقم أولاً)', go: () => { IGROUP = 'num'; tabGo('iptv'); setTimeout(() => { try { iPane('allwrap'); iptvUi(); const c = $('#s-ilist .f'); if (c) { c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'center' }); } } catch (e) {} }, 250); } },
   { c: '999', l: '⬆️ حدّث التطبيق لآخر إصدار — بدون موافقة ولا زر', go: () => updAuto999() },
   { c: '001', l: '📖 القرآن', go: () => tabGo('quran') },
   { c: '007', l: '📁 ملفاتي (Resilio Sync)', go: () => { const r = (APPS || []).find(x => x.pkg === 'com.resilio.sync'); if (r || TV.open) { try { TV.open('com.resilio.sync'); } catch (e) {} } else if (TV.storeFind) TV.storeFind('com.resilio.sync'); } },
@@ -4976,7 +4986,7 @@ function smartClean() {
     toast('🧹 ' + CLEANR, 6000); if ($('#panel').classList.contains('on')) setsBody(); };
   TV.clean(n);
 }
-// ⚽ / 📺 the switcher at the top (and 11 / 22): the sports mode (the glass clock behind the mosque; Lite: the next match) or the series
+// ⚽ / 📺 the switcher at the top (and 011 / 022): the sports mode (the glass clock behind the mosque; Lite: the next match) or the series
 const SPORTSMODE = () => LITE ? 'sport' : 'couch';
 function modeTabs() { const m = S('mode', MODE0); for (const b of document.querySelectorAll('.mtab')) b.classList.toggle('on', b.dataset.mode === 'series' ? m === 'series' : m !== 'series'); }
 function setMode(which) {
@@ -5008,15 +5018,15 @@ function updAuto999() {
     if (m) toast(m);
     if (/latest|error|noadb/.test(j.stage) || ++n > 400) clearInterval(t); }, 1200);
 }
-window.shortcutGo = code => { if (/^[1-9]\d\d$/.test(code) && TV.chNum) { let o = null; try { o = JSON.parse(TV.chNum(code) || 'null'); } catch (e) {} if (o) return chNumPlay(o); }
+window.shortcutGo = code => { if (/^[1-9]\d{0,2}$/.test(code) && TV.chNum) { let o = null; try { o = JSON.parse(TV.chNum(code) || 'null'); } catch (e) {} if (o) return chNumPlay(o); }
   const [r, m] = shortFind(code); if (r) r.go(m); else toast('🔢 ' + code + ' — ما له اختصار'); };
 function shortRows() { return [{ i: 'كيف', t: 'اكتب الرقم في الريموت (في الرئيسية أو أثناء القناة). الصفر في البداية له معنى: 1 غير 01 غير 001' }, ...SHORTS.map(r => ({ i: r.s || r.c, t: r.l }))]; }
 function numberKey(n) {
   if ($('#bedit').classList.contains('on')) return tabKey(n);
   if ($('#panel').classList.contains('on')) { if (n === '0') { settings(false); return true; } return true; }
   NUMS = (NUMS + n).slice(0, 4); clearTimeout(NUMT);
-  pinUi(); const box = $('#numIn'), [r, m] = shortFind(NUMS);
-  const what = r ? ((r.name && r.name(m)) || r.l) : 'ما له اختصار';
+  pinUi(); const box = $('#numIn'), [r, m] = shortFind(NUMS), own = /^[1-9]\d{0,2}$/.test(NUMS) && chNumMap()[NUMS];
+  const what = own ? '🔢 ' + own.name : r ? ((r.name && r.name(m)) || r.l) : 'ما له اختصار';
   box.innerHTML = `${NUMS}_<small>${esc(what)}</small>`; box.classList.add('on');
   const fire = () => { const s = NUMS; NUMS = ''; box.classList.remove('on'); window.shortcutGo(s); };
   NUMT = setTimeout(fire, NUMS.length >= 3 ? 600 : 1300);

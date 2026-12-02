@@ -1131,7 +1131,7 @@ public class PlayerActivity extends Activity {
             menuRow("up4k", "🔷  تحسين الصورة: " + (up4k ? "يعمل" : "مطفأ"));
             menuRow("clock", "🕐  الساعة: " + (hang != null && hang.getVisibility() == View.VISIBLE ? "ظاهرة" : "مخفية"));
             String myNum = chNumOf(ch);
-            menuRow("num", myNum.isEmpty() ? "🔢  اختصار لهذه القناة  ·  رقم من ٣ خانات" : "🔢  اختصار هذه القناة: " + myNum + "  ·  غيّره");
+            menuRow("num", myNum.isEmpty() ? "🔢  اختصار لهذه القناة  ·  رقم من خانة إلى ٣ خانات" : "🔢  اختصار هذه القناة: " + myNum + "  ·  غيّره");
             if (!myNum.isEmpty()) menuRow("numdel", "🗑  احذف الاختصار " + myNum);
             if (!"[]".equals(SCORES)) menuRow("sc", scoresOff ? "⚽  النتائج في الزاوية: أظهرها" : "⚽  النتائج في الزاوية: أخفها");
             menuRow("ext", "📺  افتح في مشغّل آخر");
@@ -1818,10 +1818,10 @@ public class PlayerActivity extends Activity {
     private int numFor = -1; private String numBuf = "";
     // the box: three big boxes in the middle of the screen; digits type straight in, ▲▼ change the digit under the cursor and
     // ◀ ▶ move it (for a remote with no digits), OK saves, back cancels
-    private LinearLayout numBox; private TextView numDigits, numHint; private int numPos = 0; private char[] numD = { '1', '0', '0' };
+    private LinearLayout numBox; private TextView numDigits, numHint; private String numS = "";
     private void numOpen(int ch) {
         numFor = ch; String old = chNumOf(ch);
-        numD = (old.length() == 3 ? old : "100").toCharArray(); numPos = 0; numBuf = "";
+        numS = old; numBuf = "";
         if (numBox == null) {
             numBox = new LinearLayout(this); numBox.setOrientation(LinearLayout.VERTICAL); numBox.setGravity(Gravity.CENTER_HORIZONTAL);
             GradientDrawable b = new GradientDrawable(); b.setColor(0xF0101216); b.setCornerRadius(dp(28)); b.setStroke((int) dp(2), 0x40FFFFFF); numBox.setBackground(b);
@@ -1837,29 +1837,30 @@ public class PlayerActivity extends Activity {
         numDraw(null); numBox.setVisibility(View.VISIBLE); numBox.bringToFront();
     }
     private void numDraw(String warn) {
-        android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
-        for (int k = 0; k < 3; k++) { int a = sb.length(); sb.append(numD[k]);
-            if (k == numPos) { sb.setSpan(new android.text.style.UnderlineSpan(), a, a + 1, 0); sb.setSpan(new android.text.style.ForegroundColorSpan(0xFF34C759), a, a + 1, 0); } }
-        numDigits.setText(sb);
-        numHint.setText(warn != null ? warn : label(numFor) + "\nاكتب الأرقام، أو ▲▼ للرقم و ◀ ▶ للخانة · OK احفظ · رجوع إلغاء");
+        numDigits.setText(numS.isEmpty() ? "_" : numS + (numS.length() < 3 ? "_" : ""));
+        numHint.setText(warn != null ? warn : label(numFor) + "\nرقم من خانة أو خانتين أو ثلاث (1 – 998) · ▲▼ يغيّر آخر رقم · ◀ يمسح · OK احفظ · رجوع إلغاء");
     }
     private void numClose() { numFor = -1; if (numBox != null) numBox.setVisibility(View.GONE); }
     private boolean numKey(int code) {
         if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_ESCAPE) { numClose(); return true; }
-        if (code >= KeyEvent.KEYCODE_0 && code <= KeyEvent.KEYCODE_9) { numD[numPos] = (char) ('0' + code - KeyEvent.KEYCODE_0); if (numPos < 2) { numPos++; numDraw(null); return true; } return numSave(); }
-        if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN) { int d = numD[numPos] - '0'; d = (d + (code == KeyEvent.KEYCODE_DPAD_UP ? 1 : 9)) % 10; numD[numPos] = (char) ('0' + d); numDraw(null); return true; }
-        // the digits read left to right: ◀ the one before, ▶ the next
-        if (code == KeyEvent.KEYCODE_DPAD_LEFT) { numPos = Math.max(0, numPos - 1); numDraw(null); return true; }
-        if (code == KeyEvent.KEYCODE_DPAD_RIGHT) { numPos = Math.min(2, numPos + 1); numDraw(null); return true; }
+        if (code >= KeyEvent.KEYCODE_0 && code <= KeyEvent.KEYCODE_9) { if (numS.length() >= 3) numS = ""; numS += (char) ('0' + code - KeyEvent.KEYCODE_0); numBuf = ""; if (numS.length() < 3) { numDraw(null); return true; } return numSave(); }
+        // no digits on the remote: ▲▼ change the last digit, ▶ adds one, ◀ takes the last one away
+        if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN) { if (numS.isEmpty()) numS = "1"; else { int d = numS.charAt(numS.length() - 1) - '0'; d = (d + (code == KeyEvent.KEYCODE_DPAD_UP ? 1 : 9)) % 10; numS = numS.substring(0, numS.length() - 1) + (char) ('0' + d); } numBuf = ""; numDraw(null); return true; }
+        if (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DEL) { if (!numS.isEmpty()) numS = numS.substring(0, numS.length() - 1); numBuf = ""; numDraw(null); return true; }
+        if (code == KeyEvent.KEYCODE_DPAD_RIGHT) { if (numS.length() < 3) numS += "0"; numBuf = ""; numDraw(null); return true; }
         if (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER) return numSave();
         return true;
     }
     private boolean numSave() {
-        String c = new String(numD);
-        if (c.startsWith("0") || c.equals("999")) { numPos = 0; numDraw("⚠️ " + c + " محجوز — اختر من 100 إلى 998"); return true; }
-        org.json.JSONObject o = chNumGet(this, c);
-        if (o != null && !urls[numFor].equals(o.optString("url"))) { numDraw("⚠️ " + c + " لـ «" + o.optString("name") + "» — اضغط OK مرة ثانية تبدّله"); if (!c.equals(numBuf)) { numBuf = c; return true; } }
-        chNumSet(this, c, nOf(numFor), urls[numFor]); flash("🔢 " + c + " ← " + label(numFor) + "  ·  اكتبه في أي مكان وتنفتح"); numClose();
+        String c = numS;
+        if (c.isEmpty()) { numDraw("⚠️ اكتب رقم من 1 إلى 998"); return true; }
+        if (c.startsWith("0") || c.equals("999")) { numS = ""; numDraw("⚠️ " + c + " محجوز لاختصارات DriveCast — اختر من 1 إلى 998"); return true; }
+        org.json.JSONObject o = chNumGet(this, c); String mine = chNumOf(numFor), msg;
+        if (o != null && !urls[numFor].equals(o.optString("url"))) {   // 🔁 taken: the two channels swap (the other one gets this one's old number, if it had one)
+            if (!mine.isEmpty()) { chNumSet(this, mine, o.optString("name"), o.optString("url")); msg = "🔁 تبدّلوا: " + c + " ← " + label(numFor) + " · " + mine + " ← " + o.optString("name"); }
+            else { chNumDel(this, c); msg = "🔁 " + c + " صار لـ " + label(numFor) + " — «" + o.optString("name") + "» بدون رقم الحين"; }
+        } else msg = "🔢 " + c + " ← " + label(numFor) + "  ·  اكتبه في أي مكان وتنفتح";
+        chNumSet(this, c, nOf(numFor), urls[numFor]); flash(msg); numClose();
         return true;
     }
     static void chNumDel(android.content.Context c, String code) {
@@ -1909,7 +1910,7 @@ public class PlayerActivity extends Activity {
     }
     private final Runnable jump = () -> {
         String d = digits; digits = ""; if (dig != null) dig.setVisibility(View.GONE);
-        org.json.JSONObject own = d.length() == 3 ? chNumGet(this, d) : null;
+        org.json.JSONObject own = d.matches("[1-9]\\d{0,2}") ? chNumGet(this, d) : null;   // 🔢 a channel's own number: 1 to 3 digits
         if (own != null) {   // 🔢 a channel's own number: here if the list has it, else the home page plays it
             String u = own.optString("url");
             for (int k = 0; k < urls.length; k++) if (u.equals(urls[k])) { i = k; play(); return; }
