@@ -681,7 +681,6 @@ public class HomeActivity extends Activity {
         }
 
         /** 🔢 a channel's own 3-digit shortcut: {name, url} or "" */
-        @JavascriptInterface
         /** 🔢 every channel's own number: {code: {name, url}} (033 lists them in that order) */
         @JavascriptInterface public String chNums() { return Access.set(HomeActivity.this).getString("chnum", "{}"); }
         @JavascriptInterface
