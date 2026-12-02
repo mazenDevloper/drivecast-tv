@@ -688,6 +688,9 @@ public class HomeActivity extends Activity {
         public String chNum(String code) { org.json.JSONObject j = PlayerActivity.chNumGet(HomeActivity.this, code); return j == null ? "" : j.toString(); }
         /** ⬆️ 999: the newest build installed with nothing to press (the TV's own debugging shell, like the remote's «تحديث تلقائي») */
         @JavascriptInterface
+        /** 📂 the player that opens next shows its side list, on the first channel */
+        public void listNext() { PlayerActivity.listNext = true; }
+        @JavascriptInterface
         public void updAuto() { Update.auto(getApplicationContext(), true); }
         @JavascriptInterface
         public String updStatus() { return Update.status(getApplicationContext()); }

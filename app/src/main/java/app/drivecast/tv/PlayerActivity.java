@@ -207,6 +207,8 @@ public class PlayerActivity extends Activity {
     static volatile long replayAt;
     /** ⏺ the channel (or episode) on screen now — the recorder waits rather than take its connection */
     static String nowUrl() { PlayerActivity p = live; try { if (p != null && p.urls != null && p.i >= 0 && p.i < p.urls.length) return p.urls[p.i]; } catch (Throwable ignored) { } return VodActivity.playing; }
+    /** 📂 the next player that opens shows its side list at once, on the channel playing (Lite's group cards) */
+    static volatile boolean listNext;
     static void replaySoon() { PlayerActivity p = live; if (p != null) p.h.postDelayed(p::replayTry, 2500); }
     private void replayTry() {
         if (replayAt == 0 || System.currentTimeMillis() - replayAt > 45000 || player == null) return;
@@ -569,7 +571,8 @@ public class PlayerActivity extends Activity {
         if (up4k) try { player.setVideoEffects(Up4K.effects(this)); } catch (Throwable t) { up4k = false; }   // 🔷 sharpened at its own size; scaled only on a 4K output
         player.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int s) {
-                if (s == Player.STATE_READY && replayAt != 0) h.postDelayed(PlayerActivity.this::replayTry, 1500);   // ⏪ «شاهد الهدف»
+                if (s == Player.STATE_READY && replayAt != 0) h.postDelayed(PlayerActivity.this::replayTry, 1500);
+                if (s == Player.STATE_READY && listNext) { listNext = false; h.postDelayed(() -> { if (!listOn && !menuOn) listShow(true); }, 400); }   // 📂 a group card   // ⏪ «شاهد الهدف»
                 if (s == Player.STATE_READY) { net.removeCallbacks(stall); net.postDelayed(() -> errors = 0, 20000); if (errors > 0 || retryNote) { retryNote = false; setNote(null); if (bar.getAlpha() > 0.01f && player.getPlayWhenReady()) showBar(2500); } fill(); h.removeCallbacks(warmNext); h.postDelayed(warmNext, 3000); }
                 if (s == Player.STATE_BUFFERING) { net.removeCallbacks(stall); net.postDelayed(stall, 12000); }
                 if (s == Player.STATE_ENDED) retry();   // a live stream that "ends" has dropped
