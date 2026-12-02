@@ -6133,7 +6133,8 @@ function serShell(head, body) { const v = $('#serV'); v.innerHTML = head + body;
 // 🎯 behind the episodes: EVERYTHING is out of reach (the mode pill, the glass mode's rows, the scene) — focus went to cards you cannot see
 function serInert(on) { const v = $('#serV'); for (const el of document.querySelectorAll('body > *, .screen > *, .top > *')) { if (el === v || el.contains(v) || el.tagName === 'SCRIPT') continue; el.inert = on; } }
 function serOpen(id) {
-  if (id === 'res') { const w = Object.values(SERW).filter(w => w && w.url).sort((a, b) => b.at - a.at)[0], r = w && SER.find(x => x.key === w.key); if (!r) return; return serPlay(r, serSmart(r).x, serSmart(r).st); }
+  if (id === 'res') { const w = Object.values(SERW).filter(w => w && w.url).sort((a, b) => b.at - a.at)[0], r = w && SER.find(x => x.key === w.key); if (!r) return;
+    return Promise.race([serFresh(r), new Promise(z => setTimeout(z, 2500))]).finally(() => serPlay(r, serSmart(r).x, serSmart(r).st)); }
   if (id === 'new') {   // each series' latest episode, the series with the newest one first
     const rs = SER.slice().sort((a, b) => b.last - a.last).slice(0, 40); SERV = { id };
     const v = serShell(`<div class="serh"><b>✨ الجديد</b><small>آخر حلقة من كل مسلسل</small></div>`, `<div class="snew">${rs.map((r, k) => { const x = r.eps[r.eps.length - 1];
@@ -6141,6 +6142,9 @@ function serOpen(id) {
     SERV.list = rs; const b = v.querySelector('.sk'); if (b) b.focus(); return;
   }
   const r = SER[+id]; if (!r) return; const sm = serSmart(r); SERV = { r, s: sm.x.s }; serSeasons(sm.x);
+  const old = r.eps;
+  serFresh(r).then(ch => { if (!ch || !SERV || SERV.r !== r) return; const a = document.activeElement, fx = a && a.dataset && a.dataset.sep != null ? old[+a.dataset.sep] : null;
+    serSeasons(fx || serSmart(r).x); try { serUi(); } catch (e) { swallow(e); } toast('🔄 «' + r.title + '»: ' + AR(r.eps.length) + ' حلقة', 1800); }).catch(swallow);
 }
 function serSeasons(focusX) {
   const r = SERV.r, ss = [...new Set(r.eps.map(x => x.s))], w = SERW[r.key], sm = serSmart(r);
@@ -6248,19 +6252,34 @@ function xsFind(n) {
   for (const x of XS) if (x.ns.some(q => q === n || shSame(q, n))) { if (!best || (x.now && !best.now) || (x.now === best.now && x.at > best.at)) best = x; }
   return best;
 }
-async function xsOpen(x) {
-  const b = xsBase(); if (!b || !x) return; toast('📺 ' + x.t + ' …', 1500);
+async function xsEps(x) {
+  const b = xsBase(); if (!b || !x) return [];
   const d = await getJ(b.api + '&action=get_series_info&series_id=' + x.id); const eps = [];
   for (const [sn, list] of Object.entries((d && d.episodes) || {})) for (const e of list || []) {
     const ext = e.container_extension || 'mp4';
     eps.push({ s: +e.season || +sn || 1, e: +e.episode_num || eps.length + 1, c: { url: `${b.o}/series/${encodeURIComponent(b.un)}/${encodeURIComponent(b.pw)}/${e.id}.${ext}`, name: e.title || x.t, logo: (e.info && e.info.movie_image) || x.cover } });
   }
-  if (!eps.length) return toast('ما لقيت حلقات «' + x.t + '» في السيرفر', 2500);
-  const u = new Set(); const ep2 = eps.filter(y => { const q = y.s + ':' + y.e; return !u.has(q) && u.add(q); }).sort((a, b) => a.s - b.s || a.e - b.e);
+  const u = new Set(); return eps.filter(y => { const q = y.s + ':' + y.e; return !u.has(q) && u.add(q); }).sort((a, b) => a.s - b.s || a.e - b.e);
+}
+// 🔄 a series' episodes always the newest: the server asked each time it opens (not the copy kept from the list or the first look —
+// «The Floor» stayed at 2 episodes); its new episodes join the list, the open panel redrawn on the same episode
+function serMerge(r, fresh) {
+  if (!r || !fresh || !fresh.length) return false; const have = new Set(r.eps.map(y => y.s + ':' + y.e)), add = fresh.filter(y => !have.has(y.s + ':' + y.e));
+  if (!add.length) return false; r.eps = [...r.eps, ...add].sort((a, b) => a.s - b.s || a.e - b.e); for (const y of add) SERIDX.set(y.c.url, { r, x: y }); return true;
+}
+async function serFresh(r) {
+  if (!r) return false; const x = /^xs/.test(r.key) ? XS.find(y => 'xs' + y.id === r.key) : xsFind(r.key);
+  if (!x) return false; let fresh = []; try { fresh = await xsEps(x); } catch (e) { swallow(e); }
+  return serMerge(r, fresh);
+}
+async function xsOpen(x) {
+  const b = xsBase(); if (!b || !x) return; toast('📺 ' + x.t + ' …', 1500);
+  const ep2 = await xsEps(x);
+  if (!ep2.length) return toast('ما لقيت حلقات «' + x.t + '» في السيرفر', 2500);
   const key = 'xs' + x.id, sh = SHC && SHC.find(y => y.k !== 'm' && y.logo && x.ns.some(q => shSame(y.n, q)));
   let r = SER.find(y => y.key === key);
   if (!r) { r = { key, title: x.t, logo: sh ? SHIMG(sh.logo, 480) : (x.cover || ''), eps: [], first: SER.length, last: 1e9 + x.at }; SER.push(r); }
-  r.eps = ep2; for (const y of ep2) SERIDX.set(y.c.url, { r, x: y });
+  if (!r.eps.length) { r.eps = ep2; for (const y of ep2) SERIDX.set(y.c.url, { r, x: y }); } else serMerge(r, ep2);
   const sm = serSmart(r); SERV = { r, s: sm.x.s }; serSeasons(sm.x);
 }
 function mbcUi() {
