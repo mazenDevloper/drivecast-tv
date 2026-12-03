@@ -71,8 +71,7 @@ public class VodActivity extends Activity {
         } catch (Exception e) { finish(); return; }
         if (items.isEmpty()) { finish(); return; }
 
-        DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true)
-            .setUserAgent("Mozilla/5.0 (Linux; Android 12) DriveCastTV").setConnectTimeoutMs(15000).setReadTimeoutMs(20000);
+        Net.Http http = new Net.Http("Mozilla/5.0 (Linux; Android 12) DriveCastTV", 15000, 20000);   // 🌐 Cronet when ready (see Net)
         player = new ExoPlayer.Builder(this).setMediaSourceFactory(new DefaultMediaSourceFactory(new androidx.media3.datasource.DefaultDataSource.Factory(this, http)))   // http, and the TV's own recordings (file://)
             .setSeekBackIncrementMs(10_000).setSeekForwardIncrementMs(10_000).build();
         view.setPlayer(player);

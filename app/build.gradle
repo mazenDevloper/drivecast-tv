@@ -80,6 +80,10 @@ dependencies {
     implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'
     fullImplementation 'androidx.media3:media3-exoplayer-dash:1.4.1'   // 🪶 not in Lite (no DASH channels in its Arabic lists)
     implementation 'androidx.media3:media3-ui:1.4.1'
+    // 🌐 the players over Chrome's network stack (HTTP/2, QUIC): Media3's Cronet source, the engine itself from Google Play
+    // services (nothing big in the APK); no Play services → plain HTTP as before
+    implementation 'androidx.media3:media3-datasource-cronet:1.4.1'
+    implementation 'com.google.android.gms:play-services-cronet:18.0.1'
     fullImplementation 'androidx.media3:media3-effect:1.4.1'   // 🔷 the picture enhancement (Up4K): full only, Lite has a stub
     // ⚡ the start: the app's code compiled ahead on install (baseline-prof.txt) instead of warming up on each boot
     implementation 'androidx.profileinstaller:profileinstaller:1.3.1'

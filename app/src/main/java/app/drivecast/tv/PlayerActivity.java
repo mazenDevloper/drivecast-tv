@@ -564,8 +564,13 @@ public class PlayerActivity extends Activity {
         trackSel.setParameters(trackSel.buildUponParameters().setForceHighestSupportedBitrate(pqMax).setExceedVideoConstraintsIfNecessary(true).setExceedRendererCapabilitiesIfNecessary(false));
         androidx.media3.exoplayer.DefaultLoadControl loadCtl = new androidx.media3.exoplayer.DefaultLoadControl.Builder()
                 .setBufferDurationsMs(30_000, 60_000, 3_000, 6_000).setPrioritizeTimeOverSizeThresholds(true).setBackBuffer(10_000, true).build();
-        http = new androidx.media3.datasource.DefaultHttpDataSource.Factory().setUserAgent(Iptv.ua()).setAllowCrossProtocolRedirects(true).setConnectTimeoutMs(12000).setReadTimeoutMs(15000);
-        player = new ExoPlayer.Builder(this, new androidx.media3.exoplayer.DefaultRenderersFactory(this).setEnableDecoderFallback(true)).setBandwidthMeter(meter).setTrackSelector(trackSel).setLoadControl(loadCtl)
+        http = new Net.Http(Iptv.ua(), 12000, 15000);
+        // ⚙️ the decoder fed on its own thread (asynchronous queueing): Media3 does it by itself from Android 12; on older boxes it is
+        // asked here — and if the decoder fails with it, it is switched off on this box for good (setting «asyncq»)
+        androidx.media3.exoplayer.DefaultRenderersFactory rf = new androidx.media3.exoplayer.DefaultRenderersFactory(this).setEnableDecoderFallback(true);
+        asyncQ = android.os.Build.VERSION.SDK_INT < 31 && !"off".equals(Access.set(this).getString("asyncq", "on"));
+        if (asyncQ) rf.forceEnableMediaCodecAsynchronousQueueing();
+        player = new ExoPlayer.Builder(this, rf).setBandwidthMeter(meter).setTrackSelector(trackSel).setLoadControl(loadCtl)
                 .setMediaSourceFactory(new androidx.media3.exoplayer.source.DefaultMediaSourceFactory(new androidx.media3.datasource.DefaultDataSource.Factory(this, http))).build();
         view.setPlayer(player);
         up4k = "on".equals(Access.set(this).getString("up4k", "off"));
@@ -579,6 +584,10 @@ public class PlayerActivity extends Activity {
                 if (s == Player.STATE_ENDED) retry();   // a live stream that "ends" has dropped
             }
             @Override public void onPlayerError(PlaybackException e) {
+                // ⚙️ the decoder refused the asynchronous feed: off on this box (the next channel opens the usual way)
+                if (asyncQ && e.errorCode >= PlaybackException.ERROR_CODE_DECODER_INIT_FAILED && e.errorCode <= PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED) { asyncQ = false; Access.set(PlayerActivity.this).edit().putString("asyncq", "off").apply(); }
+                // 🌐 a network failure while Cronet carried it: plain HTTP from the next try (this session)
+                if (e.errorCode >= PlaybackException.ERROR_CODE_IO_UNSPECIFIED && e.errorCode < PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED && errors >= 1) Net.fallBack();
                 // the 4K picture asks the GPU more than some boxes give: an error in the picture's processing → plain picture
                 if (up4k && (e.errorCode == PlaybackException.ERROR_CODE_VIDEO_FRAME_PROCESSING_FAILED || e.errorCode == PlaybackException.ERROR_CODE_VIDEO_FRAME_PROCESSOR_INIT_FAILED)) {
                     up4kOff("تحسين الصورة ما يشتغل على هالجهاز — رجعت الصورة العادية", false);
@@ -1383,7 +1392,8 @@ public class PlayerActivity extends Activity {
     }
 
     /** what is really coming in, as chips */
-    private androidx.media3.datasource.DefaultHttpDataSource.Factory http;
+    private Net.Http http;
+    private boolean asyncQ;
     // ---- ▶ YouTube inside the player: YouTube's own embedded player (its IFrame API) over the video, the remote's keys stay the
     // player's (▲▼ channels, OK the list); an embed refused (its owner's choice, errors 101 / 150) or silent for 20 s → the next
     // carrier of a match, else the YouTube app

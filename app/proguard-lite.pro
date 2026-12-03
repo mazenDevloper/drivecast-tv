@@ -8,3 +8,7 @@
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
 -dontwarn javax.annotation.**
+# 🌐 Cronet comes from Play services at run time (found by reflection): its API and providers stay whole
+-keep class org.chromium.net.** { *; }
+-keep class com.google.android.gms.net.** { *; }
+-dontwarn org.chromium.net.**

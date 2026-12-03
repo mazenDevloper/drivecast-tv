@@ -49,6 +49,7 @@ public class HomeActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        Net.warm(this);   // 🌐 the players' Cronet built in the background, ready before the first channel
         Iptv.init(this);
         Crash.install(this);
         alive = this;
