@@ -211,7 +211,7 @@ final class Recorder {
                     if (cap == null && !inWin && "buf".equals(kind)) gone.add(id);
                     else if (cap == null && now >= j.optLong("to") && "wait".equals(st)) j.put("st", "fail").put("note", rt == null ? "الـSSD ما كان موصول وقت البرنامج" : "التلفزيون كان مطفّي وقت البرنامج");
                     if (cap != null) {
-                        cap.waiting = clash(cap.src, player);
+                        cap.waiting = clash(cap.src, player) || ("buf".equals(kind) && cap.src.equals(player));   // 🎞️ the channel on screen: not downloaded twice
                         if (free < MIN_FREE / 2) { cap.fail = "المساحة امتلأت"; cap.stop(); }
                     }
                 } catch (Throwable e) { Crash.note(app, "rec step: " + e); }

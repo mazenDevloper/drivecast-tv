@@ -101,7 +101,7 @@ public class HomeActivity extends Activity {
         // memory while it is in front), the parts just off the screen drawn ahead so a move never waits for them
         web.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null);
         if (android.os.Build.VERSION.SDK_INT >= 23) s.setOffscreenPreRaster(true);
-        if (android.os.Build.VERSION.SDK_INT >= 26) { web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false); s.setSafeBrowsingEnabled(false); }
+        if (android.os.Build.VERSION.SDK_INT >= 26) { web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true);   // 🎞️ important in front; given up while hidden (the player first) s.setSafeBrowsingEnabled(false); }
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView v, String u) { new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> coverOff(), 5000); }
@@ -313,6 +313,8 @@ public class HomeActivity extends Activity {
     private final android.os.Handler h2 = new android.os.Handler(android.os.Looper.getMainLooper());
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); h2.removeCallbacks(watch); if (f) h2.postDelayed(watch, 20_000); }
     void run(String js) { if (web != null) web.evaluateJavascript(js, null); }
+    /** 🎞️ a channel / an episode plays (or stopped): the page holds its heavy background work meanwhile */
+    static void playing(boolean on) { try { HomeActivity a = alive; if (a != null) a.run("window.onTvPlaying && onTvPlaying(" + on + ")"); } catch (Throwable ignored) { } }
 
     /** a key from the phone remote: up/down/left/right/ok/back/menu/ambient/quran/live/match/stop */
     void remote(String k) {

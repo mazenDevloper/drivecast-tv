@@ -853,10 +853,16 @@ function swallow(e) { try { __errs.push([Date.now(), String(e && e.message || e)
   const jobs = new Map(), nST = window.setTimeout.bind(window), nCT = window.clearTimeout.bind(window), nSI = window.setInterval.bind(window), nCI = window.clearInterval.bind(window);
   let id = 0, timer = null, due = Infinity;
   const plan = () => { let next = Infinity; for (const j of jobs.values()) if (j.at < next) next = j.at; if (next === Infinity) return; if (timer && next >= due) return; if (timer) nCT(timer); due = next; timer = nST(run, Math.max(0, next - performance.now())); };
-  function run() { timer = null; due = Infinity; const now = performance.now(); for (const [k, j] of jobs) { if (now + 4 < j.at) continue; j.at = now + j.ms; try { j.fn(...j.a); } catch (e) { swallow(e); } } plan(); }
+  function run() { timer = null; due = Infinity; const now = performance.now(); for (const [k, j] of jobs) { if (now + 4 < j.at) continue; j.at = now + j.ms; if (window.__playing && !j.fn.__keep) { j.missed = 1; continue; } j.missed = 0; try { j.fn(...j.a); } catch (e) { swallow(e); } } plan(); }
+  // 🎞️ playback over: the jobs that waited run again, one every ½ s (not all in one go)
+  window.__catchUp = () => { let d = 600; for (const j of jobs.values()) if (j.missed) { j.missed = 0; nST(() => { try { j.fn(...j.a); } catch (e) { swallow(e); } }, d); d += 500; } };
   window.setInterval = (fn, ms, ...a) => { if (typeof fn !== 'function' || !(+ms >= 1000)) return nSI(fn, ms, ...a); const k = 'job' + (++id); jobs.set(k, { fn, ms: +ms, at: performance.now() + +ms, a }); plan(); return k; };
   window.clearInterval = k => { if (typeof k === 'string' && jobs.delete(k)) return; nCI(k); };
 })();
+// 🎞️ a channel / an episode in front: the page's heavy work (lists, guide, Shahid, highlights, redraws…) waits; goal, match and guide alerts go on
+window.__playing = false;
+window.onTvPlaying = on => { on = !!on; if (on === window.__playing) return; window.__playing = on; if (!on) setTimeout(() => window.__catchUp && __catchUp(), 1500); };
+const keep = f => { f.__keep = true; return f; };
 // ⌨️ a text field is only selected when the focus reaches it (no keyboard popping up while moving with the arrows);
 // OK twice (or a double tap) opens it for writing, leaving it closes it again. The phone remote's typing still fills it.
 (() => {
@@ -935,11 +941,11 @@ function swallow(e) { try { __errs.push([Date.now(), String(e && e.message || e)
     if (typeof f !== 'function') return si(f, t, ...a);
     let wait = false;
     const run = () => {
-      if (document.hidden || wait) return;
+      if ((document.hidden && !f.__keep) || wait) return;   // the essential ones (goal / match / guide alerts) run behind the player too
       if (t >= 5000 && Date.now() - window.__lk < 1500) { wait = true; idle(() => { wait = false; if (!document.hidden) try { f(...a); } catch (e) { console.error(e); } }); return; }
       f(...a);
     };
-    return si(run, t);
+    run.__keep = f.__keep; return si(run, t);
   };
 })();
 const FAKE = {   // in a browser (preview) the page still shows, with sample data
@@ -2371,7 +2377,7 @@ function epgPress(v) {
   remSave(); const was = v; epgUi(); $(`[data-epg="${was}"]`)?.focus();
 }
 // ⏰ a reminder's time: the alert (over a playing channel too); OK plays the channel
-setInterval(() => {
+setInterval(keep(() => {
   const now = Date.now() / 1000;
   for (const r of REMS) {
     if (r.done || r.at - now > 70 || now - r.at > 300) continue;
@@ -2385,7 +2391,7 @@ setInterval(() => {
     $('#ctxBody').innerHTML = `<button class="f" data-ctx="oplay"><i>▶︎</i>شغّل ${esc(r.ch)}</button><button class="f" data-ctx="later"><i>✕</i>لا</button>`;
     $('#ctx').classList.add('on'); $('#ctxBody .f').focus();
   }
-}, 30e3);
+}), 30e3);
 let OFFERP = null;
 // 📤 «كمّل على التلفزيون»: what DriveCast or Madar sends from the hub (Remote.java) — the TV asks, OK plays it here
 window.hubOffer = (it, from) => {
@@ -3830,7 +3836,7 @@ window.reorderFromPlayer = c => { try { show('home'); let i = LIVE.findIndex(x =
   setTimeout(() => { const b = $(`#s-live [data-i="${i}"]`); if (b) { b.focus({ preventScroll: true }); reorderStart(i); } }, 400); } catch (e) { swallow(e); } };
 window.pinFromPlayer = c => { try { togglePin(c); iptvUi(); liveUi(); favUi(); } catch (e) { swallow(e); } };
 window.playOffer = () => { if (OFFERP) { const f = OFFERP; OFFERP = null; return f(); } const m = OFFER; if (!m) return; MLIST = [m]; playMatch(0); };
-setInterval(matchAlerts, 30e3); setTimeout(matchAlerts, 15e3);
+setInterval(keep(() => matchAlerts()), 30e3); setTimeout(matchAlerts, 15e3);
 // long press on a match: every carrier (OK plays it when the lists or an app have it) and the scorers / line-ups
 async function matchPanel(i) {
   const m = MLIST[i]; if (!m) return;
@@ -4532,7 +4538,7 @@ async function remindRun() {
   }
   RSTATE = { ...RSTATE, ...now };
 }
-setInterval(() => remindLoop(), 10e3);   // (with a channel in front the page sleeps: the player itself calls remindLoop every 20 s)
+setInterval(keep(() => remindLoop()), 10e3);   // (with a channel in front the page sleeps: the player itself calls remindLoop every 20 s)
 window.remoteCall = q => {
   let a = {}; try { a = JSON.parse(q || '{}'); } catch (e) { swallow(e); }
   const out = o => JSON.stringify(o);

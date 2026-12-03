@@ -119,7 +119,7 @@ public class VodActivity extends Activity {
     /** ⏺ what plays here now (the recorder never takes this subscription's one connection) */
     static volatile String playing;
     private void nowSrc() { try { int k = player == null ? -1 : player.getCurrentMediaItemIndex(); playing = k >= 0 && k < urls.size() ? urls.get(k) : null; } catch (Throwable t) { playing = null; } }
-    @Override protected void onPause() { super.onPause(); report(); if (player != null) player.pause(); playing = null; }
-    @Override protected void onResume() { super.onResume(); if (player != null) player.play(); nowSrc(); }
+    @Override protected void onPause() { super.onPause(); report(); if (player != null) player.pause(); playing = null; HomeActivity.playing(false); }
+    @Override protected void onResume() { super.onResume(); if (player != null) player.play(); nowSrc(); HomeActivity.playing(true); }
     @Override protected void onDestroy() { h.removeCallbacksAndMessages(null); report(); if (player != null) { player.release(); player = null; } super.onDestroy(); }
 }

@@ -527,6 +527,7 @@ public class PlayerActivity extends Activity {
         super.onCreate(b);
         if (live != null && live != this) live.finish();   // one player at a time (the one in the corner gives way)
         live = this;
+        HomeActivity.playing(true);   // 🎞️ the page holds its heavy work while this plays
         try { TRIES = Integer.parseInt(Access.set(this).getString("tries", "6")); } catch (Exception ignored) { }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         Intent in = getIntent();
@@ -2103,6 +2104,7 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
+        HomeActivity.playing(false);
         vodReport();
         tsStop();
         tally();
