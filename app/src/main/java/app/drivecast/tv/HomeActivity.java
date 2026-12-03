@@ -101,7 +101,7 @@ public class HomeActivity extends Activity {
         // memory while it is in front), the parts just off the screen drawn ahead so a move never waits for them
         web.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null);
         if (android.os.Build.VERSION.SDK_INT >= 23) s.setOffscreenPreRaster(true);
-        if (android.os.Build.VERSION.SDK_INT >= 26) { web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true);   // 🎞️ important in front; given up while hidden (the player first) s.setSafeBrowsingEnabled(false); }
+        if (android.os.Build.VERSION.SDK_INT >= 26) { web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true); s.setSafeBrowsingEnabled(false); }   // 🎞️ important in front; given up while hidden (the player first)
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView v, String u) { new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> coverOff(), 5000); }
