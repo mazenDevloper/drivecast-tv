@@ -2,53 +2,271 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
 <title>DriveCast · شاشة التلفزيون</title>
 <style>
-:root{color-scheme:dark}
-html,body{margin:0;height:100%;background:#0b0f14;color:#e8eef5;font-family:system-ui,"Noto Sans Arabic",sans-serif;overflow:hidden;touch-action:none}
-#wrap{position:absolute;inset:0 0 64px 0;display:grid;place-items:center}
-#scr{max-width:100%;max-height:100%;display:block;user-select:none;-webkit-user-drag:none;cursor:crosshair;background:#000}
-#msg{position:absolute;top:10px;inset-inline:0;text-align:center;font-size:14px;opacity:.75;pointer-events:none}
-#bar{position:absolute;inset:auto 0 0 0;height:64px;display:flex;gap:6px;justify-content:center;align-items:center;background:#121820;border-top:1px solid #243041;padding:0 8px;overflow-x:auto}
-#bar button{flex:none;min-width:48px;height:44px;border:0;border-radius:12px;background:#1f2a38;color:#e8eef5;font-size:18px;font-family:inherit}
-#bar button:active{background:#2f6fde}
-#bar .sp{width:8px;flex:none}
-#fps{font-size:12px;opacity:.6;min-width:54px;text-align:center}
+:root{color-scheme:dark;--bg:#0b0f14;--bar:#121820;--btn:#1f2a38;--ink:#e8eef5;--dim:#8a97a8;--acc:#2f6fde;--ok:#34c759;--warn:#ff9f0a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans Arabic",sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#wrap{position:absolute;inset:0 0 calc(72px + env(safe-area-inset-bottom)) 0;overflow:hidden;display:grid;place-items:center}
+#zoom{transform-origin:0 0;will-change:transform}
+#vid,#img{display:block;background:#000;border-radius:6px}
+#img{-webkit-user-drag:none}
+.hide{display:none!important}
+#msg{position:absolute;top:12px;inset-inline:0;margin:auto;width:max-content;max-width:90%;padding:8px 14px;border-radius:12px;background:rgba(18,24,32,.85);font-size:15px;text-align:center;pointer-events:none;transition:opacity .3s}
+#msg:empty{opacity:0}
+#chip{position:absolute;top:12px;inset-inline-start:12px;padding:6px 10px;border-radius:10px;background:rgba(18,24,32,.85);font-size:13px;color:var(--dim);border:0;font-family:inherit}
+#chip b{color:var(--ok);font-weight:700}#chip.jpg b{color:var(--warn)}
+#unzoom{position:absolute;top:12px;inset-inline-end:12px;min-width:48px;height:40px;border:0;border-radius:12px;background:rgba(18,24,32,.85);color:var(--ink);font:600 15px inherit;font-family:inherit}
+.rip{position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:rgba(47,111,222,.35);pointer-events:none;animation:rip .45s ease-out forwards}
+.rip.long{border-color:var(--warn);animation-duration:.8s}
+@keyframes rip{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
+#trail{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#pad{position:absolute;bottom:calc(84px + env(safe-area-inset-bottom));inset-inline-end:12px;display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:6px;padding:8px;border-radius:20px;background:rgba(18,24,32,.9)}
+#pad button{border:0;border-radius:14px;background:var(--btn);color:var(--ink);font-size:20px}
+#pad button:active,#bar button:active{background:var(--acc)}
+#bar{position:absolute;inset:auto 0 0 0;height:calc(72px + env(safe-area-inset-bottom));padding:8px 8px env(safe-area-inset-bottom);display:flex;gap:6px;justify-content:center;align-items:center;background:var(--bar);border-top:1px solid #243041;overflow-x:auto;scrollbar-width:none}
+#bar::-webkit-scrollbar{display:none}
+#bar button{flex:none;min-width:52px;height:52px;border:0;border-radius:14px;background:var(--btn);color:var(--ink);font:600 13px inherit;font-family:inherit;display:grid;place-items:center;line-height:1.1;padding:4px 6px}
+#bar button i{font-style:normal;font-size:20px;display:block}
+#bar button.on{background:var(--acc)}
+#bar .sp{width:6px;flex:none}
 </style>
 </head>
 <body>
-<div id="wrap"><img id="scr" alt="شاشة التلفزيون"></div>
+<div id="wrap"><div id="zoom"><video id="vid" muted autoplay playsinline disablepictureinpicture class="hide"></video><img id="img" alt="شاشة التلفزيون" class="hide"></div></div>
+<svg id="trail"><polyline id="line" fill="none" stroke="rgba(47,111,222,.8)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" points=""/></svg>
 <div id="msg">يتصل بالتلفزيون…</div>
+<button id="chip" title="فيديو / صور">…</button>
+<button id="unzoom" class="hide">١×</button>
+<div id="pad" class="hide">
+  <span></span><button data-k="up">▲</button><span></span>
+  <button data-k="right">▶</button><button data-k="ok" style="font-size:15px;font-weight:700">OK</button><button data-k="left">◀</button>
+  <span></span><button data-k="down">▼</button><span></span>
+</div>
 <div id="bar">
-  <button data-m="b" title="رجوع">↩</button>
-  <button data-m="h" title="الرئيسية">⌂</button>
+  <button data-m="b"><i>↩</i>رجوع</button>
+  <button data-m="h"><i>⌂</i>الرئيسية</button>
+  <button data-m="r"><i>▢</i>التطبيقات</button>
   <span class="sp"></span>
-  <button data-k="left">◀</button><button data-k="up">▲</button><button data-k="ok">OK</button><button data-k="down">▼</button><button data-k="right">▶</button>
+  <button id="padB"><i>✥</i>الأسهم</button>
+  <button id="kbB"><i>⌨</i>اكتب</button>
   <span class="sp"></span>
-  <button data-k="voldown">🔉</button><button data-k="volup">🔊</button><button data-k="play">⏯</button>
-  <span id="fps"></span>
+  <button data-k="voldown" data-rep><i>−</i>الصوت</button>
+  <button data-k="volup" data-rep><i>+</i>الصوت</button>
+  <button data-k="play"><i>⏯</i>تشغيل</button>
 </div>
 <script>
-// 📡 the TV's screen from DriveCast itself (Android's own capture; no RustDesk, no Madar): the picture asked again as soon as
-// one arrives; a tap is a tap there, a hold a long press, a drag a swipe; the bar sends the remote's keys
+// 📡 the TV's screen from DriveCast itself (Android's own capture, like scrcpy): a live H.264 video in the browser's own player
+// (MSE: works on the plain http of the home Wi-Fi, no app), else small pictures one after another. Touch: a tap is a tap there, a
+// hold a long press, a drag follows the finger (its whole path, at its speed), two fingers zoom the picture here (pinch) or
+// scroll the TV (slide). The capture runs only while this page is open and visible.
 const pin = new URLSearchParams(location.search).get('pin') || '';
-const img = document.getElementById('scr'), msg = document.getElementById('msg'), fps = document.getElementById('fps');
-let n = 0, t0 = Date.now(), wait = 0;
-function next() { img.src = '/screen.jpg?pin=' + encodeURIComponent(pin) + '&t=' + Date.now(); }
-img.onload = () => { msg.textContent = ''; wait = 0; n++; const s = (Date.now() - t0) / 1000; if (s > 2) { fps.textContent = (n / s).toFixed(1) + ' ص/ث'; n = 0; t0 = Date.now(); } next(); };
-img.onerror = () => { wait++; msg.textContent = wait > 3 ? 'يبدأ البث على التلفزيون… (أول مرة تاخذ ثواني)' : 'يتصل بالتلفزيون…'; setTimeout(next, wait > 20 ? 3000 : 600); };
-next();
+const $ = id => document.getElementById(id);
+const vid = $('vid'), img = $('img'), zoomEl = $('zoom'), wrap = $('wrap'), msg = $('msg'), chip = $('chip');
+const say = t => { msg.textContent = t || ''; };
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 const send = (path, body) => fetch(path, { method: 'POST', body }).catch(() => {});
-const at = e => { const r = img.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
-let down = null, hold = null;
-img.addEventListener('pointerdown', e => { e.preventDefault(); img.setPointerCapture(e.pointerId); down = { p: at(e), t: Date.now() }; hold = setTimeout(() => { if (down) { send('/mouse', 'al ' + down.p[0].toFixed(4) + ' ' + down.p[1].toFixed(4)); down = null; } }, 650); });
-img.addEventListener('pointerup', e => { clearTimeout(hold); if (!down) return; const p = at(e), d = Math.hypot(p[0] - down.p[0], p[1] - down.p[1]);
-  send('/mouse', d > 0.03 ? `w ${down.p[0].toFixed(4)} ${down.p[1].toFixed(4)} ${p[0].toFixed(4)} ${p[1].toFixed(4)}` : `a ${p[0].toFixed(4)} ${p[1].toFixed(4)}`); down = null; });
-img.addEventListener('pointercancel', () => { clearTimeout(hold); down = null; });
-for (const b of document.querySelectorAll('#bar [data-k]')) b.onclick = () => send('/key', b.dataset.k);
-for (const b of document.querySelectorAll('#bar [data-m]')) b.onclick = () => send('/mouse', b.dataset.m);
+let W = 1280, H = 720, mode = '', media = img, stopFn = null, frames = 0, fpsAt = performance.now(), fps = 0;
+let wantJpg = false; try { wantJpg = localStorage.getItem('scrMode') === 'jpg'; } catch (e) {}
+
+// ── layout: the picture as big as the space allows, its own shape
+function layout() {
+  const r = wrap.getBoundingClientRect(), s = Math.min(r.width / W, r.height / H);
+  for (const m of [vid, img]) { m.style.width = Math.floor(W * s) + 'px'; m.style.height = Math.floor(H * s) + 'px'; }
+  applyZoom();
+}
+addEventListener('resize', layout);
+function tick() { frames++; const now = performance.now(); if (now - fpsAt > 1500) { fps = frames * 1000 / (now - fpsAt); frames = 0; fpsAt = now; showChip(); } }
+function showChip() { chip.className = mode === 'jpg' ? 'jpg' : ''; chip.innerHTML = (mode === 'jpg' ? 'صور' : 'فيديو') + ' · <b>' + Math.round(fps) + '</b> إ/ث'; }
+
+// ── 🎞️ the video: [len 4][ms 4][flags 1][H.264 Annex-B] → fragmented MP4 → MediaSource
+const u32 = n => [n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255], u16 = n => [n >>> 8 & 255, n & 255];
+const asc = s => [...s].map(c => c.charCodeAt(0));
+function box(type, ...parts) { let n = 8; for (const p of parts) n += p.length; const o = new Uint8Array(n); o.set(u32(n), 0); o.set(asc(type), 4); let k = 8; for (const p of parts) { o.set(p, k); k += p.length; } return o; }
+const B = a => new Uint8Array(a), Z = n => new Array(n).fill(0);
+const MATRIX = [0, 1, 0, 0, ...Z(12), 0, 1, 0, 0, ...Z(12), 64, 0, 0, 0];
+function nals(b) {   // Annex-B → NAL units
+  const out = []; let i = 0, s = -1;
+  while (i + 2 < b.length) {
+    if (b[i] === 0 && b[i + 1] === 0 && (b[i + 2] === 1 || (b[i + 2] === 0 && b[i + 3] === 1))) { const sc = b[i + 2] === 1 ? 3 : 4; if (s >= 0) out.push(b.subarray(s, i)); i += sc; s = i; }
+    else i++;
+  }
+  if (s >= 0) out.push(b.subarray(s)); return out.filter(n => n.length);
+}
+function initSeg(sps, pps) {
+  const avcC = box('avcC', B([1, sps[1], sps[2], sps[3], 0xff, 0xe1, ...u16(sps.length), ...sps, 1, ...u16(pps.length), ...pps]));
+  const avc1 = box('avc1', B([...Z(6), 0, 1, ...Z(16), ...u16(W), ...u16(H), 0, 0x48, 0, 0, 0, 0x48, 0, 0, ...Z(4), 0, 1, ...Z(32), 0, 0x18, 0xff, 0xff]), avcC);
+  const stbl = box('stbl', box('stsd', B([...Z(4), ...u32(1)]), avc1), box('stts', B(Z(8))), box('stsc', B(Z(8))), box('stsz', B(Z(12))), box('stco', B(Z(8))));
+  const minf = box('minf', box('vmhd', B([0, 0, 0, 1, ...Z(8)])), box('dinf', box('dref', B([...Z(4), ...u32(1)]), box('url ', B([0, 0, 0, 1])))), stbl);
+  const mdia = box('mdia', box('mdhd', B([...Z(12), ...u32(1000), ...Z(4), 0x55, 0xc4, 0, 0])), box('hdlr', B([...Z(8), ...asc('vide'), ...Z(12), ...asc('DC'), 0])), minf);
+  const tkhd = box('tkhd', B([0, 0, 0, 3, ...Z(8), ...u32(1), ...Z(20), ...Z(4), ...MATRIX, ...u16(W), 0, 0, ...u16(H), 0, 0]));
+  const mvhd = box('mvhd', B([...Z(12), ...u32(1000), ...Z(4), 0, 1, 0, 0, 1, 0, ...Z(10), ...MATRIX, ...Z(24), ...u32(2)]));
+  const mvex = box('mvex', box('trex', B([...Z(4), ...u32(1), ...u32(1), ...Z(12)])));
+  const ftyp = box('ftyp', B(asc('isom')), B(u32(512)), B(asc('isomiso2avc1mp41')));
+  const moov = box('moov', mvhd, box('trak', tkhd, mdia), mvex);
+  const o = new Uint8Array(ftyp.length + moov.length); o.set(ftyp); o.set(moov, ftyp.length); return o;
+}
+function fragment(seq, dts, dur, key, data) {   // moof (100 bytes) + mdat
+  const hi = Math.floor(dts / 4294967296), lo = dts >>> 0;
+  const moof = box('moof', box('mfhd', B([...Z(4), ...u32(seq)])),
+    box('traf', box('tfhd', B([0, 2, 0, 0, ...u32(1)])), box('tfdt', B([1, 0, 0, 0, ...u32(hi), ...u32(lo)])),
+      box('trun', B([0, 0, 7, 1, ...u32(1), ...u32(108), ...u32(dur), ...u32(data.length), ...(key ? [2, 0, 0, 0] : [1, 1, 0, 0])]))));
+  const mdat = box('mdat', data), o = new Uint8Array(moof.length + mdat.length); o.set(moof); o.set(mdat, moof.length); return o;
+}
+function avcc(units) { let n = 0; for (const u of units) n += 4 + u.length; const o = new Uint8Array(n); let k = 0; for (const u of units) { o.set(u32(u.length), k); o.set(u, k + 4); k += 4 + u.length; } return o; }
+
+function startVideo() {
+  const MS = window.ManagedMediaSource || window.MediaSource;
+  if (!MS) return startJpg('هالمتصفح ما يدعم الفيديو — أعرض صور');
+  const ac = new AbortController(); let ms = null, sb = null, q = [], seq = 0, dts = 0, lastMs = -1, sps = null, pps = null, gotKey = false, n = 0, dead = false, firstAt = 0;
+  mode = 'video'; media = vid; vid.classList.remove('hide'); img.classList.add('hide'); say('يشغّل الفيديو…'); showChip();
+  const watchdog = setTimeout(() => { if (!firstAt && !dead) { stop(); startJpg('الفيديو ما بدأ — أعرض صور بدالها'); } }, 9000);
+  const pump = () => { if (!sb || sb.updating || !q.length) return; try { sb.appendBuffer(q.shift()); } catch (e) { q = []; if (e.name === 'QuotaExceededError') try { sb.remove(0, Math.max(0, vid.currentTime - 2)); } catch (x) {} } };
+  function onFrame(flags, t, b) {
+    if (flags & 1) { for (const u of nals(b)) { const ty = u[0] & 31; if (ty === 7) sps = u; else if (ty === 8) pps = u; } return; }
+    if (!sps || !pps) return;
+    const key = !!(flags & 2); if (!gotKey && !key) return;
+    if (!sb) {
+      const codec = 'avc1.' + [sps[1], sps[2], sps[3]].map(x => x.toString(16).padStart(2, '0')).join('');
+      if (!MS.isTypeSupported('video/mp4; codecs="' + codec + '"')) { stop(); return startJpg('هالمتصفح ما يشغّل فيديو التلفزيون — أعرض صور'); }
+      sb = ms.addSourceBuffer('video/mp4; codecs="' + codec + '"'); sb.mode = 'segments'; sb.addEventListener('updateend', () => { live(); pump(); });
+      q.push(initSeg(sps, pps));
+    }
+    gotKey = true;
+    const units = nals(b).filter(u => { const ty = u[0] & 31; return ty !== 7 && ty !== 8 && ty !== 9; }); if (!units.length) return;
+    const dur = lastMs < 0 ? 33 : Math.max(1, Math.min(1000, t - lastMs)); lastMs = t;
+    q.push(fragment(++seq, dts, dur, key, avcc(units))); dts += dur;
+    if (q.length > 90) q.splice(1, q.length - 30);   // a stalled player: keep the newest
+    pump(); tick();
+    if (!firstAt) { firstAt = Date.now(); say(''); }
+    if (++n % 300 === 0 && !sb.updating && vid.currentTime > 20) try { sb.remove(0, vid.currentTime - 10); } catch (e) {}
+  }
+  // the live edge: never more than ~⅓ s behind the TV
+  function live() { const b = vid.buffered; if (!b.length) return; const end = b.end(b.length - 1); if (end - vid.currentTime > 0.35) vid.currentTime = end - 0.08; if (vid.paused) vid.play().catch(() => {}); }
+  ms = new MS(); if (window.ManagedMediaSource) vid.disableRemotePlayback = true;
+  vid.src = URL.createObjectURL(ms);
+  ms.addEventListener('sourceopen', async () => {
+    try {
+      const r = await fetch('/screen.h264?pin=' + encodeURIComponent(pin) + '&t=' + Date.now(), { signal: ac.signal, cache: 'no-store' });
+      if (!r.ok || !r.body) throw new Error('busy ' + r.status);
+      const sz = (r.headers.get('X-Size') || '').split('x').map(Number); if (sz[0] && sz[1]) { W = sz[0]; H = sz[1]; layout(); }
+      const rd = r.body.getReader(); let buf = new Uint8Array(0);
+      for (;;) {
+        const { value, done } = await rd.read(); if (done) break;
+        const nb = new Uint8Array(buf.length + value.length); nb.set(buf); nb.set(value, buf.length); buf = nb;
+        let k = 0;
+        while (buf.length - k >= 9) {
+          const len = (buf[k] << 24 | buf[k + 1] << 16 | buf[k + 2] << 8 | buf[k + 3]) >>> 0, t = (buf[k + 4] << 24 | buf[k + 5] << 16 | buf[k + 6] << 8 | buf[k + 7]) >>> 0, fl = buf[k + 8];
+          if (buf.length - k - 9 < len) break;
+          onFrame(fl, t, buf.slice(k + 9, k + 9 + len)); k += 9 + len;
+        }
+        if (k) buf = buf.slice(k);
+      }
+      throw new Error('ended');
+    } catch (e) {
+      if (dead) return; stop();
+      if (!firstAt) return startJpg('الفيديو ما اشتغل على هالتلفزيون — أعرض صور');
+      say('انقطع الاتصال… يرجع'); setTimeout(() => { if (!document.hidden && !stopFn) startVideo(); }, 1500);
+    }
+  }, { once: true });
+  function stop() { dead = true; clearTimeout(watchdog); try { ac.abort(); } catch (e) {} try { if (ms && ms.readyState === 'open') ms.endOfStream(); } catch (e) {} stopFn = null; }
+  stopFn = stop;
+}
+
+// ── 🖼️ the pictures (the older way: any browser, any TV)
+function startJpg(why) {
+  mode = 'jpg'; media = img; img.classList.remove('hide'); vid.classList.add('hide'); vid.removeAttribute('src'); showChip();
+  if (why) say(why); let dead = false, wait = 0;
+  const next = () => { if (!dead) img.src = '/screen.jpg?pin=' + encodeURIComponent(pin) + '&t=' + Date.now(); };
+  img.onload = () => { if (dead) return; if (img.naturalWidth && (img.naturalWidth !== W || img.naturalHeight !== H)) { W = img.naturalWidth; H = img.naturalHeight; layout(); } if (wait) say(''); wait = 0; tick(); next(); };
+  img.onerror = () => { if (dead) return; wait++; say(wait > 3 ? 'يبدأ البث على التلفزيون… (أول مرة تاخذ ثواني)' : 'يتصل بالتلفزيون…'); setTimeout(next, wait > 20 ? 3000 : 600); };
+  if (why) setTimeout(() => { if (mode === 'jpg' && !wait) say(''); }, 3000);
+  next(); stopFn = () => { dead = true; img.onload = img.onerror = null; stopFn = null; };
+}
+function start() { if (stopFn) stopFn(); fps = 0; frames = 0; wantJpg ? startJpg() : startVideo(); }
+chip.onclick = () => { wantJpg = mode !== 'jpg'; try { localStorage.setItem('scrMode', wantJpg ? 'jpg' : 'video'); } catch (e) {} start(); buzz(8); };
+// the capture runs only while you look: the phone locked / another app → it stops; back → it comes back
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (stopFn) stopFn(); } else start(); });
+
+// ── 🔍 zoom (here only): pinch with two fingers, the corner button back to 1×
+let Zs = 1, Zx = 0, Zy = 0;
+function applyZoom() {
+  if (Zs <= 1.01) { Zs = 1; Zx = Zy = 0; zoomEl.style.transform = ''; $('unzoom').classList.add('hide'); return; }
+  zoomEl.style.transform = `translate(${Zx}px,${Zy}px) scale(${Zs})`;
+  $('unzoom').classList.remove('hide'); $('unzoom').textContent = (Math.round(Zs * 10) / 10) + '× ↺';
+}
+$('unzoom').onclick = () => { Zs = 1; applyZoom(); buzz(8); };
+
+// ── ✋ touch: where the finger is on the picture (fractions 0..1 of the TV's screen)
+const frac = (x, y) => { const r = media.getBoundingClientRect(); return [Math.min(1, Math.max(0, (x - r.left) / r.width)), Math.min(1, Math.max(0, (y - r.top) / r.height))]; };
+const inPic = (x, y) => { const r = media.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+const f4 = v => v.toFixed(4);
+function ripple(x, y, long) { const d = document.createElement('div'); d.className = 'rip' + (long ? ' long' : ''); d.style.left = x + 'px'; d.style.top = y + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 900); }
+const line = $('line'); const drawTrail = pts => { line.setAttribute('points', pts.map(p => p[2] + ',' + p[3]).join(' ')); };
+const P = new Map(); let one = null, two = null, hold = null;
+wrap.addEventListener('pointerdown', e => {
+  e.preventDefault(); wrap.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]);
+  if (vid.paused && mode === 'video') vid.play().catch(() => {});
+  if (P.size === 1) {
+    if (!inPic(e.clientX, e.clientY)) return;
+    const f = frac(e.clientX, e.clientY); one = { pts: [[f[0], f[1], e.clientX, e.clientY]], t0: performance.now(), tl: 0, moved: false };
+    hold = setTimeout(() => { if (one && !one.moved) { send('/mouse', 'al ' + f4(one.pts[0][0]) + ' ' + f4(one.pts[0][1])); ripple(e.clientX, e.clientY, true); buzz(25); one = null; } }, 550);
+  } else if (P.size === 2) {
+    clearTimeout(hold); one = null; drawTrail([]);
+    const [a, b] = [...P.values()]; two = { d0: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, c0: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], s0: Zs, x0: Zx, y0: Zy, m: null, c: null };
+  }
+});
+wrap.addEventListener('pointermove', e => {
+  if (!P.has(e.pointerId)) return; P.set(e.pointerId, [e.clientX, e.clientY]);
+  if (one) {
+    const f = frac(e.clientX, e.clientY), p0 = one.pts[0];
+    if (!one.moved && Math.hypot(e.clientX - p0[2], e.clientY - p0[3]) > 10) { one.moved = true; clearTimeout(hold); }
+    const now = performance.now(); if (one.moved && now - one.tl > 25) { one.tl = now; one.pts.push([f[0], f[1], e.clientX, e.clientY]); drawTrail(one.pts); }
+  } else if (two && P.size === 2) {
+    const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; two.c = c;
+    if (!two.m) { if (Math.abs(d / two.d0 - 1) > 0.12) two.m = 'zoom'; else if (Math.hypot(c[0] - two.c0[0], c[1] - two.c0[1]) > 24) two.m = Zs > 1 ? 'pan' : 'scroll'; }
+    if (two.m === 'zoom' || two.m === 'pan') {
+      // the point under the fingers stays under them (the zoom box's own position, its scale 1 left/top)
+      const base = zoomEl.offsetParent ? zoomEl.getBoundingClientRect() : null, s = two.m === 'zoom' ? Math.min(4, Math.max(1, two.s0 * d / two.d0)) : Zs;
+      const ox = base ? base.left - Zx : 0, oy = base ? base.top - Zy : 0;
+      const px = (two.c0[0] - ox - two.x0) / two.s0, py = (two.c0[1] - oy - two.y0) / two.s0;
+      Zs = s; Zx = c[0] - ox - px * s; Zy = c[1] - oy - py * s; applyZoom();
+    }
+  }
+});
+function up(e) {
+  if (!P.has(e.pointerId)) return; P.delete(e.pointerId);
+  if (one) {
+    clearTimeout(hold); const o = one; one = null; drawTrail([]);
+    const p0 = o.pts[0], dt = performance.now() - o.t0;
+    if (!o.moved) { send('/mouse', 'a ' + f4(p0[0]) + ' ' + f4(p0[1])); ripple(p0[2], p0[3]); buzz(8); }
+    else {
+      const f = frac(e.clientX, e.clientY); o.pts.push([f[0], f[1]]);
+      let pts = o.pts; while (pts.length > 60) pts = pts.filter((_, i) => i % 2 === 0 || i === pts.length - 1);
+      send('/mouse', 'p ' + Math.round(Math.max(120, Math.min(3000, dt))) + ' ' + pts.map(q => f4(q[0]) + ' ' + f4(q[1])).join(' ')); buzz(6);
+    }
+  } else if (two && P.size < 2) {
+    if (two.m === 'scroll' && two.c && inPic(two.c0[0], two.c0[1])) { const a = frac(two.c0[0], two.c0[1]), b = frac(two.c[0], two.c[1]); send('/mouse', `w ${f4(a[0])} ${f4(a[1])} ${f4(b[0])} ${f4(b[1])}`); buzz(6); }
+    two = null;
+  }
+}
+wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', e => { clearTimeout(hold); one = null; drawTrail([]); P.delete(e.pointerId); if (P.size < 2) two = null; });
+wrap.addEventListener('contextmenu', e => e.preventDefault());
+
+// ── the bar: the remote's keys; ＋ / − repeat while held
+for (const b of document.querySelectorAll('#bar [data-m]')) b.onclick = () => { send('/mouse', b.dataset.m); buzz(8); };
+for (const b of document.querySelectorAll('[data-k]')) {
+  let rep = null; const go = () => { send('/key', b.dataset.k); buzz(6); };
+  if (b.hasAttribute('data-rep')) { b.onpointerdown = e => { e.preventDefault(); go(); rep = setInterval(go, 220); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearInterval(rep); }
+  else b.onclick = go;
+}
+$('padB').onclick = () => { $('pad').classList.toggle('hide'); $('padB').classList.toggle('on'); buzz(8); };
+$('kbB').onclick = () => { const t = prompt('اكتب في التلفزيون (البحث في DriveCast):'); if (t && t.trim()) { send('/type', t.trim()); say('أرسلت ✅'); setTimeout(() => say(''), 1500); } };
 addEventListener('keydown', e => { const k = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'ok', Escape: 'back', Backspace: 'back' }[e.key]; if (k) { e.preventDefault(); k === 'back' ? send('/mouse', 'b') : send('/key', k); } });
+
+layout(); start();
 </script>
 </body>
 </html>

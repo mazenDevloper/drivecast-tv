@@ -129,7 +129,12 @@ public class MessageServer extends Service {
             // 📡 the TV's screen: /screen (the viewer: picture + taps + keys) and /screen.jpg (one picture) — with the TV's PIN
             else if (first.startsWith("GET /screen")) {
                 if (!first.contains("pin=" + Remote.pin(this))) { reply(s.getOutputStream(), "text/plain", "PIN?"); return; }
-                if (first.startsWith("GET /screen.jpg")) { byte[] j = Cast.frame(getApplicationContext()); replyBytes(s.getOutputStream(), j == null ? "text/plain" : "image/jpeg", j == null ? "wait".getBytes(StandardCharsets.UTF_8) : j); }
+                if (first.startsWith("GET /screen.h264")) {   // 🎞️ the video (2 viewers at most: each holds one of the server's 6 threads)
+                    if (Cast.VIEW.size() >= 2) { s.getOutputStream().write("HTTP/1.1 503 Busy\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".getBytes(StandardCharsets.US_ASCII)); return; }
+                    try { s.setSendBufferSize(512 * 1024); } catch (Exception ignored) { }
+                    Cast.stream(getApplicationContext(), s.getOutputStream());
+                }
+                else if (first.startsWith("GET /screen.jpg")) { byte[] j = Cast.frame(getApplicationContext()); replyBytes(s.getOutputStream(), j == null ? "text/plain" : "image/jpeg", j == null ? "wait".getBytes(StandardCharsets.UTF_8) : j); }
                 else { Cast.frame(getApplicationContext()); try (InputStream a = getAssets().open("screen.html")) { ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b2 = new byte[8192]; int n; while ((n = a.read(b2)) > 0) o.write(b2, 0, n); reply(s.getOutputStream(), "text/html", o.toString("UTF-8")); } }
             }
             else if (first.startsWith("GET /recs")) reply(s.getOutputStream(), "application/json", Recorder.list(this));   // ⏺ «تسجيلاتي»

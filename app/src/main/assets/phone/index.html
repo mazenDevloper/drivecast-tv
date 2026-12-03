@@ -152,7 +152,7 @@ body.simple .kids{display:grid}
 
 <section id="r">
   <div id="live" class="hide"></div>
-  <div class="quick"><button data-k="live">📺 القنوات</button><button data-k="match">⚽ المباراة الآن</button><button data-k="quran">📖 القرآن</button><button data-k="ambient">🕌 وضع الصورة</button><button data-k="board">📌 اللوحة</button><button class="tiny" id="numT">١٢٣</button></div>
+  <div class="quick"><button data-k="live">📺 القنوات</button><button data-k="match">⚽ المباراة الآن</button><button data-k="quran">📖 القرآن</button><button data-k="ambient">🕌 وضع الصورة</button><button data-k="board">📌 اللوحة</button><button id="scrT">🖥️ الشاشة واللمس</button><button class="tiny" id="numT">١٢٣</button></div>
   <div class="nums hide" id="nums"><button data-k="1">١</button><button data-k="2">٢</button><button data-k="3">٣</button><button data-k="4">٤</button><button data-k="5">٥</button><button data-k="6">٦</button><button data-k="7">٧</button><button data-k="8">٨</button><button data-k="9">٩</button><i></i><button data-k="0">٠</button><i></i></div>
   <div class="media"><button data-k="prev">⏮</button><button data-k="play">⏯</button><button data-k="next">⏭</button></div>
   <div class="rock">
@@ -809,4 +809,7 @@ $('badd').onclick = async () => {
 };
 btypeUi();
 try { const t = localStorage.tab; go(ALLS.includes(t) ? t : 'r'); } catch (e) { go('r'); }
+// 🖥️ the TV's screen on the phone, with touch (like scrcpy): the PIN from the TV itself (home Wi-Fi), then the viewer page
+$('scrT').onclick = () => fetch('/web', { cache: 'no-store' }).then(r => r.json()).then(j => { location.href = '/screen?pin=' + encodeURIComponent(j.pin || ''); })
+  .catch(() => { $('st').textContent = 'غير متصل'; $('s').textContent = 'شاشة التلفزيون تشتغل على نفس الواي فاي بس'; });
 </script></body></html>

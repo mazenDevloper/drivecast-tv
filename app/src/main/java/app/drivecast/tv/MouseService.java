@@ -87,6 +87,12 @@ public class MouseService extends AccessibilityService {
                 try { Path sp = new Path(); sp.moveTo(Float.parseFloat(p[1]) * w, Float.parseFloat(p[2]) * h); sp.lineTo(Float.parseFloat(p[3]) * w, Float.parseFloat(p[4]) * h);
                     dispatchGesture(new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription(sp, 0, 280)).build(), null, null); } catch (Exception ignored) { }
                 break;
+            // 📡 a finger's whole path on the picture: "p ms x1 y1 x2 y2 …" (fractions) — a drag that follows the finger, at its speed
+            case "p":
+                try { long ms = Math.max(60, Math.min(4000, Long.parseLong(p[1]))); Path pp = new Path();
+                    for (int k = 2; k + 1 < p.length && k < 2 + 2 * 60; k += 2) { float px = Float.parseFloat(p[k]) * w, py = Float.parseFloat(p[k + 1]) * h; if (k == 2) pp.moveTo(px, py); else pp.lineTo(px, py); }
+                    dispatchGesture(new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription(pp, 0, ms)).build(), null, null); } catch (Exception ignored) { }
+                break;
             case "b": performGlobalAction(GLOBAL_ACTION_BACK); break;
             case "h": performGlobalAction(GLOBAL_ACTION_HOME); break;
             case "r": performGlobalAction(GLOBAL_ACTION_RECENTS); break;

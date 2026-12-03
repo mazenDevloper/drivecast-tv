@@ -115,10 +115,120 @@ public class Cast extends Service {
         return jpeg;
     }
 
+    // ───────────── 🎞️ the video mode (like scrcpy): the same capture through an H.264 encoder, streamed to the phone ─────────────
+    // Each frame goes out as [4 bytes length][4 bytes time in ms][1 byte flags: 1 = codec config (SPS/PPS), 2 = key frame][H.264
+    // Annex-B]. The phone wraps it into fragmented MP4 for the browser's own player (MSE). Only while someone watches: the
+    // last viewer gone → the capture goes back to the small pictures (then stops after 3 min, as before).
+    static final java.util.List<java.io.OutputStream> VIEW = new java.util.concurrent.CopyOnWriteArrayList<>();
+    static volatile boolean hwBad;                 // the box's hardware encoder refused once → the software one from then on
+    private android.media.MediaCodec enc; private android.view.Surface encIn; private Thread encT;
+    private volatile byte[] cfg; private volatile int ew, eh;
+    private final Object vLock = new Object();
+
+    /** the viewer's connection: starts the capture and the encoder, writes the head (with the size), then the video while it watches */
+    static void stream(Context c, java.io.OutputStream out) throws Exception {
+        long t0 = System.currentTimeMillis(); Cast s = on;
+        while (s == null && System.currentTimeMillis() - t0 < 10000) { askedAt = System.currentTimeMillis(); start(c); Thread.sleep(300); s = on; }
+        if (s == null || !s.videoOn()) {
+            out.write("HTTP/1.1 503 Busy\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII)); out.flush(); return;
+        }
+        out.write(("HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nCache-Control: no-store\r\nX-Size: " + s.ew + "x" + s.eh + "\r\nConnection: close\r\n\r\n").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        out.flush();
+        VIEW.add(out);
+        try {
+            byte[] cf = s.cfg; if (cf != null) send(out, cf, 0, 1);
+            s.keyFrame();
+            while (VIEW.contains(out)) { askedAt = System.currentTimeMillis(); Thread.sleep(500); }
+        } finally {
+            VIEW.remove(out);
+            final Cast cs = s;
+            if (VIEW.isEmpty() && cs.h != null) cs.h.postDelayed(() -> { if (VIEW.isEmpty()) cs.videoOff(); }, 3000);
+        }
+    }
+    private static void send(java.io.OutputStream o, byte[] b, long ms, int flags) throws java.io.IOException {
+        byte[] hd = { (byte) (b.length >>> 24), (byte) (b.length >>> 16), (byte) (b.length >>> 8), (byte) b.length,
+                (byte) (ms >>> 24), (byte) (ms >>> 16), (byte) (ms >>> 8), (byte) ms, (byte) flags };
+        synchronized (o) { o.write(hd); o.write(b); o.flush(); }
+    }
+    private void keyFrame() { try { android.os.Bundle p = new android.os.Bundle(); p.putInt(android.media.MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0); android.media.MediaCodec e = enc; if (e != null) e.setParameters(p); } catch (Exception ignored) { } }
+
+    /** the encoder on (once for all viewers): hardware first (1280 wide), the software one (960 wide) if it refuses */
+    private boolean videoOn() {
+        synchronized (vLock) {
+            if (enc != null) return true;
+            DisplayMetrics real = new DisplayMetrics(); getSystemService(android.view.WindowManager.class).getDefaultDisplay().getRealMetrics(real);
+            for (int pass = hwBad ? 1 : 0; pass < 2 && enc == null; pass++) {
+                int W = pass == 0 ? 1280 : 960, H = Math.round(W * (float) real.heightPixels / Math.max(1, real.widthPixels) / 16f) * 16;
+                android.media.MediaCodec e = null;
+                try {
+                    e = pass == 0 ? android.media.MediaCodec.createEncoderByType("video/avc") : soft();
+                    android.media.MediaFormat f = android.media.MediaFormat.createVideoFormat("video/avc", W, H);
+                    f.setInteger(android.media.MediaFormat.KEY_COLOR_FORMAT, android.media.MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface);
+                    f.setInteger(android.media.MediaFormat.KEY_BIT_RATE, pass == 0 ? 4_000_000 : 2_500_000);
+                    f.setInteger(android.media.MediaFormat.KEY_FRAME_RATE, 30);
+                    f.setInteger(android.media.MediaFormat.KEY_I_FRAME_INTERVAL, 3);
+                    f.setLong(android.media.MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, 100_000);   // a still screen still sends a frame
+                    if (Build.VERSION.SDK_INT >= 29) f.setFloat(android.media.MediaFormat.KEY_MAX_FPS_TO_ENCODER, 30f);
+                    f.setInteger(android.media.MediaFormat.KEY_PRIORITY, 0);   // real time
+                    e.configure(f, null, null, android.media.MediaCodec.CONFIGURE_FLAG_ENCODE);
+                    encIn = e.createInputSurface(); e.start();
+                    enc = e; ew = W; eh = H;
+                } catch (Throwable t) {
+                    if (pass == 0) hwBad = true;
+                    Crash.note(this, "cast encoder " + (pass == 0 ? "hw" : "sw") + ": " + t);
+                    try { if (e != null) e.release(); } catch (Throwable ignored) { }
+                    try { if (encIn != null) encIn.release(); } catch (Throwable ignored) { } encIn = null;
+                }
+            }
+            if (enc == null) return false;
+            try { vd.resize(ew, eh, getResources().getDisplayMetrics().densityDpi / 2); vd.setSurface(encIn); }
+            catch (Exception x) { Crash.note(this, "cast video surface: " + x); videoOff(); return false; }
+            final android.media.MediaCodec e = enc;
+            encT = new Thread(() -> drain(e), "cast-enc"); encT.start();
+            for (int i = 0; i < 30 && cfg == null; i++) try { Thread.sleep(100); } catch (InterruptedException ignored) { }
+            return true;
+        }
+    }
+    private static android.media.MediaCodec soft() throws java.io.IOException {
+        for (String n : new String[]{"c2.android.avc.encoder", "OMX.google.h264.encoder"}) try { return android.media.MediaCodec.createByCodecName(n); } catch (Exception ignored) { }
+        throw new java.io.IOException("no software H.264 encoder");
+    }
+    /** the encoder's output to every viewer; a viewer that can't take it is dropped (its connection closes) */
+    private void drain(android.media.MediaCodec e) {
+        android.media.MediaCodec.BufferInfo bi = new android.media.MediaCodec.BufferInfo(); long t0 = -1;
+        while (enc == e) {
+            int ix; try { ix = e.dequeueOutputBuffer(bi, 100_000); } catch (Exception x) { break; }
+            if (ix < 0) continue;
+            try {
+                ByteBuffer ob = e.getOutputBuffer(ix);
+                if (ob != null && bi.size > 0) {
+                    byte[] b = new byte[bi.size]; ob.position(bi.offset); ob.get(b);
+                    boolean conf = (bi.flags & android.media.MediaCodec.BUFFER_FLAG_CODEC_CONFIG) != 0, key = (bi.flags & android.media.MediaCodec.BUFFER_FLAG_KEY_FRAME) != 0;
+                    if (conf) cfg = b;
+                    if (t0 < 0 && !conf) t0 = bi.presentationTimeUs;
+                    long ms = conf || t0 < 0 ? 0 : (bi.presentationTimeUs - t0) / 1000;
+                    for (java.io.OutputStream o : VIEW) try { send(o, b, ms, conf ? 1 : key ? 2 : 0); } catch (Exception x) { VIEW.remove(o); }
+                }
+            } catch (Exception ignored) { }
+            finally { try { e.releaseOutputBuffer(ix, false); } catch (Exception ignored) { } }
+        }
+    }
+    /** back to the small pictures (the JPEG viewer and the 3-minute idle stop keep working as before) */
+    private void videoOff() {
+        synchronized (vLock) {
+            android.media.MediaCodec e = enc; if (e == null) return; enc = null; cfg = null;
+            try { if (vd != null) { vd.setSurface(ir.getSurface()); vd.resize(w, hh, getResources().getDisplayMetrics().densityDpi / 2); } } catch (Exception ignored) { }
+            try { if (encT != null) encT.join(500); } catch (InterruptedException ignored) { }
+            try { e.stop(); } catch (Exception ignored) { } try { e.release(); } catch (Exception ignored) { }
+            try { if (encIn != null) encIn.release(); } catch (Exception ignored) { } encIn = null;
+        }
+    }
+
     @Override public int onStartCommand(Intent i, int f, int id) { return START_NOT_STICKY; }
     @Override public IBinder onBind(Intent i) { return null; }
     @Override public void onDestroy() {
         on = null; grant = null;   // a capture permission serves one capture: the next viewer asks again (no dialog)
+        videoOff(); VIEW.clear();
         try { if (vd != null) vd.release(); } catch (Exception ignored) { }
         try { if (ir != null) ir.close(); } catch (Exception ignored) { }
         try { if (mp != null) mp.stop(); } catch (Exception ignored) { }
