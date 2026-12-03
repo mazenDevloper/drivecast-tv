@@ -142,7 +142,7 @@ body.simple .kids{display:grid}
 .li.fold::after{content:'‹';color:var(--dim);font-size:22px}
 .hdr{font-size:13px;color:var(--dim);margin:14px 0 4px}
 /* ⚽ live now, on the remote's first screen */
-#live{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none}#live::-webkit-scrollbar{display:none}
+#live{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none;width:100%;min-width:0;max-width:100%;align-self:stretch}#live::-webkit-scrollbar{display:none}
 #live button{flex:none;border:1px solid #7a2a2a;background:rgba(255,59,48,.12);color:var(--ink);border-radius:14px;padding:8px 12px;font:700 14px inherit;font-family:inherit;white-space:nowrap}
 #live button small{color:#ff6b6b;margin-inline-start:6px}
 .mc .bell{border:0;background:none;font-size:22px;padding:0 4px;opacity:.5}.mc .bell.on{opacity:1}
