@@ -101,6 +101,18 @@
       S.prayers = JSON.stringify({ today: await get(d), tomorrow: await get(t), city: 'صلالة', lat: 17.0158, lon: 54.0885, method: 8 });
     } catch (e) {}
   }
+  // 🕌 Salalah: the user's own table, then the Ministry of Awqaf's calendar (mara.json, the Guide workflow) — over Aladhan or an old TV copy
+  try {
+    let P = {}; try { P = JSON.parse(S.prayers || '{}') || {}; } catch (e) {}
+    if (!P.lat || Math.abs(P.lat - 17.02) < .2 && Math.abs(P.lon - 54.09) < .2) {
+      const j = u => fetch(u, { cache: 'no-store' }).then(r => r.json()).catch(() => null);
+      const [bin, mara] = await Promise.all([j('https://studio.c-p.workers.dev/bin/69a00f6eae596e708f4b7291'), j('https://raw.githubusercontent.com/mazenDevloper/drivecast-tv/epg/mara.json')]);
+      const ymd = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+      const day = x => { const r = Array.isArray(bin) && bin.find(r => r && r.date === ymd(x)); return r ? [r.fajr, r.sunrise, r.dhuhr, r.asr, r.maghrib, r.isha].map(v => String(v).slice(0, 5)) : mara && mara[ymd(x)]; };
+      const a = day(new Date()), b = day(new Date(Date.now() + 864e5)), five = x => [x[0], x[2], x[3], x[4], x[5]];
+      if (a) { P.today = five(a); P.sunrise = a[1]; if (b) P.tomorrow = five(b); P.city = P.city || 'صلالة'; S.prayers = JSON.stringify(P); }
+    }
+  } catch (e) {}
   const keep = () => { try { ls.set('dctv-snap', JSON.stringify(Object.assign({}, S, { font: '' }))); } catch (e) {} };
 
   const onTv = () => MODE === 'tv' && L.open && L.tv && L.okd;
