@@ -1,0 +1,31 @@
+--------- beginning of crash
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: FATAL EXCEPTION: main
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: Process: com.google.android.tvlauncher, PID: 3583
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: java.lang.RuntimeException: Unable to create application com.google.android.tvlauncher.application.TvLauncherApplication: java.lang.IllegalArgumentException: No such service ComponentInfo{com.google.android.tvlauncher/com.google.android.tvlauncher.util.DailyCheckInService}
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6717)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at android.app.ActivityThread.access$1300(ActivityThread.java:237)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1913)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:223)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: Caused by: java.lang.IllegalArgumentException: No such service ComponentInfo{com.google.android.tvlauncher/com.google.android.tvlauncher.util.DailyCheckInService}
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:2378)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at android.os.Parcel.createException(Parcel.java:2358)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:2341)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:2283)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at android.app.job.IJobScheduler$Stub$Proxy.schedule(IJobScheduler.java:308)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at android.app.JobSchedulerImpl.schedule(JobSchedulerImpl.java:47)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at com.google.android.tvlauncher.application.TvLauncherApplication.onCreate(PG:97)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1192)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6712)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	... 8 more
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: Caused by: android.os.RemoteException: Remote stack trace:
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at com.android.server.job.JobSchedulerService$JobSchedulerStub.enforceValidJobRequest(JobSchedulerService.java:2565)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at com.android.server.job.JobSchedulerService$JobSchedulerStub.schedule(JobSchedulerService.java:2627)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at android.app.job.IJobScheduler$Stub.onTransact(IJobScheduler.java:153)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at android.os.Binder.execTransactInternal(Binder.java:1154)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 	at android.os.Binder.execTransact(Binder.java:1123)
+12-04 20:35:21.900  3583  3583 E AndroidRuntime: 
