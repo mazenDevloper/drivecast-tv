@@ -227,6 +227,8 @@ public class Adhan extends BroadcastReceiver {
                 org.json.JSONArray a = new org.json.JSONArray(body);
                 for (int i = 0; i < a.length(); i++) { JSONObject r = a.optJSONObject(i); if (r != null && ymd.equals(r.optString("date")) && r.has("sunrise")) return r.getString("sunrise").substring(0, 5); }
             } catch (Exception ignored) { }
+            String[] m = mara(c, ymd);
+            if (m != null) return m[1];
         }
         String date = String.format(Locale.US, "%02d-%02d-%d", day.get(Calendar.DAY_OF_MONTH), day.get(Calendar.MONTH) + 1, day.get(Calendar.YEAR));
         SharedPreferences p = c.getSharedPreferences("sunrise" + City.key(c), Context.MODE_PRIVATE);
@@ -250,8 +252,7 @@ public class Adhan extends BroadcastReceiver {
             try { body = get(MY_BIN); new org.json.JSONArray(body); p.edit().putString("body", body).putLong("at", System.currentTimeMillis()).apply(); }
             catch (Exception e) { body = p.getString("body", null); }
         }
-        if (body == null) return null;
-        try {
+        if (body != null) try {
             org.json.JSONArray a = new org.json.JSONArray(body);
             for (int i = 0; i < a.length(); i++) {
                 JSONObject r = a.optJSONObject(i);
@@ -261,7 +262,44 @@ public class Adhan extends BroadcastReceiver {
                 return out;
             }
         } catch (Exception ignored) { }
-        return null;   // a day the table doesn't have yet: Aladhan fills it
+        String[] m = mara(c, ymd);   // a day the table doesn't have: the Ministry's own calendar, then Aladhan
+        return m == null ? null : new String[]{m[0], m[2], m[3], m[4], m[5]};
+    }
+
+    /** the Ministry of Awqaf's calendar for Salalah (mara.gov.om, CityID 56), read a month at a time, re-read daily, cached per day for offline days.
+     *  Returns fajr, sunrise, dhuhr, asr, maghrib, isha as 24-hour "HH:mm", or null. */
+    static synchronized String[] mara(Context c, String ymd) {
+        SharedPreferences p = c.getSharedPreferences("mara", Context.MODE_PRIVATE);
+        String ym = ymd.substring(0, 7);
+        if (p.getString(ymd, null) == null || System.currentTimeMillis() - p.getLong(ym, 0) > 24 * 3600_000L) {
+            try {
+                java.util.Map<String, String> rows = parseMara(get("https://www.mara.gov.om/arabic/calendar_page2.asp",
+                        "year=" + ym.substring(0, 4) + "&month=" + Integer.parseInt(ym.substring(5)) + "&CityID=56"));
+                if (rows.size() >= 28) {
+                    SharedPreferences.Editor e = p.edit().putLong(ym, System.currentTimeMillis());
+                    for (java.util.Map.Entry<String, String> r : rows.entrySet()) e.putString(r.getKey(), r.getValue());
+                    e.apply();
+                }
+            } catch (Exception ignored) { }
+        }
+        String v = p.getString(ymd, null);
+        return v == null ? null : v.split(",");
+    }
+
+    /** the Ministry page's table → "yyyy-MM-dd" → "fajr,sunrise,dhuhr,asr,maghrib,isha"; the page writes asr/maghrib/isha in 12-hour time */
+    static java.util.Map<String, String> parseMara(String html) {
+        java.util.Map<String, String> out = new java.util.LinkedHashMap<>();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d{1,2})/(\\d{1,2})/(\\d{4})((?:\\s+\\d{1,2}:\\d\\d){6})").matcher(html.replaceAll("<[^>]*>", " "));
+        while (m.find()) {
+            String[] t = m.group(4).trim().split("\\s+");
+            for (int i = 0; i < 6; i++) {
+                int h = Integer.parseInt(t[i].split(":")[0]);
+                if (i >= 3 && h < 12) h += 12;
+                t[i] = String.format(Locale.US, "%02d:%s", h, t[i].split(":")[1]);
+            }
+            out.put(String.format(Locale.US, "%s-%02d-%02d", m.group(3), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(1))), String.join(",", t));
+        }
+        return out;
     }
 
     @Override
@@ -470,10 +508,18 @@ public class Adhan extends BroadcastReceiver {
         });
     }
 
-    private static String get(String url) throws Exception {
+    private static String get(String url) throws Exception { return get(url, null); }
+
+    /** a GET, or a form POST when form is given */
+    private static String get(String url, String form) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(8000);
         c.setReadTimeout(8000);
+        if (form != null) {
+            c.setDoOutput(true);
+            c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+            try (java.io.OutputStream o = c.getOutputStream()) { o.write(form.getBytes("UTF-8")); }
+        }
         try (InputStream in = c.getInputStream()) {
             ByteArrayOutputStream b = new ByteArrayOutputStream();
             byte[] buf = new byte[4096];
