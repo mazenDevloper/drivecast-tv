@@ -110,6 +110,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .mc .sc{font-size:22px;font-weight:800;min-width:74px}.mc .sc small{display:block;font-size:12px;color:#ff6b6b;font-weight:700}
 .mc .sc.up{font-size:17px;color:var(--dim)}
 .mc .chs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mc .chs .cw{flex:1 1 45%;display:flex;gap:6px}.mc .chs .cw>button{flex:1}.mc .chs .che,.mc .chs .chx{flex:0 0 52px!important;background:var(--line)!important}.mc:not(.ed) .che{display:none}.mc .chs .chx{flex-basis:100%!important;min-height:40px!important;font-size:14px!important}
 .mc .chs button{flex:1 1 45%;min-height:52px;border-radius:16px;border:0;background:var(--acc);color:#fff;font:700 16px inherit;font-family:inherit;padding:6px 10px}
 .mseg{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;margin-bottom:12px}.mseg button{flex:1;min-height:44px;border:0;border-radius:12px;background:none;color:var(--ink);font:700 15px inherit;font-family:inherit}.mseg button.on{background:var(--acc);color:#fff}
 .mc .hlb{width:100%;min-height:52px;margin-top:12px;border-radius:16px;border:0;background:var(--acc);color:#fff;font:700 16px inherit;font-family:inherit}
@@ -461,13 +462,14 @@ $('adbs').onclick = async () => {
 // the score with the home team's goals on its side (an Arabic page: the right)
 const scoreH = s => { const [h, a] = String(s || '').split(/\s*-\s*/); return `<span style="display:inline-flex;gap:8px;direction:rtl"><b>${h ?? ''}</b><i style="font-style:normal">-</i><b>${a ?? ''}</b></span>`; };
 let MDAY = 't';
+const EDM = new Set();   // the cards open for ✎ (today's only: the channel numbers are the TV's list of today)
 // 📅 أمس · الغد · فرقي: the TV's lists for those days; a finished match shows its result and «🎬 الملخص» plays the goals on the TV,
 // a live one its score and minute (refreshed every 30 s), one to come its time and 🔔
 const EH = x => String(x || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const mCard = (m, day) => { const E = EH, L = m.st === 'live', F = m.st === 'finished';
-  return `<div class="mc${L ? ' live' : ''}"><div class="lg"><span>${E(m.lg)}</span><span>${L ? '🔴 مباشر' : F ? 'انتهت' : '🕒 ' + (day && m.dy ? E(m.dy) + ' ' : '') + E(m.t)}${F ? '' : ` <button class="bell${m.rem ? ' on' : ''}" data-rk="${E(m.k)}" title="نبّهني">🔔</button>`}</span></div>
+  return `<div class="mc${L ? ' live' : ''}${EDM.has(m.k) ? ' ed' : ''}"><div class="lg"><span>${E(m.lg)}</span><span>${L ? '🔴 مباشر' : F ? 'انتهت' : '🕒 ' + (day && m.dy ? E(m.dy) + ' ' : '') + E(m.t)}${F ? '' : ` <button class="bell${m.rem ? ' on' : ''}" data-rk="${E(m.k)}" title="نبّهني">🔔</button>`}</span></div>
     <div class="tm"><div>${m.hl ? `<img src="${E(m.hl)}" alt="">` : ''}${E(m.h)}</div><span class="sc${L || F ? '' : ' up'}">${L || F ? scoreH(m.s) + (L && m.min ? `<small>${E(m.min)}'</small>` : '') : E(m.t)}</span><div>${m.al ? `<img src="${E(m.al)}" alt="">` : ''}${E(m.a)}</div></div>
-    ${F ? `<button class="hlb" data-gh="${E(m.h)}" data-ga="${E(m.a)}">🎬 الملخص على التلفزيون</button>` : ''}${m.ch ? (m.ch.length ? `<div class="chs">${m.ch.map((c, k) => `<button data-mi="${m.i}" data-mk="${k}">▶ ${E(c)}</button>`).join('')}</div>` : F ? '' : '<div class="none">ما لقيت قناة تنقلها في قوائمك</div>') : ''}</div>`; };
+    ${F ? `<button class="hlb" data-gh="${E(m.h)}" data-ga="${E(m.a)}">🎬 الملخص على التلفزيون</button>` : ''}${m.ch ? (m.ch.length ? `<div class="chs">${m.ch.map((c, k) => `<span class="cw"><button data-mi="${m.i}" data-mk="${k}">${m.cw && m.cw[k] ? '✓' : '▶'} ${E(c)}</button><button class="che" data-ci="${m.i}" data-ck="${k}" data-cn="${E(c)}" data-ok="1" aria-label="هذي القناة الصحيحة">✓</button><button class="che" data-ci="${m.i}" data-ck="${k}" data-cn="${E(c)}" data-ok="0" aria-label="احذف هذي القناة">✕</button></span>`).join('')}${MDAY === 't' ? `<button class="chx" data-ek="${E(m.k)}">${EDM.has(m.k) ? 'تم' : '✎ صحّح القنوات'}</button>` : ''}</div>` : F ? '' : '<div class="none">ما لقيت قناة تنقلها في قوائمك</div>') : ''}</div>`; };
 async function yday() {
   const box = $('mtl'), md = MDAY, nm = { y: 'أمس', m: 'الغد', f: 'فرقك' }[md];
   try {
@@ -555,14 +557,23 @@ async function goals() {
 document.addEventListener('click', e => { const b = e.target.closest('[data-gtv]'); if (!b) return; buzz(); post('/goalplay', b.dataset.gtv); $('s').textContent = '▶ على التلفزيون'; });
 async function matches() {
   if (MDAY !== 't') return yday();
-  const box = $('mtl');
+  const box = $('mtl'), day = new Date().toDateString();
+  // ⚡ today's last answer at once (kept on this phone); the TV's fresh one replaces it when it comes
+  if (!box.querySelector('.mc')) try { const c = JSON.parse(localStorage.mtc || 'null'); if (c && c.d === day && c.m.length) box.innerHTML = c.m.map(m => mCard(m)).join(''); } catch (e) {}
   try {
-    const j = await (await fetch('/matches')).json();
+    const j = await (await fetch('/matches')).json(); if (MDAY !== 't') return;
     if (j.off) { box.innerHTML = '<p class="s">افتح الشاشة الرئيسية في التلفزيون مرة وحدة</p>'; return; }
-    if (!j.m || !j.m.length) { box.innerHTML = `<p class="s">${j.loading ? 'أجيب المباريات…' : 'ما فيه مباريات اليوم'}</p>`; if (j.loading) setTimeout(matches, 2500); return; }
+    if (!j.m || !j.m.length) { if (j.loading || j.busy) setTimeout(matches, 2500); if (!box.querySelector('.mc') || !(j.loading || j.busy)) box.innerHTML = `<p class="s">${j.loading || j.busy ? 'أجيب المباريات…' : 'ما فيه مباريات اليوم'}</p>`; return; }
     box.innerHTML = j.m.map(m => mCard(m)).join('');
-  } catch (e) { box.innerHTML = '<p class="s">ما وصلت للتلفزيون — تأكد إنه شغّال</p>'; }
+    try { localStorage.mtc = JSON.stringify({ d: day, m: j.m }); } catch (e) {}
+  } catch (e) { if (!box.querySelector('.mc')) box.innerHTML = '<p class="s">ما وصلت للتلفزيون — تأكد إنه شغّال</p>'; }
 }
+// ✎ a match's channels corrected from here: ✓ the right one (kept for that carrier), ✕ one that has nothing to do with it («Rai Movies»)
+document.addEventListener('click', e => {
+  const x = e.target.closest('.chx'); if (x) { buzz(); const k = x.dataset.ek; EDM.has(k) ? EDM.delete(k) : EDM.add(k); x.closest('.mc').classList.toggle('ed', EDM.has(k)); x.textContent = EDM.has(k) ? 'تم' : '✎ صحّح القنوات'; return; }
+  const b = e.target.closest('.che'); if (!b) return; buzz(); const ok = b.dataset.ok === '1';
+  rc({ f: 'mch', i: +b.dataset.ci, k: +b.dataset.ck, n: b.dataset.cn, ok: ok ? 1 : 0 }).then(r => { $('s').textContent = !r.ok ? 'تغيّرت القائمة، جرّب مرة ثانية' : ok ? '✓ ' + b.dataset.cn + ' — محفوظة لهالناقل' : '✕ حذفت ' + b.dataset.cn; matches(); }).catch(() => { $('s').textContent = 'ما وصلت للتلفزيون'; });
+});
 document.addEventListener('click', e => { const b = e.target.closest('[data-mi]'); if (!b) return; buzz(); post('/matchplay', b.dataset.mi + ' ' + b.dataset.mk); $('s').textContent = '▶ ' + b.textContent.replace('▶ ', '') + ' — على التلفزيون'; });
 document.addEventListener('click', e => {
   const sg = e.target.closest('#mseg button');

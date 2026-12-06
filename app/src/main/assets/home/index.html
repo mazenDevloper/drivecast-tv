@@ -2784,9 +2784,23 @@ const YTLG = [
   ['K LEAGUE International', '@KLEAGUEInternational', /الكوري|K League/i],
 ];
 let YTLIVE = [], ytlgAt = 0;
+// a channel's «Live» tab (/streams): each stream live now or set for later (one with a length is over); null when the page can't be read
+function ytStreams(html) {
+  const m = String(html || '').match(/ytInitialData\s*=\s*(\{[\s\S]+?\});\s*<\/script>/); if (!m) return null;
+  let d; try { d = JSON.parse(m[1]); } catch (e) { return null; }
+  const out = []; let n = 0;
+  const walk = o => { if (!o || typeof o !== 'object') return; const v = o.lockupViewModel;
+    if (v && v.contentId) { n++; const s = JSON.stringify(v.contentImage || v); if (!/"text":"\d+:\d\d/.test(s)) out.push({ id: v.contentId, title: v.metadata?.lockupMetadataViewModel?.title?.content || '', live: /"imageName":"LIVE"|BADGE_STYLE_LIVE/.test(s) }); return; }
+    for (const k in o) walk(o[k]); };
+  walk(d); return n ? out.slice(0, 20) : null;
+}
 async function ytlgRefresh() {
   if (Date.now() - ytlgAt < 10 * 60e3) return; ytlgAt = Date.now();
   const got = await Promise.all(YTLG.map(async ([name, h, re]) => {
+    // ▶️ every match of the league, each its own stream («Melbourne Victory v Perth Glory»): its /live page gave only one
+    const st = ytStreams(await getText(`https://www.youtube.com/${h}/streams`).catch(() => ''));
+    if (st) return st.map(v => { const ttl = v.title.split(/\s[-|]\s/)[0].trim();
+      return { name: `${name} · ${ttl || 'YouTube'} · ${v.live ? '🔴 مباشر' : '⏰ قريباً'}`, ttl, lgn: name, at: 0, live: v.live, sched: !v.live, url: 'https://www.youtube.com/watch?v=' + v.id, logo: `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`, group: '▶️ دوريات على يوتيوب', pl: 'يوتيوب', ytl: re }; });
     const t = await getText(`https://www.youtube.com/${h}/live`).catch(() => '');
     if (!t) return null;
     const live = /"isLiveNow":true/.test(t), at = +((/"scheduledStartTime":"(\d+)"/.exec(t) || [])[1] || 0);
@@ -2794,9 +2808,9 @@ async function ytlgRefresh() {
     const title = ((/<title>([^<]*)/.exec(t) || [])[1] || '').replace(/&amp;/g, '&').replace(/^LIVE:\s*/, '').replace(/\s*-\s*YouTube$/, '').split('|')[0].trim();
     const id = (/"canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})/.exec(t) || /"videoId":"([\w-]{11})"/.exec(t) || [])[1];
     const when = live ? '🔴 مباشر' : '⏰ ' + new Date(at * 1000).toLocaleString('ar', { weekday: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Muscat' });
-    return id ? { name: `${name} · ${title || 'YouTube'} · ${when}`, at, live, url: 'https://www.youtube.com/watch?v=' + id, logo: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, group: '▶️ دوريات على يوتيوب', pl: 'يوتيوب', ytl: re } : null;
+    return id ? { name: `${name} · ${title || 'YouTube'} · ${when}`, lgn: name, at, live, url: 'https://www.youtube.com/watch?v=' + id, logo: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, group: '▶️ دوريات على يوتيوب', pl: 'يوتيوب', ytl: re } : null;
   }));
-  YTLIVE = got.filter(Boolean);
+  YTLIVE = got.flat().filter(Boolean);
 }
 setTimeout(ytlgRefresh, 30e3); setInterval(ytlgRefresh, 10 * 60e3);
 // ⛔ the «رياضية متجددة» channels are gone (asked 20 Nov): Thmanyah, Alkass, AD/Dubai Sports… come from the M3U lists only
@@ -4194,14 +4208,22 @@ function srchFor(want) {
 // ✎ a carrier chosen by hand (the pencil on a match card): kept by the carrier's name, used for every match it carries
 const lgKey = m => 'lg:' + String(m.league?.name || '').replace(/\s*[·\-].*$/, '').trim();
 let MPICK = {}; try { MPICK = JSON.parse(localStorage.mpick || '{}') || {}; } catch (e) { swallow(e); }
+// ✕ a channel that has nothing to do with the carrier («Rai Movies»), from the phone: never offered for that carrier again (🗑 in ✎ brings it back)
+let MBAN = {}; try { MBAN = JSON.parse(localStorage.mban || '{}') || {}; } catch (e) { swallow(e); }
 const mpKey = w => String(w || '').startsWith('lg:') ? String(w) : wkey(String(w || '').replace(/^🌍\s*/, '')) || String(w || '').toLowerCase();
 const THMDYN = c => c && c.dyn && /ثمانية|thmanyah/i.test(c.name || '');
 function mpFind(want, pools) { const p = MPICK[mpKey(want)]; if (!p) return null; return pools.find(c => c && c.url === p.url) || pools.find(c => c && c.name === p.name && !c.dyn) || null; }
 function matchLinks(m) {
   if (m.__lk && m.__lk.t > Date.now() - 20e3) return m.__lk.v;
   const ok = (want, c) => c && !THMDYN(c) && (!NEWSCH.test(c.name) || NEWSCH.test(want)) ? c : null;   // 📰 never a news channel for a sports carrier
-  let yt = YTLIVE.filter(c => c.ytl.test(m.league?.name || '')).map(c => ({ want: c.name, c, found: 1 }));   // ▶️ its league live on YouTube
-  if (!yt.length) yt = YTLG.filter(([, , re]) => re.test(m.league?.name || '')).map(([name, h]) => ({ want: name + ' · YouTube', c: { name: name + ' · YouTube', url: 'yt-live:' + h, logo: '', group: '▶️ دوريات على يوتيوب' }, found: 1 }));
+  const ylg = YTLIVE.filter(c => c.ytl.test(m.league?.name || ''));   // ▶️ its league live on YouTube
+  let ys = ylg;
+  if (ys.some(c => c.ttl)) {   // one stream per match: the one naming its two sides (by sound: «ملبورن فيكتوري» = Melbourne Victory); none named → the live one, if the match is live
+    const tm = n => n ? rMatcher(n) : () => 0, th = tm(m.home?.name), ta = tm(m.away?.name), sc = c => th(c.ttl || '') + ta(c.ttl || ''), best = Math.max(0, ...ys.map(sc));
+    ys = best ? ys.filter(c => sc(c) === best) : m.status === 'live' ? ys.filter(c => c.live).slice(0, 1) : [];
+  }
+  let yt = ys.map(c => ({ want: (c.lgn || c.name) + ' · YouTube', c, found: 1 }));
+  if (!ylg.length) yt = YTLG.filter(([, , re]) => re.test(m.league?.name || '')).map(([name, h]) => ({ want: name + ' · YouTube', c: { name: name + ' · YouTube', url: 'yt-live:' + h, logo: '', group: '▶️ دوريات على يوتيوب' }, found: 1 }));
   const pools = MPOOLS(), v = mChannels(m).filter(w => !NEWSCH.test(w)).map(want => { const hp = mpFind(want, pools); if (hp) return { want, c: hp, hand: 1 }; const pf = ok(want, prioFor(want, pools)); if (pf) return { want, c: pf }; const c = ok(want, bestFor(want, pools)); if (c) return { want, c }; const f = ok(want, carrierFind(want, pools)); if (f) return { want, c: f, found: 1 }; const z = ok(want, srchFor(want)); return z ? { want, c: z, found: 1 } : { want, c: null }; });
   for (const x of yt) if (!v.some(y => y.c && y.c.url === x.c.url)) v.unshift(x);
   // 🌍 the two sides' local sports channels join the carriers (after the named ones)
@@ -4210,6 +4232,7 @@ function matchLinks(m) {
   const pr = x => { const n = x.c ? x.c.name : x.want, i = BEIN_RES.findIndex(r => r.test(n)); return i >= 0 ? i : 9; };
   // 🏆 a channel chosen for the league (✎ on a match with no carrier): every match of that league with no carrier of its own
   const lgp = MPICK[lgKey(m)]; if (lgp && !v.some(x => x.c)) { const c = pools.find(c => c && c.url === lgp.url) || pools.find(c => c && c.name === lgp.name && !c.dyn); if (c) v.unshift({ want: '🏆 ' + (m.league?.name || ''), c, hand: 1 }); }
+  for (let k = v.length - 1; k >= 0; k--) if (v[k].c && (MBAN[mpKey(v[k].want)] || []).includes(v[k].c.url)) v.splice(k, 1);
   // ✎ a carrier picked by hand («Thmanayh-1-4K»): the same brand's other channels that don't play leave the list
   for (const hx of v.filter(x => x.hand && x.c)) { const fam = chEn(hx.want).replace(/^[🌍🏆]\s*/u, '').replace(/[\s\-_]*\d.*$/, '').trim(); if (fam.length < 3) continue; const t = rMatcher(fam);
     for (let k = v.length - 1; k >= 0; k--) { const y = v[k]; if (y === hx || y.hand) continue; if ((t(y.want) || (y.c && t(y.c.name))) && (!y.c || !isOk(y.c))) v.splice(k, 1); } }
@@ -4351,7 +4374,7 @@ window.remoteMatches = () => {
   const ord = m => m.status === 'live' ? 0 : m.status === 'upcoming' ? 1 : 2;
   const out = (MLIST || []).map((m, i) => [m, i]).sort((x, y) => ord(x[0]) - ord(y[0]) || (ord(x[0]) === 2 ? y[0].timestamp - x[0].timestamp : 0)).slice(0, 50).map(([m, i]) => {
     let v = []; if (m.status !== 'finished') try { v = matchLinks(m).filter(x => x.c); } catch (e) { swallow(e); }
-    return { ...rmRow(m, i), ch: v.slice(0, 8).map(x => chEn(x.c.name)) };
+    return { ...rmRow(m, i), ch: v.slice(0, 8).map(x => chEn(x.c.name)), cw: v.slice(0, 8).map(x => x.hand ? 1 : 0) };
   });
   return JSON.stringify({ loading: !MLIST || !MLIST.length, m: out });
 };
@@ -4577,6 +4600,14 @@ window.remoteCall = q => {
       return out({ m: l.slice(0, 60).map(m => rmRow(m, -1)) });
     }
     case 'goals': { if (!a.h || !a.a) return out({ ok: 0 }); goals({ home: { name: String(a.h) }, away: { name: String(a.a) } }); return out({ ok: 1 }); }   // 🎬 the summary, played here
+    case 'mch': {   // ✓ / ✕ on a match's channel, from the phone: ✓ keeps it for that carrier (as ✎ does), ✕ never offers it for that carrier again
+      const m = MLIST && MLIST[+a.i], x = m && matchLinks(m).filter(x => x.c)[+a.k]; if (!x || chEn(x.c.name) !== a.n) return out({ ok: 0 });
+      const k = mpKey(x.want);
+      if (a.ok) MPICK[k] = { url: x.c.url, name: x.c.name };
+      else { MBAN[k] = [...new Set([...(MBAN[k] || []), x.c.url])].slice(-30); if (MPICK[k] && MPICK[k].url === x.c.url) delete MPICK[k]; }
+      try { localStorage.mpick = JSON.stringify(MPICK); localStorage.mban = JSON.stringify(MBAN); } catch (e) { swallow(e); }
+      for (const y of MLIST) delete y.__lk; return out({ ok: 1 });
+    }
     case 'remind': { const k = a.k; let r = REMIND(); r = r.includes(k) ? r.filter(x => x !== k) : [...r, k].slice(-20); try { localStorage.setItem('mremind', JSON.stringify(r)); } catch (e) { swallow(e); } if (r.length) remindLoop(true); return out({ on: r.includes(k) ? 1 : 0 }); }
   }
   return out({});
@@ -5849,7 +5880,7 @@ function mpickDo(b) {
   if (!MPK) return;
   if (b.dataset.mpw != null) { MPK.want = MPK.wants[+b.dataset.mpw]; mpickDraw($('#mpkQ')?.value || (MPK.want.startsWith('lg:') ? '' : MPK.want)); $(`#ctxBody [data-mpw="${b.dataset.mpw}"]`)?.focus(); return; }
   const k = +b.dataset.mpk; if (k === -1) { $('#mpkQ')?.focus(); return; }
-  if (k === -2) delete MPICK[mpKey(MPK.want)];
+  if (k === -2) { delete MPICK[mpKey(MPK.want)]; delete MBAN[mpKey(MPK.want)]; try { localStorage.mban = JSON.stringify(MBAN); } catch (e) { swallow(e); } }
   else { const c = MPK.hits[k]; if (!c) return; MPICK[mpKey(MPK.want)] = { url: c.url, name: c.name }; toast('✎ ' + chEn(MPK.want) + ' ← ' + c.name + ' (محفوظ للمرات الجاية)', 3000); }
   try { localStorage.mpick = JSON.stringify(MPICK); } catch (e) { swallow(e); }
   for (const m of MLIST || []) delete m.__lk;
