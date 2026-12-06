@@ -649,7 +649,7 @@ body.couch #p-home h2{text-shadow:0 2px 14px rgba(0,0,0,.45)}
 .mrow .mc .lg{font-size:var(--t1);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow .mc .tm{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--s1);margin-top:10px}
 .mrow .mc .tm img{width:56px;height:56px;object-fit:contain;display:block;margin:0 auto 6px}.mrow .mc .tm div{font-size:var(--t1);font-weight:700;line-height:1.25}
-.mrow .mc .sc{font-family:"Antonio",sans-serif;font-size:38px;direction:ltr}.mrow .mc.live .sc{color:#ff7b7b}
+.mrow .mc .sc{font-family:"Antonio",sans-serif;font-size:38px;display:inline-flex;direction:rtl;gap:.18em;justify-content:center}.mrow .mc .sc i{font-style:normal}.scx{display:inline-flex;direction:rtl;gap:.2em;justify-content:center}.scx i{font-style:normal}.mrow .mc.live .sc{color:#ff7b7b}
 .mrow .mc .ch{margin-top:8px;font-size:var(--t1);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr}
 /* 🎞️ وضع المسلسلات: the series of your lists as cards — a logo on a plain tile (no poster behind it) */
 .serrow{display:flex;gap:var(--s2);overflow-x:auto;padding:8px 4px 18px;scrollbar-width:none}
@@ -1082,7 +1082,7 @@ function gtvUi() {
   $('#g-mt').innerHTML = GTVM.map(([m, c], i) => { const live = m.status === 'live', fin = m.status === 'finished';
     return `<button class="gcard gm f ${live ? 'live' : ''}" data-gm="${i}"><div class="gl">${esc(m.league?.name || '')}</div><div class="gt">
       <div>${m.home?.logo ? `<img src="${esc(m.home.logo)}" alt="" loading="lazy">` : ''}${esc(m.home?.name || '')}</div>
-      <b>${live || fin ? `${m.score?.home ?? 0}-${m.score?.away ?? 0}` : hm24(m.timestamp)}</b>
+      <b class="scx">${live || fin ? scFx(m.score?.home ?? 0, m.score?.away ?? 0) : hm24(m.timestamp)}</b>
       <div>${m.away?.logo ? `<img src="${esc(m.away.logo)}" alt="" loading="lazy">` : ''}${esc(m.away?.name || '')}</div></div>
       <div class="gc">${live ? '🔴 ' + (mMin(m) != null ? mMin(m) + '′ · ' : '') : fin ? 'انتهت · ' : ''}${c ? '▶ ' + esc(chEn(c.name)) : 'ما لقيت قناة عربية'}</div></button>`; }).join('')
     || '<div class="gempty">ما فيه مباريات اليوم</div>';
@@ -1103,7 +1103,7 @@ function couchRows() {
     $('#s-cm').innerHTML = ms.map(([m, i]) => { const live = m.status === 'live', go = (matchLinks(m).find(x => x.c) || {}).c;
       return `<button class="mc f ${live ? 'live' : ''}" data-mi="${i}"><div class="lg">${esc(m.league?.name || '')}</div><div class="tm">
         <div>${m.home?.logo ? `<img src="${esc(m.home.logo)}" alt="" loading="lazy">` : ''}${esc(m.home?.name || '')}</div>
-        <span class="sc">${live || m.status === 'finished' ? `${m.score?.home ?? 0}-${m.score?.away ?? 0}` : hm24(m.timestamp)}</span>
+        <span class="sc">${live || m.status === 'finished' ? scFx(m.score?.home ?? 0, m.score?.away ?? 0) : hm24(m.timestamp)}</span>
         <div>${m.away?.logo ? `<img src="${esc(m.away.logo)}" alt="" loading="lazy">` : ''}${esc(m.away?.name || '')}</div></div>
         <div class="ch">${live ? '🔴 ' + (mMin(m) != null ? mMin(m) + '′ · ' : '') : ''}${go ? '▶ ' + esc(chEn(go.name)) : ''}</div></button>`; }).join(''); }
   if (vd) { vd.style.display = S('c-vod', 'off') === 'off' || !VODL.length ? 'none' : '';
@@ -3114,6 +3114,8 @@ const SERIES = () => !LITE && S('mode', MODE0) === 'series';   // 🪶 Lite's ho
 const POS5 = [['', 'تلقائي'], ['1', 'الأول'], ['2', 'الثاني'], ['3', 'الثالث'], ['4', 'الرابع'], ['5', 'الخامس']];
 // ↕ the home's sections in the order chosen in the settings (a section not placed keeps its usual place: in وضع المسلسلات the
 // channels and the apps come right under the top row); and only the tabs chosen are shown at the top
+// the score as separate pieces in a right-to-left row: the home side's number sits on the home team's side (a plain «2-0» is one left-to-right run whatever the direction)
+const scFx = (h, a) => `<bdi>${h}</bdi><i>-</i><bdi>${a}</bdi>`;
 function homeOrder() {
   const secs = [['hero', '#homeScroll>.heroRow'], ['ser', '#shSer'], ['live', '#shLive'], ['apps', '#shApps'], ['quran', '#shQuran'], ['ibada', '#ibada']];
   const def = SERIES() ? { hero: 1, ser: 2, live: 3, apps: 4, ibada: 5, quran: 6 } : { hero: 1, ser: 2, ibada: 3, quran: 4, live: 5, apps: 6 };
@@ -4488,7 +4490,7 @@ function mPatch(i) {
     if (sub && live) sub.textContent = `● مباشر ${mMin(m) != null ? AR(mMin(m)) + '′' : ''}`; else if (sub && fin) sub.textContent = 'انتهت';
   });
   document.querySelectorAll(`#s-cm .mc[data-mi="${i}"]`).forEach(b => {
-    const s = b.querySelector('.sc'); if (s && (live || fin)) s.textContent = `${sc.home ?? 0}-${sc.away ?? 0}`;
+    const s = b.querySelector('.sc'); if (s && (live || fin)) s.innerHTML = scFx(sc.home ?? 0, sc.away ?? 0);
     const c = b.querySelector('.ch'); if (c && live) c.innerHTML = c.innerHTML.replace(/^🔴 (\d+′ · )?/, '🔴 ' + (mMin(m) != null ? mMin(m) + '′ · ' : ''));
   });
 }
