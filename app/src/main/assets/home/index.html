@@ -3118,6 +3118,7 @@ function homeOrder() {
   const secs = [['hero', '#homeScroll>.heroRow'], ['ser', '#shSer'], ['live', '#shLive'], ['apps', '#shApps'], ['quran', '#shQuran'], ['ibada', '#ibada']];
   const def = SERIES() ? { hero: 1, ser: 2, live: 3, apps: 4, ibada: 5, quran: 6 } : { hero: 1, ser: 2, ibada: 3, quran: 4, live: 5, apps: 6 };
   for (const [k, q] of secs) { const el = $(q); if (!el) continue; const v = +S('pos-' + k, '') || def[k]; el.style.order = String(v * 2 + (S('pos-' + k, '') ? 0 : 1)); }
+  { const L = $('#shLive'), A = $('#shApps'); if (L && A && +L.style.order > +A.style.order) L.style.order = String(+A.style.order - 1); }   // ⚽ the matches always sit above the apps, whatever order was saved
   if ($('#shRec')) $('#shRec').style.order = String(+$('#shLive').style.order || 0);
   for (const t of ['board', 'subs', 'apps', 'quran']) { const b = $(`#tabs [data-page="${t}"]`); if (b) b.hidden = S('tab-' + t, t === 'quran' ? 'on' : 'off') === 'off'; }
   if (LITE) { const tb = (q, on, t) => { const b = $('#tabs ' + q); if (!b) return; b.hidden = !on; if (t) b.textContent = t; };
@@ -4542,7 +4543,7 @@ async function remindRun() {
   for (const m of watch) {
     const k = mKey(m); if (!rem.includes(k)) continue;
     const sh = m.score?.home ?? 0, sa = m.score?.away ?? 0, g = sh + sa, p = RSTATE[k]; now[k] = { st: m.status, g, sc: [sh, sa] };
-    const title = `${m.home?.name || ''} ${m.status === 'upcoming' ? '×' : (m.score?.home ?? 0) + ' - ' + (m.score?.away ?? 0)} ${m.away?.name || ''}`;
+    const iso = x => '\u2068' + (x || '') + '\u2069', title = `${iso(m.home?.name)} ${m.status === 'upcoming' ? '×' : (m.score?.home ?? 0) + ' - ' + (m.score?.away ?? 0)} ${iso(m.away?.name)}`;   // names isolated: an English name can no longer reorder the score or the scorer around it
     const go = () => { const i = (MLIST || []).findIndex(x => mKey(x) === k); if (i >= 0) return playMatch(i); MLIST = [m, ...(MLIST || [])]; playMatch(0); };
     if (!p) continue;
     const hk = kd => { const x = (ID365(m) || k) + ':' + kd; if (Date.now() - (GOALAT[x] || 0) < (/^(goal|var)/.test(kd) ? 15 * 60e3 : 120e3)) return 0; GOALAT[x] = Date.now(); return 1; };
@@ -4555,7 +4556,7 @@ async function remindRun() {
         if (hk('var' + sh + '-' + sa)) { const i = GOALNOW.findIndex(x => x.k === k); if (i >= 0) GOALNOW.splice(i, 1); rOffer('❌ أُلغي الهدف (VAR): ' + title, m.home?.logo, go); if (!ID365(m)) rPush('❌ أُلغي الهدف (VAR): ' + title, m.league?.name); }
       } else if (hk('goal' + sh + '-' + sa)) {
         const who = dh > 0 && da > 0 ? 'هدفان' : (dh > 0 ? m.home?.name : m.away?.name) || '', n = dh + da > 1 && !(dh > 0 && da > 0) ? ' ×' + (dh + da) : '';
-        const t2 = '⚽ هدف ' + (who ? 'لـ' + who : '') + n + '! ' + title + mn;
+        const t2 = '⚽ هدف ' + (who ? 'لـ' + iso(who) : '') + n + '!\n' + title + mn;   // two lines: who scored, then the match
         rOffer(t2, m.home?.logo, go, 1, { k, h: m.home?.name || '', a: m.away?.name || '', m: m.elapsed });
         if (!ID365(m)) rPush(t2, m.league?.name);
       }
@@ -4569,6 +4570,8 @@ window.remoteCall = q => {
   let a = {}; try { a = JSON.parse(q || '{}'); } catch (e) { swallow(e); }
   const out = o => JSON.stringify(o);
   switch (a.f) {
+    case 'shorts': { const m = chNumMap(); return out({ l: Object.keys(m).filter(k => m[k] && m[k].name).sort((x, y) => x - y).map(k => ({ k, n: m[k].name })) }); }
+    case 'shortgo': { shortcutGo(String(a.k || '')); return out({ ok: 1 }); }
     case 'playlists': { const m = new Map(); for (const c of rPool()) m.set(plOfC(c), (m.get(plOfC(c)) || 0) + 1); return out({ l: [...m].map(([n, c]) => ({ n, c })).sort((x, y) => y.c - x.c) }); }
     case 'groups': { const m = new Map(); for (const c of rPool()) if (!a.pl || plOfC(c) === a.pl) { const g = c.group || 'بدون مجموعة'; m.set(g, (m.get(g) || 0) + 1); } return out({ l: [...m].map(([n, c]) => ({ n, c })).sort((x, y) => x.n.localeCompare(y.n, 'ar')) }); }
     case 'channels': { const l = []; rPool().forEach((c, i) => { if ((!a.pl || plOfC(c) === a.pl) && (!a.g || (c.group || 'بدون مجموعة') === a.g)) l.push(rCh(c, i)); }); return out({ l: l.slice(0, 600), more: Math.max(0, l.length - 600) }); }

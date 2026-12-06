@@ -188,7 +188,7 @@ public class PlayerActivity extends Activity {
         gbox = new LinearLayout(this); gbox.setOrientation(LinearLayout.VERTICAL); gbox.setGravity(Gravity.CENTER_HORIZONTAL);
         GradientDrawable b = new GradientDrawable(); b.setColor(0xEE101216); b.setCornerRadius(dp(22)); b.setStroke((int) dp(2), 0xFF34C759); gbox.setBackground(b);
         gbox.setPadding((int) dp(24), (int) dp(16), (int) dp(24), (int) dp(16));
-        gtxt = text(22, Typeface.create("sans-serif-medium", Typeface.BOLD), 0xFFFFFFFF); gtxt.setGravity(Gravity.CENTER); gtxt.setTextDirection(View.TEXT_DIRECTION_RTL);
+        gtxt = text(22, Typeface.create("sans-serif-medium", Typeface.BOLD), 0xFFFFFFFF); gtxt.setGravity(Gravity.CENTER); gtxt.setTextDirection(View.TEXT_DIRECTION_RTL); gtxt.setMaxWidth((int) dp(640)); if (android.os.Build.VERSION.SDK_INT >= 23) { gtxt.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_BALANCED); gtxt.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE); }
         TextView btn = text(19, Typeface.create("sans-serif-medium", Typeface.BOLD), 0xFF101216); btn.setText("⏪  شاهد الهدف  ·  OK");
         GradientDrawable bb = new GradientDrawable(); bb.setColor(0xFFFFFFFF); bb.setCornerRadius(dp(16)); btn.setBackground(bb);   // drawn as the focused button: OK does it
         btn.setPadding((int) dp(22), (int) dp(10), (int) dp(22), (int) dp(10));

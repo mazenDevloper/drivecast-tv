@@ -116,7 +116,10 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .mc .chs button{flex:1 1 45%;min-height:52px;border-radius:16px;border:0;background:var(--acc);color:#fff;font:700 16px inherit;font-family:inherit;padding:6px 10px}
 .mseg{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;margin-bottom:12px}.mseg button{flex:1;min-height:44px;border:0;border-radius:12px;background:none;color:var(--ink);font:700 15px inherit;font-family:inherit}.mseg button.on{background:var(--acc);color:#fff}
 .mc .hlb{width:100%;min-height:52px;margin-top:12px;border-radius:16px;border:0;background:var(--acc);color:#fff;font:700 16px inherit;font-family:inherit}
+.shg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.shg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;border-radius:14px;border:0;background:var(--acc);color:#fff;font:600 13px inherit;font-family:inherit;padding:4px}.shg b{font-size:20px}.shg span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pll>.li.fold{min-height:72px;font-size:19px;margin-bottom:8px}.cgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.cgrid .li{min-height:60px;margin:0}
 .mc .chs button:nth-child(n+2){background:rgba(255,255,255,.08);color:var(--ink)}
+.mc .chs .cw>button:not(.che){min-height:40px;border-radius:12px;font-size:15px;padding:0}.mc .chs .cw.more{display:none}.mc .chs.open .cw.more{display:flex}.mc .chs .chm{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:14px;background:rgba(255,255,255,.08);color:var(--ink)}.mc .chs.open .chm{display:none}
 .mc .none{color:var(--dim);font-size:13px;margin-top:10px;text-align:center}
 .mc.live{border-color:#7a2a2a}
 /* ⏳ a button that also answers a long press shows it */
@@ -475,7 +478,7 @@ const EH = x => String(x || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&
 const mCard = (m, day) => { const E = EH, L = m.st === 'live', F = m.st === 'finished';
   return `<div class="mc${L ? ' live' : ''}${EDM.has(m.k) ? ' ed' : ''}"><div class="lg"><span>${E(m.lg)}</span><span>${L ? '🔴 مباشر' : F ? 'انتهت' : '🕒 ' + (day && m.dy ? E(m.dy) + ' ' : '') + E(m.t)}${F ? '' : ` <button class="bell${m.rem ? ' on' : ''}" data-rk="${E(m.k)}" title="نبّهني">🔔</button>`}</span></div>
     <div class="tm"><div>${m.hl ? `<img src="${E(m.hl)}" alt="">` : ''}${E(m.h)}</div><span class="sc${L || F ? '' : ' up'}">${L || F ? scoreH(m.s) + (L && m.min ? `<small>${E(m.min)}'</small>` : '') : E(m.t)}</span><div>${m.al ? `<img src="${E(m.al)}" alt="">` : ''}${E(m.a)}</div></div>
-    ${F ? `<button class="hlb" data-gh="${E(m.h)}" data-ga="${E(m.a)}">🎬 الملخص على التلفزيون</button>` : ''}${m.ch ? (m.ch.length ? `<div class="chs">${m.ch.map((c, k) => `<span class="cw"><button data-mi="${m.i}" data-mk="${k}">${m.cw && m.cw[k] ? '✓' : '▶'} ${E(c)}</button><button class="che" data-ci="${m.i}" data-ck="${k}" data-cn="${E(c)}" data-ok="1" aria-label="هذي القناة الصحيحة">✓</button><button class="che" data-ci="${m.i}" data-ck="${k}" data-cn="${E(c)}" data-ok="0" aria-label="احذف هذي القناة">✕</button></span>`).join('')}${MDAY === 't' ? `<button class="chx" data-ek="${E(m.k)}">${EDM.has(m.k) ? 'تم' : '✎ صحّح القنوات'}</button>` : ''}</div>${MDAY === 't' && EDM.has(m.k) ? addBox(m) : ''}` : F ? '' : '<div class="none">ما لقيت قناة تنقلها في قوائمك</div>' + (MDAY === 't' ? `<div class="chs"><button class="chx" data-ek="${E(m.k)}">${EDM.has(m.k) ? 'تم' : '➕ أضف قناة'}</button></div>` + (EDM.has(m.k) ? addBox(m) : '') : '')) : ''}</div>`; };
+    ${F ? `<button class="hlb" data-gh="${E(m.h)}" data-ga="${E(m.a)}">🎬 الملخص على التلفزيون</button>` : ''}${m.ch ? (m.ch.length ? `<div class="chs">${m.ch.map((c, k) => `<span class="cw${k > 0 && !EDM.has(m.k) ? ' more' : ''}"><button data-mi="${m.i}" data-mk="${k}">${m.cw && m.cw[k] ? '✓' : '▶'} ${E(c)}</button><button class="che" data-ci="${m.i}" data-ck="${k}" data-cn="${E(c)}" data-ok="1" aria-label="هذي القناة الصحيحة">✓</button><button class="che" data-ci="${m.i}" data-ck="${k}" data-cn="${E(c)}" data-ok="0" aria-label="احذف هذي القناة">✕</button></span>`).join('')}${m.ch.length > 1 && !EDM.has(m.k) ? `<button class="chm">+${m.ch.length - 1} المزيد</button>` : ''}${MDAY === 't' ? `<button class="chx" data-ek="${E(m.k)}">${EDM.has(m.k) ? 'تم' : '✎ صحّح القنوات'}</button>` : ''}</div>${MDAY === 't' && EDM.has(m.k) ? addBox(m) : ''}` : F ? '' : '<div class="none">ما لقيت قناة تنقلها في قوائمك</div>' + (MDAY === 't' ? `<div class="chs"><button class="chx" data-ek="${E(m.k)}">${EDM.has(m.k) ? 'تم' : '➕ أضف قناة'}</button></div>` + (EDM.has(m.k) ? addBox(m) : '') : '')) : ''}</div>`; };
 // ➕ a channel of the TV's lists added to this match (the card's ✎ open): type its name, tap it
 let ADDAT = 0;   // typing in a card's ➕ search: the 10 s refresh leaves the cards alone for 30 s
 const addBox = m => `<div class="madd" data-ai="${m.i}" data-ak="${EH(m.k)}"><input type="search" placeholder="➕ أضف قناة: اكتب اسمها" autocomplete="off"><div class="mres"></div></div>`;
@@ -599,6 +602,7 @@ document.addEventListener('input', e => { const w = e.target.closest('.madd'); i
     w.querySelector('.mres').innerHTML = (j.c || []).slice(0, 12).map(c => `<button data-adc="${c.i}" data-n="${E(c.n)}">${c.ok === 1 ? '● ' : ''}${E(c.n)}</button>`).join('') || '<p class="s">ما لقيت قناة بهالاسم</p>'; }).catch(() => {}); }, 350); });
 // ✎ a match's channels corrected from here: ✓ the right one (kept for that carrier), ✕ one that has nothing to do with it («Rai Movies»)
 document.addEventListener('click', e => {
+  const mo = e.target.closest('.chm'); if (mo) { buzz(); mo.parentElement.classList.add('open'); return; }
   const x = e.target.closest('.chx'); if (x) { buzz(); const k = x.dataset.ek; EDM.has(k) ? EDM.delete(k) : EDM.add(k); ADDAT = 0; const c = MEM('mt', 1); if (c) $('mtl').innerHTML = c.map(m => mCard(m)).join(''); return; }
   const ad = e.target.closest('[data-adc]'); if (ad) { buzz(); const w = ad.closest('.madd');
     rc({ f: 'madd', i: +w.dataset.ai, mk: w.dataset.ak, c: +ad.dataset.adc, n: ad.dataset.n }).then(r => { $('s').textContent = r.ok ? '➕ ' + ad.dataset.n + ' — أضفتها للمباراة' : 'تغيّرت القائمة، جرّب مرة ثانية'; ADDAT = 0; matches(); }).catch(() => { $('s').textContent = 'ما وصلت للتلفزيون'; }); return; }
@@ -645,9 +649,10 @@ async function plGo(path) {
 }
 async function plAsk(path, box, pl, g) {
   {
-    if (!path.length) { const j = await rc({ f: 'playlists' }); if (j.busy) { box.innerHTML = '<p class="s">التلفزيون مشغول لحظات… أعيد المحاولة</p>'; setTimeout(() => PL.path === path && !PL.q && plGo(path), 1500); return; } box.innerHTML = j.l && j.l.length ? j.l.map(x => `<button class="li fold" data-pl="${E(x.n)}"><span class="tx">📂 ${E(x.n)}</span><span class="n">${x.c}</span></button>`).join('') : '<p class="s">ما فيه قوائم بعد على التلفزيون</p>'; }
+    if (!path.length) { const [j, sh] = await Promise.all([rc({ f: 'playlists' }), rc({ f: 'shorts' }).catch(() => ({ l: [] }))]); if (j.busy) { box.innerHTML = '<p class="s">التلفزيون مشغول لحظات… أعيد المحاولة</p>'; setTimeout(() => PL.path === path && !PL.q && plGo(path), 1500); return; } const sg = sh && sh.l && sh.l.length ? `<div class="shg">${sh.l.map(x => `<button data-sk="${E(x.k)}"><b>${E(x.k)}</b><span>${E(x.n)}</span></button>`).join('')}</div>` : '';
+    box.innerHTML = sg + (j.l && j.l.length ? j.l.map(x => `<button class="li fold" data-pl="${E(x.n)}"><span class="tx">📂 ${E(x.n)}</span><span class="n">${x.c}</span></button>`).join('') : '<p class="s">ما فيه قوائم بعد على التلفزيون</p>'); }
     else if (path.length === 1) { const j = await rc({ f: 'groups', pl }); box.innerHTML = `<button class="li fold" data-g=""><span class="tx">كل القنوات</span></button>` + (j.l || []).map(x => `<button class="li fold" data-g="${E(x.n)}"><span class="tx">${E(x.n)}</span><span class="n">${x.c}</span></button>`).join(''); }
-    else { const j = await rc({ f: 'channels', pl, g: g === 'كل القنوات' ? '' : g }); box.innerHTML = (j.l || []).map(chRow).join('') + (j.more ? `<p class="s more">و${j.more} قناة ثانية — استخدم البحث</p>` : ''); }
+    else { const j = await rc({ f: 'channels', pl, g: g === 'كل القنوات' ? '' : g }); box.innerHTML = '<div class="cgrid">' + (j.l || []).map(chRow).join('') + '</div>' + (j.more ? `<p class="s more">و${j.more} قناة ثانية — استخدم البحث</p>` : ''); }
   }
 }
 async function plSearch(q) {
@@ -663,6 +668,7 @@ async function plSearch(q) {
 let rqT = 0; $('rq').addEventListener('input', e => { clearTimeout(rqT); rqT = setTimeout(() => plSearch(e.target.value), 350); });
 $('rq').addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(rqT); plSearch(e.target.value); e.target.blur(); } });
 document.addEventListener('click', e => {
+  const sk = e.target.closest('[data-sk]'); if (sk) { buzz(); rc({ f: 'shortgo', k: sk.dataset.sk }).catch(() => {}); $('s').textContent = '▶ ' + sk.dataset.sk + ' — على التلفزيون'; return; }
   const t = e.target.closest('#plBack, [data-pl], [data-g], [data-ci], .bell, #live button');
   if (!t) return; buzz();
   if (t.id === 'plBack') { if (PL.q) { PL.q = ''; $('rq').value = ''; return plGo(PL.path); } return plGo(PL.path.slice(0, -1)); }
