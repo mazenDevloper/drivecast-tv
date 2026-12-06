@@ -110,7 +110,9 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .mc .sc{font-size:22px;font-weight:800;min-width:74px}.mc .sc small{display:block;font-size:12px;color:#ff6b6b;font-weight:700}
 .mc .sc.up{font-size:17px;color:var(--dim)}
 .mc .chs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.mc .chs .cw{flex:1 1 45%;display:flex;gap:6px}.mc .chs .cw>button{flex:1}.mc .chs .che,.mc .chs .chx{flex:0 0 52px!important;background:var(--line)!important}.mc:not(.ed) .che{display:none}.mc .chs .chx{flex-basis:100%!important;min-height:40px!important;font-size:14px!important}
+.mc .chs .cw{flex:1 1 45%;display:flex;gap:6px}.mc .chs .cw>button{flex:1}.mc .chs .che,.mc .chs .chx{flex:0 0 52px!important;background:var(--line)!important}.mc:not(.ed) .che{display:none}
+.mc .madd{margin-top:10px}.mc .madd input{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;padding:0 12px;box-sizing:border-box}
+.mc .mres{display:flex;flex-direction:column;gap:6px;margin-top:6px}.mc .mres button{min-height:46px;border-radius:12px;border:0;background:var(--line);color:inherit;font:inherit;text-align:start;padding:6px 12px}.mc .chs .chx{flex-basis:100%!important;min-height:40px!important;font-size:14px!important}
 .mc .chs button{flex:1 1 45%;min-height:52px;border-radius:16px;border:0;background:var(--acc);color:#fff;font:700 16px inherit;font-family:inherit;padding:6px 10px}
 .mseg{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;margin-bottom:12px}.mseg button{flex:1;min-height:44px;border:0;border-radius:12px;background:none;color:var(--ink);font:700 15px inherit;font-family:inherit}.mseg button.on{background:var(--acc);color:#fff}
 .mc .hlb{width:100%;min-height:52px;margin-top:12px;border-radius:16px;border:0;background:var(--acc);color:#fff;font:700 16px inherit;font-family:inherit}
@@ -461,6 +463,10 @@ $('adbs').onclick = async () => {
 // ⚽ today's matches from the TV itself (its lists and their channels); a tap on a channel plays it there
 // the score with the home team's goals on its side (an Arabic page: the right)
 const scoreH = s => { const [h, a] = String(s || '').split(/\s*-\s*/); return `<span style="display:inline-flex;gap:8px;direction:rtl"><b>${h ?? ''}</b><i style="font-style:normal">-</i><b>${a ?? ''}</b></span>`; };
+// ⚡ every screen at once: the TV's last answer is kept on this phone and drawn first, its fresh one redraws when it comes
+// (daily: today's only — the matches, the goals)
+const MEM = (k, daily) => { try { const c = JSON.parse(localStorage['c:' + k] || 'null'); return c && (!daily || c.d === new Date().toDateString()) ? c.j : null; } catch (e) { return null; } };
+const KEEP = (k, j) => { try { localStorage['c:' + k] = JSON.stringify({ d: new Date().toDateString(), j }); } catch (e) {} };
 let MDAY = 't';
 const EDM = new Set();   // the cards open for ✎ (today's only: the channel numbers are the TV's list of today)
 // 📅 أمس · الغد · فرقي: the TV's lists for those days; a finished match shows its result and «🎬 الملخص» plays the goals on the TV,
@@ -469,15 +475,19 @@ const EH = x => String(x || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&
 const mCard = (m, day) => { const E = EH, L = m.st === 'live', F = m.st === 'finished';
   return `<div class="mc${L ? ' live' : ''}${EDM.has(m.k) ? ' ed' : ''}"><div class="lg"><span>${E(m.lg)}</span><span>${L ? '🔴 مباشر' : F ? 'انتهت' : '🕒 ' + (day && m.dy ? E(m.dy) + ' ' : '') + E(m.t)}${F ? '' : ` <button class="bell${m.rem ? ' on' : ''}" data-rk="${E(m.k)}" title="نبّهني">🔔</button>`}</span></div>
     <div class="tm"><div>${m.hl ? `<img src="${E(m.hl)}" alt="">` : ''}${E(m.h)}</div><span class="sc${L || F ? '' : ' up'}">${L || F ? scoreH(m.s) + (L && m.min ? `<small>${E(m.min)}'</small>` : '') : E(m.t)}</span><div>${m.al ? `<img src="${E(m.al)}" alt="">` : ''}${E(m.a)}</div></div>
-    ${F ? `<button class="hlb" data-gh="${E(m.h)}" data-ga="${E(m.a)}">🎬 الملخص على التلفزيون</button>` : ''}${m.ch ? (m.ch.length ? `<div class="chs">${m.ch.map((c, k) => `<span class="cw"><button data-mi="${m.i}" data-mk="${k}">${m.cw && m.cw[k] ? '✓' : '▶'} ${E(c)}</button><button class="che" data-ci="${m.i}" data-ck="${k}" data-cn="${E(c)}" data-ok="1" aria-label="هذي القناة الصحيحة">✓</button><button class="che" data-ci="${m.i}" data-ck="${k}" data-cn="${E(c)}" data-ok="0" aria-label="احذف هذي القناة">✕</button></span>`).join('')}${MDAY === 't' ? `<button class="chx" data-ek="${E(m.k)}">${EDM.has(m.k) ? 'تم' : '✎ صحّح القنوات'}</button>` : ''}</div>` : F ? '' : '<div class="none">ما لقيت قناة تنقلها في قوائمك</div>') : ''}</div>`; };
+    ${F ? `<button class="hlb" data-gh="${E(m.h)}" data-ga="${E(m.a)}">🎬 الملخص على التلفزيون</button>` : ''}${m.ch ? (m.ch.length ? `<div class="chs">${m.ch.map((c, k) => `<span class="cw"><button data-mi="${m.i}" data-mk="${k}">${m.cw && m.cw[k] ? '✓' : '▶'} ${E(c)}</button><button class="che" data-ci="${m.i}" data-ck="${k}" data-cn="${E(c)}" data-ok="1" aria-label="هذي القناة الصحيحة">✓</button><button class="che" data-ci="${m.i}" data-ck="${k}" data-cn="${E(c)}" data-ok="0" aria-label="احذف هذي القناة">✕</button></span>`).join('')}${MDAY === 't' ? `<button class="chx" data-ek="${E(m.k)}">${EDM.has(m.k) ? 'تم' : '✎ صحّح القنوات'}</button>` : ''}</div>${MDAY === 't' && EDM.has(m.k) ? addBox(m) : ''}` : F ? '' : '<div class="none">ما لقيت قناة تنقلها في قوائمك</div>' + (MDAY === 't' ? `<div class="chs"><button class="chx" data-ek="${E(m.k)}">${EDM.has(m.k) ? 'تم' : '➕ أضف قناة'}</button></div>` + (EDM.has(m.k) ? addBox(m) : '') : '')) : ''}</div>`; };
+// ➕ a channel of the TV's lists added to this match (the card's ✎ open): type its name, tap it
+let ADDAT = 0;   // typing in a card's ➕ search: the 10 s refresh leaves the cards alone for 30 s
+const addBox = m => `<div class="madd" data-ai="${m.i}" data-ak="${EH(m.k)}"><input type="search" placeholder="➕ أضف قناة: اكتب اسمها" autocomplete="off"><div class="mres"></div></div>`;
 async function yday() {
-  const box = $('mtl'), md = MDAY, nm = { y: 'أمس', m: 'الغد', f: 'فرقك' }[md];
+  const box = $('mtl'), md = MDAY, nm = { y: 'أمس', m: 'الغد', f: 'فرقك' }[md], c = MEM('day' + md, 1);
+  if (c && c.length && !box.querySelector('.mc')) box.innerHTML = c.map(m => mCard(m, md === 'f')).join('');
   try {
     const j = await rc({ f: 'day', k: md }); if (MDAY !== md) return;
-    if (j.busy) { box.innerHTML = '<p class="s">التلفزيون مشغول لحظات… أعيد المحاولة</p>'; setTimeout(matches, 1500); return; }
-    if (!j.m || !j.m.length) { box.innerHTML = `<p class="s">${j.loading ? 'أجيب مباريات ' + nm + '…' : 'ما فيه مباريات ' + nm}</p>`; if (j.loading) setTimeout(yday, 2500); return; }
-    box.innerHTML = j.m.map(m => mCard(m, md === 'f')).join('');
-  } catch (e) { box.innerHTML = '<p class="s">ما وصلت للتلفزيون — تأكد إنه شغّال</p>'; }
+    if (j.busy) { if (!c) box.innerHTML = '<p class="s">التلفزيون مشغول لحظات… أعيد المحاولة</p>'; setTimeout(matches, 1500); return; }
+    if (!j.m || !j.m.length) { if (!c || !j.loading) box.innerHTML = `<p class="s">${j.loading ? 'أجيب مباريات ' + nm + '…' : 'ما فيه مباريات ' + nm}</p>`; if (j.loading) setTimeout(yday, 2500); return; }
+    KEEP('day' + md, j.m); box.innerHTML = j.m.map(m => mCard(m, md === 'f')).join('');
+  } catch (e) { if (!c) box.innerHTML = '<p class="s">ما وصلت للتلفزيون — تأكد إنه شغّال</p>'; }
 }
 // 🎬 goals and summaries (the TV gathers them): 📺 plays it on the TV, 📱 here
 let GSEEN = null;
@@ -497,9 +507,14 @@ document.addEventListener('click', e => {
 let RHLS = null;
 function recStop() { try { const v = $('rvid'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } if (RHLS) { RHLS.destroy(); RHLS = null; } $('rcv').classList.add('hide'); } catch (e) { } }
 async function recs() {
+  const box = $('rcl'), c = MEM('recs');
+  if (c && !box.dataset.f) { box.dataset.f = 1; recDraw(c); }
+  try { const r = await (await fetch('/recs')).json(); KEEP('recs', r); recDraw(r); }
+  catch (e) { box.innerHTML = '<div style="opacity:.7">التسجيلات تشتغل على واي فاي البيت (نفس شبكة التلفزيون)</div>'; }
+}
+function recDraw(r) {
   const box = $('rcl');
-  try {
-    const r = await (await fetch('/recs')).json();
+  {
     const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const mins = ms => Math.max(1, Math.round((ms || 0) / 60e3)) + ' د';
     const hm = t => new Date(t).toLocaleTimeString('ar', { hour: 'numeric', minute: '2-digit' });
@@ -509,7 +524,7 @@ async function recs() {
       <div style="flex:1;min-width:0"><div style="font-size:15px;line-height:1.35">${x.kind === 'goal' ? '⚽ ' : ''}${esc(x.t || x.ch)}</div><div style="font-size:12px;opacity:.65;margin-top:3px">${esc(x.ch)} · ${esc(st(x))}</div>
         <div style="display:flex;gap:8px;margin-top:6px">${x.st !== 'wait' && x.st !== 'fail' ? `<button data-rph="${esc(x.id)}" data-rt="${esc(x.t || x.ch)}" style="flex:1">📱 هنا</button><button data-rtv="${esc(x.id)}" style="flex:1">📺 على التلفزيون</button>` : ''}<button data-rdel="${esc(x.id)}" style="flex:none">🗑</button></div></div></div>`).join('')
       : '<div style="opacity:.75;line-height:1.6">ما فيه تسجيلات الحين.<br>⚽ أهداف مبارياتك 🔔 تتسجّل لحالها (ساعة).<br>📺 من دليل البرامج في التلفزيون: OK على برنامج ← ⏺ سجّل (يومين).</div>';
-  } catch (e) { box.innerHTML = '<div style="opacity:.7">التسجيلات تشتغل على واي فاي البيت (نفس شبكة التلفزيون)</div>'; }
+  }
 }
 async function recWatchHere(id, t) {
   const v = $('rvid'), src = '/rec/' + id + '/index.m3u8'; recStop(); $('rcv').classList.remove('hide'); $('rvt').textContent = '⏺ ' + t;
@@ -528,23 +543,34 @@ document.addEventListener('click', e => {
   else if (a.dataset.rdel && confirm('أحذف التسجيل؟')) { recStop(); post('/recdel', a.dataset.rdel).then(() => recs()); }
 });
 async function goalNow() {
-  try {
-    const j = await (await fetch('/goalnow')).json(), g = j.g || [], box = $('gnow');
+  const c = MEM('gnow', 1); if (c && !$('gnow').dataset.f) { $('gnow').dataset.f = 1; gnDraw(c); }
+  try { const j = await (await fetch('/goalnow')).json(); KEEP('gnow', j); gnDraw(j); } catch (e) { }
+}
+function gnDraw(j) {
+  {
+    const g = j.g || [], box = $('gnow');
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const ago = t => { const m = Math.max(1, Math.round((Date.now() - t) / 60e3)); return m < 60 ? 'قبل ' + m + ' د' : 'قبل ' + Math.round(m / 60) + ' س'; };
     box.innerHTML = g.length ? '<div style="font-weight:700">⚽ الأهداف الآن <small style="opacity:.6;font-weight:400">(مبارياتك 🔔)</small></div>' + g.map(x => `<div style="display:flex;gap:8px;align-items:center;background:rgba(52,199,89,.14);border-radius:12px;padding:8px 10px">
       <div style="flex:1;min-width:0;font-size:15px">${esc(x.t)}<div style="font-size:12px;opacity:.65">${ago(x.at)}</div></div><button data-greplay="${x.i}" style="flex:none">⏪ شاهد الهدف</button>${x.v ? `<button data-gph="${esc(x.v)}" style="flex:none">📱</button>` : ''}</div>`).join('')
       : '<div style="font-size:13px;opacity:.65">⚽ أهداف مبارياتك 🔔 تطلع هنا أول ما تتسجّل — اضغط «شاهد الهدف» ويرجع التلفزيون دقيقة على القناة الناقلة</div>';
-  } catch (e) { }
+  }
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-greplay]'); if (!b) return; buzz(); post('/goalreplay', b.dataset.greplay); $('s').textContent = '⏪ الهدف على التلفزيون'; });
 async function goals() {
   goalNow();
-  const box = $('gl');
+  const box = $('gl'), c = MEM('goals');
+  if (c && !box.dataset.f) { box.dataset.f = 1; glDraw(c, 1); }
   try {
-    const j = await (await fetch('/goals')).json(), g = (j.g || []).sort((a, b) => b.at - a.at);
-    if (!g.length) { box.innerHTML = '<div style="opacity:.7">ما وصلت الأهداف بعد — ثواني وتطلع</div>'; setTimeout(() => { if (cur === 'g') goals(); }, 6000); return; }
-    const old = GSEEN; GSEEN = new Set(g.map(x => x.id));
+    const j = await (await fetch('/goals')).json();
+    if (!(j.g || []).length) { if (!c) box.innerHTML = '<div style="opacity:.7">ما وصلت الأهداف بعد — ثواني وتطلع</div>'; setTimeout(() => { if (cur === 'g') goals(); }, 6000); return; }
+    KEEP('goals', j); glDraw(j);
+  } catch (e) { if (!c) box.innerHTML = '<div style="opacity:.7">التلفزيون مو متصل</div>'; }
+}
+function glDraw(j, cached) {
+  const box = $('gl'), g = (j.g || []).slice().sort((a, b) => b.at - a.at);
+  {
+    const old = cached ? null : GSEEN; if (!cached) GSEEN = new Set(g.map(x => x.id));
     const ago = t => { const m = Math.max(1, Math.round((Date.now() - t) / 60e3)); return m < 60 ? 'قبل ' + m + ' د' : m < 1440 ? 'قبل ' + Math.round(m / 60) + ' س' : 'قبل ' + Math.round(m / 1440) + ' يوم'; };
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     box.innerHTML = g.map(x => `<div style="display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border-radius:14px;padding:8px">
@@ -552,25 +578,30 @@ async function goals() {
       <div style="flex:1;min-width:0"><div style="font-size:15px;line-height:1.35">${old && !old.has(x.id) ? '<b style="background:#e0263f;color:#fff;border-radius:6px;padding:0 6px;font-size:12px">جديد</b> ' : ''}${esc(x.t)}</div>
         <div style="font-size:12px;opacity:.65;margin-top:3px">${esc(x.ch)} · ${ago(x.at)}${x.d ? ' · <b style="color:#ffd60a">⏱ ' + dur(x.d) + '</b>' : ''}</div>
         <div style="display:flex;gap:8px;margin-top:6px"><button data-gtv="${esc(x.id)}" style="flex:1">📺 على التلفزيون</button><button data-gph="${esc(x.id)}" style="flex:none">📱 هنا</button></div></div></div><div class="gpl" data-gpl="${esc(x.id)}"></div>`).join('');
-  } catch (e) { box.innerHTML = '<div style="opacity:.7">التلفزيون مو متصل</div>'; }
+  }
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-gtv]'); if (!b) return; buzz(); post('/goalplay', b.dataset.gtv); $('s').textContent = '▶ على التلفزيون'; });
 async function matches() {
   if (MDAY !== 't') return yday();
-  const box = $('mtl'), day = new Date().toDateString();
-  // ⚡ today's last answer at once (kept on this phone); the TV's fresh one replaces it when it comes
-  if (!box.querySelector('.mc')) try { const c = JSON.parse(localStorage.mtc || 'null'); if (c && c.d === day && c.m.length) box.innerHTML = c.m.map(m => mCard(m)).join(''); } catch (e) {}
+  const box = $('mtl');
+  if (!box.querySelector('.mc')) { const c = MEM('mt', 1); if (c && c.length) box.innerHTML = c.map(m => mCard(m)).join(''); }
   try {
     const j = await (await fetch('/matches')).json(); if (MDAY !== 't') return;
     if (j.off) { box.innerHTML = '<p class="s">افتح الشاشة الرئيسية في التلفزيون مرة وحدة</p>'; return; }
     if (!j.m || !j.m.length) { if (j.loading || j.busy) setTimeout(matches, 2500); if (!box.querySelector('.mc') || !(j.loading || j.busy)) box.innerHTML = `<p class="s">${j.loading || j.busy ? 'أجيب المباريات…' : 'ما فيه مباريات اليوم'}</p>`; return; }
-    box.innerHTML = j.m.map(m => mCard(m)).join('');
-    try { localStorage.mtc = JSON.stringify({ d: day, m: j.m }); } catch (e) {}
+    KEEP('mt', j.m); if (Date.now() - ADDAT > 30e3) box.innerHTML = j.m.map(m => mCard(m)).join('');
   } catch (e) { if (!box.querySelector('.mc')) box.innerHTML = '<p class="s">ما وصلت للتلفزيون — تأكد إنه شغّال</p>'; }
 }
+// ➕ the search inside a card: the TV's channels as you type (the card is not redrawn meanwhile)
+let addT = 0;
+document.addEventListener('input', e => { const w = e.target.closest('.madd'); if (!w) return; ADDAT = Date.now(); clearTimeout(addT); const q = e.target.value.trim();
+  addT = setTimeout(() => { if (!q) { w.querySelector('.mres').innerHTML = ''; return; } rc({ f: 'search', q }).then(j => { if (e.target.value.trim() !== q) return;
+    w.querySelector('.mres').innerHTML = (j.c || []).slice(0, 12).map(c => `<button data-adc="${c.i}" data-n="${E(c.n)}">${c.ok === 1 ? '● ' : ''}${E(c.n)}</button>`).join('') || '<p class="s">ما لقيت قناة بهالاسم</p>'; }).catch(() => {}); }, 350); });
 // ✎ a match's channels corrected from here: ✓ the right one (kept for that carrier), ✕ one that has nothing to do with it («Rai Movies»)
 document.addEventListener('click', e => {
-  const x = e.target.closest('.chx'); if (x) { buzz(); const k = x.dataset.ek; EDM.has(k) ? EDM.delete(k) : EDM.add(k); x.closest('.mc').classList.toggle('ed', EDM.has(k)); x.textContent = EDM.has(k) ? 'تم' : '✎ صحّح القنوات'; return; }
+  const x = e.target.closest('.chx'); if (x) { buzz(); const k = x.dataset.ek; EDM.has(k) ? EDM.delete(k) : EDM.add(k); ADDAT = 0; const c = MEM('mt', 1); if (c) $('mtl').innerHTML = c.map(m => mCard(m)).join(''); return; }
+  const ad = e.target.closest('[data-adc]'); if (ad) { buzz(); const w = ad.closest('.madd');
+    rc({ f: 'madd', i: +w.dataset.ai, mk: w.dataset.ak, c: +ad.dataset.adc, n: ad.dataset.n }).then(r => { $('s').textContent = r.ok ? '➕ ' + ad.dataset.n + ' — أضفتها للمباراة' : 'تغيّرت القائمة، جرّب مرة ثانية'; ADDAT = 0; matches(); }).catch(() => { $('s').textContent = 'ما وصلت للتلفزيون'; }); return; }
   const b = e.target.closest('.che'); if (!b) return; buzz(); const ok = b.dataset.ok === '1';
   rc({ f: 'mch', i: +b.dataset.ci, k: +b.dataset.ck, n: b.dataset.cn, ok: ok ? 1 : 0 }).then(r => { $('s').textContent = !r.ok ? 'تغيّرت القائمة، جرّب مرة ثانية' : ok ? '✓ ' + b.dataset.cn + ' — محفوظة لهالناقل' : '✕ حذفت ' + b.dataset.cn; matches(); }).catch(() => { $('s').textContent = 'ما وصلت للتلفزيون'; });
 });
@@ -587,7 +618,11 @@ const LOOK = [['mode', 'الوضع', [['couch', '🏟️ ساعة زجاج خل�
   ['c-mt', 'مباريات اليوم', [['on', 'تظهر'], ['off', 'مخفية']]], ['c-vod', 'الأفلام', [['off', 'مخفية'], ['on', 'تظهر']]],
   ['h-prayer', 'الصلاة القادمة', [['on', 'تظهر'], ['off', 'مخفية']]], ['h-live', 'القنوات المباشرة', [['on', 'تظهر'], ['off', 'مخفية']]], ['h-apps', 'التطبيقات', [['on', 'تظهر'], ['off', 'مخفية']]]];
 async function lookLoad() {
-  let cur = {}; try { cur = (await rc({ f: 'look' })).v || {}; } catch (e) {}
+  const c = MEM('look'); if (c) lookDraw(c);
+  let cur = {}; try { cur = (await rc({ f: 'look' })).v || {}; KEEP('look', cur); } catch (e) { if (c) return; }
+  lookDraw(cur);
+}
+function lookDraw(cur) {
   $('look').innerHTML = LOOK.map(([k, l, o]) => `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="min-width:110px">${l}</b>${o.map(([v, t]) => `<button data-lk="${k}" data-lv="${v}" style="flex:1;min-height:44px;border-radius:14px;${cur[k] === v ? 'background:var(--acc);color:#fff' : ''}">${t}</button>`).join('')}</div>`).join('');
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-lk]'); if (!b) return; buzz(); rc({ f: 'look', k: b.dataset.lk, v: b.dataset.lv }).then(lookLoad).catch(() => {}); });
@@ -603,12 +638,17 @@ function chRow(c) { return `<button class="li${c.ok === 0 ? ' dead' : ''}" data-
 async function plGo(path) {
   PL.path = path; PL.loaded = 1; const box = $('pll'), [pl, g] = path;
   $('crumb').innerHTML = path.length ? `<button class="bk" id="plBack">→ رجوع</button><span>${E(pl)}${g ? ' › ' + E(g) : ''}</span>` : '<span>📂 قوائمك على التلفزيون</span>';
-  box.innerHTML = '<p class="s">…</p>';
-  try {
+  const ck = 'pl' + JSON.stringify(path), c = MEM(ck); box.innerHTML = c || '<p class="s">…</p>';
+  // the TV's answer is kept as drawn: shown at once next time
+  try { await plAsk(path, box, pl, g); if (PL.path === path && !PL.q && !box.querySelector('p.s:not(.more)')) KEEP(ck, box.innerHTML); }
+  catch (e) { if (!c) box.innerHTML = '<p class="s">ما وصلت للتلفزيون — تأكد إنه شغّال</p>'; }
+}
+async function plAsk(path, box, pl, g) {
+  {
     if (!path.length) { const j = await rc({ f: 'playlists' }); if (j.busy) { box.innerHTML = '<p class="s">التلفزيون مشغول لحظات… أعيد المحاولة</p>'; setTimeout(() => PL.path === path && !PL.q && plGo(path), 1500); return; } box.innerHTML = j.l && j.l.length ? j.l.map(x => `<button class="li fold" data-pl="${E(x.n)}"><span class="tx">📂 ${E(x.n)}</span><span class="n">${x.c}</span></button>`).join('') : '<p class="s">ما فيه قوائم بعد على التلفزيون</p>'; }
     else if (path.length === 1) { const j = await rc({ f: 'groups', pl }); box.innerHTML = `<button class="li fold" data-g=""><span class="tx">كل القنوات</span></button>` + (j.l || []).map(x => `<button class="li fold" data-g="${E(x.n)}"><span class="tx">${E(x.n)}</span><span class="n">${x.c}</span></button>`).join(''); }
-    else { const j = await rc({ f: 'channels', pl, g: g === 'كل القنوات' ? '' : g }); box.innerHTML = (j.l || []).map(chRow).join('') + (j.more ? `<p class="s">و${j.more} قناة ثانية — استخدم البحث</p>` : ''); }
-  } catch (e) { box.innerHTML = '<p class="s">ما وصلت للتلفزيون — تأكد إنه شغّال</p>'; }
+    else { const j = await rc({ f: 'channels', pl, g: g === 'كل القنوات' ? '' : g }); box.innerHTML = (j.l || []).map(chRow).join('') + (j.more ? `<p class="s more">و${j.more} قناة ثانية — استخدم البحث</p>` : ''); }
+  }
 }
 async function plSearch(q) {
   const box = $('pll'); PL.q = q;
@@ -634,10 +674,14 @@ document.addEventListener('click', e => {
 });
 // ⚽ live now: the scores on the remote's first screen
 async function liveBar() {
-  try { const j = await (await fetch('/matches')).json(), l = (j.m || []).filter(m => m.st === 'live');
+  const c = MEM('mt', 1); if (c && !$('live').children.length) liveDraw({ m: c });
+  try { const j = await (await fetch('/matches')).json(); if (j.m && j.m.length) KEEP('mt', j.m); liveDraw(j); } catch (e) {}
+}
+function liveDraw(j) {
+  { const l = (j.m || []).filter(m => m.st === 'live');
     $('live').classList.toggle('hide', !l.length);
     $('live').innerHTML = l.map(m => `<button>${E(m.h)} ${E(m.s)} ${E(m.a)}${m.min ? `<small>${E(m.min)}'</small>` : ''}</button>`).join('');
-  } catch (e) {}
+  }
 }
 // 🔔 alerts on this phone (the remote added to the Home Screen, over https): the goals and kick-offs of your matches
 (function () {
@@ -665,14 +709,17 @@ let recLoaded = false;
 function reciters() {
   if (recLoaded) return;
   // 📖 the TV's whole list (DriveCast's reciters + every quran.com reciter); DriveCast's alone if the TV is older
-  rc({ f: 'reciters' }).then(j => {
-    if (!j || !j.r || j.r.length < 2) throw 0;
+  const draw = j => {
     let saved = ''; try { saved = localStorage.rec || ''; } catch (e) {} saved = saved || j.cur || '';
     const E = x => String(x || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     $('rec').innerHTML = j.r.map(r => `<option value="${E(r[0])}" ${r[0] === saved ? 'selected' : ''}>${E(r[1])}</option>`).join('');
     $('rec').previousElementSibling && ($('rec').previousElementSibling.textContent = `القارئ · ${j.r.length} قارئ`);
-    recLoaded = true;
-  }).catch(() => recOld());
+  };
+  const c = MEM('reciters'); if (c) draw(c);
+  rc({ f: 'reciters' }).then(j => {
+    if (!j || !j.r || j.r.length < 2) throw 0;
+    KEEP('reciters', j); draw(j); recLoaded = true;
+  }).catch(() => { if (!c) recOld(); });
 }
 function recOld() {
   fetch('/reciters').then(r => r.json()).then(j => {

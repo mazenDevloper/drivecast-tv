@@ -4210,6 +4210,8 @@ const lgKey = m => 'lg:' + String(m.league?.name || '').replace(/\s*[·\-].*$/, 
 let MPICK = {}; try { MPICK = JSON.parse(localStorage.mpick || '{}') || {}; } catch (e) { swallow(e); }
 // ✕ a channel that has nothing to do with the carrier («Rai Movies»), from the phone: never offered for that carrier again (🗑 in ✎ brings it back)
 let MBAN = {}; try { MBAN = JSON.parse(localStorage.mban || '{}') || {}; } catch (e) { swallow(e); }
+// ➕ a channel added to one match from the phone (any channel of the lists): first in its list, until ✕
+let MADD = {}; try { MADD = JSON.parse(localStorage.madd || '{}') || {}; } catch (e) { swallow(e); }
 const mpKey = w => String(w || '').startsWith('lg:') ? String(w) : wkey(String(w || '').replace(/^🌍\s*/, '')) || String(w || '').toLowerCase();
 const THMDYN = c => c && c.dyn && /ثمانية|thmanyah/i.test(c.name || '');
 function mpFind(want, pools) { const p = MPICK[mpKey(want)]; if (!p) return null; return pools.find(c => c && c.url === p.url) || pools.find(c => c && c.name === p.name && !c.dyn) || null; }
@@ -4232,6 +4234,7 @@ function matchLinks(m) {
   const pr = x => { const n = x.c ? x.c.name : x.want, i = BEIN_RES.findIndex(r => r.test(n)); return i >= 0 ? i : 9; };
   // 🏆 a channel chosen for the league (✎ on a match with no carrier): every match of that league with no carrier of its own
   const lgp = MPICK[lgKey(m)]; if (lgp && !v.some(x => x.c)) { const c = pools.find(c => c && c.url === lgp.url) || pools.find(c => c && c.name === lgp.name && !c.dyn); if (c) v.unshift({ want: '🏆 ' + (m.league?.name || ''), c, hand: 1 }); }
+  for (const c of MADD[mKey(m)] || []) if (!v.some(x => x.c && x.c.url === c.url)) v.unshift({ want: '➕ ' + c.name, c, hand: 1 });
   for (let k = v.length - 1; k >= 0; k--) if (v[k].c && (MBAN[mpKey(v[k].want)] || []).includes(v[k].c.url)) v.splice(k, 1);
   // ✎ a carrier picked by hand («Thmanayh-1-4K»): the same brand's other channels that don't play leave the list
   for (const hx of v.filter(x => x.hand && x.c)) { const fam = chEn(hx.want).replace(/^[🌍🏆]\s*/u, '').replace(/[\s\-_]*\d.*$/, '').trim(); if (fam.length < 3) continue; const t = rMatcher(fam);
@@ -4604,9 +4607,15 @@ window.remoteCall = q => {
       const m = MLIST && MLIST[+a.i], x = m && matchLinks(m).filter(x => x.c)[+a.k]; if (!x || chEn(x.c.name) !== a.n) return out({ ok: 0 });
       const k = mpKey(x.want);
       if (a.ok) MPICK[k] = { url: x.c.url, name: x.c.name };
-      else { MBAN[k] = [...new Set([...(MBAN[k] || []), x.c.url])].slice(-30); if (MPICK[k] && MPICK[k].url === x.c.url) delete MPICK[k]; }
-      try { localStorage.mpick = JSON.stringify(MPICK); localStorage.mban = JSON.stringify(MBAN); } catch (e) { swallow(e); }
+      else { MBAN[k] = [...new Set([...(MBAN[k] || []), x.c.url])].slice(-30); if (MPICK[k] && MPICK[k].url === x.c.url) delete MPICK[k]; if (MADD[mKey(m)]) MADD[mKey(m)] = MADD[mKey(m)].filter(y => y.url !== x.c.url); }
+      try { localStorage.mpick = JSON.stringify(MPICK); localStorage.mban = JSON.stringify(MBAN); localStorage.madd = JSON.stringify(MADD); } catch (e) { swallow(e); }
       for (const y of MLIST) delete y.__lk; return out({ ok: 1 });
+    }
+    case 'madd': {   // ➕ a channel of the lists (a «search» answer's number) added to match i
+      const m = MLIST && MLIST[+a.i], c = RPOOL[+a.c]; if (!m || !c || mKey(m) !== a.mk || c.name !== a.n) return out({ ok: 0 });
+      const k = mKey(m); MADD[k] = [{ name: c.name, url: c.url, logo: c.logo || '', group: c.group || '' }, ...(MADD[k] || []).filter(x => x.url !== c.url)].slice(0, 6);
+      const ks = Object.keys(MADD); if (ks.length > 40) delete MADD[ks[0]];
+      try { localStorage.madd = JSON.stringify(MADD); } catch (e) { swallow(e); } delete m.__lk; return out({ ok: 1 });
     }
     case 'remind': { const k = a.k; let r = REMIND(); r = r.includes(k) ? r.filter(x => x !== k) : [...r, k].slice(-20); try { localStorage.setItem('mremind', JSON.stringify(r)); } catch (e) { swallow(e); } if (r.length) remindLoop(true); return out({ on: r.includes(k) ? 1 : 0 }); }
   }
