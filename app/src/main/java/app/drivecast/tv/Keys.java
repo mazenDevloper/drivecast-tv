@@ -96,6 +96,12 @@ final class Keys {
                 case "red": case "green": case "yellow": case "blue": color(s, a); return;
                 case "iptv": case "quran": case "matches": home(s, "show('" + a + "')"); return;
                 case "dcset": home(s, "settings(true)"); return;
+                case "goal": {   // ⚽ the last goal of a 🔔 match: its carrier, a minute back (the card's «شاهد الهدف», whenever)
+                    H.post(() -> { HomeActivity h = HomeActivity.alive; if (h != null) h.run("window.remoteGoalReplay && remoteGoalReplay(0)"); }); return; }
+                case "prevch": {   // ⏮ the channel before: in the player its ◀ / LAST, else the last one watched
+                    PlayerActivity p = PlayerActivity.live;
+                    if (p != null && !p.isFinishing() && p.hasWindowFocus()) { p.runOnUiThread(p::recall); return; }
+                    home(s, "lastPlay()"); return; }
             }
             if (a.startsWith("app:")) { Intent i = s.getPackageManager().getLeanbackLaunchIntentForPackage(a.substring(4)); if (i == null) i = s.getPackageManager().getLaunchIntentForPackage(a.substring(4)); if (i != null) s.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; }
             if (a.startsWith("key:")) { String k = a.substring(4).replaceAll("[^0-9A-Z_]", ""); new Thread(() -> { try { SelfAdb.shell(s, "input keyevent " + k, 0, 5000); } catch (Exception ignored) { } }, "keyact").start(); }

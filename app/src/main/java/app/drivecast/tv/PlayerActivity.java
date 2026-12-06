@@ -173,15 +173,15 @@ public class PlayerActivity extends Activity {
             } catch (Exception ignored) { }
         }, "slogo").start();
     }
-    // ---- ⚽ a goal in a 🔔 match: a card with «حوّل للقناة» ready for OK; untouched, it goes after 6 s
+    // ---- ⚽ a goal in a 🔔 match: a card with «حوّل للقناة» ready for OK; untouched, it goes after 20 s (a remote key set to «آخر هدف» brings it back any time)
     private LinearLayout gbox; private TextView gtxt;
     private final Runnable goalHide = () -> { if (gbox != null) gbox.animate().alpha(0f).setDuration(300).withEndAction(() -> { gbox.setVisibility(View.GONE); scoresFill(); }); if (System.currentTimeMillis() < offerUntil) offerUntil = 0; };
     static void goal(String text) {
         PlayerActivity p = live; if (p == null || p.gbox == null) return;
-        offerUntil = System.currentTimeMillis() + 6000;
+        offerUntil = System.currentTimeMillis() + 20000;
         p.gtxt.setText(text);
         p.gbox.animate().cancel(); p.gbox.setAlpha(0f); p.gbox.setVisibility(View.VISIBLE); p.gbox.animate().alpha(1f).setDuration(250);
-        p.h.removeCallbacks(p.goalHide); p.h.postDelayed(p.goalHide, 6000);
+        p.h.removeCallbacks(p.goalHide); p.h.postDelayed(p.goalHide, 20000);
         p.scoresFill();
     }
     private void goalBuild(FrameLayout root) {
@@ -1675,7 +1675,7 @@ public class PlayerActivity extends Activity {
             sIn.postDelayed(() -> { if (im != null) im.showSoftInput(sIn, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT); }, 150);
         } else { sBox.setVisibility(View.GONE); if (im != null) im.hideSoftInputFromWindow(sIn.getWindowToken(), 0); sIn.clearFocus(); }
     }
-    private void recall() {
+    void recall() {
         if (prevI < 0 || prevI >= urls.length || prevI == i) { flash("ما فيه قناة سابقة بعد"); return; }
         i = prevI; play();
     }
