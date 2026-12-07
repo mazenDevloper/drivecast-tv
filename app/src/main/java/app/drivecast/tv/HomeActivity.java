@@ -715,7 +715,7 @@ public class HomeActivity extends Activity {
         public void setMatches(String j) { PlayerActivity.MATCHES = j == null ? "[]" : j; }
 
         @JavascriptInterface
-        public void setTicker(String t) { PlayerActivity.TICKER = t == null ? "" : t.length() > 600 ? t.substring(0, 600) : t; }
+        public void setTicker(String t) { PlayerActivity.TICKER = t == null ? "" : t.length() > 600 ? t.substring(0, 600) : t; ScoreBar.set(getApplicationContext(), PlayerActivity.TICKER); }
 
         /** ⚽ the live scores of the 🔔 matches for the player's bottom-left corner: a JSON array of lines */
         @JavascriptInterface

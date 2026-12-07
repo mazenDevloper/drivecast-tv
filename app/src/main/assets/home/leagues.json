@@ -373,9 +373,7 @@
    "id": "usa",
    "label": "الدوري الأمريكي",
    "kind": "foreign",
-   "channels": [
-    "Apple TV"
-   ],
+   "channels": ["Fox Sports 1", "Apple TV"],
    "match": [
     {
      "slug": [
@@ -383,7 +381,7 @@
      ]
     },
     {
-     "name": "^mls$|major league soccer"
+     "name": "^mls( cup)?$|major league soccer|mls cup"
     }
    ],
    "country": "us"

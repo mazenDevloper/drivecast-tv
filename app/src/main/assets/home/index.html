@@ -3912,7 +3912,7 @@ function matchChannels(league, sources) {
   const rights = of("rights").filter(r => !numbered.has(brand(r)));
   const all = uniqueChannels([...rights, ...src]);
   const arab = all.filter(isArabChannel);
-  if (arab.length) return arab;
+  if (arab.length) return uniqueChannels([...arab, ...rights.filter(r => !isArabChannel(r))]);   // the rights holder's own channel (StarzPlay…) always follows the Arab one, in «المزيد»
   const network = of("network");
   if (network.length) return uniqueChannels(network);
   return uniqueChannels([...of("foreign"), ...all]);
@@ -3946,6 +3946,7 @@ function channelTokens0(name) {
     .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x6f0))
     // region/quality prefixes of IPTV lists: "AR:", "|AR|", "[AR]", "OM -"
     .replace(/^\s*[\[(|]?\s*(ar|arb|arab|me|mena|om|oman|ksa|sa|uae|ae|qa|eg|kw|bh|uk|en|fr|tr|vip|4k|hd|fhd|sd)\s*[\])|:\-]\s*/i, " ");
+  s = s.replace(/(^|[^a-z0-9])[2-8]k(?![a-z0-9])/g, ' ');   // «-4K» is a picture quality, not channel number 4 («StarzPlay-Sport-1-4K» is channel 1)
   for (const [re, to] of BRANDS) s = s.replace(re, to);
   return s
     .replace(/([a-z])(\d)/g, "$1 $2").replace(/(\d)([a-z])/g, "$1 $2")

@@ -90,7 +90,7 @@ public class PlayerActivity extends Activity {
         h.removeCallbacks(tickerHide); h.postDelayed(tickerHide, 12000);
     }
     // ---- ⏰ «a match of yours starts»: the launcher's alert over the channel; OK within 25 s plays it
-    private static long offerUntil;
+    private static long offerUntil, goalAt;
     // ---- ⚽ the scores of your 🔔 matches (and your teams'), live, in the bottom-left corner (the bottom-right one is «التالي»)
     static String SCORES = "[]";
     private LinearLayout sbox;
@@ -178,7 +178,7 @@ public class PlayerActivity extends Activity {
     private final Runnable goalHide = () -> { if (gbox != null) gbox.animate().alpha(0f).setDuration(300).withEndAction(() -> { gbox.setVisibility(View.GONE); scoresFill(); }); if (System.currentTimeMillis() < offerUntil) offerUntil = 0; };
     static void goal(String text) {
         PlayerActivity p = live; if (p == null || p.gbox == null) return;
-        offerUntil = System.currentTimeMillis() + 20000;
+        offerUntil = System.currentTimeMillis() + 20000; goalAt = System.currentTimeMillis();
         p.gtxt.setText(text);
         p.gbox.animate().cancel(); p.gbox.setAlpha(0f); p.gbox.setVisibility(View.VISIBLE); p.gbox.animate().alpha(1f).setDuration(250);
         p.h.removeCallbacks(p.goalHide); p.h.postDelayed(p.goalHide, 20000);
@@ -189,7 +189,7 @@ public class PlayerActivity extends Activity {
         GradientDrawable b = new GradientDrawable(); b.setColor(0xEE101216); b.setCornerRadius(dp(22)); b.setStroke((int) dp(2), 0xFF34C759); gbox.setBackground(b);
         gbox.setPadding((int) dp(24), (int) dp(16), (int) dp(24), (int) dp(16));
         gtxt = text(22, Typeface.create("sans-serif-medium", Typeface.BOLD), 0xFFFFFFFF); gtxt.setGravity(Gravity.CENTER); gtxt.setTextDirection(View.TEXT_DIRECTION_RTL); gtxt.setMaxWidth((int) dp(640)); if (android.os.Build.VERSION.SDK_INT >= 23) { gtxt.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_BALANCED); gtxt.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE); }
-        TextView btn = text(19, Typeface.create("sans-serif-medium", Typeface.BOLD), 0xFF101216); btn.setText("⏪  شاهد الهدف  ·  OK");
+        TextView btn = text(19, Typeface.create("sans-serif-medium", Typeface.BOLD), 0xFF101216); btn.setText("⏪  شاهد الهدف  ·  OK أو *");
         GradientDrawable bb = new GradientDrawable(); bb.setColor(0xFFFFFFFF); bb.setCornerRadius(dp(16)); btn.setBackground(bb);   // drawn as the focused button: OK does it
         btn.setPadding((int) dp(22), (int) dp(10), (int) dp(22), (int) dp(10));
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2); blp.topMargin = (int) dp(12);
@@ -2048,6 +2048,11 @@ public class PlayerActivity extends Activity {
             case KeyEvent.KEYCODE_MEDIA_NEXT: i = (i + 1) % urls.length; play(); return true;
             case KeyEvent.KEYCODE_MEDIA_PREVIOUS: i = (i - 1 + urls.length) % urls.length; play(); return true;
             case KeyEvent.KEYCODE_LAST_CHANNEL: recall(); return true;
+            case KeyEvent.KEYCODE_POUND: recall(); return true;   // # : the channel before
+            case KeyEvent.KEYCODE_STAR: {   // * : the last goal's channel, for 3 minutes (the card itself goes after 20 s)
+                if (System.currentTimeMillis() - goalAt > 180000) { flash("ما فيه هدف جديد"); return true; }
+                goalAt = 0; HomeActivity hm = HomeActivity.alive; if (hm != null) hm.run("window.playOffer && playOffer()"); return true;
+            }
             case KeyEvent.KEYCODE_MEDIA_AUDIO_TRACK: case KeyEvent.KEYCODE_LANGUAGE_SWITCH: nextAudio(); return true;
             // the colour keys (the Hisense remote over CEC): red the matches on now, green the guide, yellow the channel before, blue search & play
             case KeyEvent.KEYCODE_PROG_RED: case KeyEvent.KEYCODE_PROG_GREEN: case KeyEvent.KEYCODE_PROG_YELLOW: case KeyEvent.KEYCODE_PROG_BLUE: colorKey(code); return true;
