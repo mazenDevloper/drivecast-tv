@@ -595,6 +595,9 @@ html.lite *,html.lite *::before,html.lite *::after{backdrop-filter:none!importan
 .glist .chip small{margin-inline-start:auto;opacity:.6;font-size:var(--t1);font-weight:500}
 .glist .chip.f:focus{transform:none}
 .ibrowse .grid.ch{flex:1;min-width:0;grid-template-columns:repeat(3,1fr)}
+/* 🗂 TiviMate-style: with the cursor in the channels the folder column folds to a thin bar (the open folder stays lit), and unfolds when the cursor goes back to it */
+.glist{transition:width .2s ease}.ibrowse.col .glist{width:78px}.ibrowse.col .glist .chip{padding:0 10px;font-size:0}.ibrowse.col .glist .chip::first-letter{font-size:var(--t2)}.ibrowse.col .glist .chip small{display:none}.ibrowse.col .grid.ch{grid-template-columns:repeat(4,1fr)}
+@media (prefers-reduced-motion:reduce){.glist{transition:none}}
 /* ===== ⚡ the speed layer: the sliding focus frame, the light look, the cards off the screen not laid out ===== */
 #fring{position:fixed;left:0;top:0;width:0;height:0;z-index:8999;pointer-events:none;opacity:0;border:4px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.35),0 18px 40px rgba(0,0,0,.45);will-change:transform,width,height;contain:strict;transition:transform .11s cubic-bezier(.2,.8,.2,1),width .11s,height .11s,opacity .08s}
 #fring.jump{transition:opacity .08s}
@@ -3520,6 +3523,7 @@ async function resolveChannel(c) {
 }
 async function playChannel(list, i) {
   const fromHome = list === LIVE;
+  if (list && list[i] && list[i].sx) { toast('⏳ أطلب رابط البث…', 2500); const r = await sxResolve(list[i]); if (!r) { toast('⛔ الإضافة ما رجّعت رابط بث لهذي القناة', 3500); return; } list = [r]; i = 0; }   // 🎬 a Stremio channel: its link is asked for now
   if (list && list[i] && list[i].dyn) {
     const r = await dynResolve(list[i]);
     if (r && r.app) return r.app.go();
@@ -5609,13 +5613,43 @@ async function m3uvQuiet() {
   } catch (e) { swallow(e); }
 }
 setTimeout(m3uvQuiet, 25e3); setInterval(() => { if (!M3UV.all.length) m3uvQuiet(); }, 3 * 3600e3);
+
+// 🎬 a Stremio addon (…/manifest.json) as one more channel source: its «tv» catalogs become folders, a channel's stream link is asked for only when it is played
+// (such links often belong to the asking device's own IP, so the TV asks, nobody else). The link stays in this TV's «M3U» recents, never in the repo.
+async function sxOpen(u, say) {
+  $('#m3uvIn').value = u; say('⏳ أحمّل الإضافة…');
+  try {
+    const base = u.replace(/\/manifest\.json.*$/i, ''), mf = JSON.parse(await getText(u));
+    const cats = (mf.catalogs || []).filter(c => c.type === 'tv' && !(c.extra || []).some(x => x.isRequired) && !(c.extraRequired || []).length);
+    if (!cats.length) { say('هذي الإضافة ما فيها قنوات تلفزيون تُتصفّح'); return; }
+    const l = [], nm = mf.name || 'Stremio';
+    for (const c of cats) {
+      const g = String(c.name || c.id).replace(/^.*?[•·|-]\s*/, '').trim() || c.id;
+      for (let sk = 0; sk < 300; sk += 100) {
+        let m = []; try { m = (JSON.parse(await getText(`${base}/catalog/tv/${encodeURIComponent(c.id)}${sk ? '/skip=' + sk : ''}.json`)).metas || []); } catch (e) { swallow(e); }
+        m.forEach(x => x && x.id && l.push({ name: String(x.name || x.id), group: g, logo: x.logo || x.poster || '', url: 'sx:' + x.id, sx: { base, id: x.id }, pl: nm }));
+        if (m.length < 100) break;
+      }
+    }
+    if (!l.length) { say('الإضافة ما رجّعت قنوات — جرّب بعد شوي'); return; }
+    try { localStorage.setItem('m3uvRecent', JSON.stringify([u, ...m3uvRecent().filter(x => x !== u)].slice(0, 8))); } catch (e) { swallow(e); }
+    M3UNAME[u] = nm; return m3uvShow(u, l, say);
+  } catch (e) { swallow(e); say('ما قدرت أفتح الإضافة — تأكد من الرابط ومن الإنترنت'); }
+}
+async function sxResolve(c) {
+  try { const j = JSON.parse(await getText(`${c.sx.base}/stream/tv/${encodeURIComponent(c.sx.id)}.json`)), s = (j.streams || []).find(x => x && /^https?:/i.test(x.url || '')); return s ? { ...c, url: s.url } : null; } catch (e) { swallow(e); return null; }
+}
 async function m3uvOpen(u) {
   u = String(u || '').trim(); const say = t => { $('#m3uvSay').textContent = t; };
   if (IPANE !== 'm3uvwrap') iPane('m3uvwrap');
   if (!/^https?:\/\/\S{6,}/.test(u)) { say('الرابط لازم يبدأ بـ http'); return; }
+  if (/\/manifest\.json(\?|$)/i.test(u)) return sxOpen(u, say);   // 🎬 a Stremio addon link: its TV channels in the same browser
   $('#m3uvIn').value = u; say('⏳ أحمّل القائمة…');
   const t = await m3uText(u, await m3uResolve(u)), l = parseM3u(t).filter(c => /^(https?|rtmps?|rtsp):/i.test(c.url) && !isVod(c)).map(c => ({ ...c, pl: plName(u), name: c.name.replace(/s*[[^]]*]/g, '').trim() || c.name }));   // «[Geo-blocked]», «[Not 24/7]» off the names
   if (!l.length) { say(t ? 'هذا الرابط مو قائمة M3U، أو ما فيها قنوات' : 'ما قدرت أفتح الرابط — تأكد منه ومن الإنترنت'); return; }
+  return m3uvShow(u, l, say);
+}
+function m3uvShow(u, l, say) {
   iptvHdrSend(l);
   Object.assign(M3UV, { url: u, all: l, group: 'all', q: '', f: {}, lim: 300 }); $('#m3uvQ').value = ''; window.__mgk = '';
   try { localStorage.setItem('m3uvRecent', JSON.stringify([u, ...m3uvRecent().filter(x => x !== u)].slice(0, 8))); } catch (e) { swallow(e); }
@@ -6034,6 +6068,7 @@ new MutationObserver(ringSoon).observe(document.body, { attributes: true, attrib
 
 // ---- 3) the place remembered, per row and per tab
 const ROWMEM = new WeakMap(), PAGEMEM = {};
+document.addEventListener('focusin', e => { const t = e.target, br = t.closest && t.closest('.ibrowse'); if (!br) return; br.classList.toggle('col', !!t.closest('.grid.ch')); }, true);   // 🗂 folder column folds while the cursor is in the channels
 const rowOf = el => el && el.closest && el.closest('.scroll .row, .shelf, [id^="s-"], .grid, .glist');
 document.addEventListener('focusin', e => {
   const el = e.target; if (!el || !el.classList || !el.classList.contains('f') || el.classList.contains('tab')) return;
