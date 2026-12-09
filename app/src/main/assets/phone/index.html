@@ -687,7 +687,7 @@ async function liveBar() {
 function liveDraw(j) {
   const l = j.l || [];
   $('live').classList.toggle('hide', !l.length);
-  $('live').innerHTML = l.map(c => `<button data-lc="${c.i}" data-n="${E(c.n)}" title="${E(c.now)}">${c.lg ? `<img src="${E(c.lg)}" alt="" onerror="this.remove()">` : ''}<span>${E(c.n.replace(/s*[([].*$/, '') || c.n)}</span></button>`).join('');
+  $('live').innerHTML = l.map(c => `<button data-lc="${c.i}" data-n="${E(c.n)}" title="${E(c.now)}">${c.lg ? `<img src="${E(c.lg)}" alt="" onerror="this.remove()">` : ''}<span>${E(c.n.replace(/\s*[([].*$/, '') || c.n)}</span></button>`).join('');
 }
 // 🔔 alerts on this phone (the remote added to the Home Screen, over https): the goals and kick-offs of your matches
 (function () {
