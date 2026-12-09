@@ -5631,13 +5631,13 @@ setTimeout(m3uvQuiet, 25e3); setInterval(() => { if (!M3UV.all.length) m3uvQuiet
 // (such links often belong to the asking device's own IP, so the TV asks, nobody else). The link stays in this TV's «M3U» recents, never in the repo.
 async function sxList(u) {   // → { nm, l, cats } (l empty: nothing came back); throws when the addon can't be read
   const base = u.replace(/\/manifest\.json.*$/i, ''), mf = JSON.parse(await getText(u));
-  const cats = (mf.catalogs || []).filter(c => c.type === 'tv' && !(c.extra || []).some(x => x.isRequired) && !(c.extraRequired || []).length);
+  const cats = (mf.catalogs || []).filter(c => !/^(movie|series)$/.test(c.type) && !(c.extra || []).some(x => x.isRequired) && !(c.extraRequired || []).length).sort((x, y) => /live/i.test(y.id + y.name) - /live/i.test(x.id + x.name));   // any non-film type (tv, sport…); «Live Now» first
   const l = [], nm = mf.name || 'Stremio';
   for (const c of cats) {
-    const g = String(c.name || c.id).replace(/^.*?[•·|-]\s*/, '').trim() || c.id;
+    const g = (/live/i.test(c.id + c.name) ? '🔴 ' : '') + (String(c.name || c.id).replace(/^.*?[•·|]\s*/, '').trim() || c.id);
     for (let sk = 0; sk < 300; sk += 100) {
-      let m = []; try { m = (JSON.parse(await getText(`${base}/catalog/tv/${encodeURIComponent(c.id)}${sk ? '/skip=' + sk : ''}.json`)).metas || []); } catch (e) { swallow(e); }
-      m.forEach(x => x && x.id && l.push({ name: String(x.name || x.id), group: g, logo: x.logo || x.poster || '', url: 'sx:' + x.id, sx: { base, id: x.id }, pl: nm }));
+      let m = []; try { m = (JSON.parse(await getText(`${base}/catalog/${c.type}/${encodeURIComponent(c.id)}${sk ? '/skip=' + sk : ''}.json`)).metas || []); } catch (e) { swallow(e); }
+      m.forEach(x => x && x.id && l.push({ name: String(x.name || x.id), group: g, logo: x.logo || x.poster || '', url: 'sx:' + x.id, sx: { base, id: x.id, t: c.type }, pl: nm }));
       if (m.length < 100) break;
     }
   }
@@ -5653,14 +5653,14 @@ async function sxOpen(u, say) {
   $('#m3uvIn').value = u; say('⏳ أحمّل الإضافة…');
   try {
     const { nm, l, cats } = await sxList(u);
-    if (!cats) { say('هذي الإضافة ما فيها قنوات تلفزيون تُتصفّح'); return; }
+    if (!cats) { say('هذي الإضافة ما فيها قوائم بث تُتصفّح'); return; }
     if (!l.length) { say('الإضافة ما رجّعت قنوات — جرّب بعد شوي'); return; }
     try { localStorage.setItem('m3uvRecent', JSON.stringify([u, ...m3uvRecent().filter(x => x !== u)].slice(0, 8))); } catch (e) { swallow(e); }
     M3UNAME[u] = nm; return m3uvShow(u, l, say);
   } catch (e) { swallow(e); say('ما قدرت أفتح الإضافة — تأكد من الرابط ومن الإنترنت'); }
 }
 async function sxResolve(c) {
-  try { const j = JSON.parse(await getText(`${c.sx.base}/stream/tv/${encodeURIComponent(c.sx.id)}.json`)), s = (j.streams || []).find(x => x && /^https?:/i.test(x.url || '')); return s ? { ...c, url: s.url } : null; } catch (e) { swallow(e); return null; }
+  try { const j = JSON.parse(await getText(`${c.sx.base}/stream/${c.sx.t || 'tv'}/${encodeURIComponent(c.sx.id)}.json`)), s = (j.streams || []).find(x => x && /^https?:/i.test(x.url || '')); return s ? { ...c, url: s.url } : null; } catch (e) { swallow(e); return null; }
 }
 async function m3uvOpen(u) {
   u = String(u || '').trim(); const say = t => { $('#m3uvSay').textContent = t; };
