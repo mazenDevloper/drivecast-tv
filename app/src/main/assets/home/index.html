@@ -721,7 +721,7 @@ body:not(.mode-series):not(.couch) #shSer,body:not(.mode-series) #shMbc{display:
 
   <div id="nightVeil"></div><div id="numIn"></div><div id="offline" role="status"></div>
   <section class="page on" id="p-home"><div class="scroll" id="homeScroll">
-    <div id="gtv"><h3 class="gh">قنواتك المفضّلة</h3><div class="grow" id="g-fav"><div class="gempty">أجيب قنواتك…</div></div><h3 class="gh">تطبيقاتك</h3><div class="grow" id="g-apps"><div class="gempty">أجيب التطبيقات…</div></div><h3 class="gh">مباريات اليوم</h3><div class="grow" id="g-mt"><div class="gempty">أجيب مباريات اليوم…</div></div><h3 class="gh gsx" hidden>قنوات Stremio</h3><div class="grow gsx" id="g-sx" hidden></div><h3 class="gh gdev" hidden>التطبيق</h3><div class="grow gdev" id="g-upd" hidden></div></div>
+    <div id="gtv"><h3 class="gh">قنواتك المفضّلة</h3><div class="grow" id="g-fav"><div class="gempty">أجيب قنواتك…</div></div><h3 class="gh">تطبيقاتك</h3><div class="grow" id="g-apps"><div class="gempty">أجيب التطبيقات…</div></div><h3 class="gh">مباريات اليوم</h3><div class="grow" id="g-mt"><div class="gempty">أجيب مباريات اليوم…</div></div><div class="gsx" id="g-sx" hidden></div><h3 class="gh gdev" hidden>التطبيق</h3><div class="grow gdev" id="g-upd" hidden></div></div>
     <div class="heroRow">
       <div class="hero glass" id="heroP">
         <div class="l"><small id="heroSmall">الصلاة القادمة</small><h1 id="next">…</h1><p id="nextSub"></p></div>
@@ -733,6 +733,7 @@ body:not(.mode-series):not(.couch) #shSer,body:not(.mode-series) #shMbc{display:
     <div id="shQuran"><div class="qhead"><h2>القرآن والأذكار</h2><form class="ytbar" id="ytBar" autocomplete="off"><input class="f" id="ytQ" type="search" enterkeyhint="search" placeholder="ابحث في يوتيوب…" aria-label="ابحث في يوتيوب"><button class="f" id="ytGo" type="submit" aria-label="ابحث">🔎</button></form></div><div class="shelf" id="s-quran"></div></div>
     <div class="cRow" id="shMt"><h2>مباريات اليوم</h2><div class="mrow" id="s-cm"></div></div>
     <div id="shLive"><h2>قنوات مباشرة<span id="liveNote"></span></h2><div class="shelf" id="s-live"><div class="empty">جارٍ التحميل…</div></div></div>
+    <div id="shSxfb" class="fullonly"><h2>⚽ Football · Stremio</h2><div class="shelf grow" id="s-sxfb"></div></div>
     <div id="shSer" hidden><h2>🎞️ المسلسلات</h2><div class="serrow" id="s-ser"></div></div>
     <div id="shMbc" hidden><h2>📺 مسلسلات وبرامج وأفلام MBC <small style="opacity:.6;font-size:.6em">من شاهد</small></h2><div class="serrow" id="s-mbc"></div></div>
     <div class="cRow" id="shHl" style="display:none"><h2>🎬 ملخصات beIN <small style="opacity:.6;font-size:.6em">الأحدث أولاً</small></h2><div class="mrow" id="s-hl"></div></div>
@@ -1078,13 +1079,13 @@ function gtvUi() {
   GTVM = (MLIST || []).filter(m => m.status !== 'finished' || Date.now() / 1000 - m.timestamp < 3 * 3600).slice(0, 14).map(m => [m, gtvCarrier(m)]);
   const apps = gtvApps();
   gsxLoad();
-  const sig = 'S' + GSX.length + (GTVDEV() ? 'G' + GTVG.map(g => g.t + g.chs.length + g.logo).join() : '') + '|' + GTVF.map(favKey).join() + '|' + apps.map(a => a.pkg).join() + '|' + GTVM.map(([m, c]) => m.id + m.status + (m.score?.home ?? '') + (m.score?.away ?? '') + (c ? c.name : '')).join();
+  const sig = 'S' + GSXR.map(r => r.t + r.l.length).join() + (GTVDEV() ? 'G' + GTVG.map(g => g.t + g.chs.length + g.logo).join() : '') + '|' + GTVF.map(favKey).join() + '|' + apps.map(a => a.pkg).join() + '|' + GTVM.map(([m, c]) => m.id + m.status + (m.score?.home ?? '') + (m.score?.away ?? '') + (c ? c.name : '')).join();
   if (sig === GTVSIG) return; GTVSIG = sig;
   const had = document.activeElement, inG = had && had.closest && had.closest('#gtv'), hsel = inG && had.dataset.ggrp == null && had.dataset.act !== 'gupd' ? (had.dataset.ilist ? `[data-ilist="gtv"][data-i="${had.dataset.i}"]` : had.dataset.gm != null ? `[data-gm="${had.dataset.gm}"]` : had.dataset.gsx != null ? `[data-gsx="${had.dataset.gsx}"]` : `[data-pkg="${CSS.escape(had.dataset.pkg || '')}"]`) : null;
   document.querySelector('#gtv .gh').textContent = GTVDEV() ? 'المجموعات' : 'قنواتك المفضّلة';
   document.querySelectorAll('#gtv .gdev').forEach(e => { e.hidden = !GTVH; });
   document.querySelectorAll('#gtv .gsx').forEach(e => { e.hidden = !GTVH; });   // shown before any addon too: it says how to add one
-  $('#g-sx').innerHTML = GSX.map((c, i) => `<button class="gcard f" data-gsx="${i}">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>${esc(c.name)}</span></button>`).join('') || '<div class="gempty">🎬 أضف رابط إضافة Stremio من ريموت الجوال: 📂 قائمة قنوات خاصة ← الصق الرابط (…/manifest.json) ← 📺 افتح</div>';
+  $('#g-sx').innerHTML = GSXR.length ? GSXR.map((r, ri) => `<h3 class="gh">${esc(r.t)}</h3><div class="grow">${r.l.map((c, i) => sxCard(c, ri + ':' + i)).join('')}</div>`).join('') : `<h3 class="gh">Stremio</h3><div class="gempty">${SXHINT}</div>`;
   if (GTVH) $('#g-upd').innerHTML = `<button class="gcard gupd f" data-act="gupd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><b>تحديث التطبيق</b><small>OK: يجيب آخر نسخة ويثبّتها</small></button>`;
   $('#g-fav').innerHTML = GTVDEV() ? (GTVG.map((g, i) => `<button class="gcard ggrp f" data-ggrp="${i}">${g.logo ? `<img src="${esc(g.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<em>${g.chs.length === 1 ? 'قناة' : g.chs.length === 2 ? 'قناتين' : AR(g.chs.length) + ' قنوات'}</em><span>${esc(g.t)}</span></button>`).join('') || '<div class="gempty">ما لقيت قنوات ألوان ولا الكاس ولا عمان ولا ثمانية في قوائمك</div>') : GTVF.map((c, i) => `<button class="gcard f" data-ilist="gtv" data-i="${i}">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>${esc(c.name)}</span></button>`).join('')
     || '<div class="gempty">ما فيه قنوات بعد — أضف رابط قائمتك من القنوات</div>';
@@ -3132,6 +3133,7 @@ function homeOrder() {
   for (const [k, q] of secs) { const el = $(q); if (!el) continue; const v = +S('pos-' + k, '') || def[k]; el.style.order = String(v * 2 + (S('pos-' + k, '') ? 0 : 1)); }
   { const L = $('#shLive'), A = $('#shApps'); if (L && A && +L.style.order > +A.style.order) L.style.order = String(+A.style.order - 1); }   // ⚽ the matches always sit above the apps, whatever order was saved
   if ($('#shRec')) $('#shRec').style.order = String(+$('#shLive').style.order || 0);
+  if ($('#shSxfb')) $('#shSxfb').style.order = String(+$('#shLive').style.order || 0);   // ⚽ Football · Stremio right under the live channels (same place, after them)
   for (const t of ['board', 'subs', 'apps', 'quran']) { const b = $(`#tabs [data-page="${t}"]`); if (b) b.hidden = S('tab-' + t, t === 'quran' ? 'on' : 'off') === 'off'; }
   if (LITE && !GTVH) { const m = $('#tabs [data-page="matches"]'); if (m) m.hidden = SERIES(); const q = $('#tabs [data-page="quran"]'); if (q) q.hidden = true; }   // the classic Lite (246), its 📻 radio tab hidden (asked 9 Dec)
   if (GTVH) { const tb = (q, on, t) => { const b = $('#tabs ' + q); if (!b) return; b.hidden = !on; if (t) b.textContent = t; };
@@ -3531,7 +3533,9 @@ async function resolveChannel(c) {
 }
 async function playChannel(list, i) {
   const fromHome = list === LIVE;
-  if (list && list[i] && list[i].sx) { toast('⏳ أطلب رابط البث…', 2500); const r = await sxResolve(list[i]); if (!r) { toast('⛔ الإضافة ما رجّعت رابط بث لهذي القناة', 3500); return; } list = [r]; i = 0; }   // 🎬 a Stremio channel: its link is asked for now
+  if (list && list[i] && list[i].sx) { toast('⏳ أطلب روابط البث…', 3000); const a = Math.max(0, i - 15), win = list.slice(a, i + 16), cut = p => Promise.race([p, new Promise(r => setTimeout(() => r(null), 4000))]);
+    const got = await Promise.all(win.map(c => c.sx ? cut(sxResolve(c)) : Promise.resolve(c))); if (!got[i - a]) { toast('⛔ الإضافة ما رجّعت رابط بث لهذي القناة', 3500); return; }
+    const keep = got.map((c, k) => [c, k]).filter(x => x[0]); list = keep.map(x => x[0]); i = keep.findIndex(x => x[1] === i - a); }   // ↑↓ in the player: the others of its row that answered   // 🎬 a Stremio channel: its link is asked for now
   if (list && list[i] && list[i].dyn) {
     const r = await dynResolve(list[i]);
     if (r && r.app) return r.app.go();
@@ -5290,7 +5294,7 @@ document.addEventListener('click', e => {
   if (b.dataset.act === 'gupd') return updAuto999();   // ⚙ the device's own settings (long OK: DriveCast's)
   if (b.dataset.act === 'gsearch') { show('iptv'); setTimeout(() => { const q = $('#s-isearch'); if (q) { q.focus(); q.scrollIntoView({ block: 'center' }); } }, 300); return; }
   if (b.dataset.gch != null) return playChannel(GTVF, +b.dataset.gch);
-  if (b.dataset.gsx != null) return playChannel(GSX, +b.dataset.gsx);   // 🎬 its stream link asked for now
+  if (b.dataset.gsx != null) { const [r, i] = b.dataset.gsx.split(':').map(Number); if (GSXR[r]) return playChannel(GSXR[r].l, i); return; }   // 🎬 its row in the player (the links asked for now)
   if (b.dataset.gm != null) { const x = GTVM[+b.dataset.gm]; if (!x) return; if (!x[1]) return toast('ما لقيت قناة عربية تنقل هالمباراة ولا Alwan Sport 1 في قوائمك'); MATCHPLAY = true; return playChannel([x[1]], 0); }
   if (b.dataset.act === 'close') return settings(false);
   if (b.dataset.act === 'system') return TV.settings();
@@ -5629,26 +5633,42 @@ setTimeout(m3uvQuiet, 25e3); setInterval(() => { if (!M3UV.all.length) m3uvQuiet
 
 // 🎬 a Stremio addon (…/manifest.json) as one more channel source: its «tv» catalogs become folders, a channel's stream link is asked for only when it is played
 // (such links often belong to the asking device's own IP, so the TV asks, nobody else). The link stays in this TV's «M3U» recents, never in the repo.
-async function sxList(u) {   // → { nm, l, cats } (l empty: nothing came back); throws when the addon can't be read
+async function sxList(u, pick) {   // → { nm, l, cats } (l empty: nothing came back); throws when the addon can't be read. pick(catalog, manifest): only those catalogs
   const base = u.replace(/\/manifest\.json.*$/i, ''), mf = JSON.parse(await getText(u));
-  const cats = (mf.catalogs || []).filter(c => !/^(movie|series)$/.test(c.type) && !(c.extra || []).some(x => x.isRequired) && !(c.extraRequired || []).length).sort((x, y) => /live/i.test(y.id + y.name) - /live/i.test(x.id + x.name));   // any non-film type (tv, sport…); «Live Now» first
+  const cats = (mf.catalogs || []).filter(c => (!pick || pick(c, mf)) && !/^(movie|series)$/.test(c.type) && !(c.extra || []).some(x => x.isRequired) && !(c.extraRequired || []).length).sort((x, y) => /live/i.test(y.id + y.name) - /live/i.test(x.id + x.name));   // any non-film type (tv, sport…); «Live Now» first
   const l = [], nm = mf.name || 'Stremio';
   for (const c of cats) {
     const g = (/live/i.test(c.id + c.name) ? '🔴 ' : '') + (String(c.name || c.id).replace(/^.*?[•·|]\s*/, '').trim() || c.id);
     for (let sk = 0; sk < 300; sk += 100) {
       let m = []; try { m = (JSON.parse(await getText(`${base}/catalog/${c.type}/${encodeURIComponent(c.id)}${sk ? '/skip=' + sk : ''}.json`)).metas || []); } catch (e) { swallow(e); }
-      m.forEach(x => x && x.id && l.push({ name: String(x.name || x.id), group: g, logo: x.logo || x.poster || '', url: 'sx:' + x.id, sx: { base, id: x.id, t: c.type }, pl: nm }));
+      m.forEach(x => x && x.id && l.push({ name: String(x.name || x.id), group: g, logo: x.logo || x.poster || '', url: 'sx:' + x.id, sx: { base, id: x.id, t: c.type }, pl: nm, cat: String(c.name || c.id) }));
       if (m.length < 100) break;
     }
   }
   return { nm, l, cats: cats.length };
 }
-// 🎬 the home's Stremio row (Google TV's home): the last addon opened in «M3U», read once an hour
-let GSX = [], gsxAt = 0;
+// 🎬 the home's Stremio rows, from every addon opened in «M3U» (read once an hour): ⚽ its «Football» catalog, 🔴 «Live Now», then 🎟️ the
+// Sonix addon's channels named «event». Google TV's home (MI) shows the three; the full home (T6) the Football one, under the live channels
+const SXROWS = [{ t: '⚽ Football', cat: /^football$/i }, { t: '🔴 Live Now', cat: /live ?now/i }, { t: '🎟️ Events', addon: /sonix/i, name: /event/i }];
+let GSXR = [], gsxAt = 0;
 function gsxLoad() {
-  const u = m3uvRecent().find(x => /\/manifest\.json(\?|$)/i.test(x)); if (!u || Date.now() - gsxAt < 3600e3) return; gsxAt = Date.now();
-  sxList(u).then(r => { if (r.l.length) { GSX = r.l.slice(0, 20); GTVSIG = ''; gtvUi(); } }).catch(e => swallow(e));
+  const us = m3uvRecent().filter(x => /\/manifest\.json(\?|$)/i.test(x)); if (!us.length || Date.now() - gsxAt < 3600e3) return; gsxAt = Date.now();
+  const pick = (c, mf) => SXROWS.some(r => r.cat ? r.cat.test(String(c.name || c.id)) : r.addon.test(mf.name || ''));
+  Promise.all(us.map(u => sxList(u, pick).then(r => r.l).catch(e => { swallow(e); return []; }))).then(ls => {
+    const all = ls.flat();
+    GSXR = SXROWS.map(r => ({ t: r.t, l: all.filter(c => r.cat ? r.cat.test(c.cat || '') : r.addon.test(c.pl || '') && r.name.test(c.name)).slice(0, 30) })).filter(r => r.l.length);
+    GTVSIG = ''; if (GTVH) gtvUi(); else sxFbUi();
+  });
 }
+const SXHINT = '🎬 أضف رابط إضافة Stremio من ريموت الجوال: 📂 قائمة قنوات خاصة ← الصق الرابط (…/manifest.json) ← 📺 افتح';
+const sxCard = (c, k) => `<button class="gcard f" data-gsx="${k}">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>${esc(c.name)}</span></button>`;
+// ⚽ the full home (T6): the Football row under «قنوات مباشرة»
+function sxFbUi() {
+  if (LITE) return; const box = $('#s-sxfb'); if (!box) return; gsxLoad();
+  const r = GSXR.findIndex(x => /football/i.test(x.t));
+  box.innerHTML = r < 0 ? `<div class="empty">${SXHINT}</div>` : GSXR[r].l.map((c, i) => sxCard(c, r + ':' + i)).join('');
+}
+setTimeout(sxFbUi, 4000);
 async function sxOpen(u, say) {
   $('#m3uvIn').value = u; say('⏳ أحمّل الإضافة…');
   try {

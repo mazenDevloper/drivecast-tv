@@ -49,6 +49,16 @@ public class HomeActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        // 🏠 one home: when this app IS the TV's home screen and was opened another way (adb, the restart after an update, a remote
+        // key), it goes to the home task's own copy — two copies, each with its own page, looked like the page reloading on Home / Back
+        Intent in = getIntent();
+        if (in == null || !in.hasCategory(Intent.CATEGORY_HOME)) try {
+            android.content.pm.ResolveInfo h = getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+            if (h != null && h.activityInfo != null && getPackageName().equals(h.activityInfo.packageName)) {
+                startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                finish(); return;
+            }
+        } catch (Throwable ignored) { }
         Net.warm(this);   // 🌐 the players' Cronet built in the background, ready before the first channel
         Iptv.init(this);
         Crash.install(this);
