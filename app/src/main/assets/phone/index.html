@@ -149,7 +149,7 @@ body.simple .kids{display:grid}
 .hdr{font-size:13px;color:var(--dim);margin:14px 0 4px}
 /* ⚽ live now, on the remote's first screen */
 #live{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none;width:100%;min-width:0;max-width:100%;align-self:stretch}#live::-webkit-scrollbar{display:none}
-#live button{flex:none;border:1px solid #7a2a2a;background:rgba(255,59,48,.12);color:var(--ink);border-radius:14px;padding:8px 12px;font:700 14px inherit;font-family:inherit;white-space:nowrap}
+#live button{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:6px 12px 6px 8px;font:700 14px inherit;font-family:inherit;white-space:nowrap;max-width:220px}#live button img{width:40px;height:30px;object-fit:contain;flex:none}#live button span{overflow:hidden;text-overflow:ellipsis}
 #live button small{color:#ff6b6b;margin-inline-start:6px}
 .mc .bell{border:0;background:none;font-size:22px;padding:0 4px;opacity:.5}.mc .bell.on{opacity:1}
 </style></head><body><div class="c">
@@ -229,7 +229,7 @@ body.simple .kids{display:grid}
   <div class="row"><button data-adhan="adhan">🕌 الأذان</button><button data-adhan="iqama">🔔 الإقامة</button><button data-adhan="stop">⏹ وقّف</button></div>
   <label>✅ عبادات اليوم — علّم على التلفزيون</label>
   <div class="row" style="flex-wrap:wrap"><button data-ib="p0">الفجر</button><button data-ib="p1">الظهر</button><button data-ib="p2">العصر</button><button data-ib="p3">المغرب</button><button data-ib="p4">العشاء</button><button data-ib="am">أذكار الصباح</button><button data-ib="pm">أذكار المساء</button><button data-ib="wird">الورد</button></div>
-  <label>📂 قائمة قنوات خاصة — ارفع ملف M3U من جوالك (ينحفظ في السحابة) أو الصق رابطها</label>
+  <label>📂 قائمة قنوات خاصة — ارفع ملف M3U من جوالك (ينحفظ في السحابة) أو الصق رابطها · 🎬 أو رابط إضافة Stremio (ينتهي بـ manifest.json) ثم «📺 افتح»</label>
   <input type="file" id="m3uFile" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl" style="margin:6px 0;color:var(--dim)">
   <div class="row"><input id="m3u" type="url" inputmode="url" placeholder="https://…/list.m3u" style="flex:1;min-width:0"><button id="m3uOpen">📺 افتح</button><button id="m3uGo">أضف</button></div>
 </section>
@@ -676,18 +676,18 @@ document.addEventListener('click', e => {
   if (t.dataset.g != null && !t.dataset.ci) return plGo([PL.path[0], t.dataset.g || 'كل القنوات']);
   if (t.dataset.ci != null) { rc({ f: 'play', i: +t.dataset.ci }).catch(() => {}); $('s').textContent = '▶ ' + t.querySelector('.tx').firstChild.textContent + ' — على التلفزيون'; return; }
   if (t.classList.contains('bell')) { rc({ f: 'remind', k: t.dataset.rk }).then(j => { t.classList.toggle('on', !!j.on); $('s').textContent = j.on ? '🔔 بنبّهك أول ما تبدأ، ومع كل هدف' : 'شلت التنبيه'; }).catch(() => {}); return; }
-  if (t.closest('#live')) go('mt');
+  if (t.dataset.lc != null) { rc({ f: 'livego', i: +t.dataset.lc, n: t.dataset.n }).then(r => { if (!r.ok) liveBar(); }).catch(() => {}); $('s').textContent = '▶ ' + t.dataset.n + ' — على التلفزيون'; return; }
 });
 // ⚽ live now: the scores on the remote's first screen
+// 📺 the TV's live channels (its home's row: MBC 1 · عمان الرياضية · MBC 4 · عمان مباشر…) with their logos; a tap plays it there
 async function liveBar() {
-  const c = MEM('mt', 1); if (c && !$('live').children.length) liveDraw({ m: c });
-  try { const j = await (await fetch('/matches')).json(); if (j.m && j.m.length) KEEP('mt', j.m); liveDraw(j); } catch (e) {}
+  const c = MEM('lch'); if (c && !$('live').children.length) liveDraw(c);
+  try { const j = await rc({ f: 'livech' }); if (j.l && j.l.length) { KEEP('lch', j); liveDraw(j); } } catch (e) {}
 }
 function liveDraw(j) {
-  { const l = (j.m || []).filter(m => m.st === 'live');
-    $('live').classList.toggle('hide', !l.length);
-    $('live').innerHTML = l.map(m => `<button>${E(m.h)} ${E(m.s)} ${E(m.a)}${m.min ? `<small>${E(m.min)}'</small>` : ''}</button>`).join('');
-  }
+  const l = j.l || [];
+  $('live').classList.toggle('hide', !l.length);
+  $('live').innerHTML = l.map(c => `<button data-lc="${c.i}" data-n="${E(c.n)}" title="${E(c.now)}">${c.lg ? `<img src="${E(c.lg)}" alt="" onerror="this.remove()">` : ''}<span>${E(c.n.replace(/s*[([].*$/, '') || c.n)}</span></button>`).join('');
 }
 // 🔔 alerts on this phone (the remote added to the Home Screen, over https): the goals and kick-offs of your matches
 (function () {

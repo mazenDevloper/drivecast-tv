@@ -4635,6 +4635,8 @@ window.remoteCall = q => {
       const ks = Object.keys(MADD); if (ks.length > 40) delete MADD[ks[0]];
       try { localStorage.madd = JSON.stringify(MADD); } catch (e) { swallow(e); } delete m.__lk; return out({ ok: 1 });
     }
+    case 'livech': { const l = homeList().slice(0, 10); return out({ l: l.map((c, i) => ({ i, n: chEn(c.name), lg: c.logo || '', now: epgNow(c) || '' })) }); }   // 📺 the remote's top bar
+    case 'livego': { const l = homeList(), c = l[+a.i]; if (!c || chEn(c.name) !== a.n) return out({ ok: 0 }); playChannel(l, +a.i); return out({ ok: 1 }); }
     case 'remind': { const k = a.k; let r = REMIND(); r = r.includes(k) ? r.filter(x => x !== k) : [...r, k].slice(-20); try { localStorage.setItem('mremind', JSON.stringify(r)); } catch (e) { swallow(e); } if (r.length) remindLoop(true); return out({ on: r.includes(k) ? 1 : 0 }); }
   }
   return out({});
