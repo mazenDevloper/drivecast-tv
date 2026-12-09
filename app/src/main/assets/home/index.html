@@ -5147,9 +5147,9 @@ function updAuto999() {
       found: two ? `⬆️ عندك نسخة رقم ${hv} — وفيه نسخة رقم ${lt} · أبدأ التحديث` : '⬆️ فيه نسخة جديدة · أبدأ التحديث',
       down: '⬇️ أنزّل النسخة ' + (two ? lt + ' ' : '') + (j.pct || 0) + '٪', install: '📦 أثبّت الحين — التطبيق بيسكّر ويرجع بالنسخة الجديدة',
       restart: '📦 أثبّت الحين — التطبيق بيسكّر ويرجع بالنسخة الجديدة', confirm: '📦 وافق على التثبيت في الشاشة',
-      error: '⚠️ ما تم التحديث: ' + (j.note || ''), noadb: '⚠️ التحديث بدون موافقة يحتاج «تصحيح الشبكة» (الريموت ← المزيد ← ⚙️ التلفزيون ← 🔧)' }[j.stage];
+      allow: '🔓 اسمح لـ DriveCast TV بتثبيت التطبيقات في الشاشة اللي انفتحت، وارجع اضغط تحديث', error: '⚠️ ما تم التحديث: ' + (/Unknown|Socket|Connect|SSL|IO|Timeout/i.test(j.note || '') ? 'الإنترنت ما وصل لـ GitHub — جرّب مرة ثانية' : /Security/i.test(j.note || '') ? 'التلفزيون رفض التثبيت (الصلاحية)' : (j.note || '')), noadb: '⚠️ التحديث بدون موافقة يحتاج «تصحيح الشبكة» (الريموت ← المزيد ← ⚙️ التلفزيون ← 🔧)' }[j.stage];
     if (m) toast(m);
-    if (/latest|error|noadb/.test(j.stage) || ++n > 400) clearInterval(t); }, 1200);
+    if (/latest|error|noadb|allow/.test(j.stage) || ++n > 400) clearInterval(t); }, 1200);
 }
 window.shortcutGo = code => { if (/^[1-9]\d{0,2}$/.test(code) && TV.chNum) { let o = null; try { o = JSON.parse(TV.chNum(code) || 'null'); } catch (e) { swallow(e); } if (o) return chNumPlay(o); }
   const [r, m] = shortFind(code); if (r) r.go(m); else toast('🔢 ' + code + ' — ما له اختصار'); };

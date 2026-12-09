@@ -170,12 +170,17 @@ public class Update extends BroadcastReceiver {
                     Crash.note(c, "update (pm): " + note);
                     if (quiet) { stage = "error"; return; }
                 } catch (Exception e) { note = String.valueOf(e.getMessage()); Crash.note(c, "update adb: " + e.getMessage()); }
-                if (quiet && Build.VERSION.SDK_INT < 31) { stage = "noadb"; if (note.isEmpty()) note = SelfAdb.last; return; }
+                // no debugging shell: Android's own installer. «install unknown apps» must be allowed once (its screen opens), then press again
+                if (Build.VERSION.SDK_INT >= 26 && !c.getPackageManager().canRequestPackageInstalls()) {
+                    stage = "allow"; note = "";
+                    c.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    return;
+                }
                 // 2) Android's installer (Android 12+: no confirm; older: its confirm screen on the TV)
                 stage = Build.VERSION.SDK_INT >= 31 ? "install" : "confirm";
                 commit(c, f);
             } catch (Exception e) {
-                stage = "error"; note = String.valueOf(e.getMessage());
+                stage = "error"; note = e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage());
                 Crash.note(c, "update auto: " + e);
             } finally { running = false; }
         }, "upd-auto").start();
