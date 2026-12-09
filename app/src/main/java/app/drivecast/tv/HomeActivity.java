@@ -416,6 +416,9 @@ public class HomeActivity extends Activity {
         /** the lite edition (Arabic channels only, the radio tab, وضع المسلسلات first) */
         @JavascriptInterface
         public boolean lite() { return BuildConfig.LITE; }
+        /** a Google TV box (the Xiaomi MiTV…): Lite shows Google TV's home there, the classic one elsewhere */
+        @JavascriptInterface
+        public boolean gtv() { return android.os.Build.MODEL.toUpperCase(java.util.Locale.ROOT).startsWith("MITV"); }
         /** ▶ the player plays YouTube itself (YouTube's own embedded player inside it) */
         @JavascriptInterface
         public boolean ytIn() { return true; }

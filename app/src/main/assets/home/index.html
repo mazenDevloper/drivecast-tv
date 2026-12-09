@@ -530,15 +530,15 @@ body.ambient .phrase.on{display:block}
 .liteonly{display:none}html.lite .liteonly{display:block}
 /* 🪶 Lite = Google TV's home: the bar (search · tabs · ⚙ the device's own settings), then three rows — favourite channels, apps, matches */
 .gico,#gtv{display:none}
-html.lite body,html.lite .screen{background:linear-gradient(180deg,#18121d 0%,#0e0b13 55%,#09090e 100%)!important}
-html.lite #gtv{display:flex;flex-direction:column;gap:var(--s2);order:-1;padding-top:40px;padding-inline-start:41px}
-html.lite #homeScroll>:not(#gtv){display:none!important}
-html.lite #mSwitch,html.lite .top .wx,html.lite .top .sal,html.lite .top #date,html.lite .top .line,html.lite #cScene{display:none!important}
-html.lite .top .clock{order:9;display:flex;align-items:center;gap:var(--s1)}html.lite .top .clock #time{font-size:34px;font-weight:400;color:#c8c8c8}
-html.lite .top .clock::before{content:'DriveCast  |';font-size:34px;font-weight:400;color:#c8c8c8;white-space:pre}
-html.lite .tabs{background:#312e3a!important;border:0!important;box-shadow:none!important;padding:8px!important}html.lite .tab{color:#e3e3e3;font-size:30px;font-weight:500;padding:16px 30px}html.lite .tab.on{background:#cfdfed;color:#1f1f1f}
-html.lite .gico{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;border:0;background:none;color:#e8eaed;padding:0}
-html.lite .gico svg{width:34px;height:34px}html.lite .gico:focus{background:#e8eaed;color:#202124;outline:none}
+html.gtv body,html.gtv .screen{background:linear-gradient(180deg,#18121d 0%,#0e0b13 55%,#09090e 100%)!important}
+html.gtv #gtv{display:flex;flex-direction:column;gap:var(--s2);order:-1;padding-top:40px;padding-inline-start:41px}
+html.gtv #homeScroll>:not(#gtv){display:none!important}
+html.gtv #mSwitch,html.gtv .top .wx,html.gtv .top .sal,html.gtv .top #date,html.gtv .top .line,html.gtv #cScene{display:none!important}
+html.gtv .top .clock{order:9;display:flex;align-items:center;gap:var(--s1)}html.gtv .top .clock #time{font-size:34px;font-weight:400;color:#c8c8c8}
+html.gtv .top .clock::before{content:'DriveCast  |';font-size:34px;font-weight:400;color:#c8c8c8;white-space:pre}
+html.gtv .tabs{background:#312e3a!important;border:0!important;box-shadow:none!important;padding:8px!important}html.gtv .tab{color:#e3e3e3;font-size:30px;font-weight:500;padding:16px 30px}html.gtv .tab.on{background:#cfdfed;color:#1f1f1f}
+html.gtv .gico{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;border:0;background:none;color:#e8eaed;padding:0}
+html.gtv .gico svg{width:34px;height:34px}html.gtv .gico:focus{background:#e8eaed;color:#202124;outline:none}
 .gh{margin:0 var(--s1);font-size:24px;font-weight:500;color:#c4c7c5}
 .grow{display:flex;gap:40px;overflow-x:auto;padding:16px var(--s1) 40px;scrollbar-width:none}#g-apps{gap:32px}.grow::-webkit-scrollbar{display:none}
 .gcard{flex:none;width:391px;height:220px;border-radius:20px;border:0;background:#2a2533;padding:0;position:relative;overflow:hidden;color:#e8eaed;font-family:inherit;text-align:right}
@@ -721,7 +721,7 @@ body:not(.mode-series):not(.couch) #shSer,body:not(.mode-series) #shMbc{display:
 
   <div id="nightVeil"></div><div id="numIn"></div><div id="offline" role="status"></div>
   <section class="page on" id="p-home"><div class="scroll" id="homeScroll">
-    <div id="gtv"><h3 class="gh">قنواتك المفضّلة</h3><div class="grow" id="g-fav"><div class="gempty">أجيب قنواتك…</div></div><h3 class="gh">تطبيقاتك</h3><div class="grow" id="g-apps"><div class="gempty">أجيب التطبيقات…</div></div><h3 class="gh">مباريات اليوم</h3><div class="grow" id="g-mt"><div class="gempty">أجيب مباريات اليوم…</div></div><h3 class="gh gdev" hidden>التطبيق</h3><div class="grow gdev" id="g-upd" hidden></div></div>
+    <div id="gtv"><h3 class="gh">قنواتك المفضّلة</h3><div class="grow" id="g-fav"><div class="gempty">أجيب قنواتك…</div></div><h3 class="gh">تطبيقاتك</h3><div class="grow" id="g-apps"><div class="gempty">أجيب التطبيقات…</div></div><h3 class="gh">مباريات اليوم</h3><div class="grow" id="g-mt"><div class="gempty">أجيب مباريات اليوم…</div></div><h3 class="gh gsx" hidden>قنوات Stremio</h3><div class="grow gsx" id="g-sx" hidden></div><h3 class="gh gdev" hidden>التطبيق</h3><div class="grow gdev" id="g-upd" hidden></div></div>
     <div class="heroRow">
       <div class="hero glass" id="heroP">
         <div class="l"><small id="heroSmall">الصلاة القادمة</small><h1 id="next">…</h1><p id="nextSub"></p></div>
@@ -968,6 +968,10 @@ let QMODE = ''; try { QMODE = new URLSearchParams(location.search).get('mode') |
 const S = (k, d) => (k === 'mode' && QMODE) || (SET[k] ?? d);
 function setPref(k, v) { SET[k] = v; if (k === 'anim') document.documentElement.classList.toggle('noanim', v !== 'on'); if ((k === 'fx' || k === 'ring' || k === 'hud') && typeof fxApply === 'function') setTimeout(fxApply, 0); try { window.TV && TV.setPref ? TV.setPref(k, String(v)) : (localStorage.set = JSON.stringify(SET)); } catch (e) { swallow(e); } }
 loadSet();
+// 🪶 Google TV's home (the pill bar, ⭐ favourites · apps · matches · Stremio · update rows) only on a Google TV box (the Xiaomi: TV.gtv)
+// or where «ghome» is on (?gtv=1 on the web); every other Lite box (TX15…) keeps the classic home of build 246 — its features, not its look
+const GTVH = LITE && (/[?&]gtv=1\b/.test(location.search) || S('ghome', (() => { try { return TV.gtv && TV.gtv() ? 'on' : 'off'; } catch (e) { return 'off'; } })()) === 'on');
+if (GTVH) document.documentElement.classList.add('gtv');
 // one clock for the whole page (a test can move it: window.__simTime)
 const NOW = () => window.__simTime ? window.__simTime() : new Date();
 // 🎯 UX: a re-render (innerHTML) of a list the remote is standing in never loses the focus — the same child (by its place, else by its data-*) gets it back,
@@ -1068,17 +1072,20 @@ function gtvGroups() {
     return chs.length ? { t, chs, logo: t === 'عمان' ? (omanPic || chs[0].logo || '') : (chs[0].logo || (chs.find(c => c.logo) || {}).logo || '') } : null; }).filter(Boolean);
 }
 function gtvUi() {
-  if (!LITE || !$('#gtv')) return;
+  if (!GTVH || !$('#gtv')) return;
   if (!(MLIST || []).length && Date.now() - (gtvUi.mAt || 0) > 5 * 60e3) { gtvUi.mAt = Date.now(); try { loadMatches(); } catch (e) { swallow(e); } }
   GTVF = gtvFav(); GTVG = GTVDEV() ? gtvGroups() : [];
   GTVM = (MLIST || []).filter(m => m.status !== 'finished' || Date.now() / 1000 - m.timestamp < 3 * 3600).slice(0, 14).map(m => [m, gtvCarrier(m)]);
   const apps = gtvApps();
-  const sig = (GTVDEV() ? 'G' + GTVG.map(g => g.t + g.chs.length + g.logo).join() : '') + '|' + GTVF.map(favKey).join() + '|' + apps.map(a => a.pkg).join() + '|' + GTVM.map(([m, c]) => m.id + m.status + (m.score?.home ?? '') + (m.score?.away ?? '') + (c ? c.name : '')).join();
+  gsxLoad();
+  const sig = 'S' + GSX.length + (GTVDEV() ? 'G' + GTVG.map(g => g.t + g.chs.length + g.logo).join() : '') + '|' + GTVF.map(favKey).join() + '|' + apps.map(a => a.pkg).join() + '|' + GTVM.map(([m, c]) => m.id + m.status + (m.score?.home ?? '') + (m.score?.away ?? '') + (c ? c.name : '')).join();
   if (sig === GTVSIG) return; GTVSIG = sig;
-  const had = document.activeElement, inG = had && had.closest && had.closest('#gtv'), hsel = inG && had.dataset.ggrp == null && had.dataset.act !== 'gupd' ? (had.dataset.ilist ? `[data-ilist="gtv"][data-i="${had.dataset.i}"]` : had.dataset.gm != null ? `[data-gm="${had.dataset.gm}"]` : `[data-pkg="${CSS.escape(had.dataset.pkg || '')}"]`) : null;
+  const had = document.activeElement, inG = had && had.closest && had.closest('#gtv'), hsel = inG && had.dataset.ggrp == null && had.dataset.act !== 'gupd' ? (had.dataset.ilist ? `[data-ilist="gtv"][data-i="${had.dataset.i}"]` : had.dataset.gm != null ? `[data-gm="${had.dataset.gm}"]` : had.dataset.gsx != null ? `[data-gsx="${had.dataset.gsx}"]` : `[data-pkg="${CSS.escape(had.dataset.pkg || '')}"]`) : null;
   document.querySelector('#gtv .gh').textContent = GTVDEV() ? 'المجموعات' : 'قنواتك المفضّلة';
-  document.querySelectorAll('#gtv .gdev').forEach(e => { e.hidden = !GTVDEV(); });
-  if (GTVDEV()) $('#g-upd').innerHTML = `<button class="gcard gupd f" data-act="gupd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><b>تحديث التطبيق</b><small>OK: يجيب آخر نسخة ويثبّتها</small></button>`;
+  document.querySelectorAll('#gtv .gdev').forEach(e => { e.hidden = !GTVH; });
+  document.querySelectorAll('#gtv .gsx').forEach(e => { e.hidden = !GSX.length; });
+  $('#g-sx').innerHTML = GSX.map((c, i) => `<button class="gcard f" data-gsx="${i}">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>${esc(c.name)}</span></button>`).join('');
+  if (GTVH) $('#g-upd').innerHTML = `<button class="gcard gupd f" data-act="gupd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><b>تحديث التطبيق</b><small>OK: يجيب آخر نسخة ويثبّتها</small></button>`;
   $('#g-fav').innerHTML = GTVDEV() ? (GTVG.map((g, i) => `<button class="gcard ggrp f" data-ggrp="${i}">${g.logo ? `<img src="${esc(g.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<em>${g.chs.length === 1 ? 'قناة' : g.chs.length === 2 ? 'قناتين' : AR(g.chs.length) + ' قنوات'}</em><span>${esc(g.t)}</span></button>`).join('') || '<div class="gempty">ما لقيت قنوات ألوان ولا الكاس ولا عمان ولا ثمانية في قوائمك</div>') : GTVF.map((c, i) => `<button class="gcard f" data-ilist="gtv" data-i="${i}">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>${esc(c.name)}</span></button>`).join('')
     || '<div class="gempty">ما فيه قنوات بعد — أضف رابط قائمتك من القنوات</div>';
   $('#g-apps').innerHTML = apps.map(a => `<button class="gapp f ${a.ico || !a.tv ? '' : 'ban'}" data-pkg="${esc(a.pkg)}" aria-label="${esc(a.label)}"><img src="${a.ico || a.art}" alt=""></button>`).join('') || '<div class="gempty">ما فيه تطبيقات</div>';
@@ -1095,9 +1102,9 @@ function gtvUi() {
   else if (!had || had === document.body) $('#gtv .f')?.focus({ preventScroll: true });
 }
 setTimeout(() => hintUi("home"), 0);
-setTimeout(gtvUi, 1500); setInterval(() => { if (LITE && !document.hidden && $('#p-home').classList.contains('on')) gtvUi(); }, 15e3);
+setTimeout(gtvUi, 1500); setInterval(() => { if (GTVH && !document.hidden && $('#p-home').classList.contains('on')) gtvUi(); }, 15e3);
 function couchRows() {
-  if (LITE) try { gtvUi(); } catch (e) { swallow(e); }
+  if (GTVH) try { gtvUi(); } catch (e) { swallow(e); }
   if (typeof hlUi === 'function') try { hlUi(); } catch (e) { swallow(e); }
   if (!couchOn()) return;
   const mt = $('#shMt'), vd = $('#shVod');
@@ -3113,7 +3120,7 @@ setInterval(liveRefresh, 60e3);
 // 📺 وضع المسلسلات: the home's channels in this order — MBC 1, Oman's channels, the Quran, MBC's other channels, Dubai's, then the
 // Arabic drama channels; each found in the lists by its name (one that the scan found working first)
 const MODE0 = LITE ? 'series' : 'sport';
-const SERIES = () => !LITE && S('mode', MODE0) === 'series';   // 🪶 Lite's home is one (Google TV's): no series mode
+const SERIES = () => !GTVH && S('mode', MODE0) === 'series';   // 🪶 Google TV's home is one: no series mode there (the classic Lite has it, as in 246)
 const POS5 = [['', 'تلقائي'], ['1', 'الأول'], ['2', 'الثاني'], ['3', 'الثالث'], ['4', 'الرابع'], ['5', 'الخامس']];
 // ↕ the home's sections in the order chosen in the settings (a section not placed keeps its usual place: in وضع المسلسلات the
 // channels and the apps come right under the top row); and only the tabs chosen are shown at the top
@@ -3126,7 +3133,8 @@ function homeOrder() {
   { const L = $('#shLive'), A = $('#shApps'); if (L && A && +L.style.order > +A.style.order) L.style.order = String(+A.style.order - 1); }   // ⚽ the matches always sit above the apps, whatever order was saved
   if ($('#shRec')) $('#shRec').style.order = String(+$('#shLive').style.order || 0);
   for (const t of ['board', 'subs', 'apps', 'quran']) { const b = $(`#tabs [data-page="${t}"]`); if (b) b.hidden = S('tab-' + t, t === 'quran' ? 'on' : 'off') === 'off'; }
-  if (LITE) { const tb = (q, on, t) => { const b = $('#tabs ' + q); if (!b) return; b.hidden = !on; if (t) b.textContent = t; };
+  if (LITE && !GTVH) { const m = $('#tabs [data-page="matches"]'); if (m) m.hidden = SERIES(); const q = $('#tabs [data-page="quran"]'); if (q) q.textContent = '📻 الراديو'; }   // the classic Lite (246)
+  if (GTVH) { const tb = (q, on, t) => { const b = $('#tabs ' + q); if (!b) return; b.hidden = !on; if (t) b.textContent = t; };
     tb('[data-page="home"]', 1, 'الصفحة الرئيسية'); tb('[data-page="iptv"]', 1, 'القنوات'); tb('[data-page="matches"]', 1, 'المباريات'); tb('[data-page="apps"]', 1, 'تطبيقات');
     tb('[data-page="quran"]', 0); tb('[data-page="board"]', 0); tb('[data-page="subs"]', 0); tb('[data-act="settings"]', 0); }
 }
@@ -3195,18 +3203,18 @@ function homeHide(c, off) {
 /** the player's «🏠»: on the home row → off it; not there → back and pinned */
 window.homeFromPlayer = c => { try { const k = favKey(c); if (LIVE.some(x => favKey(x) === k)) homeHide(c); else { homeHide(c, false); if (!isPin(c)) togglePin(c); } iptvUi(); } catch (e) { swallow(e); } };
 // 🔢 the home's channels by number: «أضف للرئيسية برقم…» on any channel (long OK), «غيّر رقمها» on one already there — then the number
-const homeList = () => LITE ? gtvFav() : LIVE;
+const homeList = () => GTVH ? gtvFav() : LIVE;
 function homeAdd(c) {
   const k = favKey(c);
-  if (LITE) { const off = GHIDE(); off.delete(k); setPref('ghide', JSON.stringify([...off])); const o = GORD(); if (!o.includes(k)) setPref('gord', JSON.stringify([...gtvFav().map(favKey).filter(x => x !== k), k])); GTVSIG = ''; return; }
+  if (GTVH) { const off = GHIDE(); off.delete(k); setPref('ghide', JSON.stringify([...off])); const o = GORD(); if (!o.includes(k)) setPref('gord', JSON.stringify([...gtvFav().map(favKey).filter(x => x !== k), k])); GTVSIG = ''; return; }
   homeHide(c, false); if (!isPin(c)) togglePin(c);
 }
 function homePlace(c, n) {
   homeAdd(c);
   setTimeout(() => {
-    if (!LITE) try { liveUi(); } catch (e) { swallow(e); }
+    if (!GTVH) try { liveUi(); } catch (e) { swallow(e); }
     const k = favKey(c), keys = homeList().map(favKey).filter(x => x !== k); keys.splice(Math.max(0, n - 1), 0, k);
-    if (LITE) { setPref('gord', JSON.stringify(keys)); GTVSIG = ''; gtvUi(); }
+    if (GTVH) { setPref('gord', JSON.stringify(keys)); GTVSIG = ''; gtvUi(); }
     else { try { localStorage.setItem('homeorder2', JSON.stringify(keys)); } catch (e) { swallow(e); } liveUi(); }
     toast('🔢 «' + c.name + '» صارت رقم ' + n + ' في الرئيسية');
   }, 300);
@@ -3310,7 +3318,7 @@ function liveUi() {
   if (SERIES()) nowUi();
   const was = document.activeElement, keepI = was && was.closest && was.closest('#s-live') ? was.dataset.i : null;
   $('#s-live').innerHTML = LIVE.map((c, i) => liveHtml(c, i)).join('') || '<div class="empty">لا اتصال بالإنترنت</div>';
-  if (LIVE.length && !LITE && !liveUi.ready) { liveUi.ready = 1; setTimeout(() => { try { TV.ready && TV.ready(); } catch (e) { swallow(e); } }, 300); }   // 🖼 the cover fades
+  if (LIVE.length && !GTVH && !liveUi.ready) { liveUi.ready = 1; setTimeout(() => { try { TV.ready && TV.ready(); } catch (e) { swallow(e); } }, 300); }   // 🖼 the cover fades
   if (keepI != null) { const b = $(`#s-live [data-i="${keepI}"]`) || $('#s-live .ichan'); if (b) b.focus({ preventScroll: true }); }
   else if (window.__first && !LASTKEY && LIVE.length && $('#p-home').classList.contains('on') && (was === document.body || (was && was.matches && was.matches('.tab.on')))) window.__first = 0;   // nothing pressed yet: the first channel again
   if (!window.__first && LIVE.length && $('#p-home').classList.contains('on') && !LASTKEY) { window.__first = 1; const f = $('#s-live .ichan'); if (f) { f.focus({ preventScroll: true }); f.scrollIntoView({ block: 'center', inline: 'nearest' }); } }   // the first selection: the home's first channel
@@ -4815,7 +4823,7 @@ function mouseState() { try { return JSON.parse(TV.mouse ? TV.mouse() : '{}') ||
 function sections() {
   const dev = DEV();
   // 🪶 Lite has no picture enhancement and no sports glass-clock mode (their code and pictures are not in its APK)
-  const liteOut = r => LITE && (r.k === 'up4k' || /^(cclk|c-)/.test(r.k || ''));
+  const liteOut = r => (!LITE && r.k === 'ghome') || (LITE && (r.k === 'up4k' || /^(cclk|c-)/.test(r.k || '')));
   return allSections().filter(x => dev || !x[3]).map(x => [x[0], x[1], x[2].filter(r => (dev || !r.dev) && !liteOut(r)).map(r => LITE && r.k === 'mode' ? { ...r, o: r.o.filter(o => o[0] !== 'couch') } : r)]).filter(x => x[2].length);
 }
 function allSections() {
@@ -4854,6 +4862,7 @@ function allSections() {
       { k: 'phrase-on', l: 'العبارة في وضع الصورة', o: SHOW, d: 'on' },
     ]],
     ['🎛️', 'الواجهة لهذا الجهاز', [
+      { k: 'ghome', l: '🏠 شكل الرئيسية (Lite)', o: [['off', 'الكلاسيكي (المسجد والساعة)'], ['on', 'Google TV']], d: (() => { try { return TV.gtv && TV.gtv() ? 'on' : 'off'; } catch (e) { return 'off'; } })() },
       { k: 'mode', l: 'الوضع', o: [['sport', '⚽ الرياضة (المباراة القادمة)'], ['couch', '🏟️ الرياضة · ساعة زجاج خلف المسجد'], ['series', '📺 المسلسلات (الآن في MBC 1)']], d: MODE0 },
       { in: 1, k: 'mbcprio', l: '⭐ أولوية MBC من شاهد (أسماء مفصولة بفاصلة — أول الصف)', ph: 'The Floor, المدينة البعيدة' },
       { k: 'anim', l: '✨ حركات الانتقال بين البطاقات والشاشات (مطفأة = أخف وأسرع)', o: [['off', 'مطفأة'], ['on', 'تعمل']], d: 'off' },
@@ -5013,6 +5022,7 @@ function applySet(k, v) {
   if (/^(h-|phrase-on|zoom|big5)/.test(k)) homeLayout();
   if (/^(uiscale|hcard|hart|hlogo|motion|lite|livebg)$/.test(k)) { uiApply(); liveRefresh(); }
   if (/^(cclk|c-)/.test(k)) { couchApply(); couchRows(); }
+  if (k === 'ghome') { setTimeout(() => location.reload(), 400); return; }
   if (k === 'mode') { try { homeLayout(); } catch (e) { swallow(e); } uiApply(); liveUi(); nextUi(); homeOrder(); try { couchRows(); serUi(); hlUi(); modeTabs(); } catch (e) { swallow(e); } }
   if (/^(pos-|tab-)/.test(k)) homeOrder();
   if (/^iq/.test(k)) prayersUi();
@@ -5278,6 +5288,7 @@ document.addEventListener('click', e => {
   if (b.dataset.act === 'gupd') return updAuto999();   // ⚙ the device's own settings (long OK: DriveCast's)
   if (b.dataset.act === 'gsearch') { show('iptv'); setTimeout(() => { const q = $('#s-isearch'); if (q) { q.focus(); q.scrollIntoView({ block: 'center' }); } }, 300); return; }
   if (b.dataset.gch != null) return playChannel(GTVF, +b.dataset.gch);
+  if (b.dataset.gsx != null) return playChannel(GSX, +b.dataset.gsx);   // 🎬 its stream link asked for now
   if (b.dataset.gm != null) { const x = GTVM[+b.dataset.gm]; if (!x) return; if (!x[1]) return toast('ما لقيت قناة عربية تنقل هالمباراة ولا Alwan Sport 1 في قوائمك'); MATCHPLAY = true; return playChannel([x[1]], 0); }
   if (b.dataset.act === 'close') return settings(false);
   if (b.dataset.act === 'system') return TV.settings();
@@ -5616,21 +5627,31 @@ setTimeout(m3uvQuiet, 25e3); setInterval(() => { if (!M3UV.all.length) m3uvQuiet
 
 // 🎬 a Stremio addon (…/manifest.json) as one more channel source: its «tv» catalogs become folders, a channel's stream link is asked for only when it is played
 // (such links often belong to the asking device's own IP, so the TV asks, nobody else). The link stays in this TV's «M3U» recents, never in the repo.
+async function sxList(u) {   // → { nm, l, cats } (l empty: nothing came back); throws when the addon can't be read
+  const base = u.replace(/\/manifest\.json.*$/i, ''), mf = JSON.parse(await getText(u));
+  const cats = (mf.catalogs || []).filter(c => c.type === 'tv' && !(c.extra || []).some(x => x.isRequired) && !(c.extraRequired || []).length);
+  const l = [], nm = mf.name || 'Stremio';
+  for (const c of cats) {
+    const g = String(c.name || c.id).replace(/^.*?[•·|-]\s*/, '').trim() || c.id;
+    for (let sk = 0; sk < 300; sk += 100) {
+      let m = []; try { m = (JSON.parse(await getText(`${base}/catalog/tv/${encodeURIComponent(c.id)}${sk ? '/skip=' + sk : ''}.json`)).metas || []); } catch (e) { swallow(e); }
+      m.forEach(x => x && x.id && l.push({ name: String(x.name || x.id), group: g, logo: x.logo || x.poster || '', url: 'sx:' + x.id, sx: { base, id: x.id }, pl: nm }));
+      if (m.length < 100) break;
+    }
+  }
+  return { nm, l, cats: cats.length };
+}
+// 🎬 the home's Stremio row (Google TV's home): the last addon opened in «M3U», read once an hour
+let GSX = [], gsxAt = 0;
+function gsxLoad() {
+  const u = m3uvRecent().find(x => /\/manifest\.json(\?|$)/i.test(x)); if (!u || Date.now() - gsxAt < 3600e3) return; gsxAt = Date.now();
+  sxList(u).then(r => { if (r.l.length) { GSX = r.l.slice(0, 20); GTVSIG = ''; gtvUi(); } }).catch(e => swallow(e));
+}
 async function sxOpen(u, say) {
   $('#m3uvIn').value = u; say('⏳ أحمّل الإضافة…');
   try {
-    const base = u.replace(/\/manifest\.json.*$/i, ''), mf = JSON.parse(await getText(u));
-    const cats = (mf.catalogs || []).filter(c => c.type === 'tv' && !(c.extra || []).some(x => x.isRequired) && !(c.extraRequired || []).length);
-    if (!cats.length) { say('هذي الإضافة ما فيها قنوات تلفزيون تُتصفّح'); return; }
-    const l = [], nm = mf.name || 'Stremio';
-    for (const c of cats) {
-      const g = String(c.name || c.id).replace(/^.*?[•·|-]\s*/, '').trim() || c.id;
-      for (let sk = 0; sk < 300; sk += 100) {
-        let m = []; try { m = (JSON.parse(await getText(`${base}/catalog/tv/${encodeURIComponent(c.id)}${sk ? '/skip=' + sk : ''}.json`)).metas || []); } catch (e) { swallow(e); }
-        m.forEach(x => x && x.id && l.push({ name: String(x.name || x.id), group: g, logo: x.logo || x.poster || '', url: 'sx:' + x.id, sx: { base, id: x.id }, pl: nm }));
-        if (m.length < 100) break;
-      }
-    }
+    const { nm, l, cats } = await sxList(u);
+    if (!cats) { say('هذي الإضافة ما فيها قنوات تلفزيون تُتصفّح'); return; }
     if (!l.length) { say('الإضافة ما رجّعت قنوات — جرّب بعد شوي'); return; }
     try { localStorage.setItem('m3uvRecent', JSON.stringify([u, ...m3uvRecent().filter(x => x !== u)].slice(0, 8))); } catch (e) { swallow(e); }
     M3UNAME[u] = nm; return m3uvShow(u, l, say);
@@ -5796,7 +5817,7 @@ function move(dir, full) {
 }
 let HOLD = null, MVF = 0, HOLDS = 0, HOLDL = 0;
 function holdPlay(b) {
-  if (LITE && b.dataset.pkg) return appMenu(b);
+  if (GTVH && b.dataset.pkg) return appMenu(b);
   if (b.dataset.act === 'gset') return settings(true);   // ⚙ long OK: DriveCast's own settings
   if (b.dataset.rec) return recMenu(b.dataset.rec);
   if (b.dataset.epg) return epgMenu(b.dataset.epg);
@@ -5975,7 +5996,7 @@ async function ctxDo(k) {
   if (k === 'reorder') return reorderStart(x.i);
   if (k === 'hpos') { const inH = homeList().some(c => favKey(c) === favKey(x.c)); return numPick(x.c.name, homeList().length + (inH ? 0 : 1), n => homePlace(x.c, n)); }
   if (k === 'hide' && x.list === GTVF) { const off = GHIDE(); off.add(favKey(x.c)); setPref('ghide', JSON.stringify([...off].slice(-300))); GTVSIG = ''; gtvUi(); toast('🗑 «' + x.c.name + '» انشالت من الرئيسية'); return; }
-  if (k === 'home' && LITE) { homeAdd(x.c); gtvUi(); toast('🏠 «' + x.c.name + '» صارت في الرئيسية'); return; }
+  if (k === 'home' && GTVH) { homeAdd(x.c); gtvUi(); toast('🏠 «' + x.c.name + '» صارت في الرئيسية'); return; }
   if (k === 'hide') { homeHide(x.c); toast('🗑 «' + x.c.name + '» انشالت من الرئيسية — ترجعها من الإعدادات ← الشاشة الرئيسية'); const b = $(`#s-live [data-i="${Math.min(x.i, LIVE.length - 1)}"]`); if (b) b.focus(); return; }
   if (k === 'home') { homeHide(x.c, false); if (!isPin(x.c)) togglePin(x.c); toast('🏠 «' + x.c.name + '» صارت في الرئيسية'); return; }
   if (k === 'pin') { togglePin(x.c); iptvUi(); dynUi(); gspUi(true); favUi(); return; }
@@ -5984,7 +6005,7 @@ async function ctxDo(k) {
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && HOLD === 'done') { e.preventDefault(); e.stopImmediatePropagation(); return; }   // the long press's own OK, still held
   if (e.key !== 'Enter' || S('hold', 'menu') === 'off' || CTX) return;
-  const b = document.activeElement; const menu = !!b && !!b.dataset && !!(b.dataset.ilist || b.dataset.rec || b.dataset.act === 'gset' || (LITE && b.dataset.pkg) || (b.dataset.epg && TV.recAdd) || b.dataset.act === 'nextm' || b.dataset.mi != null || (b.dataset.mg != null && b.dataset.mg !== 'all'));
+  const b = document.activeElement; const menu = !!b && !!b.dataset && !!(b.dataset.ilist || b.dataset.rec || b.dataset.act === 'gset' || (GTVH && b.dataset.pkg) || (b.dataset.epg && TV.recAdd) || b.dataset.act === 'nextm' || b.dataset.mi != null || (b.dataset.mg != null && b.dataset.mg !== 'all'));
   const goHome = !menu && !!b && !/^(INPUT|TEXTAREA|SELECT)$/.test(b.tagName) && !document.body.classList.contains('chome') && !document.body.classList.contains('ambient') && !document.querySelector('.player.on');   // 🏠 any other button: a long OK goes home
   if (!menu && !goHome) return;
   e.preventDefault(); e.stopImmediatePropagation();
