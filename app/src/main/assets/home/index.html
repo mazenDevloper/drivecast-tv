@@ -3133,7 +3133,7 @@ function homeOrder() {
   { const L = $('#shLive'), A = $('#shApps'); if (L && A && +L.style.order > +A.style.order) L.style.order = String(+A.style.order - 1); }   // ⚽ the matches always sit above the apps, whatever order was saved
   if ($('#shRec')) $('#shRec').style.order = String(+$('#shLive').style.order || 0);
   for (const t of ['board', 'subs', 'apps', 'quran']) { const b = $(`#tabs [data-page="${t}"]`); if (b) b.hidden = S('tab-' + t, t === 'quran' ? 'on' : 'off') === 'off'; }
-  if (LITE && !GTVH) { const m = $('#tabs [data-page="matches"]'); if (m) m.hidden = SERIES(); const q = $('#tabs [data-page="quran"]'); if (q) q.textContent = '📻 الراديو'; }   // the classic Lite (246)
+  if (LITE && !GTVH) { const m = $('#tabs [data-page="matches"]'); if (m) m.hidden = SERIES(); const q = $('#tabs [data-page="quran"]'); if (q) q.hidden = true; }   // the classic Lite (246), its 📻 radio tab hidden (asked 9 Dec)
   if (GTVH) { const tb = (q, on, t) => { const b = $('#tabs ' + q); if (!b) return; b.hidden = !on; if (t) b.textContent = t; };
     tb('[data-page="home"]', 1, 'الصفحة الرئيسية'); tb('[data-page="iptv"]', 1, 'القنوات'); tb('[data-page="matches"]', 1, 'المباريات'); tb('[data-page="apps"]', 1, 'تطبيقات');
     tb('[data-page="quran"]', 0); tb('[data-page="board"]', 0); tb('[data-page="subs"]', 0); tb('[data-act="settings"]', 0); }
