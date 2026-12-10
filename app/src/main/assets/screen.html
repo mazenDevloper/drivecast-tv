@@ -32,6 +32,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 #bar button i{font-style:normal;font-size:20px;display:block}
 #bar button.on{background:var(--acc)}
 #bar .sp{width:6px;flex:none}
+body.full #wrap{inset:0}body.full #bar{transform:translateY(100%);transition:transform .25s}body.full.bar #bar{transform:none}body.full #pad{bottom:12px}
+body.full #vid,body.full #img{border-radius:0}
 </style>
 </head>
 <body>
@@ -56,6 +58,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
   <button data-k="voldown" data-rep><i>−</i>الصوت</button>
   <button data-k="volup" data-rep><i>+</i>الصوت</button>
   <button data-k="play"><i>⏯</i>تشغيل</button>
+  <button id="fullB"><i>⛶</i>ملء</button>
 </div>
 <script>
 // 📡 the TV's screen from DriveCast itself (Android's own capture, like scrcpy): a live H.264 video in the browser's own player
@@ -144,7 +147,7 @@ function startVideo() {
     if (++n % 300 === 0 && !sb.updating && vid.currentTime > 20) try { sb.remove(0, vid.currentTime - 10); } catch (e) {}
   }
   // the live edge: never more than ~⅓ s behind the TV
-  function live() { const b = vid.buffered; if (!b.length) return; const end = b.end(b.length - 1); if (end - vid.currentTime > 0.35) vid.currentTime = end - 0.08; if (vid.paused) vid.play().catch(() => {}); }
+  function live() { const b = vid.buffered; if (!b.length) return; const end = b.end(b.length - 1); if (end - vid.currentTime > 0.2) vid.currentTime = end - 0.05; if (vid.paused) vid.play().catch(() => {}); }
   ms = new MS(); if (window.ManagedMediaSource) vid.disableRemotePlayback = true;
   vid.src = URL.createObjectURL(ms);
   ms.addEventListener('sourceopen', async () => {
@@ -262,6 +265,14 @@ for (const b of document.querySelectorAll('[data-k]')) {
   if (b.hasAttribute('data-rep')) { b.onpointerdown = e => { e.preventDefault(); go(); rep = setInterval(go, 220); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearInterval(rep); }
   else b.onclick = go;
 }
+$('fullB').onclick = async () => {
+  const on = !document.fullscreenElement;
+  try { if (on) { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape').catch(() => {}); } else await document.exitFullscreen(); } catch (e) {}
+  document.body.classList.toggle('full', !!document.fullscreenElement || on); layout(); buzz(8);
+};
+document.addEventListener('fullscreenchange', () => { document.body.classList.toggle('full', !!document.fullscreenElement); document.body.classList.remove('bar'); setTimeout(layout, 120); });
+// in full screen the bar hides; a touch on the bottom edge (under the picture) shows it for 4 s
+addEventListener('pointerdown', e => { if (!document.body.classList.contains('full') || e.clientY < innerHeight - 40) return; document.body.classList.add('bar'); clearTimeout(window.barT); window.barT = setTimeout(() => document.body.classList.remove('bar'), 4000); }, true);
 $('padB').onclick = () => { $('pad').classList.toggle('hide'); $('padB').classList.toggle('on'); buzz(8); };
 $('kbB').onclick = () => { const t = prompt('اكتب في التلفزيون (البحث في DriveCast):'); if (t && t.trim()) { send('/type', t.trim()); say('أرسلت ✅'); setTimeout(() => say(''), 1500); } };
 addEventListener('keydown', e => { const k = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'ok', Escape: 'back', Backspace: 'back' }[e.key]; if (k) { e.preventDefault(); k === 'back' ? send('/mouse', 'b') : send('/key', k); } });
