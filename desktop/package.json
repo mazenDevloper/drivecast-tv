@@ -1,0 +1,18 @@
+{
+  "name": "drivecast-tv-desktop",
+  "productName": "DriveCast TV",
+  "version": "1.0.0",
+  "description": "DriveCast TV on Windows",
+  "main": "main.js",
+  "author": "DriveCast",
+  "scripts": { "dist": "electron-builder --win msi --publish never" },
+  "devDependencies": { "electron": "^33.2.0", "electron-builder": "^25.1.8" },
+  "build": {
+    "appId": "app.drivecast.tv.desktop",
+    "productName": "DriveCast TV",
+    "files": ["main.js"],
+    "win": { "target": "msi" },
+    "msi": { "oneClick": false, "perMachine": false, "createDesktopShortcut": true, "createStartMenuShortcut": true },
+    "artifactName": "DriveCastTV.msi"
+  }
+}

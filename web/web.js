@@ -142,6 +142,7 @@
 
   // ---- the browser's own players («هنا»)
   let player = null;
+  const DESK = /[?&]desk=1/.test(location.search) || /Electron/.test(navigator.userAgent);
   function overlay(inner) {
     closePlayer();
     player = document.createElement('div');
@@ -159,11 +160,11 @@
     // a browser refuses http streams on this https page, and streams that carry no CORS header: those come through DriveCast's
     // server (studio…/tv). Tried straight first (lighter), then through the server, before saying it did not work.
     const VIA = x => 'https://studio.c-p.workers.dev/tv?u=' + encodeURIComponent(x);
-    const go = async () => {
+    let go = async () => {
       const u = p.urls[p.i], v = p.querySelector('video'), my = p.n = (p.n || 0) + 1;
       p.querySelector('#wName').textContent = (p.i + 1) + ' · ' + (p.names[p.i] || '');
       if (p.hls) { p.hls.destroy(); p.hls = null; }
-      const blocked = location.protocol === 'https:' && u.startsWith('http:');
+      const blocked = !DESK && location.protocol === 'https:' && u.startsWith('http:');   // the Windows app has no such wall
       const fail = () => { if (my === p.n) toast('القناة ما اشتغلت — يمكن بثها واقف الحين، جرّب غيرها'); };
       const start = async (src, last) => {
         if (my !== p.n) return;
@@ -188,7 +189,19 @@
       };
       start(blocked ? VIA(u) : u, blocked);
     };
+    const cb = document.createElement('div'); cb.dir = 'rtl';
+    cb.style.cssText = 'position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;overflow-x:auto;padding:18px 22px 26px;background:linear-gradient(transparent,rgba(0,0,0,.85));transition:opacity .3s;scrollbar-width:none';
+    cb.innerHTML = p.names.map((n, k) => `<button data-i="${k}" style="flex:none;border:2px solid transparent;border-radius:14px;padding:12px 18px;background:rgba(255,255,255,.1);color:#fff;font:600 17px system-ui,'SF Arabic',Tahoma;cursor:pointer">${k + 1} · ${String(n || '').replace(/[<&]/g, '')}</button>`).join('');
+    cb.onclick = e => { const b = e.target.closest('button'); if (b) { p.i = +b.dataset.i; go(); } };
+    p.appendChild(cb);
+    let hideT = 0; p.showBar = () => {
+      cb.style.opacity = 1; cb.style.pointerEvents = 'auto';
+      for (const b of cb.children) { const on = +b.dataset.i === p.i; b.style.background = on ? '#3ddc97' : 'rgba(255,255,255,.1)'; b.style.color = on ? '#06281b' : '#fff'; if (on) b.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+      clearTimeout(hideT); hideT = setTimeout(() => { cb.style.opacity = 0; cb.style.pointerEvents = 'none'; }, 4000);
+    };
+    p.addEventListener('mousemove', p.showBar);
     p.zap = d => { p.i = (p.i + d + p.urls.length) % p.urls.length; go(); };
+    const go0 = go; go = async () => { p.showBar(); return go0(); };
     go();
   }
   function playYt(id) { overlay(`<iframe src="https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1" allow="autoplay; fullscreen; encrypted-media" allowfullscreen style="width:100%;height:100%;border:0"></iframe>`); }
