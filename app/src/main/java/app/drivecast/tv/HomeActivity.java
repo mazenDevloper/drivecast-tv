@@ -706,7 +706,8 @@ public class HomeActivity extends Activity {
         /** 📂 the player that opens next shows its side list, on the first channel */
         public void listNext() { PlayerActivity.listNext = true; }
         @JavascriptInterface
-        public void updAuto() { Update.auto(getApplicationContext(), true); }
+        /** explicit = the person pressed «تحديث» (Android's installer may follow); else the quiet one for the remote's 999 */
+        public void updAuto(boolean explicit) { Update.auto(getApplicationContext(), !explicit); }
         @JavascriptInterface
         public String updStatus() { return Update.status(getApplicationContext()); }
 

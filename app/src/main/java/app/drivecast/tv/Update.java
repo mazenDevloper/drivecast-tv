@@ -166,8 +166,9 @@ public class Update extends BroadcastReceiver {
                             + "pm install -r -d /data/local/tmp/dctv.apk 2>&1; rm -f /data/local/tmp/dctv.apk", 60000, 180000).trim();
                     // still here: pm said no (its own words on the screen), or it took and Android has not closed this app yet
                     if (out.contains("Success")) { stage = "restart"; Thread.sleep(4000); android.os.Process.killProcess(android.os.Process.myPid()); return; }
-                    note = out.isEmpty() ? "ما رد pm" : out.length() > 160 ? out.substring(out.length() - 160) : out;
-                    Crash.note(c, "update (pm): " + note);
+                    // the FIRST words of pm's answer (where its real reason is), not the tail of a stack trace
+                    note = out.isEmpty() ? "ما رد pm" : head(out);
+                    Crash.note(c, "update (pm): " + (out.length() > 600 ? out.substring(0, 600) : out));
                     if (quiet) { stage = "error"; return; }
                 } catch (Exception e) { note = String.valueOf(e.getMessage()); Crash.note(c, "update adb: " + e.getMessage()); }
                 // no debugging shell: Android's own installer. «install unknown apps» must be allowed once (its screen opens), then press again
@@ -184,6 +185,14 @@ public class Update extends BroadcastReceiver {
                 Crash.note(c, "update auto: " + e);
             } finally { running = false; }
         }, "upd-auto").start();
+    }
+
+    /** the reason pm gave: from its first «Failure» / «Exception» word on, 200 characters */
+    static String head(String out) {
+        String t = out.replace('\n', ' ').trim();
+        int i = Math.max(t.indexOf("Failure"), t.indexOf("Exception"));
+        if (i > 0) t = t.substring(i);
+        return t.length() > 200 ? t.substring(0, 200) : t;
     }
 
     /** Android's answer: its confirm screen to show, or the result */
