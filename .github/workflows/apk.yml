@@ -44,7 +44,7 @@ jobs:
       - name: Release «latest»
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release delete latest -y --cleanup-tag 2>/dev/null || true
           # the full APK first: builds before 105 take the release's first file (GitHub lists them by name: «DriveCastTV.apk» < «DriveCastTVLite.apk»)
-          gh release create latest DriveCastTV.apk -t "DriveCast TV (build ${{ github.run_number }})" -n "الشاشة الرئيسية للتلفزيون. ثبّتها مع كلود: اقرأ skills/drivecast-tv/SKILL.md"
-          gh release upload latest DriveCastTVLite.apk
+          # the release may be there already (the same tag): its files are replaced, not the release deleted first
+          gh release create latest DriveCastTV.apk -t "DriveCast TV (build ${{ github.run_number }})" -n "الشاشة الرئيسية للتلفزيون. ثبّتها مع كلود: اقرأ skills/drivecast-tv/SKILL.md" || gh release upload latest --clobber DriveCastTV.apk
+          gh release upload latest --clobber DriveCastTVLite.apk
