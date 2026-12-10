@@ -545,7 +545,8 @@ html.gtv .gico svg{width:34px;height:34px}html.gtv .gico:focus{background:#e8eae
 .gcard>img{width:100%;height:100%;object-fit:contain;padding:22px 40px 40px;box-sizing:border-box}
 .gcard>span{position:absolute;inset:auto 0 0 0;padding:6px 12px;font-size:var(--t1);background:linear-gradient(transparent,rgba(0,0,0,.8));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gcard:focus,.gapp:focus{outline:4px solid #fff;outline-offset:3px}
-#g-sx .gcard{width:391px;height:220px;border-radius:20px}#g-sx .gcard>img{object-fit:cover;padding:0;width:100%;height:100%}   /* the channel's picture covers the whole rounded card, 16:9 */
+#g-sx .gcard{width:150px;height:150px;border-radius:50%;padding:0}#g-sx .gcard>img{object-fit:cover;padding:0;width:100%;height:100%}#g-sx .gcard>span{display:none}   /* the Stremio channels: round like the apps, the same size */
+#s-sxfb .gcard{width:332px;height:187px;border-radius:17px}   /* the full home's Football: 15% smaller */   /* the channel's picture covers the whole rounded card, 16:9 */
 .gapp{flex:none;width:150px;height:150px;border-radius:50%;border:0;background:#fff;padding:0;overflow:hidden}.gapp img{width:100%;height:100%;object-fit:cover}
 .gapp.ban img{object-fit:contain;padding:20px;box-sizing:border-box}
 .gm{display:flex;flex-direction:column;justify-content:space-between;padding:16px 20px;width:391px}
@@ -3134,7 +3135,7 @@ function homeOrder() {
   for (const [k, q] of secs) { const el = $(q); if (!el) continue; const v = +S('pos-' + k, '') || def[k]; el.style.order = String(v * 2 + (S('pos-' + k, '') ? 0 : 1)); }
   { const L = $('#shLive'), A = $('#shApps'); if (L && A && +L.style.order > +A.style.order) L.style.order = String(+A.style.order - 1); }   // ⚽ the matches always sit above the apps, whatever order was saved
   if ($('#shRec')) $('#shRec').style.order = String(+$('#shLive').style.order || 0);
-  if ($('#shSxfb')) $('#shSxfb').style.order = String(+$('#shLive').style.order || 0);   // ⚽ Football · Stremio right under the live channels (same place, after them)
+  if ($('#shSxfb')) { const hs = $('#homeScroll'), first = hs ? Math.min(...[...hs.children].map(e => +e.style.order || 0)) : 0; $('#shSxfb').style.order = String(first - 1); }   // ⚽ Football · Stremio: the first row of the full home
   for (const t of ['board', 'subs', 'apps', 'quran']) { const b = $(`#tabs [data-page="${t}"]`); if (b) b.hidden = S('tab-' + t, t === 'quran' ? 'on' : 'off') === 'off'; }
   if (LITE && !GTVH) { const m = $('#tabs [data-page="matches"]'); if (m) m.hidden = SERIES(); const q = $('#tabs [data-page="quran"]'); if (q) q.hidden = true; }   // the classic Lite (246), its 📻 radio tab hidden (asked 9 Dec)
   if (GTVH) { const tb = (q, on, t) => { const b = $('#tabs ' + q); if (!b) return; b.hidden = !on; if (t) b.textContent = t; };
@@ -5638,14 +5639,17 @@ async function sxList(u, pick) {   // → { nm, l, cats } (l empty: nothing came
   const base = u.replace(/\/manifest\.json.*$/i, ''), mf = JSON.parse(await getText(u));
   const cats = (mf.catalogs || []).filter(c => (!pick || pick(c, mf)) && !/^(movie|series)$/.test(c.type) && !(c.extra || []).some(x => x.isRequired) && !(c.extraRequired || []).length).sort((x, y) => /live/i.test(y.id + y.name) - /live/i.test(x.id + x.name));   // any non-film type (tv, sport…); «Live Now» first
   const l = [], nm = mf.name || 'Stremio';
-  for (const c of cats) {
-    const g = (/live/i.test(c.id + c.name) ? '🔴 ' : '') + (String(c.name || c.id).replace(/^.*?[•·|]\s*/, '').trim() || c.id);
+  // ⚡ every folder at once (the Football one is not kept waiting behind the others); pages of one folder stay in order
+  const got = await Promise.all(cats.map(async c => {
+    const g = (/live/i.test(c.id + c.name) ? '🔴 ' : '') + (String(c.name || c.id).replace(/^.*?[•·|]\s*/, '').trim() || c.id), out = [];
     for (let sk = 0; sk < 300; sk += 100) {
       let m = []; try { m = (JSON.parse(await getText(`${base}/catalog/${c.type}/${encodeURIComponent(c.id)}${sk ? '/skip=' + sk : ''}.json`)).metas || []); } catch (e) { swallow(e); }
-      m.forEach(x => x && x.id && l.push({ name: String(x.name || x.id), group: g, logo: x.logo || x.poster || '', url: 'sx:' + x.id, sx: { base, id: x.id, t: c.type }, pl: nm, cat: String(c.name || c.id) }));
+      m.forEach(x => x && x.id && out.push({ name: String(x.name || x.id), group: g, logo: x.logo || x.poster || '', url: 'sx:' + x.id, sx: { base, id: x.id, t: c.type }, pl: nm, cat: String(c.name || c.id) }));
       if (m.length < 100) break;
     }
-  }
+    return out;
+  }));
+  got.forEach(o => l.push(...o));
   return { nm, l, cats: cats.length };
 }
 // 🎬 the home's Stremio rows, from every addon opened in «M3U» (read once an hour): ⚽ its «Football» catalog, 🔴 «Live Now», then 🎟️ the
