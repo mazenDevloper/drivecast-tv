@@ -606,6 +606,11 @@ public class PlayerActivity extends Activity {
             @Override public void onVideoDecoderInitialized(EventTime t, String d, long a, long b) { decoder = d; fill(); }
             @Override public void onVideoInputFormatChanged(EventTime t, Format f, DecoderReuseEvaluation r) { fill(); }
             @Override public void onBandwidthEstimate(EventTime t, int ms, long bytes, long bps) { fill(); }
+            @Override public void onLoadCompleted(EventTime t, androidx.media3.exoplayer.source.LoadEventInfo in, androidx.media3.exoplayer.source.MediaLoadData d) {
+                long dur = d.mediaEndTimeMs - d.mediaStartTimeMs;
+                if (d.dataType != C.DATA_TYPE_MEDIA || d.trackType == C.TRACK_TYPE_AUDIO || dur < 500 || in.bytesLoaded <= 0) return;
+                long r = in.bytesLoaded * 8000L / dur; rateBps = rateBps <= 0 ? r : (rateBps * 2 + r) / 3;
+            }
             // 🔷 the box can't keep up with the picture's processing (≥ 30 frames dropped in under 20 s, past the channel's start):
             // the plain picture, smooth again — and the setting off, so it isn't asked of this box again
             @Override public void onDroppedVideoFrames(EventTime t, int n, long ms) {
@@ -620,6 +625,7 @@ public class PlayerActivity extends Activity {
     // ---- the picture's width: 0 smart, 1 as it is (black sides stay), 2 fill the screen (crops)
     private PlayerView view;
     private boolean up4k;
+    private volatile long rateBps;   // the stream's own bitrate, measured
     private void up4kOff(String why, boolean reopen) {
         if (!up4k) return; up4k = false;
         try { Access.set(this).edit().putString("up4k", "off").apply(); } catch (Throwable ignored) { }
@@ -671,12 +677,12 @@ public class PlayerActivity extends Activity {
         LinearLayout logoCol = new LinearLayout(this); logoCol.setOrientation(LinearLayout.VERTICAL); logoCol.setGravity(Gravity.CENTER_HORIZONTAL);
         LinearLayout.LayoutParams lcp = new LinearLayout.LayoutParams(-2, -2); lcp.setMarginStart((int) dp(12));
         LinearLayout names_ = new LinearLayout(this); names_.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(0, -2, 1); nl.setMarginStart((int) dp(12));
-        name = text(20, bold, Color.WHITE); name.setSingleLine(true); name.setMaxWidth((int) dp(170)); name.setGravity(Gravity.CENTER_HORIZONTAL);
+        LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-2, -2); nl.setMarginStart((int) dp(12));
+        name = text(21, bold, Color.WHITE); name.setMaxLines(2); name.setMaxWidth((int) dp(620)); name.setGravity(Gravity.LEFT);   // the whole name (two lines at most)
         group = text(12, med, 0xCCE9EEF2); group.setSingleLine(true);
         prog = text(13, med, 0xFF9FE3B4); prog.setSingleLine(true); prog.setEllipsize(android.text.TextUtils.TruncateAt.END); prog.setVisibility(View.GONE);
-        names_.addView(group); names_.addView(prog);
-        logoCol.addView(name); logoCol.addView(logo, new LinearLayout.LayoutParams((int) dp(96), (int) dp(96)));
+        names_.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); names_.setGravity(Gravity.LEFT); names_.addView(name); names_.addView(group); names_.addView(prog);
+        logoCol.addView(logo, new LinearLayout.LayoutParams((int) dp(132), (int) dp(132)));   // the channel's picture big, at the far left
         // the programme on now: its logo (white on transparent) and a thin line of how far it has gone, as a receiver shows
         nowRow = new LinearLayout(this); nowRow.setGravity(Gravity.CENTER_VERTICAL); nowRow.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         plogo = new ImageView(this); plogo.setAdjustViewBounds(true); plogo.setScaleType(ImageView.ScaleType.FIT_CENTER); plogo.setMaxWidth((int) dp(110)); plogo.setVisibility(View.GONE);
@@ -690,8 +696,6 @@ public class PlayerActivity extends Activity {
         nowRow.addView(track, new LinearLayout.LayoutParams(0, (int) dp(4), 1f));
         LinearLayout.LayoutParams nrp = new LinearLayout.LayoutParams(-1, -2); nrp.topMargin = (int) dp(6);
         names_.addView(nowRow, nrp); nowRow.setVisibility(View.GONE);
-        top.addView(names_, nl);
-        top.addView(logoCol, lcp);
         // the signal meter (from the connection's speed against what the stream needs) and the clock
         LinearLayout sig = new LinearLayout(this); sig.setGravity(Gravity.BOTTOM);
         for (int k = 0; k < 5; k++) {
@@ -704,15 +708,18 @@ public class PlayerActivity extends Activity {
         clock = text(15, med, 0xE6FFFFFF);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-2, -2); cp.setMarginStart((int) dp(12));
         top.addView(clock, cp);
+        top.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));   // the space between the number and the channel
+        top.addView(names_, nl);
+        top.addView(logoCol, lcp);
         bar.addView(top);
 
         chips = new LinearLayout(this);
-        chips.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        chips.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         LinearLayout.LayoutParams chp = new LinearLayout.LayoutParams(-1, -2); chp.topMargin = (int) dp(10);
         names_.addView(chips, chp);
         // the second row: sound and decoder (one long row would squeeze the last chip into a column of letters)
         chips2 = new LinearLayout(this);
-        chips2.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        chips2.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         LinearLayout.LayoutParams chp2 = new LinearLayout.LayoutParams(-1, -2); chp2.topMargin = (int) dp(6);
         names_.addView(chips2, chp2);
         // what the remote does here (changes with the stream: a recording can be wound, a live channel cannot)
@@ -1467,7 +1474,7 @@ public class PlayerActivity extends Activity {
     private boolean barDirty;
     private void fill() { try { if (bar != null && bar.getAlpha() < 0.01f) { barDirty = true; return; } barDirty = false; progFill();
         // the chips are rebuilt only when something they show changed (a bar refreshed every few seconds used to rebuild ~15 views each time)
-        String sig = player == null ? "" : i + "|" + player.getPlaybackState() + "|" + player.getPlayWhenReady() + "|" + System.identityHashCode(player.getVideoFormat()) + "|" + System.identityHashCode(player.getAudioFormat()) + "|" + decoder + "|" + behindLive() / 5000 + "|" + canWind() + "|" + prevI + "|" + meter.getBitrateEstimate() / 500000 + "|" + (vod() ? player.getCurrentPosition() / 5000 : 0);
+        String sig = player == null ? "" : i + "|" + player.getPlaybackState() + "|" + player.getPlayWhenReady() + "|" + System.identityHashCode(player.getVideoFormat()) + "|" + System.identityHashCode(player.getAudioFormat()) + "|" + decoder + "|" + behindLive() / 5000 + "|" + canWind() + "|" + prevI + "|" + meter.getBitrateEstimate() / 500000 + "|" + rateBps / 500000 + "|" + (vod() ? player.getCurrentPosition() / 5000 : 0);
         if (sig.equals(lastSig)) return; lastSig = sig; fill0(); } catch (Throwable t) { Crash.note(this, "player bar: " + t); } }
     private void fill0() {
         if (player == null) return;
@@ -1494,7 +1501,7 @@ public class PlayerActivity extends Activity {
             if (v.frameRate >= 49) chip(String.format(Locale.US, "%.0f fps", v.frameRate), 0x553DDC97, Color.WHITE);
             String hdr = hdr(v.colorInfo);
             if (!hdr.equals("SDR")) chip(hdr, 0xE6F5C94C, 0xFF1A1405);
-            int br = v.averageBitrate > 0 ? v.averageBitrate : v.bitrate > 0 ? v.bitrate : v.peakBitrate;
+            long br = v.averageBitrate > 0 ? v.averageBitrate : v.bitrate > 0 ? v.bitrate : v.peakBitrate > 0 ? v.peakBitrate : rateBps;
             if (br > 0) { boolean hi = br >= 8_000_000L; row = chips2; chip(String.format(Locale.US, "📶 %.1f Mbps", br / 1e6), hi ? 0xCC3DDC97 : 0x2EFFFFFF, hi ? 0xFF07110C : Color.WHITE); need = br; row = chips; }   // high bitrate: green, on its own line under the tags
         }
         row = chips;
@@ -1786,7 +1793,7 @@ public class PlayerActivity extends Activity {
         net.postDelayed(() -> { open(); }, 1200L * errors);
     }
 
-    private void play() { try { play0(); } catch (Throwable t) { Crash.note(this, "player play: " + t); setNote("تعذّر تشغيل القناة · ↑↓ قناة ثانية"); } }
+    private void play() { rateBps = 0; try { play0(); } catch (Throwable t) { Crash.note(this, "player play: " + t); setNote("تعذّر تشغيل القناة · ↑↓ قناة ثانية"); } }
     private void play0() {
         tally(); since = System.currentTimeMillis(); sinceName = names != null && i < names.length && names[i] != null ? names[i] : "";
         errors = 0; offered = false; decoder = ""; audioPick = -1;
