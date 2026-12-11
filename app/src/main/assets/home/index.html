@@ -4481,14 +4481,22 @@ let RSTATE = {};
 // moment a goal lands — over the hub's socket (Remote.java → hubMatch), and /push/latest every 20 s if the socket is off.
 // A goal the 🔔 loop already showed (or the other way round) shows once
 const GOALAT = {}, HUBSEEN = new Set(), HUB0 = Date.now() - 90e3;
-window.hubMatch = a => {
+// who scored, from the DriveCast app's own scorer list (the same source as the app); null when it is not there within 3 s
+async function goalSide(m) {
+  if (!m || !ID365(m)) return null;
+  const x = await Promise.race([fetch(`https://drivecast.c-p.workers.dev/api/matches/details?${new URLSearchParams({ id: ID365(m), league: m.league?.id || '', homeId: m.home?.id || '', home: m.home?.name || '', away: m.away?.name || '', fresh: '1' })}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null), new Promise(r => setTimeout(() => r(null), 3000))]);
+  const l = ((x && x.scorers) || []).filter(q => q.player && (q.side === 'home' || q.side === 'away'));
+  return l.length ? l[l.length - 1].side : null;
+}
+window.hubMatch = async a => {
   if (a && a.kind === 'scores') return hubScores(a);
   if (!a || !a.id || HUBSEEN.has(a.id) || (a.at && a.at < HUB0)) return; HUBSEEN.add(a.id);
   if (a.kind !== 'goal' && a.kind !== 'start') return;
   const mid = String(a.match || ''), i = (MLIST || []).findIndex(m => ID365(m) === mid || m.id === mid), m = i >= 0 ? MLIST[i] : null;
   const k = mid + ':' + a.kind;
   if (Date.now() - (GOALAT[k] || 0) < 120e3) return; GOALAT[k] = Date.now();
-  rOffer(a.title + (a.body && a.kind === 'goal' ? ' · ' + a.body : ''), m?.home?.logo || '', () => i >= 0 ? playMatch(i) : null, a.kind === 'goal' ? 1 : 0, m ? { k: mKey(m), h: m.home?.name || '', a: m.away?.name || '' } : null);
+  const sd = a.kind === 'goal' ? await goalSide(m) : null;   // the logo of the team that scored
+  rOffer(a.title + (a.body && a.kind === 'goal' ? ' · ' + a.body : ''), (sd === 'away' ? m?.away?.logo : m?.home?.logo) || m?.home?.logo || '', () => i >= 0 ? playMatch(i) : null, a.kind === 'goal' ? 1 : 0, m ? { k: mKey(m), h: m.home?.name || '', a: m.away?.name || '' } : null);
   setTimeout(() => { remindLoop(true); }, 300);   // the corner's score moves now, not in 20 s
 };
 // ⏱ the worker's live scores (each minute): onto every list the TV holds (today's, your teams', the phone's), and the cards
