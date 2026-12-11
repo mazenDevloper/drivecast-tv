@@ -665,16 +665,18 @@ public class PlayerActivity extends Activity {
         GradientDrawable nb = new GradientDrawable(); nb.setColor(0x26FFFFFF); nb.setCornerRadius(dp(12));
         num.setBackground(nb); num.setPadding((int) dp(10), (int) dp(3), (int) dp(10), (int) dp(3));
         top.addView(num);
+        // the channel's picture big and alone in its own column on the left, the name above it; the rest of the info on the right
         logo = new ImageView(this);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams((int) dp(40), (int) dp(40)); ll.setMarginStart((int) dp(12));
-        top.addView(logo, ll);
+        LinearLayout logoCol = new LinearLayout(this); logoCol.setOrientation(LinearLayout.VERTICAL); logoCol.setGravity(Gravity.CENTER_HORIZONTAL);
+        LinearLayout.LayoutParams lcp = new LinearLayout.LayoutParams(-2, -2); lcp.setMarginStart((int) dp(12));
         LinearLayout names_ = new LinearLayout(this); names_.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(0, -2, 1); nl.setMarginStart((int) dp(12));
-        name = text(20, bold, Color.WHITE); name.setSingleLine(true);
+        name = text(20, bold, Color.WHITE); name.setSingleLine(true); name.setMaxWidth((int) dp(170)); name.setGravity(Gravity.CENTER_HORIZONTAL);
         group = text(12, med, 0xCCE9EEF2); group.setSingleLine(true);
         prog = text(13, med, 0xFF9FE3B4); prog.setSingleLine(true); prog.setEllipsize(android.text.TextUtils.TruncateAt.END); prog.setVisibility(View.GONE);
-        names_.addView(name); names_.addView(group); names_.addView(prog);
+        names_.addView(group); names_.addView(prog);
+        logoCol.addView(name); logoCol.addView(logo, new LinearLayout.LayoutParams((int) dp(96), (int) dp(96)));
         // the programme on now: its logo (white on transparent) and a thin line of how far it has gone, as a receiver shows
         nowRow = new LinearLayout(this); nowRow.setGravity(Gravity.CENTER_VERTICAL); nowRow.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         plogo = new ImageView(this); plogo.setAdjustViewBounds(true); plogo.setScaleType(ImageView.ScaleType.FIT_CENTER); plogo.setMaxWidth((int) dp(110)); plogo.setVisibility(View.GONE);
@@ -689,6 +691,7 @@ public class PlayerActivity extends Activity {
         LinearLayout.LayoutParams nrp = new LinearLayout.LayoutParams(-1, -2); nrp.topMargin = (int) dp(6);
         names_.addView(nowRow, nrp); nowRow.setVisibility(View.GONE);
         top.addView(names_, nl);
+        top.addView(logoCol, lcp);
         // the signal meter (from the connection's speed against what the stream needs) and the clock
         LinearLayout sig = new LinearLayout(this); sig.setGravity(Gravity.BOTTOM);
         for (int k = 0; k < 5; k++) {
