@@ -52,7 +52,11 @@ final class ScoreBar {
         v.removeAllViews(); float d = c.getResources().getDisplayMetrics().density * 0.9f;   // 10% smaller
         org.json.JSONArray a = new org.json.JSONArray(PlayerActivity.SCORES);
         String[] lines = text.split("\\s*⚽\\s*"); int n = a.length() > 0 ? a.length() : lines.length;
+        // a finished match («FT») stays 5 minutes, then goes (the page may not send the list again to take it out)
+        java.util.Map<String, Long> seen = FT_SEEN; long now = System.currentTimeMillis();
+        for (int k = 0; k < n; k++) { org.json.JSONObject x = a.optJSONObject(k); if (x == null || !"FT".equals(x.optString("t"))) continue; String key = x.optString("h") + x.optString("a"); seen.putIfAbsent(key, now); }
         for (int k = 0, shown = 0; k < n && shown < 3; k++) {
+            org.json.JSONObject ft = a.optJSONObject(k); if (ft != null && "FT".equals(ft.optString("t")) && now - seen.getOrDefault(ft.optString("h") + ft.optString("a"), now) > 5 * 60_000L) continue;
             org.json.JSONObject o = a.length() > 0 ? a.optJSONObject(k) : null; String line = a.length() > 0 ? a.optString(k) : lines[k];
             if (o == null && line.trim().isEmpty()) continue; shown++;
             LinearLayout row = new LinearLayout(c); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER_VERTICAL); row.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
@@ -70,6 +74,7 @@ final class ScoreBar {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.topMargin = (int) (6 * d); v.addView(row, lp);
         }
     }
+    private static final java.util.Map<String, Long> FT_SEEN = new java.util.HashMap<>();
     private static TextView txt(Context c, String s, int sp, Typeface f, int color, int pad) {
         TextView t = new TextView(c); t.setText(s); t.setTextSize(sp * 0.9f); t.setTypeface(f); t.setTextColor(color); t.setSingleLine(true); t.setPadding(pad, 0, pad, 0); return t;
     }

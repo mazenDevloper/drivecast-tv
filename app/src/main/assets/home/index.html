@@ -4584,7 +4584,8 @@ async function remindRun() {
       } else if (hk('goal' + sh + '-' + sa)) {
         const who = dh > 0 && da > 0 ? 'هدفان' : (dh > 0 ? m.home?.name : m.away?.name) || '', n = dh + da > 1 && !(dh > 0 && da > 0) ? ' ×' + (dh + da) : '';
         const t2 = '⚽ هدف ' + (who ? 'لـ' + iso(who) : '') + n + '!\n' + title + mn;   // two lines: who scored, then the match
-        rOffer(t2, m.home?.logo, go, 1, { k, h: m.home?.name || '', a: m.away?.name || '', m: m.elapsed });
+        const scorer = dh > 0 && da <= 0 ? m.home : da > 0 && dh <= 0 ? m.away : m.home;   // the card carries the logo of the team that scored
+        rOffer(t2, scorer?.logo || m.home?.logo, go, 1, { k, h: m.home?.name || '', a: m.away?.name || '', m: m.elapsed });
         if (!ID365(m)) rPush(t2, m.league?.name);
       }
     }
