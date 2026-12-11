@@ -1483,12 +1483,13 @@ public class PlayerActivity extends Activity {
             String c = codec(v);
             if (!c.isEmpty()) chip("🎞 " + c, 0x2EFFFFFF, Color.WHITE);
             int b = bits(v);
-            chip("🎨 " + b + "-bit", b >= 10 ? 0x55B98CFF : 0x2EFFFFFF, Color.WHITE);
+            String hdr0 = hdr(v.colorInfo);   // SDR is the normal case: no badge for it; the badges show only what is special (HDR, Dolby, 10-bit)
+            if (!hdr0.equals("SDR") && b >= 10) chip("🎨 " + b + "-bit", 0x55B98CFF, Color.WHITE);
             if (v.frameRate > 0) chip(String.format(Locale.US, "⏱ %.0f fps", v.frameRate), v.frameRate >= 49 ? 0x553DDC97 : 0x2EFFFFFF, Color.WHITE);
             String hdr = hdr(v.colorInfo);
-            chip(hdr.equals("SDR") ? "☀ SDR" : "✨ " + hdr, hdr.equals("SDR") ? 0x2EFFFFFF : 0xE6F5C94C, hdr.equals("SDR") ? 0xCCFFFFFF : 0xFF1A1405);
+            if (!hdr.equals("SDR")) chip("✨ " + hdr, 0xE6F5C94C, 0xFF1A1405);
             int br = v.averageBitrate > 0 ? v.averageBitrate : v.bitrate > 0 ? v.bitrate : v.peakBitrate;
-            if (br > 0) { chip(String.format(Locale.US, "📶 %.1f Mbps", br / 1e6), 0x2EFFFFFF, Color.WHITE); need = br; }
+            if (br > 0) { boolean hi = br >= 8_000_000L; chip(String.format(Locale.US, "📶 %.1f Mbps", br / 1e6), hi ? 0xCC3DDC97 : 0x2EFFFFFF, hi ? 0xFF07110C : Color.WHITE); need = br; }   // high bitrate: green
             if (v.width > 0) chip(v.width + "×" + v.height, 0x1AFFFFFF, 0x99FFFFFF);
         }
         row = chips2;
