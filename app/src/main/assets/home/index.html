@@ -5671,7 +5671,15 @@ function gsxLoad() {
   const us = m3uvRecent().filter(x => /\/manifest\.json(\?|$)/i.test(x)); if (!us.length || Date.now() - gsxAt < 3600e3) return; gsxAt = Date.now();
   const pick = (c, mf) => SXROWS.some(r => r.cat ? r.cat.test(String(c.name || c.id)) : r.addon.test(mf.name || ''));
   Promise.all(us.map(u => sxList(u, pick).then(r => r.l).catch(e => { swallow(e); return []; }))).then(ls => {
-    const all = ls.flat();
+    // a «LIVE» from the addon that is still there 3 hours later is a finished match (its list did not change): it leaves the rows
+    let seen = {}; try { seen = JSON.parse(localStorage.getItem('sxLiveSeen') || '{}'); } catch (e) { seen = {}; }
+    const nowT = Date.now();
+    const all = ls.flat().filter(c => {
+      if (!/live/i.test(c.rel || '')) { delete seen[c.url]; return true; }
+      if (!seen[c.url]) seen[c.url] = nowT;
+      return nowT - seen[c.url] < 3 * 3600e3;
+    });
+    try { localStorage.setItem('sxLiveSeen', JSON.stringify(seen)); } catch (e) { swallow(e); }
     GSXR = SXROWS.map(r => ({ t: r.t, l: all.filter(c => r.cat ? r.cat.test(c.cat || '') : r.addon.test(c.pl || '') && r.name.test(c.name)).sort((x, y) => /\bvs\b/i.test(y.name) - /\bvs\b/i.test(x.name)).slice(0, 30) })).filter(r => r.l.length);   // the matches («A vs B») first, the channels after them
     GTVSIG = ''; if (GTVH) gtvUi(); else sxFbUi();
   });
