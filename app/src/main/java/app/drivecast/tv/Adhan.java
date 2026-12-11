@@ -40,7 +40,9 @@ import java.util.Locale;
  * Adapted from noor-tv (MIT, majedphotos): the city now comes from the home screen's settings (City).
  */
 public class Adhan extends BroadcastReceiver {
-    static final String FIRE = "app.drivecast.tv.ADHAN", IQAMA = "app.drivecast.tv.IQAMA", VERSE = "app.drivecast.tv.VERSE";
+    static final String FIRE = "app.drivecast.tv.ADHAN", IQAMA = "app.drivecast.tv.IQAMA", VERSE = "app.drivecast.tv.VERSE", REMIND = "app.drivecast.tv.REMIND";
+    /** minutes after the prayer time for the reminder sound: Fajr 15, Maghrib 2, the four-rak'ah prayers 10. At the time itself the adhan is silent (countdown only) */
+    private static final int[] REMIND_MIN = {15, 10, 10, 2, 10};
     // the Haram recordings (Internet Archive): downloaded once in the background, kept in the app's files
     private static final String[][] SOUNDS = {
         {"adhan.mp3", "https://archive.org/download/Mp3CollectionAdzan/Adzan%20Makkah.mp3"},
@@ -307,6 +309,10 @@ public class Adhan extends BroadcastReceiver {
         boolean iqama = IQAMA.equals(i.getAction());
         Context app = c.getApplicationContext();
         if (VERSE.equals(i.getAction())) { verse(app); return; }
+        if (REMIND.equals(i.getAction())) {   // ⏰ the reminder after the prayer time: a bell (not the adhan)
+            if (!"off".equals(Access.set(app).getString("adhan", "sound"))) { try { android.media.RingtoneManager.getRingtone(app, android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION)).play(); } catch (Exception e) { Crash.note(app, "remind: " + e); } }
+            return;
+        }
         if (!FIRE.equals(i.getAction()) && !iqama) return;
         int prayer = i.getIntExtra("p", 1);
         SharedPreferences st = Access.set(app);
@@ -314,6 +320,8 @@ public class Adhan extends BroadcastReceiver {
         if (!iqama) {
             schedule(app);
             long at = i.getLongExtra("at", System.currentTimeMillis());
+            PendingIntent rp = PendingIntent.getBroadcast(app, 40 + prayer, new Intent(app, Adhan.class).setAction(REMIND).putExtra("p", prayer), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            exact(app, Math.max(at, System.currentTimeMillis() - 60_000L) + REMIND_MIN[prayer] * 60_000L, rp);
             if (!"off".equals(st.getString("pverse", "on"))) {   // 📖 10 minutes after the adhan: «إن الصلاة كانت على المؤمنين كتابا موقوتا»
                 PendingIntent vp = PendingIntent.getBroadcast(app, 3, new Intent(app, Adhan.class).setAction(VERSE), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
                 exact(app, Math.max(at, System.currentTimeMillis() - 60_000L) + 10 * 60_000L, vp);
@@ -328,7 +336,8 @@ public class Adhan extends BroadcastReceiver {
         }
         if ("off".equals(mode)) return;
         if (!app.getSystemService(PowerManager.class).isInteractive()) { log(app, (iqama ? "iqama" : "adhan") + " — the TV is off"); return; }
-        boolean loud = "sound".equals(mode) && !(prayer == 0 && !iqama && "banner".equals(st.getString("fajr", "on")));
+        // the adhan at its time is silent now (the countdown only); the reminder bell comes after REMIND_MIN, the iqamah keeps its sound
+        boolean loud = iqama && "sound".equals(mode);
         // a channel playing in DriveCast's own player: the adhan is heard and the channel's sound is muted until it ends
         fire(app, prayer, loud && (PlayerActivity.playing() || idle(app)), iqama);
     }

@@ -4559,10 +4559,12 @@ async function remindRun() {
   const noId = watch.filter(m => !ID365(m) && m.status !== 'finished');
   if (noId.length) await liveFix(noId).catch(() => {});   // its 365 id found by the teams (the live list), then its own page from now on
   await Promise.all(watch.filter(m => ID365(m) && m.status !== 'finished').map(async m => { const x = await g365(ID365(m)); if (x) Object.assign(m, { status: x.status, elapsed: x.elapsed, elAt: Date.now(), score: x.score, st365: x.st }); }));
-  if (TV.playerScores) try { TV.playerScores(JSON.stringify(watch.filter(m => m.status === 'live').slice(0, 3).map(m => ({
+  for (const m of watch) if (m.status === 'finished' && !m.finAt) m.finAt = Date.now();   // the moment it was seen finished: the corner keeps it 5 minutes (FT)
+  const bar = watch.filter(m => m.status === 'live' || (m.status === 'finished' && m.finAt && Date.now() - m.finAt < 5 * 60e3)).slice(0, 3);
+  if (TV.playerScores) try { TV.playerScores(JSON.stringify(bar.map(m => ({
     hl: m.home?.logo || '', al: m.away?.logo || '', h: m.home?.name || '', a: m.away?.name || '', s: `${m.score?.home ?? 0} - ${m.score?.away ?? 0}`,
-    t: m.st365 && !/^\d/.test(m.st365) ? m.st365 : m.elapsed != null ? m.elapsed + '′' : '',
-    e: m.st365 && !/^\d/.test(m.st365) ? 0 : +m.elapsed || 0, at: m.elAt || Date.now() })))); } catch (e) { swallow(e); }
+    t: m.status === 'finished' ? 'FT' : m.st365 && !/^\d/.test(m.st365) ? m.st365 : m.elapsed != null ? m.elapsed + '′' : '',
+    e: m.status !== 'finished' && !(m.st365 && !/^\d/.test(m.st365)) ? +m.elapsed || 0 : 0, at: m.elAt || Date.now() })))); } catch (e) { swallow(e); }
   const now = {};
   recFeed(watch.filter(m => m.status === 'live')).catch(() => {});   // ⏺ the goals of these matches, kept as clips
   for (const m of watch) {
