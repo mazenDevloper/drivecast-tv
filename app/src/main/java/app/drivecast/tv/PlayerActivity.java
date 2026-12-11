@@ -605,11 +605,11 @@ public class PlayerActivity extends Activity {
         player.addAnalyticsListener(new AnalyticsListener() {
             @Override public void onVideoDecoderInitialized(EventTime t, String d, long a, long b) { decoder = d; fill(); }
             @Override public void onVideoInputFormatChanged(EventTime t, Format f, DecoderReuseEvaluation r) { fill(); }
-            @Override public void onBandwidthEstimate(EventTime t, int ms, long bytes, long bps) { fill(); }
+            @Override public void onBandwidthEstimate(EventTime t, int ms, long bytes, long bps) { if (!segRate && ms > 300 && bytes > 0 && System.currentTimeMillis() - since > 8000) { long r = bytes * 8000L / ms; rateBps = rateBps <= 0 ? r : (rateBps * 3 + r) / 4; } fill(); }
             @Override public void onLoadCompleted(EventTime t, androidx.media3.exoplayer.source.LoadEventInfo in, androidx.media3.exoplayer.source.MediaLoadData d) {
                 long dur = d.mediaEndTimeMs - d.mediaStartTimeMs;
                 if (d.dataType != C.DATA_TYPE_MEDIA || d.trackType == C.TRACK_TYPE_AUDIO || dur < 500 || in.bytesLoaded <= 0) return;
-                long r = in.bytesLoaded * 8000L / dur; rateBps = rateBps <= 0 ? r : (rateBps * 2 + r) / 3;
+                long r = in.bytesLoaded * 8000L / dur; if (!segRate) rateBps = 0; segRate = true; rateBps = rateBps <= 0 ? r : (rateBps * 2 + r) / 3;
             }
             // 🔷 the box can't keep up with the picture's processing (≥ 30 frames dropped in under 20 s, past the channel's start):
             // the plain picture, smooth again — and the setting off, so it isn't asked of this box again
@@ -625,7 +625,7 @@ public class PlayerActivity extends Activity {
     // ---- the picture's width: 0 smart, 1 as it is (black sides stay), 2 fill the screen (crops)
     private PlayerView view;
     private boolean up4k;
-    private volatile long rateBps;   // the stream's own bitrate, measured
+    private volatile long rateBps; private volatile boolean segRate;   // the stream's own bitrate, measured
     private void up4kOff(String why, boolean reopen) {
         if (!up4k) return; up4k = false;
         try { Access.set(this).edit().putString("up4k", "off").apply(); } catch (Throwable ignored) { }
@@ -665,17 +665,16 @@ public class PlayerActivity extends Activity {
 
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        top.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        top.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         num = text(22, bold, Color.WHITE);
         num.setMinWidth((int) dp(46)); num.setGravity(Gravity.CENTER);
         GradientDrawable nb = new GradientDrawable(); nb.setColor(0x26FFFFFF); nb.setCornerRadius(dp(12));
         num.setBackground(nb); num.setPadding((int) dp(10), (int) dp(3), (int) dp(10), (int) dp(3));
-        top.addView(num);
         // the channel's picture big and alone in its own column on the left, the name above it; the rest of the info on the right
         logo = new ImageView(this);
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         LinearLayout logoCol = new LinearLayout(this); logoCol.setOrientation(LinearLayout.VERTICAL); logoCol.setGravity(Gravity.CENTER_HORIZONTAL);
-        LinearLayout.LayoutParams lcp = new LinearLayout.LayoutParams(-2, -2); lcp.setMarginStart((int) dp(12));
+        LinearLayout.LayoutParams lcp = new LinearLayout.LayoutParams(-2, -2);
         LinearLayout names_ = new LinearLayout(this); names_.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-2, -2); nl.setMarginStart((int) dp(12));
         name = text(21, bold, Color.WHITE); name.setMaxLines(2); name.setMaxWidth((int) dp(620)); name.setGravity(Gravity.LEFT);   // the whole name (two lines at most)
@@ -708,9 +707,9 @@ public class PlayerActivity extends Activity {
         clock = text(15, med, 0xE6FFFFFF);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-2, -2); cp.setMarginStart((int) dp(12));
         top.addView(clock, cp);
-        top.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));   // the space between the number and the channel
-        top.addView(names_, nl);
-        top.addView(logoCol, lcp);
+        top.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));   // the space between the channel and the number
+        LinearLayout.LayoutParams nup = new LinearLayout.LayoutParams(-2, -2); nup.leftMargin = (int) dp(14); top.addView(num, nup);
+        top.addView(logoCol, 0, lcp); top.addView(names_, 1, nl);   // [logo | name · tags · bitrate ....... signal · clock · number]
         bar.addView(top);
 
         chips = new LinearLayout(this);
@@ -1793,7 +1792,7 @@ public class PlayerActivity extends Activity {
         net.postDelayed(() -> { open(); }, 1200L * errors);
     }
 
-    private void play() { rateBps = 0; try { play0(); } catch (Throwable t) { Crash.note(this, "player play: " + t); setNote("تعذّر تشغيل القناة · ↑↓ قناة ثانية"); } }
+    private void play() { rateBps = 0; segRate = false; try { play0(); } catch (Throwable t) { Crash.note(this, "player play: " + t); setNote("تعذّر تشغيل القناة · ↑↓ قناة ثانية"); } }
     private void play0() {
         tally(); since = System.currentTimeMillis(); sinceName = names != null && i < names.length && names[i] != null ? names[i] : "";
         errors = 0; offered = false; decoder = ""; audioPick = -1;
