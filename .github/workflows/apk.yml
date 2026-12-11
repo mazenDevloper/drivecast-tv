@@ -48,3 +48,4 @@ jobs:
           # the release may be there already (the same tag): its files are replaced, not the release deleted first
           gh release create latest DriveCastTV.apk -t "DriveCast TV (build ${{ github.run_number }})" -n "الشاشة الرئيسية للتلفزيون. ثبّتها مع كلود: اقرأ skills/drivecast-tv/SKILL.md" || gh release upload latest --clobber DriveCastTV.apk
           gh release upload latest --clobber DriveCastTVLite.apk
+          gh release edit latest -t "DriveCast TV (build ${{ github.run_number }})" || true
