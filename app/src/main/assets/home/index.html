@@ -4467,7 +4467,7 @@ function rOffer(t, logo, f, goal, meta) {
   if (goal && TV.recGoal) try { TV.recGoal(String(meta && meta.k || ''), t); } catch (e) { swallow(e); }   // ⏺ the clip of this goal (the carrier's last minutes)
   if (goal && f) { const g = f; f = () => { if (TV.replayNext) TV.replayNext(); return g(); }; GOALNOW.unshift({ t, at: Date.now(), f: g, ...(meta || {}) }); GOALNOW.length = Math.min(GOALNOW.length, 20); }
   OFFERP = f;
-  if (goal && TV.playerGoal && TV.playerGoal(t)) return;   // ⚽ over a channel: the card, «حوّل للقناة» ready for OK, 6 s
+  if (goal && TV.playerGoal && TV.playerGoal(t, logo || '')) return;   // ⚽ over a channel: the card, «حوّل للقناة» ready for OK, 6 s
   if (TV.playerAlert && TV.playerAlert(t)) return;
   if (document.body.classList.contains('ambient')) ambient(false);
   CTX = { offerp: 1, b: document.activeElement }; $('#ctxName').textContent = t; $('#ctxLogo').src = logo || '';

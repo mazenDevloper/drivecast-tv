@@ -78,7 +78,7 @@ final class ScoreBar {
     private static TextView txt(Context c, String s, int sp, Typeface f, int color, int pad) {
         TextView t = new TextView(c); t.setText(s); t.setTextSize(sp * 0.9f); t.setTypeface(f); t.setTextColor(color); t.setSingleLine(true); t.setPadding(pad, 0, pad, 0); return t;
     }
-    private static void logo(ImageView iv, String u) {
+    static void logo(ImageView iv, String u) {
         if (u == null || u.isEmpty()) return;
         android.graphics.Bitmap c0 = PlayerActivity.LOGOS.get(u); if (c0 != null) { iv.setImageBitmap(c0); return; }
         new Thread(() -> {

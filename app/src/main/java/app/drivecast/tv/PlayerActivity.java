@@ -174,12 +174,14 @@ public class PlayerActivity extends Activity {
         }, "slogo").start();
     }
     // ---- ⚽ a goal in a 🔔 match: a card with «حوّل للقناة» ready for OK; untouched, it goes after 20 s (a remote key set to «آخر هدف» brings it back any time)
-    private LinearLayout gbox; private TextView gtxt;
+    private LinearLayout gbox; private TextView gtxt; private ImageView glogo;
     private final Runnable goalHide = () -> { if (gbox != null) gbox.animate().alpha(0f).setDuration(300).withEndAction(() -> { gbox.setVisibility(View.GONE); scoresFill(); }); if (System.currentTimeMillis() < offerUntil) offerUntil = 0; };
-    static void goal(String text) {
+    static void goal(String text, String logo) {
         PlayerActivity p = live; if (p == null || p.gbox == null) return;
         offerUntil = System.currentTimeMillis() + 20000; goalAt = System.currentTimeMillis();
         p.gtxt.setText(text);
+        // the logo of the team that scored (smaller card: the logo, the text, the button)
+        boolean has = logo != null && !logo.isEmpty(); p.glogo.setVisibility(has ? View.VISIBLE : View.GONE); if (has) { p.glogo.setImageDrawable(null); ScoreBar.logo(p.glogo, logo); }
         p.gbox.animate().cancel(); p.gbox.setAlpha(0f); p.gbox.setVisibility(View.VISIBLE); p.gbox.animate().alpha(1f).setDuration(250);
         p.h.removeCallbacks(p.goalHide); p.h.postDelayed(p.goalHide, 20000);
         p.scoresFill();
@@ -188,11 +190,12 @@ public class PlayerActivity extends Activity {
         gbox = new LinearLayout(this); gbox.setOrientation(LinearLayout.VERTICAL); gbox.setGravity(Gravity.CENTER_HORIZONTAL);
         GradientDrawable b = new GradientDrawable(); b.setColor(0xEE101216); b.setCornerRadius(dp(22)); b.setStroke((int) dp(2), 0xFF34C759); gbox.setBackground(b);
         gbox.setPadding((int) dp(24), (int) dp(16), (int) dp(24), (int) dp(16));
-        gtxt = text(22, Typeface.create("sans-serif-medium", Typeface.BOLD), 0xFFFFFFFF); gtxt.setGravity(Gravity.CENTER); gtxt.setTextDirection(View.TEXT_DIRECTION_RTL); gtxt.setMaxWidth((int) dp(640)); if (android.os.Build.VERSION.SDK_INT >= 23) { gtxt.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_BALANCED); gtxt.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE); }
-        TextView btn = text(19, Typeface.create("sans-serif-medium", Typeface.BOLD), 0xFF101216); btn.setText("⏪  شاهد الهدف  ·  OK أو *");
+        glogo = new ImageView(this); glogo.setVisibility(View.GONE); gbox.addView(glogo, new LinearLayout.LayoutParams((int) dp(64), (int) dp(64)));
+        gtxt = text(18, Typeface.create("sans-serif-medium", Typeface.BOLD), 0xFFFFFFFF); gtxt.setGravity(Gravity.CENTER); gtxt.setTextDirection(View.TEXT_DIRECTION_RTL); gtxt.setMaxWidth((int) dp(640)); if (android.os.Build.VERSION.SDK_INT >= 23) { gtxt.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_BALANCED); gtxt.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE); }
+        TextView btn = text(15, Typeface.create("sans-serif-medium", Typeface.BOLD), 0xFF101216); btn.setText("⏪  شاهد الهدف  ·  OK أو *");
         GradientDrawable bb = new GradientDrawable(); bb.setColor(0xFFFFFFFF); bb.setCornerRadius(dp(16)); btn.setBackground(bb);   // drawn as the focused button: OK does it
-        btn.setPadding((int) dp(22), (int) dp(10), (int) dp(22), (int) dp(10));
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2); blp.topMargin = (int) dp(12);
+        btn.setPadding((int) dp(16), (int) dp(7), (int) dp(16), (int) dp(7));
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2); blp.topMargin = (int) dp(8);
         gbox.addView(gtxt); gbox.addView(btn, blp);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.LEFT); lp.setMargins((int) dp(36), 0, 0, (int) dp(30));
         root.addView(gbox, lp); gbox.setVisibility(View.GONE);
