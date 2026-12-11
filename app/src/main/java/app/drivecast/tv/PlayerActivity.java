@@ -190,7 +190,9 @@ public class PlayerActivity extends Activity {
         gbox = new LinearLayout(this); gbox.setOrientation(LinearLayout.VERTICAL); gbox.setGravity(Gravity.CENTER_HORIZONTAL);
         GradientDrawable b = new GradientDrawable(); b.setColor(0xEE101216); b.setCornerRadius(dp(22)); b.setStroke((int) dp(2), 0xFF34C759); gbox.setBackground(b);
         gbox.setPadding((int) dp(24), (int) dp(16), (int) dp(24), (int) dp(16));
-        glogo = new ImageView(this); glogo.setVisibility(View.GONE); gbox.addView(glogo, new LinearLayout.LayoutParams((int) dp(64), (int) dp(64)));
+        glogo = new ImageView(this); glogo.setVisibility(View.GONE); glogo.setPadding((int) dp(4), (int) dp(4), (int) dp(4), (int) dp(4));
+        GradientDrawable lb = new GradientDrawable(); lb.setColor(0xCC000000); lb.setCornerRadius(dp(12)); glogo.setBackground(lb);   // the black behind it at 20% transparency
+        gbox.addView(glogo, new LinearLayout.LayoutParams((int) dp(52), (int) dp(52)));
         gtxt = text(18, Typeface.create("sans-serif-medium", Typeface.BOLD), 0xFFFFFFFF); gtxt.setGravity(Gravity.CENTER); gtxt.setTextDirection(View.TEXT_DIRECTION_RTL); gtxt.setMaxWidth((int) dp(640)); if (android.os.Build.VERSION.SDK_INT >= 23) { gtxt.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_BALANCED); gtxt.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE); }
         TextView btn = text(15, Typeface.create("sans-serif-medium", Typeface.BOLD), 0xFF101216); btn.setText("⏪  شاهد الهدف  ·  OK أو *");
         GradientDrawable bb = new GradientDrawable(); bb.setColor(0xFFFFFFFF); bb.setCornerRadius(dp(16)); btn.setBackground(bb);   // drawn as the focused button: OK does it

@@ -80,12 +80,13 @@ final class ScoreBar {
     }
     static void logo(ImageView iv, String u) {
         if (u == null || u.isEmpty()) return;
+        iv.setTag(u);   // the picture belongs to the last url asked for: a slower earlier download must not overwrite the newer team's logo
         android.graphics.Bitmap c0 = PlayerActivity.LOGOS.get(u); if (c0 != null) { iv.setImageBitmap(c0); return; }
         new Thread(() -> {
             try {
                 java.net.HttpURLConnection con = (java.net.HttpURLConnection) new java.net.URL(u).openConnection(); con.setConnectTimeout(6000); con.setReadTimeout(8000);
                 android.graphics.Bitmap bm = PlayerActivity.small(con.getInputStream(), 96);
-                if (bm != null) { PlayerActivity.LOGOS.put(u, bm); H.post(() -> iv.setImageBitmap(bm)); }
+                if (bm != null) { PlayerActivity.LOGOS.put(u, bm); H.post(() -> { if (u.equals(iv.getTag())) iv.setImageBitmap(bm); }); }
             } catch (Exception ignored) { }
         }, "sblogo").start();
     }
