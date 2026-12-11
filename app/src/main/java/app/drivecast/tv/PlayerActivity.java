@@ -493,7 +493,7 @@ public class PlayerActivity extends Activity {
     private LinearLayout chips, chips2;
     private View[] signal = new View[5];
     // ⚡ the logos are kept small (256 px at most) and the cache has a ceiling (8 MB), the oldest leaving first
-    private static final android.util.LruCache<String, Bitmap> LOGOS = new android.util.LruCache<String, Bitmap>(8 << 20) { @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); } };
+    static final android.util.LruCache<String, Bitmap> LOGOS = new android.util.LruCache<String, Bitmap>(8 << 20) { @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); } };
     static Bitmap small(java.io.InputStream in, int max) throws java.io.IOException {
         java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[16384]; int n;
         while ((n = in.read(buf)) > 0) bo.write(buf, 0, n); in.close(); byte[] b = bo.toByteArray();
@@ -719,7 +719,7 @@ public class PlayerActivity extends Activity {
         lp.setMargins((int) dp(40), 0, (int) dp(40), (int) dp(26));
         root.addView(bar, lp);
         // 🕒 the clock hung at the top centre, half see-through (50%), all the time; setting «pclock» = off hides it
-        hang = text(30, Typeface.create("sans-serif-medium", Typeface.NORMAL), 0xFFFFFFFF);
+        hang = text(26, Typeface.create("sans-serif-medium", Typeface.NORMAL), 0xFFFFFFFF);
         hang.setShadowLayer(dp(6), 0, dp(1), 0x99000000);
         hang.setAlpha(0.38f);   // a bit more see-through (asked 20 Nov)
         FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);

@@ -546,7 +546,7 @@ html.gtv .gico svg{width:34px;height:34px}html.gtv .gico:focus{background:#e8eae
 .gcard>span{position:absolute;inset:auto 0 0 0;padding:6px 12px;font-size:var(--t1);background:linear-gradient(transparent,rgba(0,0,0,.8));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gcard:focus,.gapp:focus{outline:4px solid #fff;outline-offset:3px}
 #gtv .gcard:not(.gm){width:150px;height:150px;border-radius:50%;padding:0}#gtv .gcard:not(.gm)>img{object-fit:cover;padding:0;width:100%;height:100%}#gtv .gcard:not(.gm)>span{display:none}
-#gtv .gwide .gcard{width:391px;height:220px;border-radius:20px}#gtv .gsq .gcard{border-radius:22px;background:#1d1a24}#gtv .gsq .gcard>img{object-fit:contain;padding:14px}   /* Football / Live Now: wide cards like the matches; Events: squares, the whole logo seen */   /* the Google TV home: channels round like the apps, the same size */
+#gtv .gwide .gcard{width:352px;height:198px;border-radius:18px}.sxt{position:absolute;top:10px;left:10px;padding:4px 12px;border-radius:10px;background:rgba(0,0,0,.72);color:#fff;font:700 22px/1.2 inherit;font-style:normal}.sxt.live{background:#e5484d}#gtv .gsq .gcard{border-radius:22px;background:#1d1a24}#gtv .gsq .gcard>img{object-fit:contain;padding:14px}   /* Football / Live Now: wide cards like the matches; Events: squares, the whole logo seen */   /* the Google TV home: channels round like the apps, the same size */
 #s-sxfb .gcard{width:332px;height:187px;border-radius:17px}#s-sxfb .gcard>img{object-fit:cover;padding:0;width:100%;height:100%}   /* the full home's Football: 15% smaller */   /* the channel's picture covers the whole rounded card, 16:9 */
 .gapp{flex:none;width:150px;height:150px;border-radius:50%;border:0;background:#fff;padding:0;overflow:hidden}.gapp img{width:100%;height:100%;object-fit:cover}
 .gapp.ban img{object-fit:contain;padding:20px;box-sizing:border-box}
@@ -724,7 +724,7 @@ body:not(.mode-series):not(.couch) #shSer,body:not(.mode-series) #shMbc{display:
 
   <div id="nightVeil"></div><div id="numIn"></div><div id="offline" role="status"></div>
   <section class="page on" id="p-home"><div class="scroll" id="homeScroll">
-    <div id="gtv"><div class="gsx" id="g-sx1" hidden></div><h3 class="gh">تطبيقاتك</h3><div class="grow" id="g-apps"><div class="gempty">أجيب التطبيقات…</div></div><div class="gsx" id="g-sx" hidden></div><h3 class="gh" id="g-favh">قنواتك المفضّلة</h3><div class="grow" id="g-fav"><div class="gempty">أجيب قنواتك…</div></div><h3 class="gh">مباريات اليوم</h3><div class="grow" id="g-mt"><div class="gempty">أجيب مباريات اليوم…</div></div><h3 class="gh gdev" hidden>التطبيق</h3><div class="grow gdev" id="g-upd" hidden></div></div>
+    <div id="gtv"><h3 class="gh" id="g-favh">قنواتك المفضّلة</h3><div class="grow" id="g-fav"><div class="gempty">أجيب قنواتك…</div></div><div class="gsx" id="g-sx1" hidden></div><h3 class="gh">تطبيقاتك</h3><div class="grow" id="g-apps"><div class="gempty">أجيب التطبيقات…</div></div><h3 class="gh">مباريات اليوم</h3><div class="grow" id="g-mt"><div class="gempty">أجيب مباريات اليوم…</div></div><div class="gsx" id="g-sx" hidden></div><h3 class="gh gdev" hidden>التطبيق</h3><div class="grow gdev" id="g-upd" hidden></div></div>
     <div class="heroRow">
       <div class="hero glass" id="heroP">
         <div class="l"><small id="heroSmall">الصلاة القادمة</small><h1 id="next">…</h1><p id="nextSub"></p></div>
@@ -1098,7 +1098,7 @@ function gtvUi() {
   $('#g-mt').innerHTML = GTVM.map(([m, c], i) => { const live = m.status === 'live', fin = m.status === 'finished';
     return `<button class="gcard gm f ${live ? 'live' : ''}" data-gm="${i}"><div class="gl">${esc(m.league?.name || '')}</div><div class="gt">
       <div>${m.home?.logo ? `<img src="${esc(m.home.logo)}" alt="" loading="lazy">` : ''}${esc(m.home?.name || '')}</div>
-      <b class="scx">${live || fin ? scFx(m.score?.home ?? 0, m.score?.away ?? 0) : hm24(m.timestamp) + ' <small>GMT+4</small>'}</b>
+      <b class="scx">${live || fin ? scFx(m.score?.home ?? 0, m.score?.away ?? 0) : hm24(m.timestamp)}</b>
       <div>${m.away?.logo ? `<img src="${esc(m.away.logo)}" alt="" loading="lazy">` : ''}${esc(m.away?.name || '')}</div></div>
       <div class="gc">${live ? '🔴 ' + (mMin(m) != null ? mMin(m) + '′ · ' : '') : fin ? 'انتهت · ' : ''}${c ? '▶ ' + esc(chEn(c.name)) : 'ما لقيت قناة عربية'}</div></button>`; }).join('')
     || '<div class="gempty">ما فيه مباريات اليوم</div>';
@@ -5647,7 +5647,7 @@ async function sxList(u, pick) {   // → { nm, l, cats } (l empty: nothing came
     const g = (/live/i.test(c.id + c.name) ? '🔴 ' : '') + (String(c.name || c.id).replace(/^.*?[•·|]\s*/, '').trim() || c.id), out = [];
     for (let sk = 0; sk < 300; sk += 100) {
       let m = []; try { m = (JSON.parse(await getText(`${base}/catalog/${c.type}/${encodeURIComponent(c.id)}${sk ? '/skip=' + sk : ''}.json`)).metas || []); } catch (e) { swallow(e); }
-      m.forEach(x => x && x.id && out.push({ name: String(x.name || x.id), group: g, logo: x.logo || x.poster || '', url: 'sx:' + x.id, sx: { base, id: x.id, t: c.type }, pl: nm, cat: String(c.name || c.id) }));
+      m.forEach(x => x && x.id && out.push({ name: String(x.name || x.id), group: g, logo: x.logo || x.poster || '', bg: x.background || '', rel: x.releaseInfo || '', url: 'sx:' + x.id, sx: { base, id: x.id, t: c.type }, pl: nm, cat: String(c.name || c.id) }));
       if (m.length < 100) break;
     }
     return out;
@@ -5669,7 +5669,9 @@ function gsxLoad() {
   });
 }
 const SXHINT = '🎬 أضف رابط إضافة Stremio من ريموت الجوال: 📂 قائمة قنوات خاصة ← الصق الرابط (…/manifest.json) ← 📺 افتح';
-const sxCard = (c, k) => `<button class="gcard f" data-gsx="${k}">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>${esc(c.name)}</span></button>`;
+// a match with its time: the picture without the printed «UTC» time, and the time in Muscat's (or 🔴 LIVE) in its corner
+const sxWhen = c => { if (!c.rel) return ''; if (/live/i.test(c.rel)) return '<i class="sxt live">LIVE</i>'; const t = Date.parse(c.rel.replace('·', '')); return isNaN(t) ? '' : `<i class="sxt">${hm24(t / 1000)}</i>`; };
+const sxCard = (c, k) => { const w = sxWhen(c), img = w && c.bg ? c.bg : c.logo; return `<button class="gcard f" data-gsx="${k}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}${w}<span>${esc(c.name)}</span></button>`; };
 // ⚽ the full home (T6): the Football row under «قنوات مباشرة»
 function sxFbUi() {
   if (LITE) return; const box = $('#s-sxfb'); if (!box) return; gsxLoad();
