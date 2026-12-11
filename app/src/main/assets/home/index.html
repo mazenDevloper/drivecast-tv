@@ -4582,9 +4582,13 @@ async function remindRun() {
       if (g < p.g || dh < 0 || da < 0) {
         if (hk('var' + sh + '-' + sa)) { const i = GOALNOW.findIndex(x => x.k === k); if (i >= 0) GOALNOW.splice(i, 1); rOffer('❌ أُلغي الهدف (VAR): ' + title, m.home?.logo, go); if (!ID365(m)) rPush('❌ أُلغي الهدف (VAR): ' + title, m.league?.name); }
       } else if (hk('goal' + sh + '-' + sa)) {
-        const who = dh > 0 && da > 0 ? 'هدفان' : (dh > 0 ? m.home?.name : m.away?.name) || '', n = dh + da > 1 && !(dh > 0 && da > 0) ? ' ×' + (dh + da) : '';
+        // who scored: the DriveCast app's own answer (its scorer list, the same source) — the score's side when that is not there in 3 s
+        let sd = dh > 0 && da <= 0 ? 'home' : da > 0 && dh <= 0 ? 'away' : null;
+        if (ID365(m)) { const x = await Promise.race([fetch(`https://drivecast.c-p.workers.dev/api/matches/details?${new URLSearchParams({ id: ID365(m), league: m.league?.id || '', homeId: m.home?.id || '', home: m.home?.name || '', away: m.away?.name || '', fresh: '1' })}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null), new Promise(r => setTimeout(() => r(null), 3000))]); const l = ((x && x.scorers) || []).filter(q => q.player && (q.side === 'home' || q.side === 'away')); if (l.length) sd = l[l.length - 1].side; }
+        const sideTeam = sd === 'home' ? m.home : sd === 'away' ? m.away : null;
+        const who = dh > 0 && da > 0 && !sideTeam ? 'هدفان' : (sideTeam ? sideTeam.name : (dh > 0 ? m.home?.name : m.away?.name) || ''), n = dh + da > 1 && !(dh > 0 && da > 0) ? ' ×' + (dh + da) : '';
         const t2 = '⚽ هدف ' + (who ? 'لـ' + iso(who) : '') + n + '!\n' + title + mn;   // two lines: who scored, then the match
-        const scorer = dh > 0 && da <= 0 ? m.home : da > 0 && dh <= 0 ? m.away : m.home;   // the card carries the logo of the team that scored
+        const scorer = sideTeam || m.home;   // the card carries the logo of the team that scored
         rOffer(t2, scorer?.logo || m.home?.logo, go, 1, { k, h: m.home?.name || '', a: m.away?.name || '', m: m.elapsed });
         if (!ID365(m)) rPush(t2, m.league?.name);
       }
