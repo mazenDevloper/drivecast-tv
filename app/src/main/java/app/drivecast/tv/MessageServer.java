@@ -210,6 +210,10 @@ public class MessageServer extends Service {
             String[] q = body.trim().split("\\s+");
             if (q.length == 2 && q[0].matches("\\d{1,3}") && q[1].matches("\\d{1,2}")) pageCall("window.remotePlayMatch && remotePlayMatch(" + q[0] + "," + q[1] + ")", false);
             reply(s.getOutputStream(), "text/plain", "ok");
+        } else if (first.startsWith("POST /apkchunk")) {   // 📲 the phone's own download of the newest build, in parts: each part is saved; the last one installs it
+            java.util.regex.Matcher q = java.util.regex.Pattern.compile("i=(\\d+)&n=(\\d+)").matcher(first);
+            String res; try { res = q.find() ? Update.chunk(getApplicationContext(), Integer.parseInt(q.group(1)), Integer.parseInt(q.group(2)), body) : "bad"; } catch (Exception e) { res = "error " + e.getClass().getSimpleName(); }
+            reply(s.getOutputStream(), "text/plain", res);
         } else if (first.startsWith("POST /update")) { Update.auto(getApplicationContext()); reply(s.getOutputStream(), "application/json", Update.status(this));
         } else if (first.startsWith("POST /adbsetup")) {   // ask the TV's debugging once («السماح» on the TV), in the background
             android.content.Context ctx = getApplicationContext(); SelfAdb.last = "wait";
@@ -286,7 +290,7 @@ public class MessageServer extends Service {
         for (String line : head.split("\r\n")) {
             if (line.toLowerCase().startsWith("content-length:")) len = Integer.parseInt(line.substring(15).trim());
         }
-        byte[] body = new byte[Math.min(len, 65536)];
+        byte[] body = new byte[Math.min(len, head.startsWith("POST /apkchunk") ? 1 << 20 : 65536)];   // a part of the phone's update file: up to 1 MB
         int got = 0;
         while (got < body.length) {
             int r = in.read(body, got, body.length - got);

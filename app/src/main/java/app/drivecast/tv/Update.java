@@ -97,6 +97,18 @@ public class Update extends BroadcastReceiver {
     }
 
     /** Android's installer: on Android 12+ an app updating itself needs no confirm; older ones show the confirm screen */
+    /** 📲 one part of the update file the phone sent (base64); the last part is installed (Android's installer, the same as «تحديث») */
+    static synchronized String chunk(Context c, int i, int n, String b64) throws Exception {
+        File f = new File(c.getCacheDir(), "phone-update.apk");
+        if (i == 0) f.delete();
+        byte[] part = android.util.Base64.decode(b64.trim(), android.util.Base64.DEFAULT);
+        try (java.io.FileOutputStream o = new java.io.FileOutputStream(f, true)) { o.write(part); }
+        if (i + 1 < n) return "ok " + (i + 1);
+        stage = "install"; note = "";
+        commit(c, f);
+        return "installing";
+    }
+
     static void commit(Context a, File f) throws Exception {
             PackageInstaller pi = a.getPackageManager().getPackageInstaller();
             PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);

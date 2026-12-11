@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths: ['app/src/main/assets/**', 'app/src/full/assets/**', 'web/**', '.github/workflows/pages.yml']
+  workflow_run: { workflows: [APK], types: [completed] }   # after a new APK: the Pages copy of it follows
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,10 +14,14 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: python3 web/build.py
+      - name: The release's APKs for the remote's update (same site, so the phone can fetch them)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: mkdir -p _site/apk && gh release download latest -p 'DriveCastTV*.apk' -D _site/apk || true
       - uses: actions/configure-pages@v5
         with: { enablement: true }
       - uses: actions/upload-pages-artifact@v3

@@ -450,7 +450,25 @@ async function updPoll() {
     if (j.running || updFrom) updT = setTimeout(updPoll, 2500);
   } catch (e) { if (updFrom) { el.textContent = '🔄 التلفزيون يعيد التشغيل…'; updT = setTimeout(updPoll, 3000); } }
 }
-$('upd').onclick = async () => { updFrom = 0; $('updS').textContent = UPDT.check; try { await fetch('/update', { method: 'POST', body: '' }); } catch (e) {} updT = setTimeout(updPoll, 1500); };
+// 📲 the phone downloads the newest build (from the Pages copy of the release) and sends it to the TV in parts; the TV installs it
+const APK_URL = 'https://mazendevloper.github.io/drivecast-tv/apk/';
+$('upd').onclick = async () => {
+  const el = $('updS'); updFrom = 0; el.textContent = UPDT.check; clearTimeout(updT);
+  let lite = false; try { lite = !!(await (await fetch('/update')).json()).lite; } catch (e) { el.textContent = 'التلفزيون مو متصل'; return; }
+  try {
+    el.textContent = '⬇️ أنزل آخر نسخة…';
+    const buf = new Uint8Array(await (await fetch(APK_URL + (lite ? 'DriveCastTVLite.apk' : 'DriveCastTV.apk'), { cache: 'no-store' })).arrayBuffer());
+    const CH = 262144, n = Math.ceil(buf.length / CH);
+    for (let i = 0; i < n; i++) {
+      el.textContent = `📤 أرسل للتلفزيون ${Math.round((i + 1) / n * 100)}٪`;
+      const part = buf.subarray(i * CH, (i + 1) * CH); let b = '';
+      for (let k = 0; k < part.length; k += 8192) b += String.fromCharCode.apply(null, part.subarray(k, k + 8192));
+      const r = await fetch(`/apkchunk?i=${i}&n=${n}`, { method: 'POST', body: btoa(b) }), t = await r.text();
+      if (!r.ok || /^(error|bad)/.test(t)) throw new Error(t);
+    }
+    el.textContent = '✅ وصلت للتلفزيون — اضغط «تثبيت» على شاشة التلفزيون إذا ظهرت';
+  } catch (e) { el.textContent = '⚠️ ما تم: ' + (e.message || e); }
+};
 $('adbs').onclick = async () => {
   const el = $('updS'); el.textContent = '…';
   try { await fetch('/adbsetup', { method: 'POST', body: '' }); } catch (e) { el.textContent = 'التلفزيون مو متصل'; return; }
