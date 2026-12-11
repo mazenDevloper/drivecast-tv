@@ -709,16 +709,16 @@ public class PlayerActivity extends Activity {
         chips = new LinearLayout(this);
         chips.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         LinearLayout.LayoutParams chp = new LinearLayout.LayoutParams(-1, -2); chp.topMargin = (int) dp(10);
-        bar.addView(chips, chp);
+        names_.addView(chips, chp);
         // the second row: sound and decoder (one long row would squeeze the last chip into a column of letters)
         chips2 = new LinearLayout(this);
         chips2.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         LinearLayout.LayoutParams chp2 = new LinearLayout.LayoutParams(-1, -2); chp2.topMargin = (int) dp(6);
-        bar.addView(chips2, chp2);
+        names_.addView(chips2, chp2);
         // what the remote does here (changes with the stream: a recording can be wound, a live channel cannot)
         hint = text(11, med, 0x99FFFFFF);
         LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-2, -2); hp.topMargin = (int) dp(8);
-        bar.addView(hint, hp);
+        bar.addView(hint, hp); hint.setVisibility(View.GONE);   // the bar is kept simple: the keys are in ☰
         note = text(13, med, 0xFFFFD27A); note.setVisibility(View.GONE);
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-2, -2); np.topMargin = (int) dp(8);
         bar.addView(note, np);
@@ -1167,7 +1167,7 @@ public class PlayerActivity extends Activity {
             if (c != null) for (int k = 0; k < c.length(); k++) { org.json.JSONObject x = c.optJSONObject(k); if (x == null) continue;
                 String nm = x.optString("name"), w = x.optString("n");
                 menuRow("c" + k, "▶  " + nm + (w.isEmpty() || w.equalsIgnoreCase(nm) ? "" : "   ·  " + w)); }
-            if (menuRows.isEmpty()) menuRow("back", "ما فيه قناة ناقلة في قنواتك  ·  ◀ رجوع");
+            if (m != null) menuRow("bell", m.optInt("b") == 1 ? "🔔  الجرس شغّال  ·  OK يلغيه" : "🔕  شغّل الجرس: أنبّهك عند البداية ومع كل هدف");
         }
         if (menuSel >= menuRows.size()) menuSel = Math.max(0, menuRows.size() - 1);
         menuCol.removeAllViews();
@@ -1233,6 +1233,12 @@ public class PlayerActivity extends Activity {
             return;
         }
         if (k.startsWith("m") && menuLv == 1) { menuM = Integer.parseInt(k.substring(1)); menuLv = 2; menuSel = 0; menuFill(); return; }
+        if (k.equals("bell") && menuLv == 2) {   // 🔔 the match's bell, kept by the home page (as its own bell button)
+            org.json.JSONObject m = mts.optJSONObject(menuM); if (m == null || hm == null) { flash("الجرس من تاب المباريات"); return; }
+            boolean on = m.optInt("b") != 1; try { m.put("b", on ? 1 : 0); } catch (Throwable ignored) { }
+            hm.run("window.mBellKey && mBellKey(" + org.json.JSONObject.quote(m.optString("k")) + ")");
+            flash(on ? "🔔 جرس شغّال: أنبّهك عند البداية ومع كل هدف" : "🔕 انلغى الجرس"); menuFill(); return;
+        }
         if (k.startsWith("c") && menuLv == 2) {
             org.json.JSONObject m = mts.optJSONObject(menuM); if (m == null) return;
             // the match's channels the player can open itself (their links came with the list): opened here, the others after them for ▲▼
@@ -1471,7 +1477,7 @@ public class PlayerActivity extends Activity {
         if (paused) chip("⏸ متوقف", 0xE6F2994A, 0xFF1A0E00);
         else if (!ready) chip("⏳ يتصل…", 0x40FFFFFF, Color.WHITE);
         else if (behind > 15000) chip("⏪ متأخر " + mmss(behind) + "  · ⏯ للمباشر", 0xE6F2994A, 0xFF1A0E00);
-        else if (player.isCurrentMediaItemLive() || player.getDuration() == C.TIME_UNSET) chip("🔴 مباشر", 0xE6E5484D, Color.WHITE);
+        else if (player.isCurrentMediaItemLive() || player.getDuration() == C.TIME_UNSET) { }   // live is the normal case: no tag
         else chip("▶ " + mmss(player.getCurrentPosition()) + " / " + mmss(player.getDuration()), 0x40FFFFFF, Color.WHITE);
         Format v = player.getVideoFormat(), a = player.getAudioFormat();
         long need = 0;
@@ -1479,28 +1485,27 @@ public class PlayerActivity extends Activity {
             // the quality first, large and in its colour: 4K gold, QHD / FHD green, HD blue, SD grey
             String q = v.height >= 2100 ? "4K UHD" : v.height >= 1400 ? "QHD" : v.height >= 1000 ? "FHD" : v.height >= 700 ? "HD" : "SD";
             int qb = v.height >= 2100 ? 0xFFF5C94C : v.height >= 1000 ? 0xFF3DDC97 : v.height >= 700 ? 0xFF4DA3FF : 0xFF8A96A3;
-            chip(q + "  " + v.height + "p", qb, 0xFF07110C, 15);
+            chip(q, qb, 0xFF07110C, 15);
             String c = codec(v);
-            if (!c.isEmpty()) chip("🎞 " + c, 0x2EFFFFFF, Color.WHITE);
+            if (!c.isEmpty() && !c.startsWith("AVC")) chip(c.replaceAll(" ·.*$", ""), 0x55B98CFF, Color.WHITE);   // H.264 is the normal case
             int b = bits(v);
             String hdr0 = hdr(v.colorInfo);   // SDR is the normal case: no badge for it; the badges show only what is special (HDR, Dolby, 10-bit)
-            if (!hdr0.equals("SDR") && b >= 10) chip("🎨 " + b + "-bit", 0x55B98CFF, Color.WHITE);
-            if (v.frameRate > 0) chip(String.format(Locale.US, "⏱ %.0f fps", v.frameRate), v.frameRate >= 49 ? 0x553DDC97 : 0x2EFFFFFF, Color.WHITE);
+            if (!hdr0.equals("SDR") && b >= 10) chip(b + "-bit", 0x55B98CFF, Color.WHITE);
+            if (v.frameRate >= 49) chip(String.format(Locale.US, "%.0f fps", v.frameRate), 0x553DDC97, Color.WHITE);
             String hdr = hdr(v.colorInfo);
-            if (!hdr.equals("SDR")) chip("✨ " + hdr, 0xE6F5C94C, 0xFF1A1405);
+            if (!hdr.equals("SDR")) chip(hdr, 0xE6F5C94C, 0xFF1A1405);
             int br = v.averageBitrate > 0 ? v.averageBitrate : v.bitrate > 0 ? v.bitrate : v.peakBitrate;
-            if (br > 0) { boolean hi = br >= 8_000_000L; chip(String.format(Locale.US, "📶 %.1f Mbps", br / 1e6), hi ? 0xCC3DDC97 : 0x2EFFFFFF, hi ? 0xFF07110C : Color.WHITE); need = br; }   // high bitrate: green
-            if (v.width > 0) chip(v.width + "×" + v.height, 0x1AFFFFFF, 0x99FFFFFF);
+            if (br > 0) { boolean hi = br >= 8_000_000L; row = chips2; chip(String.format(Locale.US, "📶 %.1f Mbps", br / 1e6), hi ? 0xCC3DDC97 : 0x2EFFFFFF, hi ? 0xFF07110C : Color.WHITE); need = br; row = chips; }   // high bitrate: green, on its own line under the tags
         }
-        row = chips2;
-        if (a != null) {
+        row = chips;
+        if (a != null && (a.channelCount >= 6 || (a.sampleMimeType != null && a.sampleMimeType.contains("ac3")))) {   // only surround / Dolby sound is worth a tag
             String m = a.sampleMimeType == null ? "" : a.sampleMimeType.replace("audio/", "").replace("mp4a-latm", "AAC").replace("ac3", "Dolby AC-3").replace("eac3", "Dolby E-AC-3").replace("mpeg", "MP3").toUpperCase(Locale.US);
             String ch = a.channelCount == 6 ? "5.1" : a.channelCount == 8 ? "7.1" : a.channelCount == 2 ? "Stereo" : a.channelCount == 1 ? "Mono" : "";
             String lang = a.language == null || a.language.equals("und") ? "" : " · " + a.language.toUpperCase(Locale.US);
             int nA = audioGroups().size();
             chip(("🔊 " + m + " " + ch + (a.sampleRate > 0 ? " · " + a.sampleRate / 1000 + " kHz" : "") + lang + (nA > 1 ? "  (" + nA + " أصوات)" : "")).trim(), a.channelCount >= 6 ? 0x55B98CFF : 0x2EFFFFFF, Color.WHITE);
         }
-        if (!decoder.isEmpty()) {
+        if (false) {   // the decoder: not shown in the simple bar
             boolean sw = decoder.startsWith("OMX.google") || decoder.startsWith("c2.android") || decoder.contains(".sw.");
             chip((sw ? "⚙ فك برمجي · " : "⚡ فك عتادي · ") + decoder.replaceAll("^(c2|OMX)\\.", "").replace(".decoder", ""), sw ? 0x33F2994A : 0x2EFFFFFF, 0xCCFFFFFF);
         }

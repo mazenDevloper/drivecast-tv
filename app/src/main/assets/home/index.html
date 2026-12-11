@@ -3561,6 +3561,7 @@ async function playChannel(list, i) {
   // 🏠 from the home: its channels first (the group «الرئيسية»), then every other channel of every playlist — ▶ in the player
   // picks a group, ▶ again a playlist
   // 📂 from anywhere else too: every channel of every playlist follows, so the player's «القوائم» level has each M3U with ALL its groups
+  if (list && list[i] && !ILIST.length && !IFAV.length) { listsAt = 0; try { await loadLists(); } catch (e) { swallow(e); } }
   if (list && list[i]) { const c0 = list[i], seen = new Set(list.map(x => x.url));
     const rest = [...STARL, ...ILIST, ...YTLIVE].filter(x => x && /^https?:/.test(x.url) && !seen.has(x.url) && !/geo-blocked|radio|\bFM\b/i.test(x.name) && (seen.add(x.url), true));
     list = [...(fromHome ? list.map(x => ({ ...x, og: '', group: '🏠 الرئيسية', pl: x.pl || 'الرئيسية' })) : list), ...rest]; i = list.findIndex(x => x.url === c0.url); }
@@ -3862,12 +3863,14 @@ async function matchAlerts() {
       if (MPL.size > 300) MPL.clear();   // kept between refreshes: the player may ask for a match it listed a moment ago
       TV.setMatches(JSON.stringify(pm.map(m => { const k = tKey(m.home?.name) + '|' + tKey(m.away?.name) + '|' + m.timestamp; MPL.set(k, m);
         const ln = matchLinks(m).filter(x => x.c);
-        return { k, t: `${m.mine ? '⭐ ' : ''}${m.home?.name} ${m.status === 'live' ? AR(m.score?.home ?? 0) + '-' + AR(m.score?.away ?? 0) : '×'} ${m.away?.name}${m.status === 'live' && m.elapsed != null ? ' · ' + AR(m.elapsed) + '′' : m.status !== 'live' ? ' · ' + hm(m.timestamp) : ''}`, lg: m.league?.name || '', ch: ln.map(x => ({ n: chEn(String(x.want).replace(/^🌍 /, '')), name: chEn(x.c.name), p: /^https?:/.test(x.c.url || '') ? { url: x.c.url, ua: x.c.ua || '', ref: x.c.ref || '', org: x.c.org || '', name: x.c.name, logo: x.c.logo || '', group: x.c.group || '', cc: ccOf(x.c), epg: epgRows(x.c).slice(0, 5), alts: altsOf(x.c) } : null })) }; })));
+        return { k, b: REMIND().includes(mKey(m)) ? 1 : 0, t: `${m.mine ? '⭐ ' : ''}${m.home?.name} ${m.status === 'live' ? AR(m.score?.home ?? 0) + '-' + AR(m.score?.away ?? 0) : '×'} ${m.away?.name}${m.status === 'live' && m.elapsed != null ? ' · ' + AR(m.elapsed) + '′' : m.status !== 'live' ? ' · ' + hm(m.timestamp) : ''}`, lg: m.league?.name || '', ch: ln.map(x => ({ n: chEn(String(x.want).replace(/^🌍 /, '')), name: chEn(x.c.name), p: /^https?:/.test(x.c.url || '') ? { url: x.c.url, ua: x.c.ua || '', ref: x.c.ref || '', org: x.c.org || '', name: x.c.name, logo: x.c.logo || '', group: x.c.group || '', cc: ccOf(x.c), epg: epgRows(x.c).slice(0, 5), alts: altsOf(x.c) } : null })) }; })));
     } catch (e) { swallow(e); }
     if (TV.setTicker) TV.setTicker(live.map(m => `${m.mine ? '⭐ ' : ''}${m.home?.name} ${AR(m.score?.home ?? 0)}-${AR(m.score?.away ?? 0)} ${m.away?.name}${m.elapsed != null ? ' ' + AR(m.elapsed) + '′' : ''}`).join('     ⚽     '));
   } catch (e) { swallow(e); }
 }
 const MPL = new Map();
+/** the player's options: 🔔 on / off for a match it listed */
+window.mBellKey = key => { const m = MPL.get(key); if (!m) return; const i = (MLIST || []).findIndex(x => mKey(x) === mKey(m)); if (i >= 0) mBell(i); else { let r = REMIND(); const k = mKey(m); r = r.includes(k) ? r.filter(x => x !== k) : [...r, k].slice(-20); try { localStorage.setItem('mremind', JSON.stringify(r)); } catch (e) { swallow(e); } if (r.length) remindLoop(true); } };
 /** the player's options: a match's k-th channel (the match's other channels after it, for ▲▼) */
 window.playMatchCh = (key, k) => { const m = MPL.get(key); if (!m) return; const ln = matchLinks(m).filter(x => x.c), c = ln[k] && ln[k].c; if (!c) return; const pool = ln.map(x => x.c).filter((x, i, a) => a.indexOf(x) === i); playChannel([c, ...pool.filter(x => x !== c)], 0); };
 /** the player's options: «رتّب قنوات الرئيسية» — the channel picked up on the home row (put there first if it isn't) */
