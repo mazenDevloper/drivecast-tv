@@ -302,7 +302,7 @@ function go(t) {
   clearInterval(window.__rcT); if (t === 'rc') { recs(); window.__rcT = setInterval(recs, 20000); } else recStop();
   clearInterval(window.__gT); clearInterval(window.__gnT); if (t === 'g') { goals(); window.__gT = setInterval(goals, 60000); window.__gnT = setInterval(goalNow, 15000); }
   if (t === 'pl' && !PL.loaded) plGo([]);
-  clearInterval(window.__lvT); if (t === 'r') { liveBar(); window.__lvT = setInterval(liveBar, 45000); }
+  clearInterval(window.__lvT); if (t === 'r') { liveBar(); window.__lvT = setInterval(liveBar, 10000); }
   if (t === 'd') fit(); if (t === 'q') reciters(); if (t === 'z') azkar(); if (t === 'b') boardLoad(); if (t === 'm') status(); if (t === 'a') apps();
   if (t === 'w') setTimeout(() => $('vq').focus(), 50);
   scrollTo(0, 0);
