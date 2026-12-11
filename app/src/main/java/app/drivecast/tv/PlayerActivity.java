@@ -676,10 +676,10 @@ public class PlayerActivity extends Activity {
         LinearLayout logoCol = new LinearLayout(this); logoCol.setOrientation(LinearLayout.VERTICAL); logoCol.setGravity(Gravity.CENTER_HORIZONTAL);
         LinearLayout.LayoutParams lcp = new LinearLayout.LayoutParams(-2, -2);
         LinearLayout names_ = new LinearLayout(this); names_.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(-2, -2); nl.setMarginStart((int) dp(12));
+        LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(0, -2, 1); nl.setMarginStart((int) dp(12));   // the info takes the room left; the number keeps its place on the right
         name = text(21, bold, Color.WHITE); name.setMaxLines(2); name.setMaxWidth((int) dp(620)); name.setGravity(Gravity.LEFT);   // the whole name (two lines at most)
-        group = text(12, med, 0xCCE9EEF2); group.setSingleLine(true);
-        prog = text(13, med, 0xFF9FE3B4); prog.setSingleLine(true); prog.setEllipsize(android.text.TextUtils.TruncateAt.END); prog.setVisibility(View.GONE);
+        group = text(12, med, 0xCCE9EEF2); group.setSingleLine(true); group.setGravity(Gravity.LEFT);
+        prog = text(13, med, 0xFF9FE3B4); prog.setSingleLine(true); prog.setGravity(Gravity.LEFT); prog.setEllipsize(android.text.TextUtils.TruncateAt.END); prog.setVisibility(View.GONE);
         names_.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); names_.setGravity(Gravity.LEFT); names_.addView(name); names_.addView(group); names_.addView(prog);
         logoCol.addView(logo, new LinearLayout.LayoutParams((int) dp(132), (int) dp(132)));   // the channel's picture big, at the far left
         // the programme on now: its logo (white on transparent) and a thin line of how far it has gone, as a receiver shows
@@ -707,7 +707,6 @@ public class PlayerActivity extends Activity {
         clock = text(15, med, 0xE6FFFFFF);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-2, -2); cp.setMarginStart((int) dp(12));
         top.addView(clock, cp);
-        top.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));   // the space between the channel and the number
         LinearLayout.LayoutParams nup = new LinearLayout.LayoutParams(-2, -2); nup.leftMargin = (int) dp(14); top.addView(num, nup);
         top.addView(logoCol, 0, lcp); top.addView(names_, 1, nl);   // [logo | name · tags · bitrate ....... signal · clock · number]
         bar.addView(top);
