@@ -546,7 +546,8 @@ html.gtv .gico svg{width:34px;height:34px}html.gtv .gico:focus{background:#e8eae
 .gcard>span{position:absolute;inset:auto 0 0 0;padding:6px 12px;font-size:var(--t1);background:linear-gradient(transparent,rgba(0,0,0,.8));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gcard:focus,.gapp:focus{outline:4px solid #fff;outline-offset:3px}
 #gtv .gcard:not(.gm){width:150px;height:150px;border-radius:50%;padding:0}#gtv .gcard:not(.gm)>img{object-fit:cover;padding:0;width:100%;height:100%}#gtv .gcard:not(.gm)>span{display:none}
-#gtv .gwide .gcard{width:352px;height:198px;border-radius:18px}.sxt{position:absolute;top:10px;left:10px;padding:4px 12px;border-radius:10px;background:rgba(0,0,0,.72);color:#fff;font:700 22px/1.2 inherit;font-style:normal}.sxt.live{background:#e5484d}#gtv .gsq .gcard{border-radius:22px;background:#1d1a24}#gtv .gsq .gcard>img{object-fit:contain;padding:14px}   /* Football / Live Now: wide cards like the matches; Events: squares, the whole logo seen */   /* the Google TV home: channels round like the apps, the same size */
+#gtv .gwide .gcard{width:352px;height:198px;border-radius:18px}.sxt{position:absolute;top:10px;left:10px;padding:4px 12px;border-radius:10px;background:rgba(0,0,0,.72);color:#fff;font:700 22px/1.2 inherit;font-style:normal}.sxt.live{background:#e5484d}.fbrow .sxt,#s-sxfb .sxt{font-size:66px;line-height:1.1;padding:6px 18px;border-radius:24px}   /* Football's times: 3× */
+#gtv .gsq .gcard{border-radius:22px;background:#1d1a24}#gtv .gsq .gcard>img{object-fit:contain;padding:14px}   /* Football / Live Now: wide cards like the matches; Events: squares, the whole logo seen */   /* the Google TV home: channels round like the apps, the same size */
 #s-sxfb .gcard{width:332px;height:187px;border-radius:17px}#s-sxfb .gcard>img{object-fit:cover;padding:0;width:100%;height:100%}   /* the full home's Football: 15% smaller */   /* the channel's picture covers the whole rounded card, 16:9 */
 .gapp{flex:none;width:150px;height:150px;border-radius:50%;border:0;background:#fff;padding:0;overflow:hidden}.gapp img{width:100%;height:100%;object-fit:cover}
 .gapp.ban img{object-fit:contain;padding:20px;box-sizing:border-box}
@@ -1088,7 +1089,7 @@ function gtvUi() {
   $('#g-favh').textContent = GTVDEV() ? 'المجموعات' : 'قنواتك المفضّلة';
   document.querySelectorAll('#gtv .gdev').forEach(e => { e.hidden = !GTVH; });
   document.querySelectorAll('#gtv .gsx').forEach(e => { e.hidden = !GTVH; });   // shown before any addon too: it says how to add one
-  const sxRow = (r, ri) => `<h3 class="gh">${esc(r.t)}</h3><div class="grow ${/event/i.test(r.t) ? 'gsq' : 'gwide'}">${r.l.map((c, i) => sxCard(c, ri + ':' + i)).join('')}</div>`;
+  const sxRow = (r, ri) => `<h3 class="gh">${esc(r.t)}</h3><div class="grow ${/event/i.test(r.t) ? 'gsq' : 'gwide'}${/football/i.test(r.t) ? ' fbrow' : ''}">${r.l.map((c, i) => sxCard(c, ri + ':' + i)).join('')}</div>`;
   $('#g-sx1').innerHTML = GSXR.length ? sxRow(GSXR[0], 0) : `<h3 class="gh">Stremio</h3><div class="gempty">${SXHINT}</div>`;   // the first row above the apps
   $('#g-sx').innerHTML = GSXR.slice(1).map((r, ri) => sxRow(r, ri + 1)).join('');
   if (GTVH) $('#g-upd').innerHTML = `<button class="gcard gupd f" data-act="gupd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><b>تحديث التطبيق</b><small>OK: يجيب آخر نسخة ويثبّتها</small></button>`;
@@ -5664,7 +5665,7 @@ function gsxLoad() {
   const pick = (c, mf) => SXROWS.some(r => r.cat ? r.cat.test(String(c.name || c.id)) : r.addon.test(mf.name || ''));
   Promise.all(us.map(u => sxList(u, pick).then(r => r.l).catch(e => { swallow(e); return []; }))).then(ls => {
     const all = ls.flat();
-    GSXR = SXROWS.map(r => ({ t: r.t, l: all.filter(c => r.cat ? r.cat.test(c.cat || '') : r.addon.test(c.pl || '') && r.name.test(c.name)).slice(0, 30) })).filter(r => r.l.length);
+    GSXR = SXROWS.map(r => ({ t: r.t, l: all.filter(c => r.cat ? r.cat.test(c.cat || '') : r.addon.test(c.pl || '') && r.name.test(c.name)).sort((x, y) => /\bvs\b/i.test(y.name) - /\bvs\b/i.test(x.name)).slice(0, 30) })).filter(r => r.l.length);   // the matches («A vs B») first, the channels after them
     GTVSIG = ''; if (GTVH) gtvUi(); else sxFbUi();
   });
 }
