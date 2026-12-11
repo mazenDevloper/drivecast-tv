@@ -49,7 +49,7 @@ final class ScoreBar {
 
     // the same rows as the player's corner: home logo · score · away logo · minute, one under the other, 3 at most
     private static void fill(Context c) throws Exception {
-        v.removeAllViews(); float d = c.getResources().getDisplayMetrics().density;
+        v.removeAllViews(); float d = c.getResources().getDisplayMetrics().density * 0.9f;   // 10% smaller
         org.json.JSONArray a = new org.json.JSONArray(PlayerActivity.SCORES);
         String[] lines = text.split("\\s*⚽\\s*"); int n = a.length() > 0 ? a.length() : lines.length;
         for (int k = 0, shown = 0; k < n && shown < 3; k++) {
@@ -71,7 +71,7 @@ final class ScoreBar {
         }
     }
     private static TextView txt(Context c, String s, int sp, Typeface f, int color, int pad) {
-        TextView t = new TextView(c); t.setText(s); t.setTextSize(sp); t.setTypeface(f); t.setTextColor(color); t.setSingleLine(true); t.setPadding(pad, 0, pad, 0); return t;
+        TextView t = new TextView(c); t.setText(s); t.setTextSize(sp * 0.9f); t.setTypeface(f); t.setTextColor(color); t.setSingleLine(true); t.setPadding(pad, 0, pad, 0); return t;
     }
     private static void logo(ImageView iv, String u) {
         if (u == null || u.isEmpty()) return;
