@@ -4244,8 +4244,16 @@ let MADD = {}; try { MADD = JSON.parse(localStorage.madd || '{}') || {}; } catch
 const mpKey = w => String(w || '').startsWith('lg:') ? String(w) : wkey(String(w || '').replace(/^🌍\s*/, '')) || String(w || '').toLowerCase();
 const THMDYN = c => c && c.dyn && /ثمانية|thmanyah/i.test(c.name || '');
 function mpFind(want, pools) { const p = MPICK[mpKey(want)]; if (!p) return null; return pools.find(c => c && c.url === p.url) || pools.find(c => c && c.name === p.name && !c.dyn) || null; }
+// ⚡ a match's carriers, kept (by teams and time, so a fresh fetch of the day keeps them) until the lists, guide, checked channels, favourites or apps
+// change, 5 min at most: each look scans every list, and redone for every card every 20 s it held the TV's keys for 1–3 s
+const LKC = new Map();
+function lkGet(m) {
+  const k = mKey(m) + '|' + (m.timestamp || ''), e = LKC.get(k), src = [ILIST, ILIST.length, GSP, PINS, MYFAV, IFAV, EPG, YTLIVE, DYNCH, APPS];
+  if (e && e.st === m.status && Date.now() - e.t < 5 * 60e3 && e.src.every((x, i) => x === src[i])) return e;
+  const n = { t: Date.now(), st: m.status, src }; LKC.set(k, n); if (LKC.size > 300) LKC.delete(LKC.keys().next().value); return n;
+}
 function matchLinks(m) {
-  if (m.__lk && m.__lk.t > Date.now() - 20e3) return m.__lk.v;
+  const lkE = lkGet(m); if (lkE.v) return lkE.v;
   const ok = (want, c) => c && !THMDYN(c) && (!NEWSCH.test(c.name) || NEWSCH.test(want)) ? c : null;   // 📰 never a news channel for a sports carrier
   const ylg = YTLIVE.filter(c => c.ytl.test(m.league?.name || ''));   // ▶️ its league live on YouTube
   let ys = ylg;
@@ -4271,7 +4279,7 @@ function matchLinks(m) {
   // 🇸🇦 the Arab carrier first (beIN 1·2·3 before the rest of them); with none, the best-known foreign channel (beIN, Sky, ESPN…) — the card shows the first, the rest are «المزيد»
   const arb = x => x.c && isArabChannel(x.c.name) ? 0 : 1, FAME = [/bein/i, /sky\s*sports/i, /espn/i, /dazn/i, /\btnt\b|bt sport/i, /cbs|fox|nbc|canal|eleven|arena|viaplay|sport\s?tv|supersport/i], fame = x => { const n = x.c ? x.c.name : x.want, i = FAME.findIndex(r => r.test(n)); return i >= 0 ? i : 9; };
   v.sort((a, b) => (a.c ? 0 : 1) - (b.c ? 0 : 1) || (b.hand ? 1 : 0) - (a.hand ? 1 : 0) || arb(a) - arb(b) || pr(a) - pr(b) || fame(a) - fame(b));
-  m.__lk = { t: Date.now(), v }; return v;
+  lkE.v = v; return v;
 }
 // 🌍 no named carrier found in the lists: the sports channels of the two sides' own countries, read from the lists as they are
 // now (tv.garden's checked sports channels first, then any list's sports channels of that country). For a national side the
@@ -4317,7 +4325,8 @@ function localChannels(m) {
 }
 const ccName = cc => { try { return new Intl.DisplayNames(['ar'], { type: 'region' }).of(cc.toUpperCase()); } catch (e) { return cc.toUpperCase(); } };
 /** where a match can be watched here: the closest channel of the lists (a working one first), else the broadcaster's app */
-function matchRoute(m) {
+function matchRoute(m) { const e = lkGet(m); return 'r' in e ? e.r : (e.r = matchRoute0(m)); }
+function matchRoute0(m) {
   const names = mChannels(m), links = matchLinks(m).filter(x => x.c);
   if (links.length) { const pool = links.map(x => x.c).filter((c, i, a) => a.indexOf(c) === i); return { label: links[0].c.name, c: links[0].c, want: links[0].want, pool, links }; }   // ▲▼ in the player go through the match's other carriers
   const ep = epgCarrier(m); if (ep) return ep;
@@ -4655,13 +4664,13 @@ window.remoteCall = q => {
       if (a.ok) MPICK[k] = { url: x.c.url, name: x.c.name };
       else { MBAN[k] = [...new Set([...(MBAN[k] || []), x.c.url])].slice(-30); if (MPICK[k] && MPICK[k].url === x.c.url) delete MPICK[k]; if (MADD[mKey(m)]) MADD[mKey(m)] = MADD[mKey(m)].filter(y => y.url !== x.c.url); }
       try { localStorage.mpick = JSON.stringify(MPICK); localStorage.mban = JSON.stringify(MBAN); localStorage.madd = JSON.stringify(MADD); } catch (e) { swallow(e); }
-      for (const y of MLIST) delete y.__lk; return out({ ok: 1 });
+      LKC.clear(); return out({ ok: 1 });
     }
     case 'madd': {   // ➕ a channel of the lists (a «search» answer's number) added to match i
       const m = MLIST && MLIST[+a.i], c = RPOOL[+a.c]; if (!m || !c || mKey(m) !== a.mk || c.name !== a.n) return out({ ok: 0 });
       const k = mKey(m); MADD[k] = [{ name: c.name, url: c.url, logo: c.logo || '', group: c.group || '' }, ...(MADD[k] || []).filter(x => x.url !== c.url)].slice(0, 6);
       const ks = Object.keys(MADD); if (ks.length > 40) delete MADD[ks[0]];
-      try { localStorage.madd = JSON.stringify(MADD); } catch (e) { swallow(e); } delete m.__lk; return out({ ok: 1 });
+      try { localStorage.madd = JSON.stringify(MADD); } catch (e) { swallow(e); } LKC.clear(); return out({ ok: 1 });
     }
     case 'livech': { const l = homeList().slice(0, 10); return out({ l: l.map((c, i) => ({ i, n: chEn(c.name), lg: c.logo || '', now: epgNow(c) || '' })) }); }   // 📺 the remote's top bar
     case 'livego': { const l = homeList(), c = l[+a.i]; if (!c || chEn(c.name) !== a.n) return out({ ok: 0 }); playChannel(l, +a.i); return out({ ok: 1 }); }
@@ -6012,7 +6021,7 @@ function mpickDo(b) {
   if (k === -2) { delete MPICK[mpKey(MPK.want)]; delete MBAN[mpKey(MPK.want)]; try { localStorage.mban = JSON.stringify(MBAN); } catch (e) { swallow(e); } }
   else { const c = MPK.hits[k]; if (!c) return; MPICK[mpKey(MPK.want)] = { url: c.url, name: c.name }; toast('✎ ' + chEn(MPK.want) + ' ← ' + c.name + ' (محفوظ للمرات الجاية)', 3000); }
   try { localStorage.mpick = JSON.stringify(MPICK); } catch (e) { swallow(e); }
-  for (const m of MLIST || []) delete m.__lk;
+  LKC.clear();
   ctxClose(); MPK = null; loadMatches();
 }
 function ctxClose() { $('#ctx').classList.remove('on'); const b = CTX && CTX.b; CTX = null; if (b && document.body.contains(b)) b.focus(); }
