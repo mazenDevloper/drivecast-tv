@@ -5709,7 +5709,12 @@ function gsxLoad() {
     let seen = {}; try { seen = JSON.parse(localStorage.getItem('sxLiveSeen') || '{}'); } catch (e) { seen = {}; }
     const nowT = Date.now();
     const all = ls.flat().filter(c => {
-      if (!/live/i.test(c.rel || '')) { delete seen[c.url]; const t = Date.parse(String(c.rel || '').replace('·', '')); return isNaN(t) || nowT - t < 135 * 6e4; }   // a match whose time passed 3 hours ago: gone
+      if (!/live/i.test(c.rel || '')) {   // a match whose kick-off passed 2½ hours ago is over: gone
+        delete seen[c.url]; const rel = String(c.rel || '').replace('·', ' '); let t = Date.parse(rel);
+        if (!isNaN(t) && Math.abs(nowT - t) > 300 * 86400e3) t = NaN;   // a date without a year parses as 2001: not a time
+        if (isNaN(t)) { const hm = rel.match(/(\d{1,2}):(\d{2})/); if (hm) { const mu = new Date(nowT + 4 * 3600e3); t = Date.UTC(mu.getUTCFullYear(), mu.getUTCMonth(), mu.getUTCDate(), +hm[1] - 4, +hm[2]); if (nowT - t > 12 * 3600e3) t += 24 * 3600e3; } }   // only a clock time (Muscat): today's, or tomorrow's when it is far behind
+        return isNaN(t) || nowT - t < 135 * 6e4;
+      }
       if (!seen[c.url]) seen[c.url] = nowT;
       return nowT - seen[c.url] < 2 * 3600e3;   // a match runs about 2 hours: a LIVE seen longer ago is over
     });

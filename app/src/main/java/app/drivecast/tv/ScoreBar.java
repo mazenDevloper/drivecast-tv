@@ -58,7 +58,9 @@ final class ScoreBar {
         java.util.Map<String, Long> seen = FT_SEEN; long now = System.currentTimeMillis();
         for (int k = 0; k < n; k++) { org.json.JSONObject x = a.optJSONObject(k); if (x == null || !"FT".equals(x.optString("t"))) continue; String key = x.optString("h") + x.optString("a"); seen.putIfAbsent(key, now); }
         for (int k = 0, shown = 0; k < n && shown < 3; k++) {
-            org.json.JSONObject ft = a.optJSONObject(k); if (ft != null && "FT".equals(ft.optString("t")) && now - seen.getOrDefault(ft.optString("h") + ft.optString("a"), now) > 5 * 60_000L) continue;
+            org.json.JSONObject ft = a.optJSONObject(k);
+            if (src == text && ft != null && now - ft.optLong("at", now) > 4 * 60_000L) continue;   // the page's live list not renewed for 4 minutes (a match that ended and was never taken out): gone
+            if (ft != null && "FT".equals(ft.optString("t")) && now - seen.getOrDefault(ft.optString("h") + ft.optString("a"), now) > 5 * 60_000L) continue;
             org.json.JSONObject o = a.length() > 0 ? a.optJSONObject(k) : null; String line = a.length() > 0 ? a.optString(k) : lines[k];
             if (o == null && line.trim().isEmpty()) continue; shown++;
             LinearLayout row = new LinearLayout(c); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER_VERTICAL); row.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
