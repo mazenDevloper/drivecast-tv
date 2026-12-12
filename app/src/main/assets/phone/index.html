@@ -71,6 +71,10 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .dpad .u{top:0;left:30%;width:40%;height:30%}.dpad .d{bottom:0;left:30%;width:40%;height:30%}
 .dpad .l{left:0;top:30%;width:30%;height:40%}.dpad .rr{right:0;top:30%;width:30%;height:40%}
 .dpad .ok{left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:var(--acc);font-size:20px;font-weight:800;box-shadow:0 6px 18px rgba(31,157,107,.35)}
+/* the pad's four corners (outside the circle): home · vol+ / back · vol− */
+.dpad .cn{width:21%;height:21%;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:17px;flex-direction:column;gap:1px;line-height:1}
+.dpad .cn small{font-size:9px;color:var(--dim);font-weight:600}
+.dpad .c1{top:0;left:0}.dpad .c2{top:0;right:0}.dpad .c3{bottom:0;left:0}.dpad .c4{bottom:0;right:0}
 .dpad button.hit{color:#fff;text-shadow:0 0 12px #fff}
 .dpad .ok{z-index:2;will-change:transform}.dpad .ok:not(.hit){transition:transform .22s cubic-bezier(.3,1.6,.5,1)}.dpad .ok.hit{box-shadow:0 0 0 10px rgba(31,157,107,.18),0 6px 18px rgba(31,157,107,.35)}
 /* the long press: a ring fills around the button for 3 seconds */
@@ -179,6 +183,8 @@ body.simple .kids{display:grid}
     <button class="u" data-k="up" data-rep>▲</button><button class="d" data-k="down" data-rep>▼</button>
     <button class="rr" data-k="right" data-rep>▶</button><button class="l" data-k="left" data-rep>◀</button>
     <button class="ok" data-k="ok" data-long>OK<span class="lpm">⏳ مطوّل</span></button>
+    <button class="cn c1" data-k="home">🏠<small>الرئيسية</small></button><button class="cn c2" data-k="volup" data-rep>🔊<small>＋</small></button>
+    <button class="cn c3" data-k="back">↩︎<small>رجوع</small></button><button class="cn c4" data-k="voldown" data-rep>🔉<small>−</small></button>
     <div class="hint">🕹️ حرّك إصبعك على الدائرة للتنقّل</div>
   </div>
   <div class="lptip">⏳ <b>اضغط مطوّلاً</b> على <b>OK</b> (ثانية ونص) — تطلع قائمة القناة أو الخيارات، وتشوف دائرة تتعبّى حول الزر</div>
