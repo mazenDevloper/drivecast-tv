@@ -3063,6 +3063,11 @@ function epgNow(c) { const r = epgRows(c), now = Date.now() / 1000; return r[0] 
 const FREETV = 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8';
 const FTV_AR = { 'Oman': 'عُمان', 'United Arab Emirates': 'الإمارات', 'Saudi Arabia': 'السعودية', 'Qatar': 'قطر', 'Kuwait': 'الكويت', 'Bahrain': 'البحرين', 'Iraq': 'العراق', 'Egypt': 'مصر', 'Jordan': 'الأردن', 'Lebanon': 'لبنان', 'Syria': 'سوريا', 'Palestine': 'فلسطين', 'Yemen': 'اليمن', 'Morocco': 'المغرب', 'Algeria': 'الجزائر', 'Tunisia': 'تونس', 'Libya': 'ليبيا', 'Sudan': 'السودان' };
 // a channel's name as a key: «Dubai Sports 1 (1080p) [Geo-blocked]» = «Dubai Sports 1 Ⓢ»
+const CHDEL = () => { try { return new Set(JSON.parse(localStorage.getItem('chdel') || '[]')); } catch (e) { return new Set(); } };
+const chGone = c => CHDEL().has(chKey(c && c.name));
+window.chDel = (name, back) => { const d = CHDEL(), k = chKey(name); back ? d.delete(k) : d.add(k); try { localStorage.setItem('chdel', JSON.stringify([...d].slice(-2000))); } catch (e) { swallow(e); } if (!back) { ILIST = ILIST.filter(c => !chGone(c)); STARL = STARL.filter(c => !chGone(c)); } else { listsAt = 0; loadLists(); } };
+window.chDelAll = () => { try { localStorage.removeItem('chdel'); } catch (e) { swallow(e); } listsAt = 0; loadLists(); };
+window.chDelN = () => CHDEL().size;
 const chKey = n => String(n || '').replace(/\s*[\(\[][^\)\]]*[\)\]]/g, '').replace(/[ⓈⒼⓎ]/g, '').replace(/\bhd\b/i, '').replace(/\s+/g, ' ').trim().toLowerCase();
 let ALT = new Map();
 /** every other address known for this channel (the other lists, tv.garden's sports, the changing sports' servers) — for the player to fall back on */
@@ -3099,6 +3104,7 @@ async function loadLists() {
   // the other lists: a channel Free-TV lacks is added; one it has becomes another source for it, tried when the first fails
   texts.forEach((t, k) => parseM3u(t).forEach(c => { if (seen.has(c.url)) return; seen.add(c.url); alt(c); if (names.has(chKey(c.name))) return; names.add(chKey(c.name)); ILIST.push(LISTS[k][1] ? { ...c, group: LISTS[k][1], arl: 1 } : { ...c, arl: 1 }); }));
   if (LITE) ILIST = ILIST.filter(liteOk);
+  if (CHDEL().size) { ILIST = ILIST.filter(c => !chGone(c)); STARL = STARL.filter(c => !chGone(c)); }   // 🗑 the ones the user deleted
   // ▶️ the leagues' own YouTube channels, always listed (OK opens whatever they stream live then)
   ILIST.push(...YTLG.map(([name, h]) => ({ name: name + ' · YouTube', url: 'yt-live:' + h, logo: '', group: '▶️ دوريات على يوتيوب', pl: 'يوتيوب' })));
   LISTSOK = Date.now(); MIDX = null; LIDX = null;
@@ -5908,7 +5914,7 @@ function ctxOpen(b) {
   $('#ctxName').textContent = c.name; $('#ctxLogo').src = c.logo || '';
   const lives = match && SERIES() ? (MLIST || []).map((m, i) => [m, i]).filter(([m]) => m.status === 'live').slice(0, 6).map(([m, i]) => ['live' + i, '⚽', `مباشر: ${m.home?.name || ''} × ${m.away?.name || ''}`]) : [];
   const rows = match ? [...(SERIES() ? [['play', '▶︎', 'شغّل MBC 1'], ...lives] : [['play', '▶︎', 'شغّل القناة الناقلة'], ['ext', '📺', 'في مشغّل آخر'], ['matches', '⚽', 'مباريات اليوم']]), ['mode', SERIES() ? '⚽' : '📺', SERIES() ? 'غيّر إلى وضع الرياضة' : 'غيّر إلى وضع المسلسلات']]
-    : [...(b.dataset.ilist === 'live' ? [['reorder', '↔', 'رتّب قنوات الرئيسية (◀ ▶ ثم OK)'], ['hpos', '🔢', 'غيّر رقمها في الرئيسية'], ['hide', '🗑', 'إزالة من الرئيسية']] : b.dataset.ilist === 'gtv' ? [['hpos', '🔢', 'غيّر رقمها في الرئيسية'], ['hide', '🗑', 'إزالة من الرئيسية']] : [['home', '🏠', 'أضف إلى الرئيسية'], ['hpos', '🔢', 'أضف للرئيسية برقم…']]), ['pin', isPin(c) ? '📌' : '⬆', isPin(c) ? 'إلغاء التثبيت في الأعلى' : 'ثبّت في الأعلى'], ['play', '▶︎', 'شغّل'], ['epg', '✏️', 'اربط دليل البرامج'], ['ext', '📺', 'في مشغّل آخر'], ['fav', isFav(c) ? '☆' : '⭐', isFav(c) ? 'إزالة من المفضّلة' : 'أضف للمفضّلة']];
+    : [...(b.dataset.ilist === 'live' ? [['reorder', '↔', 'رتّب قنوات الرئيسية (◀ ▶ ثم OK)'], ['hpos', '🔢', 'غيّر رقمها في الرئيسية'], ['hide', '🗑', 'إزالة من الرئيسية']] : b.dataset.ilist === 'gtv' ? [['hpos', '🔢', 'غيّر رقمها في الرئيسية'], ['hide', '🗑', 'إزالة من الرئيسية']] : [['home', '🏠', 'أضف إلى الرئيسية'], ['hpos', '🔢', 'أضف للرئيسية برقم…']]), ['pin', isPin(c) ? '📌' : '⬆', isPin(c) ? 'إلغاء التثبيت في الأعلى' : 'ثبّت في الأعلى'], ['play', '▶︎', 'شغّل'], ...(b.dataset.ilist !== 'live' && b.dataset.ilist !== 'gtv' ? [['cdel', '🗑', 'احذف القناة من القوائم']] : []), ...(CHDEL().size ? [['cback', '♻', `رجّع القنوات المحذوفة (${AR(CHDEL().size)})`]] : []), ['epg', '✏️', 'اربط دليل البرامج'], ['ext', '📺', 'في مشغّل آخر'], ['fav', isFav(c) ? '☆' : '⭐', isFav(c) ? 'إزالة من المفضّلة' : 'أضف للمفضّلة']];
   $('#ctxBody').innerHTML = rows.map(([k, ic, t]) => `<button class="f" data-ctx="${k}"><i>${ic}</i>${t}</button>`).join('');
   $('#ctx').classList.add('on'); $('#ctxBody .f').focus();
 }
@@ -6062,6 +6068,8 @@ async function ctxDo(k) {
   if (k === 'play') return playChannel(x.list, x.i);
   if (k === 'ext') { const c = await resolveChannel(x.c); return TV.external ? TV.external(c.url) : TV.link(c.url); }
   if (k === 'reorder') return reorderStart(x.i);
+  if (k === 'cdel') { chDel(x.c.name); if (x.list && x.list !== ILIST) { const j = x.list.indexOf(x.c); if (j >= 0) x.list.splice(j, 1); } x.b && x.b.remove(); toast('🗑 «' + x.c.name + '» انحذفت من القوائم · ♻ ترجّعها من نفس القائمة'); return; }
+  if (k === 'cback') { chDelAll(); toast('♻ رجعت القنوات المحذوفة'); return; }
   if (k === 'hpos') { const inH = homeList().some(c => favKey(c) === favKey(x.c)); return numPick(x.c.name, homeList().length + (inH ? 0 : 1), n => homePlace(x.c, n)); }
   if (k === 'hide' && x.list === GTVF) { const off = GHIDE(); off.add(favKey(x.c)); setPref('ghide', JSON.stringify([...off].slice(-300))); GTVSIG = ''; gtvUi(); toast('🗑 «' + x.c.name + '» انشالت من الرئيسية'); return; }
   if (k === 'home' && GTVH) { homeAdd(x.c); gtvUi(); toast('🏠 «' + x.c.name + '» صارت في الرئيسية'); return; }

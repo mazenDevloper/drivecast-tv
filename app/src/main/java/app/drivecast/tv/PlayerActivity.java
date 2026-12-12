@@ -841,7 +841,8 @@ public class PlayerActivity extends Activity {
     private final java.util.Map<String, Integer> gCount = new java.util.HashMap<>(), pCount = new java.util.HashMap<>();
     private FrameLayout epgCol; private LinearLayout epgRows; private TextView epgHead;
     private String plOf(int k) { return pls != null && k < pls.length && pls[k] != null ? pls[k] : ""; }
-    private boolean inPl(int k) { return pi == 0 || plists.size() <= pi || plists.get(pi).equals(plOf(k)); }
+    private final java.util.Set<String> gone = new java.util.HashSet<>();   // deleted here (the home drops them from its lists too)
+    private boolean inPl(int k) { return !gone.contains(nOf(k).trim().toLowerCase(Locale.ROOT)) && (pi == 0 || plists.size() <= pi || plists.get(pi).equals(plOf(k))); }
     private final Runnable listHide = () -> listShow(false);
     private void buildList(FrameLayout root) {
         listPanel = new FrameLayout(this);
@@ -1163,6 +1164,7 @@ public class PlayerActivity extends Activity {
             if (mts.length() > 0) menuRow("matches", "⚽  المباريات الآن  (" + mts.length() + ")");
             menuRow("guide", "📅  دليل البرامج");
             if (urls.length > 1) menuRow("list", "📺  قائمة القنوات");
+            if (HomeActivity.alive != null) menuRow("cdel", "🗑  احذف هذي القناة من القوائم");
             if (audioGroups().size() > 1) menuRow("audio", "🔊  صوت آخر  (" + audioGroups().size() + ")");
             menuRow("fit", "📐  حجم الصورة: " + FIT_NAMES[fitMode]);
             if (prevI >= 0 && prevI < urls.length && prevI != i) menuRow("recall", "⏮  القناة السابقة: " + label(prevI));
@@ -1309,6 +1311,15 @@ public class PlayerActivity extends Activity {
             case "ext": menuShow(false); openOtherPlayer(); return;
             case "num": menuShow(false); numOpen(ch); return;
             case "sc": scoresOff = !scoresOff; menuShow(false); scoresFill(); return;
+            case "cdel": {   // 🗑 out of every list (kept by the home page, by name); here it leaves the list, the next channel plays
+                if (hm == null) { menuShow(false); return; }
+                String nm = nOf(ch); gone.add(nm.trim().toLowerCase(Locale.ROOT));
+                hm.run("window.chDel && chDel(" + org.json.JSONObject.quote(nm) + ")");
+                menuShow(false); flash("🗑 «" + nm + "» انحذفت من القوائم · ♻ ترجّعها من تاب القنوات (OK مطوّل)");
+                listsBuild(); if (li >= lists.size()) li = 0; listView();
+                if (lview.length > 0) { int nx = 0; for (int q = 0; q < lview.length; q++) if (lview[q] > ch) { nx = q; break; } i = lview[nx]; play(); fill(); showBar(4000); }
+                return;
+            }
             case "numdel": { String c0 = chNumOf(ch); if (!c0.isEmpty()) { chNumDel(this, c0); flash("🗑 انحذف الاختصار " + c0); } menuShow(false); return; }
         }
     }
