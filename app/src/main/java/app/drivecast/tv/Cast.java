@@ -49,8 +49,7 @@ public class Cast extends Service {
     static void start(Context c) {
         if (on != null) return;
         if (grant == null) {   // no permission yet: the home screen asks Android (no dialog once the app-op is allowed)
-            HomeActivity a = HomeActivity.alive;
-            if (a != null) a.runOnUiThread(a::askCapture);
+            CaptureActivity.ask(c);
             return;
         }
         Intent i = new Intent(c, Cast.class);
