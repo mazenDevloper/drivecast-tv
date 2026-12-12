@@ -88,6 +88,30 @@ public class Cast extends Service {
         h.postDelayed(idle, 15000);
     }
 
+    /**
+     * 🔊 the TV's sound (what its apps play, Android 10+), raw 16-bit stereo 48 kHz, for another TV showing this one (InputActivity):
+     * that TV plays it at its own volume, and this one keeps playing at its own
+     */
+    static void audio(Context c, java.io.OutputStream out) throws Exception {
+        askedAt = System.currentTimeMillis();
+        if (on == null) start(c);
+        for (int k = 0; k < 60 && (on == null || on.mp == null); k++) Thread.sleep(100);
+        Cast s = on;
+        if (s == null || s.mp == null || Build.VERSION.SDK_INT < 29) { out.write("HTTP/1.1 503 Wait\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII)); return; }
+        android.media.AudioPlaybackCaptureConfiguration cfg = new android.media.AudioPlaybackCaptureConfiguration.Builder(s.mp)
+            .addMatchingUsage(android.media.AudioAttributes.USAGE_MEDIA).addMatchingUsage(android.media.AudioAttributes.USAGE_GAME).addMatchingUsage(android.media.AudioAttributes.USAGE_UNKNOWN).build();
+        int ch = android.media.AudioFormat.CHANNEL_IN_STEREO, enc = android.media.AudioFormat.ENCODING_PCM_16BIT;
+        android.media.AudioRecord r = new android.media.AudioRecord.Builder()
+            .setAudioFormat(new android.media.AudioFormat.Builder().setEncoding(enc).setSampleRate(48000).setChannelMask(ch).build())
+            .setBufferSizeInBytes(Math.max(android.media.AudioRecord.getMinBufferSize(48000, ch, enc), 19200) * 2).setAudioPlaybackCaptureConfig(cfg).build();
+        try {
+            out.write("HTTP/1.1 200 OK\r\nContent-Type: audio/L16;rate=48000;channels=2\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+            r.startRecording();
+            byte[] b = new byte[3840];   // 20 ms
+            while (on == s) { int n = r.read(b, 0, b.length); if (n < 0) break; if (n > 0) { out.write(b, 0, n); out.flush(); askedAt = System.currentTimeMillis(); } }
+        } finally { try { r.stop(); } catch (Exception ignored) { } r.release(); }
+    }
+
     // no picture asked for 3 minutes: stop (no work at all while no one watches)
     private final Runnable idle = new Runnable() { @Override public void run() {
         if (System.currentTimeMillis() - askedAt > 180000) { stopSelf(); return; }

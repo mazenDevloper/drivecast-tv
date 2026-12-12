@@ -46,7 +46,7 @@ public class InputActivity extends Activity {
     @Override protected void onResume() { super.onResume(); live = this; }
     @Override protected void onPause() { if (live == this) live = null; super.onPause(); }
     @Override protected void onStop() { super.onStop(); finish(); }   // Home or another app: the other TV's stream stops
-    @Override protected void onDestroy() { try { web.destroy(); } catch (Exception ignored) { } net.shutdownNow(); super.onDestroy(); }
+    @Override protected void onDestroy() { ip = null; java.net.HttpURLConnection c = pcm; if (c != null) new Thread(c::disconnect).start(); try { web.destroy(); } catch (Exception ignored) { } net.shutdownNow(); super.onDestroy(); }
 
     private void go(Intent i) {
         String to = i.getStringExtra("ip");
@@ -78,9 +78,37 @@ public class InputActivity extends Activity {
                 if (isFinishing() || !to.equals(ip)) return;
                 if (p == null) { Toast.makeText(this, "ما وصلت لـ " + to, Toast.LENGTH_LONG).show(); ip = null; pick(); return; }
                 web.loadUrl("http://" + to + ":8080/screen?pin=" + p + "&tv=1");
+                sound(to, p);
             });
         });
     }
+
+    /** 🔊 the other TV's sound here, at this TV's own volume (its own keeps playing at its own); again after a drop */
+    private void sound(String to, String pin) {
+        new Thread(() -> {
+            int ch = android.media.AudioFormat.CHANNEL_OUT_STEREO, enc = android.media.AudioFormat.ENCODING_PCM_16BIT;
+            while (to.equals(ip) && !isFinishing()) {
+                android.media.AudioTrack t = null; java.net.HttpURLConnection c = null;
+                try {
+                    c = (java.net.HttpURLConnection) new java.net.URL("http://" + to + ":8080/screen.pcm?pin=" + pin).openConnection();
+                    c.setConnectTimeout(3000); c.setReadTimeout(8000); pcm = c;
+                    if (c.getResponseCode() != 200) throw new java.io.IOException("wait");
+                    t = new android.media.AudioTrack.Builder()
+                        .setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_MOVIE).build())
+                        .setAudioFormat(new android.media.AudioFormat.Builder().setEncoding(enc).setSampleRate(48000).setChannelMask(ch).build())
+                        .setBufferSizeInBytes(Math.max(android.media.AudioTrack.getMinBufferSize(48000, ch, enc), 15360)).setTransferMode(android.media.AudioTrack.MODE_STREAM).build();
+                    t.play();
+                    try (java.io.InputStream in = c.getInputStream()) {
+                        byte[] b = new byte[3840]; int n, odd = 0;
+                        while (to.equals(ip) && !isFinishing() && (n = in.read(b, odd, b.length - odd)) > 0) { n += odd; odd = n % 4; t.write(b, 0, n - odd); if (odd > 0) System.arraycopy(b, n - odd, b, 0, odd); }
+                    }
+                } catch (Exception ignored) {
+                } finally { if (t != null) { try { t.stop(); } catch (Exception ignored) { } t.release(); } if (c != null) c.disconnect(); }
+                try { Thread.sleep(1500); } catch (InterruptedException e) { return; }
+            }
+        }, "input-sound").start();
+    }
+    private volatile java.net.HttpURLConnection pcm;
 
     private String http(String method, String path, String body) throws Exception {
         java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL("http://" + ip + ":8080" + path).openConnection();
@@ -101,9 +129,6 @@ public class InputActivity extends Activity {
             case KeyEvent.KEYCODE_DPAD_RIGHT: return "right";
             case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER: case KeyEvent.KEYCODE_NUMPAD_ENTER: return "ok";
             case KeyEvent.KEYCODE_BACK: return "back";
-            case KeyEvent.KEYCODE_VOLUME_UP: return "volup";
-            case KeyEvent.KEYCODE_VOLUME_DOWN: return "voldown";
-            case KeyEvent.KEYCODE_VOLUME_MUTE: case KeyEvent.KEYCODE_MUTE: return "mute";
             case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: case KeyEvent.KEYCODE_MEDIA_PLAY: case KeyEvent.KEYCODE_MEDIA_PAUSE: return "play";
             case KeyEvent.KEYCODE_MEDIA_NEXT: return "next";
             case KeyEvent.KEYCODE_MEDIA_PREVIOUS: return "prev";

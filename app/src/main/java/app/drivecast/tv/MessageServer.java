@@ -134,6 +134,7 @@ public class MessageServer extends Service {
                     try { s.setSendBufferSize(512 * 1024); } catch (Exception ignored) { }
                     Cast.stream(getApplicationContext(), s.getOutputStream());
                 }
+                else if (first.startsWith("GET /screen.pcm")) Cast.audio(getApplicationContext(), s.getOutputStream());   // 🔊 its sound, for another TV showing it
                 else if (first.startsWith("GET /screen.jpg")) { byte[] j = Cast.frame(getApplicationContext()); replyBytes(s.getOutputStream(), j == null ? "text/plain" : "image/jpeg", j == null ? "wait".getBytes(StandardCharsets.UTF_8) : j); }
                 else { Cast.frame(getApplicationContext()); try (InputStream a = getAssets().open("screen.html")) { ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b2 = new byte[8192]; int n; while ((n = a.read(b2)) > 0) o.write(b2, 0, n); reply(s.getOutputStream(), "text/html", o.toString("UTF-8")); } }
             }
@@ -378,7 +379,7 @@ public class MessageServer extends Service {
      */
     private void key(String k) {
         InputActivity in = InputActivity.live;
-        if (in != null && !k.equals("home")) { in.send(k); return; }   // 📺 another TV shown here: the phone's keys go to it too
+        if (in != null && !k.matches("home|volup|voldown|mute")) { in.send(k); return; }   // 📺 another TV shown here: the phone's keys go to it too (the volume stays this TV's own)
         android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
         switch (k) {
             case "volup": am.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.ADJUST_RAISE, android.media.AudioManager.FLAG_SHOW_UI); return;
