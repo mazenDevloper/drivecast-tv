@@ -4488,7 +4488,7 @@ function rOffer(t, logo, f, goal, meta) {
   if (goal && TV.recGoal) try { TV.recGoal(String(meta && meta.k || ''), t); } catch (e) { swallow(e); }   // ⏺ the clip of this goal (the carrier's last minutes)
   if (goal && f) { const g = f; f = () => { if (TV.replayNext) TV.replayNext(); return g(); }; GOALNOW.unshift({ t, at: Date.now(), f: g, ...(meta || {}) }); GOALNOW.length = Math.min(GOALNOW.length, 20); }
   OFFERP = f;
-  if (goal && TV.playerGoal && TV.playerGoal(t, logo || '')) return;   // ⚽ over a channel: the card, «حوّل للقناة» ready for OK, 6 s
+  if (goal && TV.playerGoal && TV.playerGoal(t, logo || '', String(window.GPHOTO || ''))) return;   // ⚽ over a channel: the card, «حوّل للقناة» ready for OK, 6 s
   if (TV.playerAlert && TV.playerAlert(t)) return;
   if (document.body.classList.contains('ambient')) ambient(false);
   CTX = { offerp: 1, b: document.activeElement }; $('#ctxName').textContent = t; $('#ctxLogo').src = logo || '';
@@ -4504,9 +4504,11 @@ let RSTATE = {};
 const GOALAT = {}, HUBSEEN = new Set(), HUB0 = Date.now() - 90e3;
 // who scored, from the DriveCast app's own scorer list (the same source as the app); null when it is not there within 3 s
 async function goalSide(m) {
+  window.GPHOTO = '';
   if (!m || !ID365(m)) return null;
   const x = await Promise.race([fetch(`https://drivecast.c-p.workers.dev/api/matches/details?${new URLSearchParams({ id: ID365(m), league: m.league?.id || '', homeId: m.home?.id || '', home: m.home?.name || '', away: m.away?.name || '', fresh: '1' })}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null), new Promise(r => setTimeout(() => r(null), 3000))]);
   const l = ((x && x.scorers) || []).filter(q => q.player && (q.side === 'home' || q.side === 'away'));
+  window.GPHOTO = l.length ? (l[l.length - 1].photo || '') : '';   // the scorer's picture, for the goal card's round avatar
   return l.length ? l[l.length - 1].side : null;
 }
 window.hubMatch = async a => {
@@ -4613,7 +4615,7 @@ async function remindRun() {
       } else if (hk('goal' + sh + '-' + sa)) {
         // who scored: the DriveCast app's own answer (its scorer list, the same source) — the score's side when that is not there in 3 s
         let sd = dh > 0 && da <= 0 ? 'home' : da > 0 && dh <= 0 ? 'away' : null;
-        if (ID365(m)) { const x = await Promise.race([fetch(`https://drivecast.c-p.workers.dev/api/matches/details?${new URLSearchParams({ id: ID365(m), league: m.league?.id || '', homeId: m.home?.id || '', home: m.home?.name || '', away: m.away?.name || '', fresh: '1' })}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null), new Promise(r => setTimeout(() => r(null), 3000))]); const l = ((x && x.scorers) || []).filter(q => q.player && (q.side === 'home' || q.side === 'away')); if (l.length) sd = l[l.length - 1].side; }
+        if (ID365(m)) { const x = await Promise.race([fetch(`https://drivecast.c-p.workers.dev/api/matches/details?${new URLSearchParams({ id: ID365(m), league: m.league?.id || '', homeId: m.home?.id || '', home: m.home?.name || '', away: m.away?.name || '', fresh: '1' })}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null), new Promise(r => setTimeout(() => r(null), 3000))]); const l = ((x && x.scorers) || []).filter(q => q.player && (q.side === 'home' || q.side === 'away')); if (l.length) { sd = l[l.length - 1].side; window.GPHOTO = l[l.length - 1].photo || ''; } }
         const sideTeam = sd === 'home' ? m.home : sd === 'away' ? m.away : null;
         const who = dh > 0 && da > 0 && !sideTeam ? 'هدفان' : (sideTeam ? sideTeam.name : (dh > 0 ? m.home?.name : m.away?.name) || ''), n = dh + da > 1 && !(dh > 0 && da > 0) ? ' ×' + (dh + da) : '';
         const t2 = '⚽ هدف ' + (who ? 'لـ' + iso(who) : '') + n + '!\n' + title + mn;   // two lines: who scored, then the match

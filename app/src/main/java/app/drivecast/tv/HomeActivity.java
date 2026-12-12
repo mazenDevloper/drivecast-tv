@@ -766,9 +766,9 @@ public class HomeActivity extends Activity {
 
         /** ⚽ a goal over a playing channel: the card with «حوّل للقناة» (OK), gone after 6 s; false when no channel plays */
         @JavascriptInterface
-        public boolean playerGoal(String t, String logo) {
+        public boolean playerGoal(String t, String logo, String photo) {
             if (PlayerActivity.live == null) return false;
-            runOnUiThread(() -> PlayerActivity.goal(t, logo)); return true;
+            runOnUiThread(() -> PlayerActivity.goal(t, logo, photo)); return true;
         }
 
         /** the launcher's alert over a playing channel: true when a channel is playing (the alert went there) */
