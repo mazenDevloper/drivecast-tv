@@ -162,6 +162,7 @@ body.simple .kids{display:grid}
 #scr button.on{background:var(--ink);color:#0b1411;border-color:var(--ink)}
 #scr button small{font-weight:500;font-size:11px;opacity:.7;direction:ltr}
 #scr i{width:8px;height:8px;border-radius:50%;background:#666}#scr i.up{background:#2ecc71}
+#scr button.ed{padding:7px 10px;font-size:13px;opacity:.8}
 /* 🖥 another screen slides in like a desktop: its own remote, the name and IP top-left; this one stays under it (its control is not cut) */
 #desk{position:fixed;inset:0;z-index:50;background:#000;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 #desk.on{transform:none}
@@ -950,6 +951,11 @@ function scrUi() {
     b.onclick = () => { if (!me) return scrSlide(s); buzz(); const n = prompt('اسم الشاشة (امسحه وخلّه فاضي لو تبي تحذفها)', s.n); if (n !== null && !n.trim() && !me) { SCR.splice(SCR.indexOf(s), 1); scrSave(); return scrUi(); } if (n && n.trim()) { s.n = n.trim(); scrSave(); scrUi(); } };
     b.oncontextmenu = e => { e.preventDefault(); if (!me && confirm('أحذف ' + s.n + '؟')) { SCR.splice(SCR.indexOf(s), 1); scrSave(); scrUi(); } };
     box.append(b);
+    if (!me) {   // ✎ beside another screen: rename it here (empty name = remove it)
+      const ed = document.createElement('button'); ed.className = 'ed'; ed.textContent = '✎'; ed.title = 'غيّر اسم الشاشة';
+      ed.onclick = () => { buzz(); const n = prompt('اسم الشاشة (امسحه وخلّه فاضي لو تبي تحذفها)', s.n); if (n === null) return; if (!n.trim()) { SCR.splice(SCR.indexOf(s), 1); scrSave(); return scrUi(); } s.n = n.trim(); scrSave(); scrUi(); };
+      box.append(ed);
+    }
   });
   const add = document.createElement('button'); add.textContent = '＋ شاشة';
   add.onclick = async () => {
