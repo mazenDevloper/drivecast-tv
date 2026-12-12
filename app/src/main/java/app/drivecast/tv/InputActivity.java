@@ -25,6 +25,7 @@ public class InputActivity extends Activity {
     private WebView web;
     private volatile String ip;
     private boolean longDone;
+    private AlertDialog list;
 
     static void open(Context c, String ip) {
         c.startActivity(new Intent(c, InputActivity.class).putExtra("ip", ip == null ? "" : ip)
@@ -46,7 +47,7 @@ public class InputActivity extends Activity {
     @Override protected void onResume() { super.onResume(); live = this; }
     @Override protected void onPause() { if (live == this) live = null; super.onPause(); }
     @Override protected void onStop() { super.onStop(); finish(); }   // Home or another app: the other TV's stream stops
-    @Override protected void onDestroy() { ip = null; java.net.HttpURLConnection c = pcm; if (c != null) new Thread(c::disconnect).start(); try { web.destroy(); } catch (Exception ignored) { } net.shutdownNow(); super.onDestroy(); }
+    @Override protected void onDestroy() { if (list != null) list.dismiss(); ip = null; java.net.HttpURLConnection c = pcm; if (c != null) new Thread(c::disconnect).start(); try { web.destroy(); } catch (Exception ignored) { } net.shutdownNow(); super.onDestroy(); }
 
     private void go(Intent i) {
         String to = i.getStringExtra("ip");
@@ -63,7 +64,8 @@ public class InputActivity extends Activity {
             names.add((s.optString("ip").equals(ip) ? "● " : "") + s.optString("n", s.optString("ip")) + "  ·  " + s.optString("ip")); ips.add(s.optString("ip")); }
         names.add("↩︎ هذا التلفزيون"); ips.add("");
         if (ips.size() == 1) Toast.makeText(this, "أضف الشاشات من ريموت الجوال (＋ شاشة)", Toast.LENGTH_LONG).show();
-        new AlertDialog.Builder(this).setTitle("📺 الشاشات").setItems(names.toArray(new String[0]), (d, w) -> { if (ips.get(w).isEmpty()) finish(); else show(ips.get(w)); })
+        if (list != null) list.dismiss();
+        list = new AlertDialog.Builder(this).setTitle("📺 الشاشات").setItems(names.toArray(new String[0]), (d, w) -> { if (ips.get(w).isEmpty()) finish(); else show(ips.get(w)); })
             .setOnCancelListener(d -> { if (ip == null) finish(); }).show();
     }
 
@@ -76,7 +78,7 @@ public class InputActivity extends Activity {
             String p = pin;
             runOnUiThread(() -> {
                 if (isFinishing() || !to.equals(ip)) return;
-                if (p == null) { Toast.makeText(this, "ما وصلت لـ " + to, Toast.LENGTH_LONG).show(); ip = null; pick(); return; }
+                if (p == null) { Toast.makeText(this, "ما وصلت لـ " + to + " — هالتلفزيون ما يشوفه على الشبكة (راوتر ثاني؟)", Toast.LENGTH_LONG).show(); ip = null; pick(); return; }
                 web.loadUrl("http://" + to + ":8080/screen?pin=" + p + "&tv=1");
                 sound(to, p);
             });
