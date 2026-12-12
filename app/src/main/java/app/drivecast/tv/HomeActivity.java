@@ -730,7 +730,18 @@ public class HomeActivity extends Activity {
         public void setMatches(String j) { PlayerActivity.MATCHES = j == null ? "[]" : j; }
 
         @JavascriptInterface
-        public void setTicker(String t) { PlayerActivity.TICKER = t == null ? "" : t.length() > 600 ? t.substring(0, 600) : t; ScoreBar.set(getApplicationContext(), PlayerActivity.TICKER); }
+        public void setTicker(String t) {
+            // the page sends the live list as JSON (logos and all): the corner's bar gets it as is, the player's ticker gets its plain text
+            String plain = t == null ? "" : t;
+            if (plain.startsWith("[")) try {
+                org.json.JSONArray a = new org.json.JSONArray(plain); StringBuilder sb = new StringBuilder();
+                for (int k = 0; k < a.length(); k++) { org.json.JSONObject x = a.optJSONObject(k); if (x == null) continue; if (sb.length() > 0) sb.append("     ⚽     ");
+                    sb.append(x.optString("h")).append(' ').append(x.optString("s")).append(' ').append(x.optString("a")); if (!x.optString("t").isEmpty()) sb.append(' ').append(x.optString("t")); }
+                plain = sb.toString();
+            } catch (Exception ignored) { }
+            PlayerActivity.TICKER = plain.length() > 600 ? plain.substring(0, 600) : plain;
+            ScoreBar.set(getApplicationContext(), t == null ? "" : t);
+        }
 
         /** ⚽ the live scores of the 🔔 matches for the player's bottom-left corner: a JSON array of lines */
         @JavascriptInterface

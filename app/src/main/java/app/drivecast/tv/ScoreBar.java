@@ -50,8 +50,10 @@ final class ScoreBar {
     // the same rows as the player's corner: home logo · score · away logo · minute, one under the other, 3 at most
     private static void fill(Context c) throws Exception {
         v.removeAllViews(); float d = c.getResources().getDisplayMetrics().density * 0.9f;   // 10% smaller
-        org.json.JSONArray a = new org.json.JSONArray(PlayerActivity.SCORES);
-        String[] lines = text.split("\\s*⚽\\s*"); int n = a.length() > 0 ? a.length() : lines.length;
+        // the 🔔 scores first; with none, the page's live list (JSON with the logos, sent as the ticker)
+        String src = PlayerActivity.SCORES; if ("[]".equals(src) && text.startsWith("[")) src = text;
+        org.json.JSONArray a = new org.json.JSONArray(src);
+        String[] lines = text.startsWith("[") ? new String[0] : text.split("\\s*⚽\\s*"); int n = a.length() > 0 ? a.length() : lines.length;
         // a finished match («FT») stays 5 minutes, then goes (the page may not send the list again to take it out)
         java.util.Map<String, Long> seen = FT_SEEN; long now = System.currentTimeMillis();
         for (int k = 0; k < n; k++) { org.json.JSONObject x = a.optJSONObject(k); if (x == null || !"FT".equals(x.optString("t"))) continue; String key = x.optString("h") + x.optString("a"); seen.putIfAbsent(key, now); }

@@ -3871,7 +3871,8 @@ async function matchAlerts() {
         const ln = matchLinks(m).filter(x => x.c);
         return { k, b: REMIND().includes(mKey(m)) ? 1 : 0, t: `${m.mine ? '⭐ ' : ''}${m.home?.name} ${m.status === 'live' ? AR(m.score?.home ?? 0) + '-' + AR(m.score?.away ?? 0) : '×'} ${m.away?.name}${m.status === 'live' && m.elapsed != null ? ' · ' + AR(m.elapsed) + '′' : m.status !== 'live' ? ' · ' + hm(m.timestamp) : ''}`, lg: m.league?.name || '', ch: ln.map(x => ({ n: chEn(String(x.want).replace(/^🌍 /, '')), name: chEn(x.c.name), p: /^https?:/.test(x.c.url || '') ? { url: x.c.url, ua: x.c.ua || '', ref: x.c.ref || '', org: x.c.org || '', name: x.c.name, logo: x.c.logo || '', group: x.c.group || '', cc: ccOf(x.c), epg: epgRows(x.c).slice(0, 5), alts: altsOf(x.c) } : null })) }; })));
     } catch (e) { swallow(e); }
-    if (TV.setTicker) TV.setTicker(live.map(m => `${m.mine ? '⭐ ' : ''}${m.home?.name} ${AR(m.score?.home ?? 0)}-${AR(m.score?.away ?? 0)} ${m.away?.name}${m.elapsed != null ? ' ' + AR(m.elapsed) + '′' : ''}`).join('     ⚽     '));
+    // the bar's fallback list: as JSON with the logos (the same shape as the 🔔 scores), so the corner shows the logos, not only names
+    if (TV.setTicker) TV.setTicker(JSON.stringify(live.slice(0, 3).map(m => ({ hl: m.home?.logo || '', al: m.away?.logo || '', h: m.home?.name || '', a: m.away?.name || '', s: `${m.score?.home ?? 0} - ${m.score?.away ?? 0}`, t: m.elapsed != null ? AR(m.elapsed) + '′' : '', e: m.elapsed ?? 0, at: Date.now() }))));
   } catch (e) { swallow(e); }
 }
 const MPL = new Map();
