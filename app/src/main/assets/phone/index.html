@@ -162,6 +162,12 @@ body.simple .kids{display:grid}
 #scr button.on{background:var(--ink);color:#0b1411;border-color:var(--ink)}
 #scr button small{font-weight:500;font-size:11px;opacity:.7;direction:ltr}
 #scr i{width:8px;height:8px;border-radius:50%;background:#666}#scr i.up{background:#2ecc71}
+/* 🖥 another screen slides in like a desktop: its own remote, the name and IP top-left; this one stays under it (its control is not cut) */
+#desk{position:fixed;inset:0;z-index:50;background:#000;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#desk.on{transform:none}
+#deskFrame{width:100%;height:100%;border:0;display:block}
+#deskName{position:absolute;top:12px;left:12px;max-width:70%;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;padding:7px 14px;font:700 14px system-ui,sans-serif;direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#deskBack{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:999px;padding:7px 14px;font:700 14px system-ui,sans-serif}
 </style></head><body><div class="c">
 <h1>📺 التلفزيون <span style="display:flex;gap:8px;align-items:center"><button class="simpleT" id="simpleT">👶 بسيط</button><small id="st">متصل</small></span></h1>
 <div id="scr"></div>
@@ -919,7 +925,22 @@ const SCR = (() => {
   return l;
 })();
 const scrSave = () => { try { localStorage.scr = JSON.stringify(SCR); } catch (e) {} if (location.port === '8080') fetch('/screens', { method: 'POST', body: JSON.stringify(SCR.map(s => ({ n: s.n, ip: s.ip }))) }).catch(() => {}); };   // this TV keeps the list too (its 📺 inputs)
-const scrGo = ip => { location.href = 'http://' + ip + ':8080/#scr=' + encodeURIComponent(JSON.stringify(SCR)); };
+// 🖥 slide to another screen: its remote opens in front (this one keeps running under it); back = slide back, the phone's Back too
+const scrSlide = s => {
+  let o = $('desk');
+  if (!o) {
+    o = document.createElement('div'); o.id = 'desk';
+    o.innerHTML = '<div id="deskName"></div><button id="deskBack">‹ هذي الشاشة</button><iframe id="deskFrame" allow="clipboard-read; clipboard-write"></iframe>';
+    document.body.append(o);
+    $('deskBack').onclick = () => { if (history.state && history.state.desk) history.back(); else scrBack(); };
+  }
+  $('deskName').textContent = s.n + '  ·  ' + s.ip;
+  $('deskFrame').src = 'http://' + s.ip + ':8080/#scr=' + encodeURIComponent(JSON.stringify(SCR));
+  if (!o.classList.contains('on')) history.pushState({ desk: 1 }, '');
+  o.classList.add('on'); buzz();
+};
+const scrBack = () => { const o = $('desk'); if (o && o.classList.contains('on')) { o.classList.remove('on'); } };
+addEventListener('popstate', () => scrBack());
 const scrPing = ip => { const c = new AbortController(); setTimeout(() => c.abort(), 2500); return fetch('http://' + ip + ':8080/status', { mode: 'no-cors', cache: 'no-store', signal: c.signal }).then(() => true, () => false); };
 function scrUi() {
   const box = $('scr'); box.innerHTML = '';
@@ -927,7 +948,7 @@ function scrUi() {
     const b = document.createElement('button'), me = s.ip === location.hostname, d = document.createElement('i'), ip = document.createElement('small');
     b.className = me ? 'on' : ''; ip.textContent = s.ip; b.append(d, s.n, ip);
     scrPing(s.ip).then(up => d.className = up ? 'up' : '');
-    b.onclick = () => { buzz(); const n = prompt('اسم الشاشة (امسحه وخلّه فاضي لو تبي تحذفها)', s.n); if (n !== null && !n.trim() && !me) { SCR.splice(SCR.indexOf(s), 1); scrSave(); return scrUi(); } if (n && n.trim()) { s.n = n.trim(); scrSave(); scrUi(); } };
+    b.onclick = () => { if (!me) return scrSlide(s); buzz(); const n = prompt('اسم الشاشة (امسحه وخلّه فاضي لو تبي تحذفها)', s.n); if (n !== null && !n.trim() && !me) { SCR.splice(SCR.indexOf(s), 1); scrSave(); return scrUi(); } if (n && n.trim()) { s.n = n.trim(); scrSave(); scrUi(); } };
     b.oncontextmenu = e => { e.preventDefault(); if (!me && confirm('أحذف ' + s.n + '؟')) { SCR.splice(SCR.indexOf(s), 1); scrSave(); scrUi(); } };
     box.append(b);
   });
