@@ -3863,7 +3863,7 @@ async function matchAlerts() {
       break;
     }
     // ⚽ the live scores for the player's ticker (MENU): the user's teams first
-    const live = list.filter((m, i, a) => m.status === 'live' && a.findIndex(x => mSame(x, m)) === i).sort((a, b) => (b.mine || 0) - (a.mine || 0));
+    const live = list.filter((m, i, a) => liveNow(m) && a.findIndex(x => mSame(x, m)) === i).sort((a, b) => (b.mine || 0) - (a.mine || 0));
     if (TV.setMatches) try {
       const pm = list.filter((m, i, a) => m.status !== 'finished' && (m.status === 'live' || (m.timestamp - now < 1800 && m.timestamp - now > -9000)) && a.findIndex(x => mSame(x, m)) === i).slice(0, 20);
       if (MPL.size > 300) MPL.clear();   // kept between refreshes: the player may ask for a match it listed a moment ago
@@ -4466,6 +4466,8 @@ function rMatcher(q) {
     return sk.some(x => (x.length >= 3 && ns.includes(x)) || ns.startsWith(x) || ws.some(w => w.startsWith(x))) ? 1 : 0; };
 }
 // 🔔 reminders: a match the phone asked about — the TV offers it at kick-off, and every goal (also to the phone)
+// ⚽ «live» that is really live: past 2h15 from kick-off a match is over, unless 365 said in the last 5 minutes that it still plays (extra time)
+function liveNow(m) { return m.status === 'live' && (Date.now() / 1000 - m.timestamp < 135 * 60 || (m.elAt && Date.now() - m.elAt < 5 * 60e3 && /^\d/.test(String(m.st365 || m.elapsed || '')))); }   // hoisted: used above too
 const mKey = m => (m.home?.name || '') + '|' + (m.away?.name || '');
 function mBell(i) {
   const m = MLIST[i]; if (!m) return; const k = mKey(m); let r = REMIND(); const on = !r.includes(k); r = on ? [...r, k].slice(-20) : r.filter(x => x !== k);
@@ -4587,7 +4589,7 @@ async function remindRun() {
   if (noId.length) await liveFix(noId).catch(() => {});   // its 365 id found by the teams (the live list), then its own page from now on
   await Promise.all(watch.filter(m => ID365(m) && m.status !== 'finished').map(async m => { const x = await g365(ID365(m)); if (x) Object.assign(m, { status: x.status, elapsed: x.elapsed, elAt: Date.now(), score: x.score, st365: x.st }); }));
   for (const m of watch) if (m.status === 'finished' && !m.finAt) m.finAt = Date.now();   // the moment it was seen finished: the corner keeps it 5 minutes (FT)
-  const bar = watch.filter(m => m.status === 'live' || (m.status === 'finished' && m.finAt && Date.now() - m.finAt < 5 * 60e3)).slice(0, 3);
+  const bar = watch.filter(m => liveNow(m) || (m.status === 'finished' && m.finAt && Date.now() - m.finAt < 5 * 60e3)).slice(0, 3);
   if (TV.playerScores) try { TV.playerScores(JSON.stringify(bar.map(m => ({
     hl: m.home?.logo || '', al: m.away?.logo || '', h: m.home?.name || '', a: m.away?.name || '', s: `${m.score?.home ?? 0} - ${m.score?.away ?? 0}`,
     t: m.status === 'finished' ? 'FT' : m.st365 && !/^\d/.test(m.st365) ? m.st365 : m.elapsed != null ? m.elapsed + '′' : '',
@@ -5704,7 +5706,7 @@ function gsxLoad() {
     let seen = {}; try { seen = JSON.parse(localStorage.getItem('sxLiveSeen') || '{}'); } catch (e) { seen = {}; }
     const nowT = Date.now();
     const all = ls.flat().filter(c => {
-      if (!/live/i.test(c.rel || '')) { delete seen[c.url]; const t = Date.parse(String(c.rel || '').replace('·', '')); return isNaN(t) || nowT - t < 3 * 3600e3; }   // a match whose time passed 3 hours ago: gone
+      if (!/live/i.test(c.rel || '')) { delete seen[c.url]; const t = Date.parse(String(c.rel || '').replace('·', '')); return isNaN(t) || nowT - t < 135 * 6e4; }   // a match whose time passed 3 hours ago: gone
       if (!seen[c.url]) seen[c.url] = nowT;
       return nowT - seen[c.url] < 2 * 3600e3;   // a match runs about 2 hours: a LIVE seen longer ago is over
     });
