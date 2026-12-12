@@ -917,6 +917,15 @@ public class PlayerActivity extends Activity {
     // the list's lists: «الكل», then each group (country / list) in the order met — ▶ moves to the next one
     private static final String USUAL = "🔥 المعتادة";
     private static final String FAVL = "⭐ المفضّلة";
+    private static final String HIGH = "⚡ بيت ريت عالي";   // channels measured at 8 Mbps or more
+    // 📶 each channel's bitrate, measured once (the first time it plays long enough) and kept on the device
+    private static org.json.JSONObject RATES;
+    private org.json.JSONObject rates() { if (RATES == null) try { RATES = new org.json.JSONObject(Access.set(this).getString("rates", "{}")); } catch (Throwable t) { RATES = new org.json.JSONObject(); } return RATES; }
+    private long rateOf(int k) { return rates().optLong(nOf(k).trim().toLowerCase(Locale.ROOT), 0); }
+    private void rateKeep(int k, long bps) {
+        String key = nOf(k).trim().toLowerCase(Locale.ROOT); if (bps <= 0 || rates().has(key)) return;
+        try { rates().put(key, bps); if (RATES.length() > 3000) RATES.remove(RATES.keys().next()); Access.set(this).edit().putString("rates", RATES.toString()).apply(); } catch (Throwable ignored) { }
+    }
     private java.util.List<String> usualNow = new java.util.ArrayList<>(); private java.util.Set<String> pins = new java.util.HashSet<>(), favs = new java.util.HashSet<>();
     private int lrCode; private boolean lrHeld;   // ◀ / ▶ pressed: a short press acts on release, a held one at once
     private boolean okDown;
@@ -947,12 +956,15 @@ public class PlayerActivity extends Activity {
         if (any && urls.length > 8) lists.add(1, USUAL);
         boolean fv = false; for (int k = 0; k < urls.length && !fv; k++) fv = favs.contains(nOf(k).trim().toLowerCase(Locale.ROOT));
         if (fv && urls.length > 1) lists.add(1, FAVL);
+        boolean hi = false; for (int k = 0; k < urls.length && !hi; k++) hi = rateOf(k) >= 8_000_000L;
+        if (hi) lists.add(1, HIGH);
     }
     private void listView() {
         java.util.List<Integer> v = new java.util.ArrayList<>();
         String g = lists.get(li);
         if (USUAL.equals(g)) { for (String nm : usualNow) for (int k = 0; k < urls.length; k++) if (nm.equals(nOf(k)) && inPl(k)) { v.add(k); break; } }
         else if (FAVL.equals(g)) { for (int k = 0; k < urls.length; k++) if (inPl(k) && favs.contains(nOf(k).trim().toLowerCase(Locale.ROOT))) v.add(k); }
+        else if (HIGH.equals(g)) { for (int k = 0; k < urls.length; k++) if (inPl(k) && rateOf(k) >= 8_000_000L) v.add(k); v.sort((a, b) -> Long.compare(rateOf(b), rateOf(a))); }
         else {
             for (int k = 0; k < urls.length; k++) if (inPl(k) && (li == 0 || g.equals(gOf(k)))) v.add(k);
             // 📅 in each group the channels with a guide come first (their own order kept on both sides)
@@ -985,7 +997,7 @@ public class PlayerActivity extends Activity {
             java.util.List<String> src = level == 1 ? lists : plists; if (q >= src.size()) return;
             String nm = src.get(q); boolean open = level == 1 ? q == li : q == pi;
             Integer c = (level == 1 ? gCount : pCount).get(nm);
-            if (USUAL.equals(nm)) c = usualNow.size(); else if (FAVL.equals(nm)) c = favs.size();
+            if (USUAL.equals(nm)) c = usualNow.size(); else if (FAVL.equals(nm)) c = favs.size(); else if (HIGH.equals(nm)) { int h2 = 0; for (int k = 0; k < urls.length; k++) if (inPl(k) && rateOf(k) >= 8_000_000L) h2++; c = h2; }
             TextView n = (TextView) r.getChildAt(0), t = (TextView) r.getChildAt(1);
             n.setText(c == null ? "" : String.valueOf(c));
             t.setText((open ? "▶  " : "") + (level == 2 ? "📂  " : "") + nm);
@@ -999,7 +1011,7 @@ public class PlayerActivity extends Activity {
         String on = nowNext(k)[0].replaceFirst("  \\(باقي.*$", "");
         TextView n = (TextView) r.getChildAt(0), t = (TextView) r.getChildAt(1);
         n.setText(String.valueOf(k + 1));
-        t.setText((k == cur ? "▶  " : "") + (favs.contains(key) ? "⭐ " : "") + (pins.contains(key) ? "📌 " : "") + (fl.isEmpty() ? "" : fl + "  ") + nOf(k) + (on.isEmpty() ? "" : "  ·  " + on));
+        t.setText((k == cur ? "▶  " : "") + (favs.contains(key) ? "⭐ " : "") + (pins.contains(key) ? "📌 " : "") + (fl.isEmpty() ? "" : fl + "  ") + nOf(k) + (rateOf(k) > 0 ? String.format(Locale.US, "  ·  📶 %.1f", rateOf(k) / 1e6) : "") + (on.isEmpty() ? "" : "  ·  " + on));
         if (selBg == null) { selBg = new GradientDrawable(); selBg.setColor(0xF2FFFFFF); selBg.setCornerRadius(dp(14)); curBg = new GradientDrawable(); curBg.setColor(0x3334C759); curBg.setCornerRadius(dp(14)); }
         r.setBackground(q == sel ? selBg.getConstantState().newDrawable() : k == cur ? curBg.getConstantState().newDrawable() : null);
         t.setTextColor(q == sel ? 0xFF111111 : 0xFFFFFFFF);
@@ -1500,7 +1512,7 @@ public class PlayerActivity extends Activity {
             String hdr = hdr(v.colorInfo);
             if (!hdr.equals("SDR")) chip(hdr, 0xE6F5C94C, 0xFF1A1405);
             long br = v.averageBitrate > 0 ? v.averageBitrate : v.bitrate > 0 ? v.bitrate : v.peakBitrate > 0 ? v.peakBitrate : rateBps;
-            if (br > 0) { boolean hi = br >= 8_000_000L; row = chips2; chip(String.format(Locale.US, "📶 %.1f Mbps", br / 1e6), hi ? 0xCC3DDC97 : 0x2EFFFFFF, hi ? 0xFF07110C : Color.WHITE); need = br; row = chips; }   // high bitrate: green, on its own line under the tags
+            if (br > 0) { boolean hi = br >= 8_000_000L; row = chips2; chip(String.format(Locale.US, "📶 %.1f Mbps", br / 1e6), hi ? 0xCC3DDC97 : 0x2EFFFFFF, hi ? 0xFF07110C : Color.WHITE); need = br; row = chips; if (br != rateBps || System.currentTimeMillis() - since > 15000) rateKeep(i, br); }   // high bitrate: green, on its own line under the tags
         }
         row = chips;
         if (a != null && (a.channelCount >= 6 || (a.sampleMimeType != null && a.sampleMimeType.contains("ac3")))) {   // only surround / Dolby sound is worth a tag

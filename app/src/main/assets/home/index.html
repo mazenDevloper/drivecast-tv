@@ -5686,7 +5686,7 @@ function gsxLoad() {
     let seen = {}; try { seen = JSON.parse(localStorage.getItem('sxLiveSeen') || '{}'); } catch (e) { seen = {}; }
     const nowT = Date.now();
     const all = ls.flat().filter(c => {
-      if (!/live/i.test(c.rel || '')) { delete seen[c.url]; return true; }
+      if (!/live/i.test(c.rel || '')) { delete seen[c.url]; const t = Date.parse(String(c.rel || '').replace('·', '')); return isNaN(t) || nowT - t < 3 * 3600e3; }   // a match whose time passed 3 hours ago: gone
       if (!seen[c.url]) seen[c.url] = nowT;
       return nowT - seen[c.url] < 3 * 3600e3;
     });
@@ -5705,7 +5705,7 @@ function sxFbUi() {
   const r = GSXR.findIndex(x => /football/i.test(x.t));
   box.innerHTML = r < 0 ? `<div class="empty">${SXHINT}</div>` : GSXR[r].l.map((c, i) => sxCard(c, r + ':' + i)).join('');
 }
-setTimeout(sxFbUi, 4000);
+setTimeout(sxFbUi, 4000); setInterval(() => { if (!document.hidden) gsxLoad(); }, 10 * 6e4);   // the rows asked again every hour (gsxLoad keeps the hour), not only when the home starts
 async function sxOpen(u, say) {
   $('#m3uvIn').value = u; say('⏳ أحمّل الإضافة…');
   try {
