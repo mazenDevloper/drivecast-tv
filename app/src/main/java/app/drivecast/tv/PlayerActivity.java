@@ -73,7 +73,7 @@ public class PlayerActivity extends Activity {
         } catch (Throwable ignored) { }
     }
     private DefaultBandwidthMeter meter;
-    private String[] urls, names, logos, groups, ccs, pls;
+    private String[] urls, names, logos, groups, ccs, pls, tms;   // tms: a match's kick-off (Muscat) or LIVE, from the Stremio rows
     private int i;
     private final Handler h = new Handler(Looper.getMainLooper());      // the bar
     private final Handler net = new Handler(Looper.getMainLooper());    // reconnects, the stall watchdog
@@ -538,7 +538,7 @@ public class PlayerActivity extends Activity {
         Intent in = getIntent();
         if (in.getBooleanExtra("big", false) && PEND != null) { in.putExtras(PEND); PEND = null; }   // the list handed over in memory
         urls = in.getStringArrayExtra("urls"); names = in.getStringArrayExtra("names");
-        logos = in.getStringArrayExtra("logos"); groups = in.getStringArrayExtra("groups"); ccs = in.getStringArrayExtra("ccs"); pls = in.getStringArrayExtra("pls");
+        logos = in.getStringArrayExtra("logos"); groups = in.getStringArrayExtra("groups"); ccs = in.getStringArrayExtra("ccs"); pls = in.getStringArrayExtra("pls"); tms = in.getStringArrayExtra("tms");
         i = in.getIntExtra("i", 0); starts = in.getLongArrayExtra("starts"); vods = in.getIntArrayExtra("vods");
         if (urls == null || urls.length == 0) { finish(); return; }
 
@@ -1012,7 +1012,11 @@ public class PlayerActivity extends Activity {
         String on = nowNext(k)[0].replaceFirst("  \\(باقي.*$", "");
         TextView n = (TextView) r.getChildAt(0), t = (TextView) r.getChildAt(1);
         n.setText(String.valueOf(k + 1));
-        t.setText((k == cur ? "▶  " : "") + (favs.contains(key) ? "⭐ " : "") + (pins.contains(key) ? "📌 " : "") + (fl.isEmpty() ? "" : fl + "  ") + nOf(k) + (rateOf(k) > 0 ? String.format(Locale.US, "  ·  📶 %.1f", rateOf(k) / 1e6) : "") + (on.isEmpty() ? "" : "  ·  " + on));
+        android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder((k == cur ? "▶  " : "") + (favs.contains(key) ? "⭐ " : "") + (pins.contains(key) ? "📌 " : "") + (fl.isEmpty() ? "" : fl + "  ") + nOf(k));
+        String tm = tms != null && k < tms.length && tms[k] != null ? tms[k] : "";
+        if (!tm.isEmpty()) { int a0 = sb.length(); sb.append("  ").append(tm); sb.setSpan(new android.text.style.ForegroundColorSpan(q == sel ? 0xFF0A8F4E : 0xFF39FF88), a0, sb.length(), 0); sb.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), a0, sb.length(), 0); }   // ⚽ the kick-off, Muscat time, phosphor green
+        sb.append((rateOf(k) > 0 ? String.format(Locale.US, "  ·  📶 %.1f", rateOf(k) / 1e6) : "") + (on.isEmpty() ? "" : "  ·  " + on));
+        t.setText(sb);
         if (selBg == null) { selBg = new GradientDrawable(); selBg.setColor(0xF2FFFFFF); selBg.setCornerRadius(dp(14)); curBg = new GradientDrawable(); curBg.setColor(0x3334C759); curBg.setCornerRadius(dp(14)); }
         r.setBackground(q == sel ? selBg.getConstantState().newDrawable() : k == cur ? curBg.getConstantState().newDrawable() : null);
         t.setTextColor(q == sel ? 0xFF111111 : 0xFFFFFFFF);
