@@ -152,8 +152,15 @@ body.simple .kids{display:grid}
 #live button{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:6px 12px 6px 8px;font:700 14px inherit;font-family:inherit;white-space:nowrap;max-width:220px}#live button img{width:40px;height:30px;object-fit:contain;flex:none}#live button span{overflow:hidden;text-overflow:ellipsis}
 #live button small{color:#ff6b6b;margin-inline-start:6px}
 .mc .bell{border:0;background:none;font-size:22px;padding:0 4px;opacity:.5}.mc .bell.on{opacity:1}
+/* 📺 screens: the saved TVs, one tap switches like HDMI 1/2/3 */
+#scr{display:flex;gap:6px;overflow-x:auto;margin:-4px 0 12px;scrollbar-width:none}#scr::-webkit-scrollbar{display:none}
+#scr button{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--dim);border-radius:999px;padding:7px 12px;font:700 14px inherit;font-family:inherit}
+#scr button.on{background:var(--ink);color:#0b1411;border-color:var(--ink)}
+#scr button small{font-weight:500;font-size:11px;opacity:.7;direction:ltr}
+#scr i{width:8px;height:8px;border-radius:50%;background:#666}#scr i.up{background:#2ecc71}
 </style></head><body><div class="c">
 <h1>📺 التلفزيون <span style="display:flex;gap:8px;align-items:center"><button class="simpleT" id="simpleT">👶 بسيط</button><small id="st">متصل</small></span></h1>
+<div id="scr"></div>
 <div class="tabs hide"><button data-t="r" class="on"></button></div>
 
 <section id="r">
@@ -894,4 +901,42 @@ try { const t = localStorage.tab; go(ALLS.includes(t) ? t : 'r'); } catch (e) { 
 // 🖥️ the TV's screen on the phone, with touch (like scrcpy): the PIN from the TV itself (home Wi-Fi), then the viewer page
 $('scrT').onclick = () => fetch('/web', { cache: 'no-store' }).then(r => r.json()).then(j => { location.href = '/screen?pin=' + encodeURIComponent(j.pin || ''); })
   .catch(() => { $('st').textContent = 'غير متصل'; $('s').textContent = 'شاشة التلفزيون تشتغل على نفس الواي فاي بس'; });
+
+// 📺 screens: each TV serves this page itself, so switching = opening that TV's own page (every action, the mirror and the kept lists go there);
+// each TV's page keeps its own storage, so the list travels along in the #fragment (never sent to any server)
+const SCR = (() => {
+  let l = []; try { l = JSON.parse(localStorage.scr || '[]'); } catch (e) {}
+  const h = location.hash.match(/scr=([^&]*)/);
+  if (h) { try { l = JSON.parse(decodeURIComponent(h[1])); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); }
+  if (!l.some(s => s.ip === location.hostname)) l.push({ n: 'هذي الشاشة', ip: location.hostname });
+  return l;
+})();
+const scrSave = () => { try { localStorage.scr = JSON.stringify(SCR); } catch (e) {} };
+const scrGo = ip => { location.href = 'http://' + ip + ':8080/#scr=' + encodeURIComponent(JSON.stringify(SCR)); };
+const scrPing = ip => { const c = new AbortController(); setTimeout(() => c.abort(), 2500); return fetch('http://' + ip + ':8080/status', { mode: 'no-cors', cache: 'no-store', signal: c.signal }).then(() => true, () => false); };
+function scrUi() {
+  const box = $('scr'); box.innerHTML = '';
+  SCR.forEach(s => {
+    const b = document.createElement('button'), me = s.ip === location.hostname, d = document.createElement('i'), ip = document.createElement('small');
+    b.className = me ? 'on' : ''; ip.textContent = s.ip; b.append(d, s.n, ip);
+    scrPing(s.ip).then(up => d.className = up ? 'up' : '');
+    b.onclick = () => { buzz(); if (!me) return scrGo(s.ip); const n = prompt('اسم هذي الشاشة', s.n); if (n && n.trim()) { s.n = n.trim(); scrSave(); scrUi(); } };
+    b.oncontextmenu = e => { e.preventDefault(); if (!me && confirm('أحذف ' + s.n + '؟')) { SCR.splice(SCR.indexOf(s), 1); scrSave(); scrUi(); } };
+    box.append(b);
+  });
+  const add = document.createElement('button'); add.textContent = '＋ شاشة';
+  add.onclick = async () => {
+    const ip = (prompt('عنوان التلفزيون (IP)، مثل 192.168.100.147') || '').trim(); if (!ip) return;
+    if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) return alert('العنوان مو صحيح');
+    if (!(await scrPing(ip))) return alert('ما وصلت لـ ' + ip + '، تأكد إن DriveCast شغال عليه وعلى نفس الواي فاي');
+    const n = (prompt('اسم الشاشة (TX، T6، MI…)', '') || ip).trim();
+    const o = SCR.find(x => x.ip === ip); if (o) o.n = n; else SCR.push({ n, ip });
+    scrSave(); scrGo(ip);   // pairs it: its own page asks it for its PIN
+  };
+  box.append(add);
+}
+if (location.port === '8080') {
+  fetch('/web', { cache: 'no-store' }).then(r => r.json()).then(j => { const me = SCR.find(x => x.ip === location.hostname); if (me && j.pin) { me.pin = j.pin; me.id = j.id; } scrSave(); }).catch(scrSave);
+  scrUi(); setInterval(() => document.hidden || scrUi(), 20000);
+} else $('scr').classList.add('hide');
 </script></body></html>
