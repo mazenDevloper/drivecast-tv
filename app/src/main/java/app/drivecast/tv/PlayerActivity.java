@@ -115,8 +115,7 @@ public class PlayerActivity extends Activity {
     private void scoresFill() {
         if (sbox == null) return;
         sbox.removeAllViews();
-        boolean busy = scoresOff || (bar != null && bar.getAlpha() > 0.01f) || (listPanel != null && listPanel.getVisibility() == View.VISIBLE)
-            || (menuPanel != null && menuPanel.getVisibility() == View.VISIBLE) || (gbox != null && gbox.getVisibility() == View.VISIBLE);
+        boolean busy = scoresOff;   // the corner stays through OK, the long-OK options, the channel bar and zapping (only ✕ hides it)
         try {
             org.json.JSONArray a = new org.json.JSONArray(SCORES);
             for (int k = 0; k < a.length() && k < 3; k++) {
@@ -986,7 +985,7 @@ public class PlayerActivity extends Activity {
         r.setLayoutDirection(View.LAYOUT_DIRECTION_RTL); r.setSoundEffectsEnabled(false);
         r.setPadding((int) dp(12), (int) dp(9), (int) dp(12), (int) dp(9));
         TextView n = text(13, Typeface.create("sans-serif-medium", Typeface.BOLD), 0x99FFFFFF); n.setMinWidth((int) dp(40));
-        TextView t = text(15, Typeface.DEFAULT, 0xFFFFFFFF); t.setSingleLine(true); t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        TextView t = text(13.8f, Typeface.DEFAULT, 0xFFFFFFFF); t.setSingleLine(true); t.setEllipsize(android.text.TextUtils.TruncateAt.END);   // 8% smaller: the kick-off time fits after the match name
         t.setPadding((int) dp(8), 0, 0, 0);
         r.addView(n); r.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
         r.setLayoutParams(new android.widget.AbsListView.LayoutParams(-1, -2));
