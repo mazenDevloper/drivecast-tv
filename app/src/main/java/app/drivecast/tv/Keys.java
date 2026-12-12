@@ -27,6 +27,7 @@ final class Keys {
     private static final java.util.ArrayDeque<String> LOG = new java.util.ArrayDeque<>();
     private static JSONObject map; private static String mapRaw;
     private static final java.util.Set<String> held = new java.util.HashSet<>();
+    private static long backAt; private static boolean backLong;
 
     static String src(KeyEvent e) {
         if ((e.getSource() & InputDevice.SOURCE_HDMI) == InputDevice.SOURCE_HDMI) return "cec";
@@ -70,6 +71,14 @@ final class Keys {
         // a re-programmed key
         JSONObject m = map(s); String a = m.optString(id, m.optString("any:" + code, ""));
         if (!a.isEmpty()) { if (down) { held.add(id); if (e.getRepeatCount() == 0) act(s, a); } return true; }
+        // 📺 Back held 1 s: the screens list (another TV shown here, like HDMI 1/2/3) and, held again, back to this TV; a short Back acts on release
+        if (code == KeyEvent.KEYCODE_BACK) {
+            boolean ir = ("ir".equals(src) || "irx".equals(src)) && !"off".equals(Access.set(s).getString("irguard", "on"));
+            if (ir && now - lastCec < 8000) return true;   // the clash guard: the TV's remote is in use
+            if (down) { if (e.getRepeatCount() == 0) { backAt = now; backLong = false; } else if (!backLong && now - backAt >= 1000) { backLong = true; InputActivity.toggle(s); } return true; }
+            if (!backLong) { long at = backAt; if (ir) H.postDelayed(() -> { if (lastCec < at) s.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK); }, 250); else s.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK); }
+            return true;
+        }
         // the clash guard
         if (("ir".equals(src) || "irx".equals(src)) && collides(code) && !"off".equals(Access.set(s).getString("irguard", "on"))) {
             if (now - lastCec < 8000) return true;

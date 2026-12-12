@@ -178,13 +178,13 @@ body.simple .kids{display:grid}
     <div class="rk2"><button data-k="chup" data-rep>⌃</button><span>القناة</span><button data-k="chdown" data-rep>⌄</button></div>
   </div>
   <div class="kids"><button data-k="live"><i>📺</i>القنوات</button><button data-nav="mt"><i>⚽</i>المباريات</button><button data-k="quran"><i>📖</i>القرآن</button></div>
-  <div class="nav3"><button data-k="back">↩︎ رجوع</button><button data-k="home">🏠 الرئيسية</button><button data-k="menu">☰ القائمة</button></div>
+  <div class="nav3"><button data-k="back" data-long>↩︎ رجوع</button><button data-k="home">🏠 الرئيسية</button><button data-k="menu">☰ القائمة</button></div>
   <div class="dpad" id="dpad">
     <button class="u" data-k="up" data-rep>▲</button><button class="d" data-k="down" data-rep>▼</button>
     <button class="rr" data-k="right" data-rep>▶</button><button class="l" data-k="left" data-rep>◀</button>
     <button class="ok" data-k="ok" data-long>OK<span class="lpm">⏳ مطوّل</span></button>
     <button class="cn c1" data-k="home">🏠<small>الرئيسية</small></button><button class="cn c2" data-k="volup" data-rep>🔊<small>＋</small></button>
-    <button class="cn c3" data-k="back">↩︎<small>رجوع</small></button><button class="cn c4" data-k="voldown" data-rep>🔉<small>−</small></button>
+    <button class="cn c3" data-k="back" data-long>↩︎<small>رجوع</small></button><button class="cn c4" data-k="voldown" data-rep>🔉<small>−</small></button>
     <div class="hint">🕹️ حرّك إصبعك على الدائرة للتنقّل</div>
   </div>
   <div class="lptip">⏳ <b>اضغط مطوّلاً</b> على <b>OK</b> (ثانية ونص) — تطلع قائمة القناة أو الخيارات، وتشوف دائرة تتعبّى حول الزر</div>
@@ -329,10 +329,11 @@ document.addEventListener('click', e => { const n = e.target.closest('[data-nav]
 // at the end a strong buzz and the TV gets the long press (OK long = its menu)
 const sendK = k => post('/key', k);
 const LONGMS = 1500;   // the long press: 1.5 s held still
+const longMs = k => k === 'back' ? 2000 : LONGMS;   // ↩︎ held 2 s: the TV's 📺 screens list (and back to itself)
 let P = null;
 const dpad = $('dpad'), knob = dpad.querySelector('.ok');
 function ringStart(b) {
-  b.classList.remove('lp'); void b.offsetWidth; b.style.setProperty('--lp', (LONGMS - 250) + 'ms');   // the ring starts after 250 ms and fills exactly at the press
+  b.classList.remove('lp'); void b.offsetWidth; b.style.setProperty('--lp', (longMs(b.dataset.k) - 250) + 'ms');   // the ring starts after 250 ms and fills exactly at the press
   b.classList.add('lp');
 }
 const ringStop = b => b && b.classList.remove('lp');
@@ -340,7 +341,7 @@ function longArm(b, k) {
   const me = P;
   me.rs = setTimeout(() => { if (P === me && !me.swipe) ringStart(b); }, 250);   // a quick tap shows no ring
   me.lt = setTimeout(() => { if (P !== me || me.swipe) return; me.longDone = true; ringStop(b); b.classList.add('lpdone'); setTimeout(() => b.classList.remove('lpdone'), 500);
-    navigator.vibrate && navigator.vibrate([40, 50, 40]); sendK('long ' + k); $('s').textContent = k === 'ok' ? '☰ ضغطة مطوّلة — القائمة على التلفزيون' : 'ضغطة مطوّلة'; }, LONGMS);
+    navigator.vibrate && navigator.vibrate([40, 50, 40]); sendK('long ' + k); $('s').textContent = k === 'ok' ? '☰ ضغطة مطوّلة — القائمة على التلفزيون' : k === 'back' ? '📺 الشاشات على التلفزيون (مطوّلة مرة ثانية ترجّعه لنفسه)' : 'ضغطة مطوّلة'; }, longMs(k));
 }
 function joyDir(dx, dy, R) {
   const d = Math.hypot(dx, dy); if (d < R * 0.28) return null;
@@ -926,22 +927,20 @@ function scrUi() {
     const b = document.createElement('button'), me = s.ip === location.hostname, d = document.createElement('i'), ip = document.createElement('small');
     b.className = me ? 'on' : ''; ip.textContent = s.ip; b.append(d, s.n, ip);
     scrPing(s.ip).then(up => d.className = up ? 'up' : '');
-    b.onclick = () => { buzz(); if (!me) return scrGo(s.ip); const n = prompt('اسم هذي الشاشة', s.n); if (n && n.trim()) { s.n = n.trim(); scrSave(); scrUi(); } };
+    b.onclick = () => { buzz(); const n = prompt('اسم الشاشة (امسحه وخلّه فاضي لو تبي تحذفها)', s.n); if (n !== null && !n.trim() && !me) { SCR.splice(SCR.indexOf(s), 1); scrSave(); return scrUi(); } if (n && n.trim()) { s.n = n.trim(); scrSave(); scrUi(); } };
     b.oncontextmenu = e => { e.preventDefault(); if (!me && confirm('أحذف ' + s.n + '؟')) { SCR.splice(SCR.indexOf(s), 1); scrSave(); scrUi(); } };
     box.append(b);
-    if (!me) { const t = document.createElement('button'); t.textContent = '📺'; t.title = 'اعرض ' + s.n + ' على هذا التلفزيون'; t.onclick = () => { buzz(); post('/input', s.ip).then(r => r && ($('s').textContent = '📺 ' + s.n + ' على هذي الشاشة — ريموتها يتحكم فيه، ضغطة طويلة على رجوع ترجّعك')); }; box.append(t); }
   });
   const add = document.createElement('button'); add.textContent = '＋ شاشة';
   add.onclick = async () => {
     const ip = (prompt('عنوان التلفزيون (IP)، مثل 192.168.100.147') || '').trim(); if (!ip) return;
     if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) return alert('العنوان مو صحيح');
-    if (!(await scrPing(ip))) return alert('ما وصلت لـ ' + ip + '، تأكد إن DriveCast شغال عليه وعلى نفس الواي فاي');
+    if (!(await scrPing(ip)) && !confirm('الجوال ما وصل لـ ' + ip + ' (يمكن على راوتر ثاني). أضيفه على كل حال؟')) return;
     const n = (prompt('اسم الشاشة (TX، T6، MI…)', '') || ip).trim();
     const o = SCR.find(x => x.ip === ip); if (o) o.n = n; else SCR.push({ n, ip });
-    scrSave(); scrGo(ip);   // pairs it: its own page asks it for its PIN
+    scrSave(); scrUi(); $('s').textContent = '✅ انضاف ' + n + ' — على التلفزيون: اضغط رجوع مطوّل وتنقّل بين الشاشات';   // the TV asks it for its PIN itself
   };
   box.append(add);
-  const off = document.createElement('button'); off.textContent = '↩︎ عرض هذا التلفزيون'; off.onclick = () => { buzz(); post('/input', 'off'); }; box.append(off);
 }
 if (location.port === '8080') {
   fetch('/web', { cache: 'no-store' }).then(r => r.json()).then(j => { const me = SCR.find(x => x.ip === location.hostname); if (me && j.pin) { me.pin = j.pin; me.id = j.id; } scrSave(); }).catch(scrSave);

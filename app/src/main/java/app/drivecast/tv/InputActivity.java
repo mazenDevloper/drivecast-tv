@@ -27,6 +27,9 @@ public class InputActivity extends Activity {
     private boolean longDone;
     private AlertDialog list;
 
+    /** ↩︎ held (the TV's remote or the phone's): here the screens list; shown another TV or the list = back to this TV */
+    static void toggle(Context c) { InputActivity a = live; if (a != null) a.finish(); else open(c, ""); }
+
     static void open(Context c, String ip) {
         c.startActivity(new Intent(c, InputActivity.class).putExtra("ip", ip == null ? "" : ip)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));

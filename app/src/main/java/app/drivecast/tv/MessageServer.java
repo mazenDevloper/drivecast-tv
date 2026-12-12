@@ -378,6 +378,7 @@ public class MessageServer extends Service {
      * the arrows, OK and back drive the home screen (another app's own menus need the TV's remote).
      */
     private void key(String k) {
+        if (k.equals("long back")) { InputActivity.toggle(this); return; }   // 📺 the phone's ↩︎ held 2 s, like the TV's remote
         InputActivity in = InputActivity.live;
         if (in != null && !k.matches("home|volup|voldown|mute")) { in.send(k); return; }   // 📺 another TV shown here: the phone's keys go to it too (the volume stays this TV's own)
         android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
