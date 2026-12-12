@@ -5683,8 +5683,11 @@ async function sxList(u, pick) {   // → { nm, l, cats } (l empty: nothing came
   const got = await Promise.all(cats.map(async c => {
     const g = (/live/i.test(c.id + c.name) ? '🔴 ' : '') + (String(c.name || c.id).replace(/^.*?[•·|]\s*/, '').trim() || c.id), out = [];
     // pages go on as long as the addon sends cards (its page size is not fixed: 100 used to stop it after the first page)
+    // …and stop when a page brings nothing new (an addon that ignores skip= sends its first page again)
+    const ids = new Set();
     for (let sk = 0, pg = 0; pg < 10; pg++) {
       let m = []; try { m = (JSON.parse(await getText(`${base}/catalog/${c.type}/${encodeURIComponent(c.id)}${sk ? '/skip=' + sk : ''}.json`)).metas || []); } catch (e) { swallow(e); }
+      m = m.filter(x => x && x.id && !ids.has(x.id) && (ids.add(x.id), true));
       m.forEach(x => x && x.id && out.push({ name: String(x.name || x.id), group: g, logo: x.logo || x.poster || '', bg: x.background || '', rel: x.releaseInfo || '', url: 'sx:' + x.id, sx: { base, id: x.id, t: c.type }, pl: nm, cat: String(c.name || c.id) }));
       if (!m.length) break;
       sk += m.length;
