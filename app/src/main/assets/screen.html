@@ -34,9 +34,12 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 #bar .sp{width:6px;flex:none}
 body.full #wrap{inset:0}body.full #bar{transform:translateY(100%);transition:transform .25s}body.full.bar #bar{transform:none}body.full #pad{bottom:12px}
 body.full #vid,body.full #img{border-radius:0}
+/* 📺 on another TV (its inputs, InputActivity): the picture only, edge to edge */
+body.tv #wrap{inset:0}body.tv #bar,body.tv #chip,body.tv #unzoom,body.tv #pad,body.tv #trail{display:none!important}body.tv #vid,body.tv #img{border-radius:0}
 </style>
 </head>
 <body>
+<script>if (/[?&]tv=1/.test(location.search)) document.body.classList.add('tv');</script>
 <div id="wrap"><div id="zoom"><video id="vid" muted autoplay playsinline disablepictureinpicture class="hide"></video><img id="img" alt="شاشة التلفزيون" class="hide"></div></div>
 <svg id="trail"><polyline id="line" fill="none" stroke="rgba(47,111,222,.8)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" points=""/></svg>
 <div id="msg">يتصل بالتلفزيون…</div>

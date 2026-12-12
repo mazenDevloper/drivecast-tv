@@ -917,7 +917,7 @@ const SCR = (() => {
   if (!l.some(s => s.ip === location.hostname)) l.push({ n: 'هذي الشاشة', ip: location.hostname });
   return l;
 })();
-const scrSave = () => { try { localStorage.scr = JSON.stringify(SCR); } catch (e) {} };
+const scrSave = () => { try { localStorage.scr = JSON.stringify(SCR); } catch (e) {} if (location.port === '8080') fetch('/screens', { method: 'POST', body: JSON.stringify(SCR.map(s => ({ n: s.n, ip: s.ip }))) }).catch(() => {}); };   // this TV keeps the list too (its 📺 inputs)
 const scrGo = ip => { location.href = 'http://' + ip + ':8080/#scr=' + encodeURIComponent(JSON.stringify(SCR)); };
 const scrPing = ip => { const c = new AbortController(); setTimeout(() => c.abort(), 2500); return fetch('http://' + ip + ':8080/status', { mode: 'no-cors', cache: 'no-store', signal: c.signal }).then(() => true, () => false); };
 function scrUi() {
@@ -929,6 +929,7 @@ function scrUi() {
     b.onclick = () => { buzz(); if (!me) return scrGo(s.ip); const n = prompt('اسم هذي الشاشة', s.n); if (n && n.trim()) { s.n = n.trim(); scrSave(); scrUi(); } };
     b.oncontextmenu = e => { e.preventDefault(); if (!me && confirm('أحذف ' + s.n + '؟')) { SCR.splice(SCR.indexOf(s), 1); scrSave(); scrUi(); } };
     box.append(b);
+    if (!me) { const t = document.createElement('button'); t.textContent = '📺'; t.title = 'اعرض ' + s.n + ' على هذا التلفزيون'; t.onclick = () => { buzz(); post('/input', s.ip).then(r => r && ($('s').textContent = '📺 ' + s.n + ' على هذي الشاشة — ريموتها يتحكم فيه، ضغطة طويلة على رجوع ترجّعك')); }; box.append(t); }
   });
   const add = document.createElement('button'); add.textContent = '＋ شاشة';
   add.onclick = async () => {
@@ -940,6 +941,7 @@ function scrUi() {
     scrSave(); scrGo(ip);   // pairs it: its own page asks it for its PIN
   };
   box.append(add);
+  const off = document.createElement('button'); off.textContent = '↩︎ عرض هذا التلفزيون'; off.onclick = () => { buzz(); post('/input', 'off'); }; box.append(off);
 }
 if (location.port === '8080') {
   fetch('/web', { cache: 'no-store' }).then(r => r.json()).then(j => { const me = SCR.find(x => x.ip === location.hostname); if (me && j.pin) { me.pin = j.pin; me.id = j.id; } scrSave(); }).catch(scrSave);

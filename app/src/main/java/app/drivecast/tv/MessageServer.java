@@ -256,6 +256,12 @@ public class MessageServer extends Service {
         } else if (first.startsWith("POST /open")) {   // the phone's apps tab: open one on the TV
             String pkg = body.trim();
             main.post(() -> openApp(pkg));
+        } else if (first.startsWith("POST /screens")) {   // 📺 the phone remote's saved screens, for this TV's inputs list (InputActivity)
+            String l = body.trim();
+            if (l.startsWith("[") && l.length() < 4000) getSharedPreferences("ui", MODE_PRIVATE).edit().putString("screens", l).apply();
+        } else if (first.startsWith("POST /input")) {   // 📺 show another TV here (its IP), the list (empty) or back to this TV («off»)
+            String ip = body.trim();
+            main.post(() -> { if (ip.equals("off")) { InputActivity a = InputActivity.live; if (a != null) a.finish(); } else InputActivity.open(this, ip); });
         } else if (first.startsWith("POST /key")) {
             String k = body.trim();
             main.post(() -> key(k));
@@ -371,6 +377,8 @@ public class MessageServer extends Service {
      * the arrows, OK and back drive the home screen (another app's own menus need the TV's remote).
      */
     private void key(String k) {
+        InputActivity in = InputActivity.live;
+        if (in != null && !k.equals("home")) { in.send(k); return; }   // 📺 another TV shown here: the phone's keys go to it too
         android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
         switch (k) {
             case "volup": am.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.ADJUST_RAISE, android.media.AudioManager.FLAG_SHOW_UI); return;

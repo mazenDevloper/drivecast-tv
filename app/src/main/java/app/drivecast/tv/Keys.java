@@ -96,6 +96,7 @@ final class Keys {
                 case "red": case "green": case "yellow": case "blue": color(s, a); return;
                 case "iptv": case "quran": case "matches": home(s, "show('" + a + "')"); return;
                 case "dcset": home(s, "settings(true)"); return;
+                case "inputs": InputActivity.open(s, ""); return;   // 📺 the screens list: another TV on this one, like HDMI 1/2/3
                 case "goal": {   // ⚽ the last goal of a 🔔 match: its carrier, a minute back (the card's «شاهد الهدف», whenever)
                     H.post(() -> { HomeActivity h = HomeActivity.alive; if (h != null) h.run("window.remoteGoalReplay && remoteGoalReplay(0)"); }); return; }
                 case "prevch": {   // ⏮ the channel before: in the player its ◀ / LAST, else the last one watched

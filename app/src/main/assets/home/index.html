@@ -4990,7 +4990,7 @@ function allSections() {
 let KLEARN = null, KLEARNING = false;
 const KACTS = [['none', '🚫 لا شيء (تجاهله)'], ['back', '↩ رجوع'], ['home', '🏠 الرئيسية'], ['recents', '🗂 التطبيقات المفتوحة'], ['settings', '⚙️ إعدادات الأندرويد'], ['dcset', '🛠 إعدادات DriveCast'],
   ['iptv', '📺 القنوات'], ['quran', '📖 القرآن'], ['matches', '⚽ المباريات'], ['red', '🔴 الأحمر'], ['green', '🟢 الأخضر'], ['yellow', '🟡 الأصفر'], ['blue', '🔵 الأزرق'],
-  ['goal', '⚽ آخر هدف: القناة الناقلة'], ['prevch', '⏮ القناة السابقة'], ['key:164', '🔇 كتم الصوت'], ['key:85', '⏯ تشغيل / إيقاف'], ['key:26', '⏻ إطفاء البوكس'], ['app:com.google.android.youtube.tv', '▶️ يوتيوب'], ['app:com.carriez.flutter_hbb', '🖥 RustDesk']];
+  ['goal', '⚽ آخر هدف: القناة الناقلة'], ['prevch', '⏮ القناة السابقة'], ['inputs', '📺 الشاشات (عرض تلفزيون ثاني)'], ['key:164', '🔇 كتم الصوت'], ['key:85', '⏯ تشغيل / إيقاف'], ['key:26', '⏻ إطفاء البوكس'], ['app:com.google.android.youtube.tv', '▶️ يوتيوب'], ['app:com.carriez.flutter_hbb', '🖥 RustDesk']];
 const KSRC = { cec: '📺 ريموت التلفاز (HDMI)', ir: '📡 أشعة ١', irx: '📡 أشعة ٢ (ريموت آخر)', dev: '⌨️ جهاز' };
 function kmap() { try { return JSON.parse(TV.keyMap ? TV.keyMap() : '{}') || {}; } catch (e) { return {}; } }
 function keyRows() {

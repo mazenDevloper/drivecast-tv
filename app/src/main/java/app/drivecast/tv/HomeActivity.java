@@ -377,9 +377,10 @@ public class HomeActivity extends Activity {
         HomeActivity h = alive; if (h != null) h.run("window.voiceQuery && voiceQuery(" + new JSONArray(r) + ")");
     }
     /** 📡 the screen capture for the phone / browser (Cast): Android grants it with no dialog once PROJECT_MEDIA is allowed */
-    private boolean casting;
+    private boolean casting; private long castAsk;
     void askCapture() {
-        if (casting || Cast.grant != null) return; casting = true;
+        // asked again after 10 s with no answer (Android sometimes never answers: the capture then stayed «wait» until a restart)
+        if (Cast.grant != null || (casting && System.currentTimeMillis() - castAsk < 10000)) return; casting = true; castAsk = System.currentTimeMillis();
         try { startActivityForResult(getSystemService(android.media.projection.MediaProjectionManager.class).createScreenCaptureIntent(), 88); }
         catch (Exception e) { casting = false; Crash.note(this, "cast ask: " + e); }
     }
