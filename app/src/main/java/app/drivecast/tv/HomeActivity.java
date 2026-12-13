@@ -341,6 +341,9 @@ public class HomeActivity extends Activity {
     private boolean colorEaten;
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
+        // 📺 the screens list: Menu, or Back held 1 s — timed by the press itself (T6's IR remote sends no repeats); the settings stay in the ⚙ tab
+        if (e.getKeyCode() == KeyEvent.KEYCODE_MENU) { if (e.getAction() == KeyEvent.ACTION_UP) InputActivity.toggle(this); return true; }
+        if (e.getKeyCode() == KeyEvent.KEYCODE_BACK && e.getAction() == KeyEvent.ACTION_UP && e.getEventTime() - e.getDownTime() >= 1000) { InputActivity.toggle(this); return true; }
         // 🎙️ the remote's mic / search key: speech recognition in Arabic
         if (e.getKeyCode() == KeyEvent.KEYCODE_SEARCH) { if (e.getAction() == KeyEvent.ACTION_UP) voice(this, 77); return true; }
         // the colour keys (the Hisense remote over CEC): red YouTube, green the channels, yellow the Quran, blue the matches

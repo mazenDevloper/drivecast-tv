@@ -259,6 +259,7 @@ public class InputActivity extends Activity {
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (e.getKeyCode() == KeyEvent.KEYCODE_MENU) { if (e.getAction() == KeyEvent.ACTION_UP) finish(); return true; }   // 📺 Menu: back to this TV
         String k = keyName(e.getKeyCode());
         if (cardsOn) {   // the cards: left/right move, OK picks, Back closes the list (this TV's keys are not sent anywhere)
             if (e.getAction() != KeyEvent.ACTION_DOWN || k == null) return true;
@@ -273,6 +274,7 @@ public class InputActivity extends Activity {
         if (k.equals("back") || k.equals("ok")) {   // sent on release; held: Back = back to this TV, OK = «long ok» (the menus)
             if (down && e.getRepeatCount() == 0) longDone = false;
             else if (down && !longDone && e.getRepeatCount() >= 8) { longDone = true; if (k.equals("back")) finish(); else send("long ok"); }
+            else if (!down && !longDone && k.equals("back") && e.getEventTime() - e.getDownTime() >= 1000) finish();   // held, on a remote with no repeats
             else if (!down && !longDone) send(k);
             return true;
         }
