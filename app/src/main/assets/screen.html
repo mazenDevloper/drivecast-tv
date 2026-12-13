@@ -292,11 +292,15 @@ async function sound() {
     for (;;) {
       const { value, done } = await rd.read(); if (done) break;
       const b = new Uint8Array(rest.length + value.length); b.set(rest); b.set(value, rest.length);
-      const n = b.length - b.length % 4; rest = b.slice(n); if (!n) continue;
+      if (b.length < 7680) { rest = b; continue; }   // pieces of 40 ms at least: fewer seams, no clicks
+      const n = b.length - b.length % 4; rest = b.slice(n);
       const s = new Int16Array(b.buffer, 0, n / 2), f = n / 4, buf = ac.createBuffer(2, f, 48000), L = buf.getChannelData(0), R = buf.getChannelData(1);
       for (let i = 0; i < f; i++) { L[i] = s[2 * i] / 32768; R[i] = s[2 * i + 1] / 32768; }
       const src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination);
-      if (at < ac.currentTime || at > ac.currentTime + 1) at = ac.currentTime + 0.15;   // late or a second ahead: start again close to now
+      // one timeline, never two pieces at once: after a stall start again 250 ms ahead (the gap is silence, nothing replays);
+      // more than a second queued (a burst after a stall): this piece is dropped and the queue drains
+      const now = ac.currentTime;
+      if (at < now) at = now + 0.25; else if (at > now + 1) continue;
       src.start(at); at += buf.duration;
     }
   } catch (e) {}
