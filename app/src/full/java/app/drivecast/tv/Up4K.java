@@ -36,16 +36,11 @@ final class Up4K {
         } catch (Throwable t) { return 1080; }
     }
 
-    /** ⚽ the picture's grade (gamma, contrast, saturation, grass −2 greener … +2 yellower): read by every frame, so the remote's
-     *  changes show at once; done in the same pass as the sharpening (a few sums a pixel, no extra pass) */
-    static volatile float gam = 1, con = 1, sat = 1, grn = 0;
-
-    /** sharp: the 🔷 sharpening and 4K scaling; without it the one pass only grades */
-    static List<Effect> effects(Context c, boolean sharp) {
+    static List<Effect> effects(Context c) {
         int lines = screenLines(c);
         List<Effect> l = new ArrayList<>();
-        l.add(new Fx(false, 0, sharp ? 0.55f : -1f));
-        if (sharp && lines > 1100) l.add(new Fx(true, lines, 0f));
+        l.add(new Fx(false, 0, 0.55f));
+        if (lines > 1100) l.add(new Fx(true, lines, 0f));
         return l;
     }
 
@@ -76,17 +71,9 @@ final class Up4K {
     private static final String SHARPEN = HEAD +
         "uniform vec2 uTexel;\n" +
         "uniform float uAmount;\n" +
-        "uniform vec4 uG;\n" +
-        "vec3 grade(vec3 o) {\n" +
-        "  o = mix(vec3(dot(o, vec3(0.299, 0.587, 0.114))), o, uG.z);\n" +
-        "  o = (o - 0.5) * uG.y + 0.5;\n" +
-        "  float gr = clamp((o.g - max(o.r, o.b)) * 4.0, 0.0, 1.0);\n" +   // how much of a grass green this pixel is
-        "  o.r += gr * uG.w * 0.05;\n" +
-        "  return pow(clamp(o, 0.0, 1.0), vec3(uG.x));\n" +
-        "}\n" +
         "void main() {\n" +
         "  vec3 c = texture2D(uTexSampler, vTex).rgb;\n" +
-        "  if (uPass > 0.5) { gl_FragColor = vec4(grade(c), 1.0); return; }\n" +
+        "  if (uPass > 0.5) { gl_FragColor = vec4(c, 1.0); return; }\n" +
         "  vec3 n = texture2D(uTexSampler, vTex + vec2(0.0, -uTexel.y)).rgb;\n" +
         "  vec3 s = texture2D(uTexSampler, vTex + vec2(0.0, uTexel.y)).rgb;\n" +
         "  vec3 e = texture2D(uTexSampler, vTex + vec2(uTexel.x, 0.0)).rgb;\n" +
@@ -96,7 +83,7 @@ final class Up4K {
         "  vec3 amp = sqrt(clamp(min(mn, 1.0 - mx) / max(mx, 0.001), 0.0, 1.0));\n" +
         "  vec3 wgt = -amp * mix(0.125, 0.2, uAmount);\n" +
         "  vec3 o = (c + (n + s + e + w) * wgt) / (1.0 + 4.0 * wgt);\n" +
-        "  gl_FragColor = vec4(grade(o), 1.0);\n" +
+        "  gl_FragColor = vec4(clamp(o, 0.0, 1.0), 1.0);\n" +
         "}\n";
     private static final String UPSCALE = HEAD +
         "uniform vec2 uSize;\n" +
@@ -148,10 +135,9 @@ final class Up4K {
             try {
                 gl.use();
                 gl.setSamplerTexIdUniform("uTexSampler", inputTexId, 0);
-                gl.setFloatUniform("uPass", pass || amount < 0 ? 1f : 0f);
+                gl.setFloatUniform("uPass", pass ? 1f : 0f);
                 if (up) gl.setFloatsUniform("uSize", new float[] { w, h });
-                else { gl.setFloatsUniform("uTexel", new float[] { 1f / w, 1f / h }); gl.setFloatUniform("uAmount", amount);
-                    gl.setFloatsUniform("uG", new float[] { gam, con, sat, grn }); }
+                else { gl.setFloatsUniform("uTexel", new float[] { 1f / w, 1f / h }); gl.setFloatUniform("uAmount", amount); }
                 gl.bindAttributesAndUniforms();
                 GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
             } catch (GlUtil.GlException e) { throw new VideoFrameProcessingException(e, presentationTimeUs); }
