@@ -380,6 +380,11 @@ public class MessageServer extends Service {
     private void key(String k) {
         if (k.equals("long back")) { InputActivity.toggle(this); return; }   // 📺 the phone's ↩︎ held 2 s, like the TV's remote
         InputActivity in = InputActivity.live;
+        if (in != null && in.listOpen()) {   // 📺 the screens cards on this TV: the phone's ◀ ▶ OK ↩︎ move and pick in them, like the TV's remote
+            int c = keyCode(k);
+            if (c != 0) { in.dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, c)); in.dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, c)); }
+            return;
+        }
         if (in != null && !k.matches("home|volup|voldown|mute")) { in.send(k); return; }   // 📺 another TV shown here: the phone's keys go to it too (the volume stays this TV's own)
         android.media.AudioManager am = getSystemService(android.media.AudioManager.class);
         switch (k) {

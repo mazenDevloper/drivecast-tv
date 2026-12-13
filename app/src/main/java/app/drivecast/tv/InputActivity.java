@@ -236,6 +236,7 @@ public class InputActivity extends Activity {
     }
 
     /** a key for the other TV, as the phone remote names it (up, ok, back, volup, «long ok»…) */
+    boolean listOpen() { return cardsOn; }
     void send(String k) { if (ip == null) return; net.execute(() -> { try { http("POST", "/key", k); } catch (Exception ignored) { } }); }
 
     static String keyName(int code) {

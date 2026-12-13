@@ -687,7 +687,7 @@ body.couch #p-home h2{text-shadow:0 2px 14px rgba(0,0,0,.45)}
 .sere button:focus,.sert button:focus{outline:0;box-shadow:0 0 0 4px #fff;transform:scale(1.05)}
 .snew{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:var(--s2)}
 .snew .sk{width:auto}
-body:not(.mode-series):not(.couch) #shSer,body:not(.mode-series) #shMbc{display:none!important}
+body:not(.mode-series) #shSer,body:not(.mode-series) #shMbc{display:none!important}
 .sk.mb{width:250px;height:200px;background-size:cover;background-position:center;position:relative;overflow:hidden}.sk.mb::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.82))}.sk.mb>*{position:relative}.sk.mb .skl img{max-height:84px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.8))}.sk.mb em.tg{position:absolute;top:8px;inset-inline-start:8px;font-style:normal;font-size:var(--t1);padding:2px 8px;border-radius:9px;background:rgba(0,0,0,.6)}.sk.mb.no{opacity:.55}
 .vid.hl{position:relative}.vid.hl em{display:block;padding:0 14px 12px;font-size:var(--t1);opacity:.7;font-style:normal}.vid.hl .hlnew{position:absolute;margin:10px;padding:2px 10px;border-radius:10px;background:#e0263f;font-size:var(--t1);font-weight:700}
 .vrow{display:flex;gap:var(--s3);overflow-x:auto;padding:8px 4px 18px;scrollbar-width:none}
@@ -3140,6 +3140,8 @@ const POS5 = [['', 'تلقائي'], ['1', 'الأول'], ['2', 'الثاني'], 
 // the score as separate pieces in a right-to-left row: the home side's number sits on the home team's side (a plain «2-0» is one left-to-right run whatever the direction)
 const scFx = (h, a) => `<bdi>${h}</bdi><i>-</i><bdi>${a}</bdi>`;
 function homeOrder() {
+  // 📖 «عبادات اليوم» and «القرآن والأذكار» (YouTube search, Quran radio, ruqya…) live at the top of the Quran tab on the full home (asked 13 Dec)
+  if (!LITE) { const q = $('#p-quran .scroll'), qs = $('#shQuran'), ib = $('#ibada'); if (q && qs && ib && qs.parentElement !== q) q.prepend(ib, qs); }
   const secs = [['hero', '#homeScroll>.heroRow'], ['ser', '#shSer'], ['live', '#shLive'], ['apps', '#shApps'], ['quran', '#shQuran'], ['ibada', '#ibada']];
   const def = SERIES() ? { hero: 1, ser: 2, live: 3, apps: 4, ibada: 5, quran: 6 } : { hero: 1, ser: 2, ibada: 3, quran: 4, live: 5, apps: 6 };
   for (const [k, q] of secs) { const el = $(q); if (!el) continue; const v = +S('pos-' + k, '') || def[k]; el.style.order = String(v * 2 + (S('pos-' + k, '') ? 0 : 1)); }
@@ -6303,7 +6305,7 @@ const serPct = w => w && w.dur ? Math.min(100, Math.round(100 * w.pos / w.dur)) 
 function serUi() {
   const el = $('#shSer'); if (!el) return;
   const logo = (S('newlogo', '') || 'https://shahid.mbc.net/staticFiles/production/mbc_shahid.svg'), ws = Object.values(SERW).filter(w => w && w.url).sort((a, b) => b.at - a.at), last = ws[0];
-  el.hidden = !(SERIES() || couchOn()) || (!SER.length && !XS.length);   // the glass sports mode shows the series too
+  el.hidden = !SERIES() || (!SER.length && !XS.length);   // the series mode only (out of the glass sports mode, asked 13 Dec)
   const card = (a, inner, cls, sub, bar) => `<button class="sk f ${cls || ''}" ${a}>${inner}${bar ? `<i><u style="width:${bar}%"></u></i>` : ''}</button>`;
   let h = card('data-ser="new"', `<div class="skl">${logo ? `<img src="${esc(logo)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'جديد'}))">` : '<b>✨ جديد</b>'}</div><span>الجديد</span><small>أحدث الحلقات</small>`, 'new');
   if (last) h += card('data-ser="res"', `<div class="skl">${last.logo ? `<img src="${esc(last.logo)}" alt="">` : '<em>▶</em>'}</div><span>كمّل المشاهدة</span><small>${esc(last.title)} · ح${AR(last.e)}</small>`, 'res', 0, serPct(last));
