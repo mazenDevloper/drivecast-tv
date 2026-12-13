@@ -121,7 +121,8 @@ public class MessageServer extends Service {
             else if (first.startsWith("GET /adbsetup")) reply(s.getOutputStream(), "text/plain", SelfAdb.last);
             else if (first.startsWith("GET /regrant")) reply(s.getOutputStream(), "text/plain", Reminder.grantLast);   // 🔑 the last re-grant's report
             else if (first.startsWith("POST /regrant")) { Reminder.regrant(getApplicationContext(), true); reply(s.getOutputStream(), "text/plain", "ok"); }
-            else if (first.startsWith("GET /status")) reply(s.getOutputStream(), "application/json", "{\"mouse\":" + (MouseService.on != null) + ",\"enabled\":" + Access.enabled(this) + ",\"force\":" + Access.canForce(this) + ",\"home\":" + (HomeActivity.front != null) + ",\"ip\":\"" + HomeActivity.lanIp() + "\"}");
+            else if (first.startsWith("GET /status")) reply(s.getOutputStream(), "application/json", "{\"mouse\":" + (MouseService.on != null) + ",\"enabled\":" + Access.enabled(this) + ",\"force\":" + Access.canForce(this) + ",\"home\":" + (HomeActivity.front != null) + ",\"ip\":\"" + HomeActivity.lanIp() + "\",\"name\":" + org.json.JSONObject.quote(tvName()) + ",\"id\":\"" + Remote.id(this) + "\",\"lite\":" + getPackageName().endsWith(".lite") + "}");
+            else if (first.startsWith("GET /find")) reply(s.getOutputStream(), "application/json", find());   // 📺 the DriveCast TVs on the home network, for the phone's screens bar
             else if (first.startsWith("GET /apps")) reply(s.getOutputStream(), "application/json", appsJson());   // the phone's apps tab
             else if (first.startsWith("GET /pair")) pair(s.getOutputStream(), first);   // the web version pairs by the TV's address (home Wi-Fi)
             else if (first.startsWith("GET /web")) reply(s.getOutputStream(), "application/json", "{\"pin\":\"" + Remote.pin(this) + "\",\"id\":\"" + Remote.id(this) + "\",\"online\":" + Remote.online() + "}");   // on the home Wi-Fi only
@@ -270,6 +271,40 @@ public class MessageServer extends Service {
             main.post(this::hideDrawing);
         }
         reply(s.getOutputStream(), "text/plain", "ok");
+    }
+
+    /** this TV's name: the one set in Android's settings (Device name), else its model (T6, MiTV-AFKR0…) */
+    private String tvName() {
+        String n = null;
+        try { n = android.provider.Settings.Global.getString(getContentResolver(), "device_name"); } catch (Exception ignored) { }
+        return n == null || n.trim().isEmpty() ? android.os.Build.MODEL : n.trim();
+    }
+
+    private static volatile String findLast; private static volatile long findAt;
+    /**
+     * 📺 every DriveCast TV that answers /status on port 8080: this TV's /24, the saved screens' /24s and the usual home routers' ranges
+     * (a second router puts its TVs on another /24: T6 on 192.168.68.x, TX on 192.168.100.x), ~10 s, kept for a minute
+     */
+    private String find() {
+        if (findLast != null && System.currentTimeMillis() - findAt < 60000) return findLast;
+        java.util.Set<String> nets = new java.util.LinkedHashSet<>();
+        String me = HomeActivity.lanIp(); if (me.contains(".")) nets.add(me.substring(0, me.lastIndexOf('.')));
+        try { org.json.JSONArray l = new org.json.JSONArray(getSharedPreferences("ui", MODE_PRIVATE).getString("screens", "[]"));
+            for (int k = 0; k < l.length(); k++) { String ip = l.optJSONObject(k) == null ? "" : l.optJSONObject(k).optString("ip"); if (ip.matches("\\d+\\.\\d+\\.\\d+\\.\\d+")) nets.add(ip.substring(0, ip.lastIndexOf('.'))); } } catch (Exception ignored) { }
+        // shortcut: beyond this TV's and the saved screens' ranges only the usual home routers' ones; a wider sweep if a TV ever hides elsewhere
+        java.util.Collections.addAll(nets, "192.168.0", "192.168.1", "192.168.68", "192.168.100");
+        java.util.concurrent.ExecutorService ex = java.util.concurrent.Executors.newFixedThreadPool(64);
+        java.util.List<String> found = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+        for (String n : nets) for (int h = 1; h < 255; h++) { String ip = n + "." + h; ex.execute(() -> {
+            java.net.HttpURLConnection c = null;
+            try { c = (java.net.HttpURLConnection) new java.net.URL("http://" + ip + ":" + PORT + "/status").openConnection(); c.setConnectTimeout(600); c.setReadTimeout(2000);
+                try (InputStream in = c.getInputStream()) { ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[2048]; int r; while ((r = in.read(b)) > 0 && o.size() < 4096) o.write(b, 0, r);
+                    org.json.JSONObject j = new org.json.JSONObject(o.toString("UTF-8")); if (j.has("mouse")) { j.put("ip", ip); found.add(j.toString()); } }
+            } catch (Exception ignored) { } finally { if (c != null) c.disconnect(); } }); }
+        ex.shutdown();
+        try { ex.awaitTermination(25, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) { }
+        findLast = "[" + android.text.TextUtils.join(",", found) + "]"; findAt = System.currentTimeMillis();
+        return findLast;
     }
 
     private static String readHead(InputStream in) throws Exception {

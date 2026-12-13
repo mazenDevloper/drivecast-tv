@@ -942,14 +942,31 @@ const scrSlide = s => {
   setTimeout(() => { location.href = to; }, 320);
 };
 const scrPing = ip => { const c = new AbortController(); setTimeout(() => c.abort(), 2500); return fetch('http://' + ip + ':8080/status', { mode: 'no-cors', cache: 'no-store', signal: c.signal }).then(() => true, () => false); };
+// 📺 removed by hand: a found TV that stays out of the bar
+const scrNo = s => { try { const l = JSON.parse(localStorage.scrNo || '[]'); l.push(s.id || s.ip); localStorage.scrNo = JSON.stringify(l.slice(-30)); } catch (e) {} };
+// 📺 every DriveCast TV on the network fills the bar by itself, with its name (the TV looks for them: /find); a TV whose address changed is kept by its id
+function scrFind() {
+  fetch('/find', { cache: 'no-store' }).then(r => r.json()).then(l => {
+    let no = []; try { no = JSON.parse(localStorage.scrNo || '[]'); } catch (e) {}
+    let ch = false;
+    for (const j of l) {
+      if (!j || !j.ip) continue;
+      const o = SCR.find(x => (j.id && x.id === j.id) || x.ip === j.ip);
+      if (o) { if (o.ip !== j.ip) { o.ip = j.ip; ch = true; } if (!o.id && j.id) { o.id = j.id; ch = true; } if ((o.n === 'هذي الشاشة' || o.n === o.ip) && j.name) { o.n = j.name; ch = true; } continue; }
+      if (no.includes(j.id) || no.includes(j.ip)) continue;
+      SCR.push({ n: j.name || j.ip, ip: j.ip, id: j.id }); ch = true;
+    }
+    if (ch) { scrSave(); scrUi(); }
+  }).catch(() => {});
+}
 function scrUi() {
   const box = $('scr'); box.innerHTML = '';
   SCR.forEach(s => {
     const b = document.createElement('button'), me = s.ip === location.hostname, d = document.createElement('i'), ip = document.createElement('small');
     b.className = me ? 'on' : ''; ip.textContent = s.ip; b.append(d, s.n, ip);
     scrPing(s.ip).then(up => d.className = up ? 'up' : '');
-    b.onclick = () => { if (!me) return scrSlide(s); buzz(); const n = prompt('اسم الشاشة (امسحه وخلّه فاضي لو تبي تحذفها)', s.n); if (n !== null && !n.trim() && !me) { SCR.splice(SCR.indexOf(s), 1); scrSave(); return scrUi(); } if (n && n.trim()) { s.n = n.trim(); scrSave(); scrUi(); } };
-    b.oncontextmenu = e => { e.preventDefault(); if (!me && confirm('أحذف ' + s.n + '؟')) { SCR.splice(SCR.indexOf(s), 1); scrSave(); scrUi(); } };
+    b.onclick = () => { if (!me) return scrSlide(s); buzz(); const n = prompt('اسم الشاشة (امسحه وخلّه فاضي لو تبي تحذفها)', s.n); if (n !== null && !n.trim() && !me) { scrNo(s); SCR.splice(SCR.indexOf(s), 1); scrSave(); return scrUi(); } if (n && n.trim()) { s.n = n.trim(); scrSave(); scrUi(); } };
+    b.oncontextmenu = e => { e.preventDefault(); if (!me && confirm('أحذف ' + s.n + '؟')) { scrNo(s); SCR.splice(SCR.indexOf(s), 1); scrSave(); scrUi(); } };
     box.append(b);
     if (!me) {   // ✎ beside another screen: rename it here (empty name = remove it)
       const ed = document.createElement('button'); ed.className = 'ed'; ed.textContent = '✎'; ed.title = 'غيّر اسم الشاشة';
@@ -970,6 +987,6 @@ function scrUi() {
 }
 if (location.port === '8080') {
   fetch('/web', { cache: 'no-store' }).then(r => r.json()).then(j => { const me = SCR.find(x => x.ip === location.hostname); if (me && j.pin) { me.pin = j.pin; me.id = j.id; } scrSave(); }).catch(scrSave);
-  scrUi(); setInterval(() => document.hidden || scrUi(), 20000);
+  scrUi(); scrFind(); setInterval(() => document.hidden || scrUi(), 20000);
 } else $('scr').classList.add('hide');
 </script></body></html>
