@@ -588,7 +588,8 @@ public class PlayerActivity extends Activity {
                 .setMediaSourceFactory(new androidx.media3.exoplayer.source.DefaultMediaSourceFactory(new androidx.media3.datasource.DefaultDataSource.Factory(this, http))).build();
         view.setPlayer(player);
         up4k = "on".equals(Access.set(this).getString("up4k", "off"));
-        if (up4k) try { player.setVideoEffects(Up4K.effects(this)); } catch (Throwable t) { up4k = false; }   // 🔷 sharpened at its own size; scaled only on a 4K output
+        pmode = Access.set(this).getString("pmode", "off"); gradeLoad();
+        if (fx()) try { player.setVideoEffects(Up4K.effects(this, up4k)); } catch (Throwable t) { up4k = false; pmode = "off"; }   // 🔷 sharpened at its own size; scaled only on a 4K output
         player.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int s) {
                 if (s == Player.STATE_READY && replayAt != 0) h.postDelayed(PlayerActivity.this::replayTry, 1500);
@@ -603,7 +604,7 @@ public class PlayerActivity extends Activity {
                 // 🌐 a network failure while Cronet carried it: plain HTTP from the next try (this session)
                 if (e.errorCode >= PlaybackException.ERROR_CODE_IO_UNSPECIFIED && e.errorCode < PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED && errors >= 1) Net.fallBack();
                 // the 4K picture asks the GPU more than some boxes give: an error in the picture's processing → plain picture
-                if (up4k && (e.errorCode == PlaybackException.ERROR_CODE_VIDEO_FRAME_PROCESSING_FAILED || e.errorCode == PlaybackException.ERROR_CODE_VIDEO_FRAME_PROCESSOR_INIT_FAILED)) {
+                if (fx() && (e.errorCode == PlaybackException.ERROR_CODE_VIDEO_FRAME_PROCESSING_FAILED || e.errorCode == PlaybackException.ERROR_CODE_VIDEO_FRAME_PROCESSOR_INIT_FAILED)) {
                     up4kOff("تحسين الصورة ما يشتغل على هالجهاز — رجعت الصورة العادية", false);
                 }
                 retry();
@@ -623,7 +624,7 @@ public class PlayerActivity extends Activity {
             // 🔷 the box can't keep up with the picture's processing (≥ 30 frames dropped in under 20 s, past the channel's start):
             // the plain picture, smooth again — and the setting off, so it isn't asked of this box again
             @Override public void onDroppedVideoFrames(EventTime t, int n, long ms) {
-                if (up4k && n >= 30 && ms > 0 && ms < 20000 && System.currentTimeMillis() - since > 6000) up4kOff("🔷 الجهاز ما لحق على تحسين الصورة — أطفأته لتبقى القنوات سلسة", true);
+                if (fx() && n >= 30 && ms > 0 && ms < 20000 && System.currentTimeMillis() - since > 6000) up4kOff("🔷 الجهاز ما لحق على تحسين الصورة — أطفأته لتبقى القنوات سلسة", true);
             }
         });
         play();
@@ -635,9 +636,30 @@ public class PlayerActivity extends Activity {
     private PlayerView view;
     private boolean up4k;
     private volatile long rateBps; private volatile boolean segRate;   // the stream's own bitrate, measured
+    // ⚽ «وضع الصورة»: off, fb (football HDR: punchier contrast and colour, deeper grass) or my (the remote's own values)
+    private String pmode = "off";
+    private static final float[][] PSTEP = { {0.8f, 0.9f, 0.95f, 1f, 1.1f, 1.2f}, {0.9f, 1f, 1.1f, 1.15f, 1.2f, 1.3f}, {0.9f, 1f, 1.1f, 1.2f, 1.3f}, {-2, -1, 0, 1, 2} };
+    private static final String[] PNAME = {"◐  جاما (أقل = أفتح)", "◑  التباين", "🎨  التشبّع", "🌱  لون العشب (− أخضر · + أصفر)"};
+    private boolean fx() { return up4k || !"off".equals(pmode); }
+    private float[] pmy() {
+        float[] v = {0.95f, 1.15f, 1.2f, -1f};   // the football values, the start of «مخصّص»
+        String[] p = Access.set(this).getString("pgrade", "").split(",");
+        for (int k = 0; k < 4 && p.length == 4; k++) try { v[k] = Float.parseFloat(p[k]); } catch (Exception ignored) { }
+        return v;
+    }
+    private void gradeLoad() {
+        float[] v = "off".equals(pmode) ? new float[] {1, 1, 1, 0} : "fb".equals(pmode) ? new float[] {0.95f, 1.15f, 1.2f, -1f} : pmy();
+        Up4K.gam = v[0]; Up4K.con = v[1]; Up4K.sat = v[2]; Up4K.grn = v[3];
+    }
+    /** the effects as the settings say now (the pipeline is set when the channel opens, so it reopens) */
+    private void reFx() {
+        try { player.setVideoEffects(fx() ? Up4K.effects(this, up4k) : new java.util.ArrayList<>()); } catch (Throwable t) { up4k = false; pmode = "off"; gradeLoad(); }
+        Access.set(this).edit().putString("up4k", up4k ? "on" : "off").putString("pmode", pmode).apply();
+        player.stop(); open();
+    }
     private void up4kOff(String why, boolean reopen) {
-        if (!up4k) return; up4k = false;
-        try { Access.set(this).edit().putString("up4k", "off").apply(); } catch (Throwable ignored) { }
+        if (!fx()) return; up4k = false; pmode = "off"; gradeLoad();
+        try { Access.set(this).edit().putString("up4k", "off").putString("pmode", "off").apply(); } catch (Throwable ignored) { }
         HomeActivity hm = HomeActivity.alive; if (hm != null) hm.run("try{SET.up4k='off'}catch(e){}");
         try { player.setVideoEffects(new java.util.ArrayList<>()); } catch (Throwable ignored) { }
         android.widget.Toast.makeText(this, why, android.widget.Toast.LENGTH_LONG).show();
@@ -1182,6 +1204,8 @@ public class PlayerActivity extends Activity {
             menuRow("fit", "📐  حجم الصورة: " + FIT_NAMES[fitMode]);
             if (prevI >= 0 && prevI < urls.length && prevI != i) menuRow("recall", "⏮  القناة السابقة: " + label(prevI));
             menuRow("up4k", "🔷  تحسين الصورة: " + (up4k ? "يعمل" : "مطفأ"));
+            menuRow("pmode", "⚽  وضع الصورة: " + ("fb".equals(pmode) ? "كرة قدم HDR" : "my".equals(pmode) ? "مخصّص" : "عادي"));
+            if ("my".equals(pmode)) { float[] v = pmy(); for (int x = 0; x < 4; x++) menuRow("pg" + x, PNAME[x] + ": " + (x == 3 ? String.format(Locale.ROOT, "%+d", (int) v[x]) : String.format(Locale.ROOT, "%.2f", v[x]))); }
             menuRow("clock", "🕐  الساعة: " + (hang != null && hang.getVisibility() == View.VISIBLE ? "ظاهرة" : "مخفية"));
             String myNum = chNumOf(ch);
             menuRow("num", myNum.isEmpty() ? "🔢  اختصار لهذه القناة  ·  رقم من خانة إلى ٣ خانات" : "🔢  اختصار هذه القناة: " + myNum + "  ·  غيّره");
@@ -1308,13 +1332,21 @@ public class PlayerActivity extends Activity {
             case "fit": fitMode = (fitMode + 1) % 3; fit(); menuFill(); return;
             case "recall": menuShow(false); recall(); return;
             case "up4k":
-                if (up4k) up4kOff("🔷 تحسين الصورة: مطفأ", true);
-                else {
-                    try { player.setVideoEffects(Up4K.effects(this)); up4k = true; Access.set(this).edit().putString("up4k", "on").apply();
-                        if (hm != null) hm.run("try{SET.up4k='on'}catch(e){}"); player.stop(); open(); }
-                    catch (Throwable t) { up4k = false; }
-                }
+                up4k = !up4k; reFx();
+                if (hm != null) hm.run("try{SET.up4k='" + (up4k ? "on" : "off") + "'}catch(e){}");
                 menuFill(); return;
+            case "pmode": {
+                boolean was = fx(); pmode = "off".equals(pmode) ? "fb" : "fb".equals(pmode) ? "my" : "off"; gradeLoad();
+                if (was != fx()) reFx(); else Access.set(this).edit().putString("pmode", pmode).apply();   // fb ⇄ my: live, no reopen
+                menuFill(); return;
+            }
+            case "pg0": case "pg1": case "pg2": case "pg3": {   // OK steps the value on (and round); it shows at once
+                int x = k.charAt(2) - '0'; float[] v = pmy(); float[] st = PSTEP[x]; int j = 0;
+                while (j < st.length && st[j] <= v[x] + 0.001f) j++;
+                v[x] = st[j % st.length];
+                Access.set(this).edit().putString("pgrade", v[0] + "," + v[1] + "," + v[2] + "," + v[3]).apply(); gradeLoad();
+                menuFill(); return;
+            }
             case "clock": {
                 if (hang == null) return; boolean show = hang.getVisibility() != View.VISIBLE;
                 hang.setVisibility(show ? View.VISIBLE : View.GONE); Access.set(this).edit().putString("pclock", show ? "on" : "off").apply();
