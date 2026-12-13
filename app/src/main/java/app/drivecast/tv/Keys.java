@@ -76,7 +76,13 @@ final class Keys {
             boolean ir = ("ir".equals(src) || "irx".equals(src)) && !"off".equals(Access.set(s).getString("irguard", "on"));
             if (ir && now - lastCec < 8000) return true;   // the clash guard: the TV's remote is in use
             if (down) { if (e.getRepeatCount() == 0) { backAt = now; backLong = false; } else if (!backLong && now - backAt >= 1000) { backLong = true; InputActivity.toggle(s); } return true; }
+            if (!backLong && now - backAt >= 1000) { InputActivity.toggle(s); return true; }   // held, on a remote that sends no repeats (T6's IR): the length of the press
             if (!backLong) { long at = backAt; if (ir) H.postDelayed(() -> { if (lastCec < at) s.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK); }, 250); else s.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK); }
+            return true;
+        }
+        // 📺 Menu on the home screen: the screens list too (the settings stay in the home's ⚙ tab); in the list or another TV shown, Menu goes back
+        if (code == KeyEvent.KEYCODE_MENU && (InputActivity.live != null || (HomeActivity.front != null && HomeActivity.front.hasWindowFocus()))) {
+            if (!down) InputActivity.toggle(s);
             return true;
         }
         // the clash guard
