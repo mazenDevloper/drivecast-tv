@@ -281,6 +281,28 @@ $('kbB').onclick = () => { const t = prompt('اكتب في التلفزيون (�
 addEventListener('keydown', e => { const k = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'ok', Escape: 'back', Backspace: 'back' }[e.key]; if (k) { e.preventDefault(); k === 'back' ? send('/mouse', 'b') : send('/key', k); } });
 
 layout(); start();
+// 🔊 the TV's sound (what its apps play: /screen.pcm, 16-bit stereo 48 kHz) from the first tap (a browser plays sound only after a touch);
+// not on another TV's input (it plays the sound itself)
+let snd = null;
+async function sound() {
+  if (snd || document.body.classList.contains('tv')) return;
+  const ac = snd = new AudioContext({ sampleRate: 48000 }); let at = 0, rest = new Uint8Array(0);
+  try {
+    const rd = (await fetch('/screen.pcm?pin=' + encodeURIComponent(pin), { cache: 'no-store' })).body.getReader();
+    for (;;) {
+      const { value, done } = await rd.read(); if (done) break;
+      const b = new Uint8Array(rest.length + value.length); b.set(rest); b.set(value, rest.length);
+      const n = b.length - b.length % 4; rest = b.slice(n); if (!n) continue;
+      const s = new Int16Array(b.buffer, 0, n / 2), f = n / 4, buf = ac.createBuffer(2, f, 48000), L = buf.getChannelData(0), R = buf.getChannelData(1);
+      for (let i = 0; i < f; i++) { L[i] = s[2 * i] / 32768; R[i] = s[2 * i + 1] / 32768; }
+      const src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination);
+      if (at < ac.currentTime || at > ac.currentTime + 1) at = ac.currentTime + 0.15;   // late or a second ahead: start again close to now
+      src.start(at); at += buf.duration;
+    }
+  } catch (e) {}
+  snd = null; ac.close().catch(() => {});   // dropped: the next tap starts it again
+}
+addEventListener('pointerdown', sound);
 </script>
 </body>
 </html>
