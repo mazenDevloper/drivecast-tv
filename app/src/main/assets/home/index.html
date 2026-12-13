@@ -1113,16 +1113,22 @@ setTimeout(gtvUi, 1500); setInterval(() => { if (GTVH && !document.hidden && $('
 function couchRows() {
   if (GTVH) try { gtvUi(); } catch (e) { swallow(e); }
   if (typeof hlUi === 'function') try { hlUi(); } catch (e) { swallow(e); }
-  if (!couchOn()) return;
+  if (!couchOn()) { const sb = $('#shSxfb'); if (sb) sb.hidden = false; return; }
   const mt = $('#shMt'), vd = $('#shVod');
-  const ms = MTAB === 'all' ? MLIST.map((m, i) => [m, i]).filter(([m]) => m.status !== 'finished' || Date.now() / 1000 - m.timestamp < 3 * 3600).slice(0, 14) : [];
-  if (mt) { mt.style.display = S('c-mt', 'on') === 'off' || !ms.length ? 'none' : '';
-    $('#s-cm').innerHTML = ms.map(([m, i]) => { const live = m.status === 'live', go = (matchLinks(m).find(x => x.c) || {}).c;
+  // 🧹 a finished match, or 2h15 past its kick-off, leaves the row (asked 13 Dec)
+  const ms = MTAB === 'all' ? MLIST.map((m, i) => [m, i]).filter(([m]) => m.status !== 'finished' && Date.now() / 1000 - m.timestamp < 8100).slice(0, 14) : [];
+  const sxr = sxRow(), rest = sxRest(), sb = $('#shSxfb'); if (sb) sb.hidden = true;   // ⚽ one row: Stremio's Football joins the day's matches
+  if (mt) { mt.style.display = S('c-mt', 'on') === 'off' || !(ms.length || rest.length) ? 'none' : '';
+    $('#s-cm').innerHTML = ms.map(([m, i]) => { const live = m.status === 'live', g0 = matchLinks(m).find(x => x.c) || {}, go = g0.c;
       return `<button class="mc f ${live ? 'live' : ''}" data-mi="${i}"><div class="lg">${esc(m.league?.name || '')}</div><div class="tm">
         <div>${m.home?.logo ? `<img src="${esc(m.home.logo)}" alt="" loading="lazy">` : ''}${esc(m.home?.name || '')}</div>
         <span class="sc">${live || m.status === 'finished' ? scFx(m.score?.home ?? 0, m.score?.away ?? 0) : hm24(m.timestamp)}</span>
         <div>${m.away?.logo ? `<img src="${esc(m.away.logo)}" alt="" loading="lazy">` : ''}${esc(m.away?.name || '')}</div></div>
-        <div class="ch">${live ? '🔴 ' + (mMin(m) != null ? mMin(m) + '′ · ' : '') : ''}${go ? '▶ ' + esc(chEn(go.name)) : ''}</div></button>`; }).join(''); }
+        <div class="ch">${live ? '🔴 ' + (mMin(m) != null ? mMin(m) + '′ · ' : '') : ''}${go ? '▶ ' + (g0.sx ? 'Stremio' : esc(chEn(go.name))) : ''}</div></button>`; }).join('')
+      + rest.map(([c, i]) => { const [h, a] = String(c.name).split(/\s+vs\.?\s+/i), live = sxLive(c), t = sxT(c);
+        return `<button class="mc f ${live ? 'live' : ''}" data-gsx="${sxr}:${i}"><div class="lg">${esc(c.cat || 'Football')}</div><div class="tm">
+        <div>${esc(h || c.name)}</div><span class="sc">${live ? 'LIVE' : t ? hm24(t) : ''}</span><div>${esc(a || '')}</div></div>
+        <div class="ch">${live ? '🔴 ' : ''}▶ Stremio</div></button>`; }).join(''); }
   if (vd) { vd.style.display = S('c-vod', 'off') === 'off' || !VODL.length ? 'none' : '';
     $('#s-vod').innerHTML = VODL.slice(0, 60).map((c, k) => `<button class="vcard f" data-vod="${k}"><div class="po" ${c.logo ? `style="background-image:url('${esc(c.logo)}')"` : ''}>${c.logo ? '' : '🎬'}</div><b>${esc(c.name)}</b><small>${esc(c.group || '')}</small></button>`).join(''); }
 }
@@ -3867,7 +3873,8 @@ async function matchAlerts() {
     // ⚽ the live scores for the player's ticker (MENU): the user's teams first
     const live = list.filter((m, i, a) => liveNow(m) && a.findIndex(x => mSame(x, m)) === i).sort((a, b) => (b.mine || 0) - (a.mine || 0));
     if (TV.setMatches) try {
-      const pm = list.filter((m, i, a) => m.status !== 'finished' && (m.status === 'live' || (m.timestamp - now < 1800 && m.timestamp - now > -9000)) && a.findIndex(x => mSame(x, m)) === i).slice(0, 20);
+      const pm = list.filter((m, i, a) => m.status !== 'finished' && (m.status === 'live' || (m.timestamp - now < 1800 && m.timestamp - now > -9000)) && a.findIndex(x => mSame(x, m)) === i).slice(0, 20)
+        .concat(sxRest().filter(([c]) => sxLive(c)).slice(0, 8).map(([c]) => { const [h, a] = String(c.name).split(/\s+vs\.?\s+/i); return { home: { name: h || c.name }, away: { name: a || '' }, status: 'upcoming', timestamp: sxT(c) || Math.floor(Date.now() / 1e3), league: { name: '🔴 Stremio' }, __sx: c }; }));   // ⚽ Stremio's live ones too (long OK)
       if (MPL.size > 300) MPL.clear();   // kept between refreshes: the player may ask for a match it listed a moment ago
       TV.setMatches(JSON.stringify(pm.map(m => { const k = tKey(m.home?.name) + '|' + tKey(m.away?.name) + '|' + m.timestamp; MPL.set(k, m);
         const ln = matchLinks(m).filter(x => x.c);
@@ -4256,12 +4263,40 @@ function mpFind(want, pools) { const p = MPICK[mpKey(want)]; if (!p) return null
 // ⚡ a match's carriers, kept (by teams and time, so a fresh fetch of the day keeps them) until the lists, guide, checked channels, favourites or apps
 // change, 5 min at most: each look scans every list, and redone for every card every 20 s it held the TV's keys for 1–3 s
 const LKC = new Map();
+// ⚽ Stremio's «Football» card for a match of the day: both sides by sound in their places («Lazio vs Roma» = لاتسيو - روما), or one side
+// with the same kick-off (±20 min) or both live — its link plays first, the match's other carriers follow for ▲▼ (asked 13 Dec)
+const sxT = c => { const t = Date.parse(String(c.rel || '').replace('·', ' ')); return isNaN(t) ? null : t / 1e3; };
+const sxLive = c => /live/i.test(c.rel || '');
+const sxOver = c => { const t = sxT(c); return !sxLive(c) && t != null && Date.now() / 1e3 - t > 8100; };   // 🧹 2h15 after kick-off: over
+const sxRow = () => GSXR.findIndex(x => /football/i.test(x.t));
+function sxFor(m) {
+  const e = lkGet(m); if ('sx' in e) return e.sx;
+  let best = null, bs = 0; const r = sxRow();
+  if (r >= 0 && m.home?.name && m.away?.name && !m.__sx) {
+    const th = rMatcher(m.home.name), ta = rMatcher(m.away.name);
+    for (const c of GSXR[r].l) {
+      const [h, a] = String(c.name).split(/\s+vs\.?\s+/i); if (!a) continue;
+      const x = th(h), y = ta(a); if (!x && !y) continue;
+      const t = sxT(c), near = t != null && Math.abs(t - m.timestamp) <= 1200;
+      if (!((x && y) || near || (sxLive(c) && m.status === 'live'))) continue;
+      const sc = x + y + (near ? 2 : 0); if (sc > bs) { bs = sc; best = c; }
+    }
+  }
+  return (e.sx = best);
+}
+/** the Football cards no match of the day has (they join the day's row as they are), finished ones gone */
+function sxRest() {
+  const r = sxRow(); if (r < 0) return [];
+  const used = new Set(MLIST.map(sxFor).filter(Boolean));
+  return GSXR[r].l.map((c, i) => [c, i]).filter(([c]) => !used.has(c) && !sxOver(c)).sort(([a], [b]) => sxLive(b) - sxLive(a) || (sxT(a) || 0) - (sxT(b) || 0));
+}
 function lkGet(m) {
-  const k = mKey(m) + '|' + (m.timestamp || ''), e = LKC.get(k), src = [ILIST, ILIST.length, GSP, PINS, MYFAV, IFAV, EPG, YTLIVE, DYNCH, APPS];
+  const k = mKey(m) + '|' + (m.timestamp || ''), e = LKC.get(k), src = [ILIST, ILIST.length, GSP, PINS, MYFAV, IFAV, EPG, YTLIVE, DYNCH, APPS, GSXR];
   if (e && e.st === m.status && Date.now() - e.t < 5 * 60e3 && e.src.every((x, i) => x === src[i])) return e;
   const n = { t: Date.now(), st: m.status, src }; LKC.set(k, n); if (LKC.size > 300) LKC.delete(LKC.keys().next().value); return n;
 }
 function matchLinks(m) {
+  if (m.__sx) return [{ want: '▶ Stremio', c: m.__sx, sx: 1 }];
   const lkE = lkGet(m); if (lkE.v) return lkE.v;
   const ok = (want, c) => c && !THMDYN(c) && (!NEWSCH.test(c.name) || NEWSCH.test(want)) ? c : null;   // 📰 never a news channel for a sports carrier
   const ylg = YTLIVE.filter(c => c.ytl.test(m.league?.name || ''));   // ▶️ its league live on YouTube
@@ -4288,6 +4323,7 @@ function matchLinks(m) {
   // 🇸🇦 the Arab carrier first (beIN 1·2·3 before the rest of them); with none, the best-known foreign channel (beIN, Sky, ESPN…) — the card shows the first, the rest are «المزيد»
   const arb = x => x.c && isArabChannel(x.c.name) ? 0 : 1, FAME = [/bein/i, /sky\s*sports/i, /espn/i, /dazn/i, /\btnt\b|bt sport/i, /cbs|fox|nbc|canal|eleven|arena|viaplay|sport\s?tv|supersport/i], fame = x => { const n = x.c ? x.c.name : x.want, i = FAME.findIndex(r => r.test(n)); return i >= 0 ? i : 9; };
   v.sort((a, b) => (a.c ? 0 : 1) - (b.c ? 0 : 1) || (b.hand ? 1 : 0) - (a.hand ? 1 : 0) || arb(a) - arb(b) || pr(a) - pr(b) || fame(a) - fame(b));
+  const sx = sxFor(m); if (sx) v.unshift({ want: '▶ Stremio', c: sx, sx: 1 });   // ⚽ Stremio's link first
   lkE.v = v; return v;
 }
 // 🌍 no named carrier found in the lists: the sports channels of the two sides' own countries, read from the lists as they are
@@ -5735,7 +5771,7 @@ const sxCard = (c, k) => { const w = sxWhen(c), img = w && c.bg ? c.bg : c.logo;
 function sxFbUi() {
   if (LITE) return; const box = $('#s-sxfb'); if (!box) return; gsxLoad();
   const r = GSXR.findIndex(x => /football/i.test(x.t));
-  box.innerHTML = r < 0 ? `<div class="empty">${SXHINT}</div>` : GSXR[r].l.map((c, i) => sxCard(c, r + ':' + i)).join('');
+  box.innerHTML = r < 0 ? `<div class="empty">${SXHINT}</div>` : GSXR[r].l.map((c, i) => sxOver(c) ? '' : sxCard(c, r + ':' + i)).join('');
 }
 setTimeout(sxFbUi, 4000); setInterval(() => { if (!document.hidden) gsxLoad(); }, 10 * 6e4);   // the rows asked again every hour (gsxLoad keeps the hour), not only when the home starts
 async function sxOpen(u, say) {
