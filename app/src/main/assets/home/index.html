@@ -5768,11 +5768,16 @@ async function sxList(u, pick) {   // → { nm, l, cats } (l empty: nothing came
 // 🎬 the home's Stremio rows, from every addon opened in «M3U» (read once an hour): ⚽ its «Football» catalog, 🔴 «Live Now», then 🎟️ the
 // Sonix addon's channels named «event». Google TV's home (MI) shows the three; the full home (T6) the Football one, under the live channels
 const SXROWS = [{ t: '⚽ Football', cat: /^football$/i }, { t: '🔴 Live Now', cat: /live ?now/i }, { t: '🎟️ Events', addon: /sonix/i, name: /event/i }];
-let GSXR = [], gsxAt = 0;
+// the last rows kept, so the day's matches show Stremio's pictures and links as soon as the home opens (then read again)
+let GSXR = (() => { try { return JSON.parse(localStorage.gsxr || '[]'); } catch (e) { return []; } })(), gsxAt = 0;
 function gsxLoad() {
   const us = m3uvRecent().filter(x => /\/manifest\.json(\?|$)/i.test(x)); if (!us.length || Date.now() - gsxAt < 3600e3) return; gsxAt = Date.now();
-  const pick = (c, mf) => SXROWS.some(r => r.cat ? r.cat.test(String(c.name || c.id)) : r.addon.test(mf.name || ''));
-  Promise.all(us.map(u => sxList(u, pick).then(r => r.l).catch(e => { swallow(e); return []; }))).then(ls => {
+  // ⚽ Football first (the matches shared with the day's list are there), the other rows after it
+  const fb = c => SXROWS[0].cat.test(String(c.name || c.id)), pick = (c, mf) => SXROWS.some(r => r.cat ? r.cat.test(String(c.name || c.id)) : r.addon.test(mf.name || ''));
+  const load = p => Promise.all(us.map(u => sxList(u, p).then(r => r.l).catch(e => { swallow(e); return []; })));
+  load(fb).then(l1 => { if (l1.flat().length) gsxSet(l1, true); return load((c, mf) => !fb(c) && pick(c, mf)).then(l2 => gsxSet(l1.concat(l2))); });
+}
+function gsxSet(ls, part) {
     // a «LIVE» from the addon that is still there 3 hours later is a finished match (its list did not change): it leaves the rows
     let seen = {}; try { seen = JSON.parse(localStorage.getItem('sxLiveSeen') || '{}'); } catch (e) { seen = {}; }
     const nowT = Date.now();
@@ -5787,9 +5792,10 @@ function gsxLoad() {
       return nowT - seen[c.url] < 2 * 3600e3;   // a match runs about 2 hours: a LIVE seen longer ago is over
     });
     try { localStorage.setItem('sxLiveSeen', JSON.stringify(seen)); } catch (e) { swallow(e); }
-    GSXR = SXROWS.map(r => ({ t: r.t, l: all.filter(c => r.cat ? r.cat.test(c.cat || '') : r.addon.test(c.pl || '') && r.name.test(c.name)).sort((x, y) => /\bvs\b/i.test(y.name) - /\bvs\b/i.test(x.name)).slice(0, 30) })).filter(r => r.l.length);   // the matches («A vs B») first, the channels after them
-    GTVSIG = ''; if (GTVH) gtvUi(); else sxFbUi();
-  });
+    const rows = SXROWS.map(r => ({ t: r.t, l: all.filter(c => r.cat ? r.cat.test(c.cat || '') : r.addon.test(c.pl || '') && r.name.test(c.name)).sort((x, y) => /\bvs\b/i.test(y.name) - /\bvs\b/i.test(x.name)).slice(0, 30) })).filter(r => r.l.length);   // the matches («A vs B») first, the channels after them
+    GSXR = part ? rows.concat(GSXR.filter(r => !/football/i.test(r.t))) : rows;   // Football alone: the other rows kept until theirs come
+    try { localStorage.gsxr = JSON.stringify(GSXR); } catch (e) { swallow(e); }
+    GTVSIG = ''; if (GTVH) gtvUi(); else sxFbUi(); couchRows();
 }
 const SXHINT = '🎬 أضف رابط إضافة Stremio من ريموت الجوال: 📂 قائمة قنوات خاصة ← الصق الرابط (…/manifest.json) ← 📺 افتح';
 // a match with its time: the picture without the printed «UTC» time, and the time in Muscat's (or 🔴 LIVE) in its corner
