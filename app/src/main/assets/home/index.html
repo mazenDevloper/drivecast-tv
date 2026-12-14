@@ -549,10 +549,8 @@ html.gtv .gico svg{width:34px;height:34px}html.gtv .gico:focus{background:#e8eae
 #gtv .gwide .gcard{width:352px;height:198px;border-radius:18px}.sxt{position:absolute;top:10px;left:10px;padding:4px 12px;border-radius:10px;background:rgba(0,0,0,.72);color:#fff;font:700 22px/1.2 inherit;font-style:normal}.sxt.live{background:#e5484d}.fbrow .sxt,#s-sxfb .sxt{font-size:36px;line-height:1.1;padding:5px 13px;border-radius:19px}   /* Football's times: 2× (a third less than 3×) */
 #gtv .gsq .gcard{border-radius:22px;background:#1d1a24}#gtv .gsq .gcard>img{object-fit:contain;padding:14px}   /* Football / Live Now: wide cards like the matches; Events: squares, the whole logo seen */   /* the Google TV home: channels round like the apps, the same size */
 #s-sxfb .gcard,#s-cm .gcard{width:332px;height:187px;border-radius:17px}#s-cm .gcard>img{object-fit:cover;padding:0;width:100%;height:100%}#s-cm .sxt{font-size:36px;line-height:1.1;padding:5px 13px;border-radius:19px}.sxs{position:absolute;bottom:10px;left:10px;padding:4px 14px;border-radius:16px;background:rgba(0,0,0,.78);color:#fff;font-weight:800;font-size:34px;line-height:1.15;font-style:normal;display:flex;gap:6px;direction:ltr}   /* ⚽ the day's row: Stremio's picture, the minute top left, the score bottom left */#s-cm .mpic{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;padding:0 18px 34px}#s-cm .mpic img{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.45))}
-/* 🔷 a league with no card of its own (the known ones have Stremio's): the geometric pattern of the Saudi First Division's poster, in the two teams' colours */
-#s-cm .mpic{background:linear-gradient(118deg,var(--b) 0 17%,transparent 17% 34%,var(--b) 34% 51%,transparent 51%) 0 0/100% 50% no-repeat,
-  radial-gradient(100% 100% at 0 100%,var(--b) 0 99%,transparent 100%) 100% 100%/28% 50% no-repeat,
-  linear-gradient(118deg,transparent 0 22%,var(--b) 22% 44%,transparent 44%) 0 100%/64% 50% no-repeat,var(--a)}
+/* 🔷 a league with no card of its own (the known ones have Stremio's): a bright gradient of the two teams' colours, like beIN's cards */
+#s-cm .mpic{background:radial-gradient(120% 90% at 85% 0,rgba(255,255,255,.22),transparent 55%),linear-gradient(120deg,var(--b) 8%,var(--a) 92%)}
 /* 🏟 the leagues' cards (CSS only: no picture to load) */
 #s-cm .tp-pt{background:linear-gradient(118deg,#c8102e 0 13%,transparent 13% 15%,#c8102e 15% 19%,transparent 19% 81%,#c8102e 81% 85%,transparent 85% 87%,#c8102e 87%),linear-gradient(#0b1446,#0b1446)}
 #s-cm .tp-ci{background:linear-gradient(#d62d2d 0 0) 0 0/24% 9px no-repeat,linear-gradient(#21a39a 0 0) 50% 0/16% 9px no-repeat,linear-gradient(#d62d2d 0 0) 100% 0/24% 9px no-repeat,linear-gradient(#d62d2d 0 0) 0 100%/18% 9px no-repeat,linear-gradient(#d62d2d 0 0) 100% 100%/18% 9px no-repeat,#e6e6ea}
@@ -562,10 +560,9 @@ html.gtv .gico svg{width:34px;height:34px}html.gtv .gico:focus{background:#e8eae
 #s-cm .tp-ucl{background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(1px 1px at 45% 75%,#fff,transparent),radial-gradient(1px 1px at 85% 65%,#fff,transparent),radial-gradient(circle at 50% 40%,#1a3a9a,#04102f 70%)}
 #s-cm .tp-de{background:linear-gradient(100deg,#d20515 0 30%,#111 30%)}
 #s-cm .tp-fr{background:linear-gradient(135deg,#091c3e,#1b3d7a 60%,#dae025 60% 63%,#091c3e 63%)}
-#s-cm .tp-iq{background:linear-gradient(#ce1126 0 33%,#f4f4f4 33% 67%,#111 67%)}
 #s-cm .tp-om{background:linear-gradient(90deg,#db161b 0 28%,#fff 28% 36%,#008000 36%)}
 #s-cm .tp-acl{background:linear-gradient(140deg,#0b2b6b,#13306e 55%,#c9a24b 55% 58%,#0b2b6b 58%)}
-#s-cm .tp-ci .ml,#s-cm .tp-iq .ml{background:rgba(255,255,255,.96);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#s-cm .tp-ci .ml{background:rgba(255,255,255,.96);box-shadow:0 2px 10px rgba(0,0,0,.25)}
 #s-cm .mpic img.ml,#s-cm .mpic i{width:62px;height:62px;padding:6px;border-radius:50%;background:rgba(255,255,255,.92);box-sizing:border-box}#s-cm .mpic i{visibility:hidden}   /* 🏆 the league in the middle, as in the Saudi League's own cards */
 #s-cm .sxt,#s-cm .sxs{font-family:"Antonio",sans-serif;font-weight:400}   /* the glass cards' figures */
 #s-sxfb .gcard>img{object-fit:cover;padding:0;width:100%;height:100%}   /* the full home's Football: 15% smaller */   /* the channel's picture covers the whole rounded card, 16:9 */
@@ -1132,7 +1129,13 @@ setTimeout(() => hintUi("home"), 0);
 setTimeout(gtvUi, 1500); setInterval(() => { if (GTVH && !document.hidden && $('#p-home').classList.contains('on')) gtvUi(); }, 15e3);
 // 🎨 a team's colour, from its own logo (the most colourful pixels of it at 24×24, kept by the logo's address); until it's read,
 // or when the logo's server refuses (no CORS), a vivid colour from the league's
-const TCOL = (() => { try { return JSON.parse(localStorage.tcol || '{}'); } catch (e) { return {}; } })(), TCOLT = new Set();
+const TCOL = (() => { try { return JSON.parse(localStorage.tcol2 || '{}'); } catch (e) { return {}; } })(), TCOLT = new Set();
+// a logo's colour made bright: its hue kept, saturation ≥ 70%, lightness 45–58% (a navy becomes a vivid blue, not a dark card)
+function vivid(r, g, b) {
+  r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  const h = !d ? 0 : mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4, l = (mx + mn) / 2, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  return `hsl(${Math.round(h * 60)} ${Math.round(Math.max(s, .7) * 100)}% ${Math.round(Math.min(Math.max(l, .45), .58) * 100)}%)`;
+}
 function tCol(t, hue) {
   const u = t?.logo; if (u && TCOL[u]) return TCOL[u];
   if (u && !TCOLT.has(u)) { TCOLT.add(u); const im = new Image(); im.crossOrigin = 'anonymous';
@@ -1140,16 +1143,17 @@ function tCol(t, hue) {
     im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 24; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 24, 24);
       const d = x.getImageData(0, 0, 24, 24).data; let R = 0, G = 0, B = 0, W = 0;
       for (let k = 0; k < d.length; k += 4) { if (d[k + 3] < 200) continue; const w = Math.max(d[k], d[k + 1], d[k + 2]) - Math.min(d[k], d[k + 1], d[k + 2]); if (w < 50) continue; R += d[k] * w; G += d[k + 1] * w; B += d[k + 2] * w; W += w; }
-      TCOL[u] = W ? `rgb(${R / W | 0},${G / W | 0},${B / W | 0})` : '#3a3a44'; localStorage.tcol = JSON.stringify(TCOL);
+      TCOL[u] = W ? vivid(R / W, G / W, B / W) : '';   // a white / grey logo: '' → the team's own vivid colour below
+      localStorage.tcol2 = JSON.stringify(TCOL);
       clearTimeout(tCol.t); tCol.t = setTimeout(couchRows, 400); } catch (e) { swallow(e); } };
     im.src = via; }
   const th = [...String(t?.name || '')].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, hue);   // until then: each team its own vivid colour
-  return `hsl(${Math.abs(th) % 360} 70% 40%)`;
+  return `hsl(${Math.abs(th) % 360} 75% 50%)`;
 }
 // 🏟 a league's own card (its colours and pattern, after its broadcasters' look); the others: the two teams' colours
 const LTPL = [[/البرتغال|portug/i, 'tp-pt'], [/كأس إيطاليا|coppa italia/i, 'tp-ci'], [/الإيطالي|serie a/i, 'tp-it'], [/الإنجليزي|premier league/i, 'tp-en'],
   [/الإسباني|laliga|la liga/i, 'tp-es'], [/أبطال أوروبا|champions league/i, 'tp-ucl'], [/الألماني|bundesliga/i, 'tp-de'], [/الفرنسي|ligue 1/i, 'tp-fr'],
-  [/العراق|iraq/i, 'tp-iq'], [/عمان|العماني|oman/i, 'tp-om'], [/أبطال آسيا|afc champions/i, 'tp-acl']];
+  [/عمان|العماني|oman/i, 'tp-om'], [/أبطال آسيا|afc champions/i, 'tp-acl']];
 const lTpl = n => (LTPL.find(([r]) => r.test(n || '')) || [])[1];
 function couchRows() {
   if (GTVH) try { gtvUi(); } catch (e) { swallow(e); }
