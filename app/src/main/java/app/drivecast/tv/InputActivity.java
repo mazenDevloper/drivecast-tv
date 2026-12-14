@@ -55,6 +55,8 @@ public class InputActivity extends Activity {
     private int sel;
     private final List<String> cardIps = new ArrayList<>();
     private final List<String> cardNames = new ArrayList<>();
+    private final List<ImageView> cardImgs = new ArrayList<>();
+    private volatile int liveGen;   // 📺 the cards' live pictures: a new list (or the list closed) stops the old ones
 
     /** ↩︎ held (the TV's remote or the phone's): here the screens list; shown another TV or the list = back to this TV */
     static void toggle(Context c) { InputActivity a = live; if (a != null) a.finish(); else open(c, ""); }
@@ -107,7 +109,7 @@ public class InputActivity extends Activity {
     @Override protected void onPause() { if (live == this) live = null; super.onPause(); }
     @Override protected void onStop() { super.onStop(); finish(); }   // Home or another app: the other TV's stream stops
     @Override protected void onDestroy() {
-        ip = null; java.net.HttpURLConnection c = pcm; if (c != null) new Thread(c::disconnect).start();
+        ip = null; liveGen++; java.net.HttpURLConnection c = pcm; if (c != null) new Thread(c::disconnect).start();
         try { web.destroy(); } catch (Exception ignored) { }
         net.shutdownNow(); super.onDestroy();
     }
@@ -134,13 +136,36 @@ public class InputActivity extends Activity {
             cardIps.add(s.optString("ip")); cardNames.add(s.optString("n", s.optString("ip"))); }
         cardIps.add(""); cardNames.add("هذا التلفزيون");
         if (cardIps.size() == 2) Toast.makeText(this, "أضف الشاشات من ريموت الجوال (＋ شاشة)", Toast.LENGTH_LONG).show();
-        cardsRow.removeAllViews();
+        cardsRow.removeAllViews(); cardImgs.clear();
         int cw = (getResources().getDisplayMetrics().widthPixels - dp(48) - dp(60)) / 3;   // three full cards on the screen (margins included), more to the side
         for (int k = 0; k < cardIps.size(); k++) { LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(cw, ViewGroup.LayoutParams.WRAP_CONTENT); lp.setMargins(dp(10), 0, dp(10), 0); cardsRow.addView(card(k, cw), lp); }
         sel = Math.max(0, cardIps.indexOf(ip == null ? "" : ip));
         if (sel < 0 || sel >= cardIps.size()) sel = 0;
         cardsScroll.setVisibility(View.VISIBLE); cardsOn = true; web.setVisibility(View.INVISIBLE);
-        paint();
+        paint(); live();
+    }
+
+    /** 📺 every other TV's card shows its screen live (its /screen.jpg about twice a second, each TV on its own thread) */
+    private void live() {
+        int g = ++liveGen;
+        for (int k = 0; k < cardIps.size(); k++) { String to = cardIps.get(k); ImageView iv = cardImgs.get(k); if (to.isEmpty()) continue;
+            new Thread(() -> { String pin = null;
+                while (g == liveGen && !isFinishing()) {
+                    try {
+                        if (pin == null) pin = new JSONObject(new String(get(to, "/web"), StandardCharsets.UTF_8)).optString("pin", null);
+                        byte[] j = get(to, "/screen.jpg?pin=" + pin);
+                        BitmapFactory.Options o = new BitmapFactory.Options(); o.inSampleSize = 2;   // a card is a third of the screen
+                        Bitmap b = BitmapFactory.decodeByteArray(j, 0, j.length, o);
+                        if (b != null) runOnUiThread(() -> { if (g == liveGen) iv.setImageBitmap(b); });
+                        Thread.sleep(b == null ? 1000 : 450);   // null: its capture is still starting
+                    } catch (Exception e) { try { Thread.sleep(2500); } catch (InterruptedException ie) { return; } }
+                } }, "card-live").start(); }
+    }
+    private static byte[] get(String to, String path) throws Exception {
+        java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL("http://" + to + ":8080" + path).openConnection();
+        c.setConnectTimeout(2500); c.setReadTimeout(4000);
+        try (java.io.InputStream in = c.getInputStream()) { java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[16384]; int n; while ((n = in.read(b)) > 0) o.write(b, 0, n); return o.toByteArray(); }
+        finally { c.disconnect(); }
     }
 
     /** one card: rounded, its picture on top, the name and IP under it (● = the screen on now) */
@@ -154,7 +179,7 @@ public class InputActivity extends Activity {
         File f = Snap.file(this, ipK.isEmpty() ? "self" : ipK);
         Bitmap bm = f.exists() ? BitmapFactory.decodeFile(f.getAbsolutePath()) : null;
         if (bm != null) img.setImageBitmap(bm); else { img.setImageDrawable(null); }
-        c.addView(img, new LinearLayout.LayoutParams(cw, cw * 9 / 16));
+        c.addView(img, new LinearLayout.LayoutParams(cw, cw * 9 / 16)); cardImgs.add(img);
         TextView t = new TextView(this); t.setTextColor(Color.WHITE); t.setTextSize(18); t.setGravity(Gravity.CENTER); t.setSingleLine(true);
         boolean onNow = ipK.isEmpty() ? (ip == null || ip.isEmpty()) : ipK.equals(ip);
         t.setText((onNow ? "● " : "") + cardNames.get(k) + (ipK.isEmpty() ? "" : "  ·  " + ipK));
@@ -176,7 +201,7 @@ public class InputActivity extends Activity {
         if (s != null) cardsScroll.smoothScrollTo(Math.max(0, s.getLeft() - dp(24) - (cardsScroll.getWidth() - s.getWidth()) / 2), 0);
     }
 
-    private void hideCards() { cardsOn = false; cardsScroll.setVisibility(View.GONE); web.setVisibility(View.VISIBLE); }
+    private void hideCards() { liveGen++; cardsOn = false; cardsScroll.setVisibility(View.GONE); web.setVisibility(View.VISIBLE); }
 
     private void choose(int k) {
         String to = cardIps.get(k);
