@@ -1227,7 +1227,7 @@ public class PlayerActivity extends Activity {
             if (prevI >= 0 && prevI < urls.length && prevI != i) menuRow("recall", "⏮  القناة السابقة: " + label(prevI));
             menuRow("up4k", "🔷  تحسين الصورة: " + (up4k ? "يعمل" : "مطفأ"));
             menuRow("pmode", "⚽  وضع الصورة: " + ("fb".equals(pmode) ? "كرة قدم HDR" : "my".equals(pmode) ? "مخصّص" : "عادي"));
-            { int[] v = pcur(); for (int x = 0; x < v.length; x++) menuRow("pg" + x, PNAME[x] + ": " + v[x]); }   // always shown: switching the mode must not make rows come and go
+            { int[] v = pcur(); for (int x = 0; x < v.length; x++) menuRow("pg" + x, PNAME[x] + ": " + v[x]); }   // always shown, so switching the mode does not make rows come and go
             menuRow("clock", "🕐  الساعة: " + (hang != null && hang.getVisibility() == View.VISIBLE ? "ظاهرة" : "مخفية"));
             String myNum = chNumOf(ch);
             menuRow("num", myNum.isEmpty() ? "🔢  اختصار لهذه القناة  ·  رقم من خانة إلى ٣ خانات" : "🔢  اختصار هذه القناة: " + myNum + "  ·  غيّره");
