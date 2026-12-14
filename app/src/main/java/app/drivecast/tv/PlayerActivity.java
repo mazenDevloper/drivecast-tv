@@ -77,7 +77,7 @@ public class PlayerActivity extends Activity {
     private int i;
     private final Handler h = new Handler(Looper.getMainLooper());      // the bar
     private final Handler net = new Handler(Looper.getMainLooper());    // reconnects, the stall watchdog
-    static PlayerActivity live;
+    static volatile PlayerActivity live;   // read from the server and bridge threads too
     // ---- ⚽ the launcher's live scores (sent by its page every minute): MENU / GUIDE shows them along the bottom for a while
     static volatile String TICKER = "";
     static volatile String MATCHES = "[]";   // ⚽ the matches on now, with their channels (the home page's)

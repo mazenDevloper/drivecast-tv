@@ -1175,7 +1175,8 @@ const HLCH = ['UCJUCcJUeh0Cz2xyKwkw5Q1w'];   // beIN SPORTS (عربي)
 async function hlLoad(force) {
   if (!couchOn()) return; if (!force && HL.length && Date.now() - HLAT < 30 * 60e3) return hlUi();
   const all = [];
-  for (const id of HLCH) { const x = await getText('https://www.youtube.com/feeds/videos.xml?channel_id=' + id); if (!x) continue;
+  const feeds = await pmap(HLCH, 4, id => getText('https://www.youtube.com/feeds/videos.xml?channel_id=' + id));   // the channels' feeds together, not one after the other
+  for (const x of feeds) { if (!x) continue;
     for (const e of x.split('<entry>').slice(1)) { const vid = (/<yt:videoId>([^<]+)/.exec(e) || [])[1], t = (/<title>([^<]+)/.exec(e) || [])[1], at = Date.parse((/<published>([^<]+)/.exec(e) || [])[1] || '');
       if (vid && t) all.push({ id: vid, t: t.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim(), at: at || 0 }); } }
   if (all.length) { const seen = new Set(); HL = all.filter(v => !seen.has(v.id) && seen.add(v.id)).sort((a, b) => b.at - a.at).slice(0, 30); HLAT = Date.now(); try { localStorage.hl = JSON.stringify({ at: HLAT, v: HL }); } catch (e) { swallow(e); } }
@@ -2043,6 +2044,8 @@ const TTL = [   // [pattern, memory ms, kept on the device ms]
   [/\/hub\/|\/bin\//, 45e3, 0],                                                         // your own data that the phone can change
   [/365scores|\/api\/matches|workers\.dev\/now/, 8e3, 0],                                  // live scores
 ];
+// a bounded parallel map, results in order: a chain of awaits one by one is N round trips in a row (the screen waits for the sum)
+const pmap = async (a, n, f) => { const out = new Array(a.length); let i = 0; await Promise.all(Array.from({ length: Math.min(n, a.length) }, async () => { while (i < a.length) { const k = i++; try { out[k] = await f(a[k], k); } catch (e) { swallow(e); } } })); return out; };
 const ttlOf = u => { for (const t of TTL) if (t[0].test(u)) return t; return [null, 4e3, 0]; };
 const dxGet = u => { try { const o = JSON.parse(localStorage.getItem('dcx:' + u) || 'null'); return o && Date.now() - o.t < o.ttl ? o.v : null; } catch (e) { return null; } };
 const dxSet = (u, v, ttl) => { try { if (typeof v === 'string' && v.length < 300000) localStorage.setItem('dcx:' + u, JSON.stringify({ t: Date.now(), ttl, v })); } catch (e) { swallow(e); } };
@@ -4466,7 +4469,7 @@ let RGOALS = [], RGAT = 0;
 // ⏱ the length of a clip (its page says it) — kept on the device, a video never changes
 const RGD = (() => { try { return JSON.parse(localStorage.rgdur || '{}'); } catch (e) { return {}; } })();
 async function rgDur(l) {
-  for (const x of l.slice(0, 10)) { if (RGD[x.id]) continue; const t = await getText('https://www.youtube.com/watch?v=' + x.id).catch(() => null), m = t && /"lengthSeconds":"(\d+)"/.exec(t); if (m) RGD[x.id] = +m[1]; }
+  await pmap(l.slice(0, 10).filter(x => !RGD[x.id]), 3, async x => { const t = await getText('https://www.youtube.com/watch?v=' + x.id).catch(() => null), m = t && /"lengthSeconds":"(\d+)"/.exec(t); if (m) RGD[x.id] = +m[1]; });
   const k = Object.keys(RGD); if (k.length > 300) k.slice(0, k.length - 300).forEach(i => delete RGD[i]); try { localStorage.rgdur = JSON.stringify(RGD); } catch (e) { swallow(e); }
 }
 async function rgLoad() {
@@ -6506,7 +6509,7 @@ async function xsLoad() {
   const cats = await getJ(b.api + '&action=get_series_categories'); if (!Array.isArray(cats)) return XS;
   XSCAT = {}; for (const c of cats) XSCAT[c.category_id] = c.category_name || '';
   const want = cats.filter(c => /تعرض حاليا|حاليا|برامج|tv ?show|2026/i.test(c.category_name || '')).slice(0, 8), l = [];
-  for (const c of want) { const x = await getJ(b.api + '&action=get_series&category_id=' + c.category_id); if (Array.isArray(x)) l.push(...x); }
+  (await pmap(want, 4, c => getJ(b.api + '&action=get_series&category_id=' + c.category_id))).forEach(x => { if (Array.isArray(x)) l.push(...x); });   // the categories together (kept in order)
   if (!l.length) return XS;
   XS = l.filter(x => x && x.name && x.series_id).map(x => ({ id: x.series_id, t: String(x.name).trim(), n: shNorm(x.name), cover: x.cover || '', cat: XSCAT[x.category_id] || '', at: +x.last_modified || 0 }));
   for (const x of XS) { const parts = x.t.split(/\s*[-–|]\s*/).map(serNorm).filter(q => q.length >= 3); x.ns = [x.n, ...parts]; x.now = /تعرض حاليا|حاليا|برامج|tv ?show/i.test(x.cat); x.ar = /[ء-ي]/.test(x.t); }
