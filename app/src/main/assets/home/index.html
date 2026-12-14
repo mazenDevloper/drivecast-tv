@@ -548,7 +548,10 @@ html.gtv .gico svg{width:34px;height:34px}html.gtv .gico:focus{background:#e8eae
 #gtv .gcard:not(.gm){width:150px;height:150px;border-radius:50%;padding:0}#gtv .gcard:not(.gm)>img{object-fit:cover;padding:0;width:100%;height:100%}#gtv .gcard:not(.gm)>span{display:none}
 #gtv .gwide .gcard{width:352px;height:198px;border-radius:18px}.sxt{position:absolute;top:10px;left:10px;padding:4px 12px;border-radius:10px;background:rgba(0,0,0,.72);color:#fff;font:700 22px/1.2 inherit;font-style:normal}.sxt.live{background:#e5484d}.fbrow .sxt,#s-sxfb .sxt{font-size:36px;line-height:1.1;padding:5px 13px;border-radius:19px}   /* Football's times: 2× (a third less than 3×) */
 #gtv .gsq .gcard{border-radius:22px;background:#1d1a24}#gtv .gsq .gcard>img{object-fit:contain;padding:14px}   /* Football / Live Now: wide cards like the matches; Events: squares, the whole logo seen */   /* the Google TV home: channels round like the apps, the same size */
-#s-sxfb .gcard,#s-cm .gcard{width:332px;height:187px;border-radius:17px}#s-cm .gcard>img{object-fit:cover;padding:0;width:100%;height:100%}#s-cm .sxt{font-size:36px;line-height:1.1;padding:5px 13px;border-radius:19px}.sxs{position:absolute;bottom:10px;left:10px;padding:4px 14px;border-radius:16px;background:rgba(0,0,0,.78);color:#fff;font-weight:800;font-size:34px;line-height:1.15;font-style:normal;display:flex;gap:6px;direction:ltr}   /* ⚽ the day's row: Stremio's picture, the minute top left, the score bottom left */#s-sxfb .gcard>img{object-fit:cover;padding:0;width:100%;height:100%}   /* the full home's Football: 15% smaller */   /* the channel's picture covers the whole rounded card, 16:9 */
+#s-sxfb .gcard,#s-cm .gcard{width:332px;height:187px;border-radius:17px}#s-cm .gcard>img{object-fit:cover;padding:0;width:100%;height:100%}#s-cm .sxt{font-size:36px;line-height:1.1;padding:5px 13px;border-radius:19px}.sxs{position:absolute;bottom:10px;left:10px;padding:4px 14px;border-radius:16px;background:rgba(0,0,0,.78);color:#fff;font-weight:800;font-size:34px;line-height:1.15;font-style:normal;display:flex;gap:6px;direction:ltr}   /* ⚽ the day's row: Stremio's picture, the minute top left, the score bottom left */#s-cm .mpic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:60px;padding-bottom:34px}#s-cm .mpic img{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.45))}
+#s-cm .gcard>img.sxl{position:absolute;top:10px;right:10px;width:50px;height:50px;padding:5px;border-radius:14px;background:rgba(0,0,0,.5);object-fit:contain}
+#s-cm .sxt,#s-cm .sxs{font-family:"Antonio",sans-serif;font-weight:400}   /* the glass cards' figures */
+#s-sxfb .gcard>img{object-fit:cover;padding:0;width:100%;height:100%}   /* the full home's Football: 15% smaller */   /* the channel's picture covers the whole rounded card, 16:9 */
 .gapp{flex:none;width:150px;height:150px;border-radius:50%;border:0;background:#fff;padding:0;overflow:hidden}.gapp img{width:100%;height:100%;object-fit:cover}
 .gapp.ban img{object-fit:contain;padding:20px;box-sizing:border-box}
 .gm{display:flex;flex-direction:column;justify-content:space-between;padding:16px 20px;width:391px}
@@ -1119,15 +1122,15 @@ function couchRows() {
   const ms = MTAB === 'all' ? MLIST.map((m, i) => [m, i]).filter(([m]) => m.status !== 'finished' && Date.now() / 1000 - m.timestamp < 8100).slice(0, 14) : [];
   const sxr = sxRow(), rest = sxRest(), sb = $('#shSxfb'); if (sb) sb.hidden = true;   // ⚽ one row: Stremio's Football joins the day's matches
   if (mt) { mt.style.display = S('c-mt', 'on') === 'off' || !(ms.length || rest.length) ? 'none' : '';
-    $('#s-cm').innerHTML = ms.map(([m, i]) => { const live = m.status === 'live', g0 = matchLinks(m).find(x => x.c) || {}, go = g0.c;
-      if (g0.sx && go) { const img = go.bg || go.logo, mn = mMin(m);   // ⚽ found in Stremio: its picture; the minute instead of LIVE, the score in the corner
-        return `<button class="gcard f ${live ? 'live' : ''}" data-mi="${i}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hm24(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}<span>${esc(go.name)}</span></button>`; }
-      return `<button class="mc f ${live ? 'live' : ''}" data-mi="${i}"><div class="lg">${esc(m.league?.name || '')}</div><div class="tm">
-        <div>${m.home?.logo ? `<img src="${esc(m.home.logo)}" alt="" loading="lazy">` : ''}${esc(m.home?.name || '')}</div>
-        <span class="sc">${live || m.status === 'finished' ? scFx(m.score?.home ?? 0, m.score?.away ?? 0) : hm24(m.timestamp)}</span>
-        <div>${m.away?.logo ? `<img src="${esc(m.away.logo)}" alt="" loading="lazy">` : ''}${esc(m.away?.name || '')}</div></div>
-        <div class="ch">${live ? '🔴 ' + (mMin(m) != null ? mMin(m) + '′ · ' : '') : ''}${go ? '▶ ' + (g0.sx ? 'Stremio' : esc(chEn(go.name))) : ''}</div></button>`; }).join('')
-      + rest.map(([c, i]) => sxCard(c, sxr + ':' + i)).join(''); }
+    // ⚽ one look for every card (asked 14 Dec): a picture (Stremio's, else the two logos on the league's own colour), the time /
+    // minute top left, the league's logo top right, the Arabic names at the bottom, the score bottom left; live first, then by time
+    const cards = ms.map(([m, i]) => { const live = m.status === 'live', g0 = matchLinks(m).find(x => x.c) || {}, go = g0.c, mn = mMin(m),
+        img = g0.sx && go ? go.bg || go.logo : '', lg = String(m.league?.id || m.league?.name || ''), hue = [...lg].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 0) % 360,
+        logo = t => t?.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '';
+      return { live, t: m.timestamp || 0, html: `<button class="gcard f ${live ? 'live' : ''}" data-mi="${i}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">`
+        : `<div class="mpic" style="background:linear-gradient(135deg,hsl(${Math.abs(hue)} 50% 32%),hsl(${Math.abs(hue)} 45% 16%))">${logo(m.home)}${logo(m.away)}</div>`}${m.league?.logo ? `<img class="sxl" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hm24(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
+      .concat(rest.map(([c, i]) => ({ live: sxLive(c), t: sxT(c) || 0, html: sxCard(c, sxr + ':' + i) })));   // shortcut: Stremio-only matches keep their English names (no Arabic source for them)
+    $('#s-cm').innerHTML = cards.sort((a, b) => b.live - a.live || a.t - b.t).map(c => c.html).join(''); }
   if (vd) { vd.style.display = S('c-vod', 'off') === 'off' || !VODL.length ? 'none' : '';
     $('#s-vod').innerHTML = VODL.slice(0, 60).map((c, k) => `<button class="vcard f" data-vod="${k}"><div class="po" ${c.logo ? `style="background-image:url('${esc(c.logo)}')"` : ''}>${c.logo ? '' : '🎬'}</div><b>${esc(c.name)}</b><small>${esc(c.group || '')}</small></button>`).join(''); }
 }
