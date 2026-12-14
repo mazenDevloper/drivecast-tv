@@ -589,7 +589,7 @@ public class PlayerActivity extends Activity {
         view.setPlayer(player);
         up4k = "on".equals(Access.set(this).getString("up4k", "off"));
         if (up4k) try { player.setVideoEffects(Up4K.effects(this)); } catch (Throwable t) { up4k = false; }   // 🔷 sharpened at its own size; scaled only on a 4K output
-        pmode = Access.set(this).getString("pmode", "fb"); if (!"off".equals(pmode)) pApply();
+        pmode = Access.set(this).getString("pmode", "fb"); if (!"off".equals(pmode)) pSend(this, pcur(), null);   // quiet: a box with no engine is not told so on every channel
         player.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int s) {
                 if (s == Player.STATE_READY && replayAt != 0) h.postDelayed(PlayerActivity.this::replayTry, 1500);
@@ -653,8 +653,10 @@ public class PlayerActivity extends Activity {
     }
     private void pApply() { pSend(getApplicationContext(), "fb".equals(pmode) ? PFB : "my".equals(pmode) ? pmy() : PNORM, () -> runOnUiThread(() -> flash("⚽ وضع الصورة: هالجهاز ما فيه محرّك الصورة (Allwinner) أو تصحيح الشبكة مطفأ"))); }
     /** the numbers into the display engine, through the TV's own adb (no player needed); «fail» when the engine does not answer */
+    private static final boolean ENGINE = android.os.Build.HARDWARE.startsWith("sun");   // Allwinner (T6: sun50iw9p1) — the only display engine wired up
     private static volatile int[] sent;   // what the engine holds since this app started
     static void pSend(android.content.Context c, int[] v, Runnable fail) {
+        if (!ENGINE) { if (fail != null) fail.run(); return; }   // no self-adb call on boxes without it (MI, TX): it blinked the picture
         StringBuilder sb = new StringBuilder(); final int[] was = sent;
         for (int k = 0; k < v.length; k++) if (was == null || was[k] != v[k]) sb.append("service call vendor.display.output.IDisplayOutputManager/default 25 i32 0 i32 ").append(POPT[k]).append(" i32 ").append(v[k]).append(";");
         if (sb.length() == 0) return;   // each write makes the panel blink: only what changed, nothing when a channel opens with the same mode
@@ -1228,8 +1230,8 @@ public class PlayerActivity extends Activity {
             menuRow("fit", "📐  حجم الصورة: " + FIT_NAMES[fitMode]);
             if (prevI >= 0 && prevI < urls.length && prevI != i) menuRow("recall", "⏮  القناة السابقة: " + label(prevI));
             menuRow("up4k", "🔷  تحسين الصورة: " + (up4k ? "يعمل" : "مطفأ"));
-            menuRow("pmode", "⚽  وضع الصورة: " + ("fb".equals(pmode) ? "كرة قدم HDR" : "my".equals(pmode) ? "مخصّص" : "عادي"));
-            { int[] v = pcur(); for (int x = 0; x < v.length; x++) menuRow("pg" + x, PNAME[x] + ": " + v[x]); }   // always shown, so switching the mode does not make rows come and go
+            if (ENGINE) menuRow("pmode", "⚽  وضع الصورة: " + ("fb".equals(pmode) ? "كرة قدم HDR" : "my".equals(pmode) ? "مخصّص" : "عادي"));
+            if (ENGINE) { int[] v = pcur(); for (int x = 0; x < v.length; x++) menuRow("pg" + x, PNAME[x] + ": " + v[x]); }   // always shown, so switching the mode does not make rows come and go
             menuRow("clock", "🕐  الساعة: " + (hang != null && hang.getVisibility() == View.VISIBLE ? "ظاهرة" : "مخفية"));
             String myNum = chNumOf(ch);
             menuRow("num", myNum.isEmpty() ? "🔢  اختصار لهذه القناة  ·  رقم من خانة إلى ٣ خانات" : "🔢  اختصار هذه القناة: " + myNum + "  ·  غيّره");
