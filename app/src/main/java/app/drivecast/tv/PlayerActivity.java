@@ -641,14 +641,15 @@ public class PlayerActivity extends Activity {
     // own adb (SelfAdb): only the display service's setEnhanceComponent (25) with this app's fixed numbers.
     private String pmode = "fb";
     private static final int[] POPT = {1, 2, 6, 5, 4};   // the engine's items: bright, contrast, saturation, edge, detail
-    private static final int[][] PSTEP = { {30, 40, 50, 60, 70}, {0, 2, 4, 6, 8, 10}, {2, 4, 5, 6, 7, 8, 10}, {0, 2, 4, 6, 8, 10}, {0, 2, 4, 6, 8, 10} };
+    private static final int[][] PSTEP = { {3, 4, 5, 6, 7}, {0, 2, 4, 6, 8, 10}, {2, 4, 5, 6, 7, 8, 10}, {0, 2, 4, 6, 8, 10}, {0, 2, 4, 6, 8, 10} };
     private static final String[] PNAME = {"☀  السطوع", "◑  التباين", "🎨  الألوان (العشب)", "🔪  الحدّة", "🔍  التفاصيل"};
-    private static final int[] PNORM = {50, 0, 4, 0, 2}, PFB = {50, 6, 7, 4, 5};   // T6's own values · football: contrast, colour, edges up
+    private static final int[] PNORM = {5, 0, 4, 0, 2}, PFB = {5, 6, 7, 4, 5};   // brightness is 0–10 on T6 (50 read back as 10: the whole picture washed out)   // T6's own values · football: contrast, colour, edges up
     private int[] pmy() { return pmyOf(this); }
     private int[] pcur() { return "fb".equals(pmode) ? PFB : "my".equals(pmode) ? pmy() : PNORM; }
     static int[] pmyOf(android.content.Context c) {
         int[] v = PFB.clone(); String[] p = Access.set(c).getString("pgrade", "").split(",");
         for (int k = 0; k < v.length && p.length == v.length; k++) try { v[k] = Integer.parseInt(p[k].trim()); } catch (Exception ignored) { }
+        if (v[0] > 10) v[0] = 5;   // saved by builds that took brightness for 0–100
         return v;
     }
     private void pApply() { pSend(getApplicationContext(), "fb".equals(pmode) ? PFB : "my".equals(pmode) ? pmy() : PNORM, () -> runOnUiThread(() -> flash("⚽ وضع الصورة: هالجهاز ما فيه محرّك الصورة (Allwinner) أو تصحيح الشبكة مطفأ"))); }
