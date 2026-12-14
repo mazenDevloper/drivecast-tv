@@ -589,7 +589,7 @@ public class PlayerActivity extends Activity {
         view.setPlayer(player);
         up4k = "on".equals(Access.set(this).getString("up4k", "off"));
         if (up4k) try { player.setVideoEffects(Up4K.effects(this)); } catch (Throwable t) { up4k = false; }   // 🔷 sharpened at its own size; scaled only on a 4K output
-        pmode = Access.set(this).getString("pmode", "off"); if (!"off".equals(pmode)) pApply();
+        pmode = Access.set(this).getString("pmode", "fb"); if (!"off".equals(pmode)) pApply();
         player.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int s) {
                 if (s == Player.STATE_READY && replayAt != 0) h.postDelayed(PlayerActivity.this::replayTry, 1500);
@@ -639,7 +639,7 @@ public class PlayerActivity extends Activity {
     // ⚽ «وضع الصورة» like a TV's football mode: set in the box's own display engine (Allwinner's «enhance», the picture's last
     // stop before the HDMI), so the decoder and the GPU do nothing more and the stream can't stutter from it. Through the TV's
     // own adb (SelfAdb): only the display service's setEnhanceComponent (25) with this app's fixed numbers.
-    private String pmode = "off";
+    private String pmode = "fb";
     private static final int[] POPT = {1, 2, 6, 5, 4};   // the engine's items: bright, contrast, saturation, edge, detail
     private static final int[][] PSTEP = { {30, 40, 50, 60, 70}, {0, 2, 4, 6, 8, 10}, {2, 4, 5, 6, 7, 8, 10}, {0, 2, 4, 6, 8, 10}, {0, 2, 4, 6, 8, 10} };
     private static final String[] PNAME = {"☀  السطوع", "◑  التباين", "🎨  الألوان (العشب)", "🔪  الحدّة", "🔍  التفاصيل"};
@@ -653,17 +653,19 @@ public class PlayerActivity extends Activity {
     }
     private void pApply() { pSend(getApplicationContext(), "fb".equals(pmode) ? PFB : "my".equals(pmode) ? pmy() : PNORM, () -> runOnUiThread(() -> flash("⚽ وضع الصورة: هالجهاز ما فيه محرّك الصورة (Allwinner) أو تصحيح الشبكة مطفأ"))); }
     /** the numbers into the display engine, through the TV's own adb (no player needed); «fail» when the engine does not answer */
+    private static volatile int[] sent;   // what the engine holds since this app started
     static void pSend(android.content.Context c, int[] v, Runnable fail) {
-        StringBuilder sb = new StringBuilder();
-        for (int k = 0; k < v.length; k++) sb.append("service call vendor.display.output.IDisplayOutputManager/default 25 i32 0 i32 ").append(POPT[k]).append(" i32 ").append(v[k]).append(";");
-        android.content.Context app = c.getApplicationContext(); String cmd = sb.toString();
+        StringBuilder sb = new StringBuilder(); final int[] was = sent;
+        for (int k = 0; k < v.length; k++) if (was == null || was[k] != v[k]) sb.append("service call vendor.display.output.IDisplayOutputManager/default 25 i32 0 i32 ").append(POPT[k]).append(" i32 ").append(v[k]).append(";");
+        if (sb.length() == 0) return;   // each write makes the panel blink: only what changed, nothing when a channel opens with the same mode
+        android.content.Context app = c.getApplicationContext(); String cmd = sb.toString(); final int[] now = v.clone();
         new Thread(() -> { String r = ""; try { r = SelfAdb.shell(app, cmd, 0, 8000); } catch (Exception ignored) { }
-            if (!r.contains("Parcel(00000000") && fail != null) fail.run();
+            if (r.contains("Parcel(00000000")) sent = now; else if (fail != null) fail.run();
         }, "pq").start();
     }
     /** 📱 the phone remote reads: «mode;bright,contrast,colour,edge,detail» (mode: off / fb / my) */
     static String pictureGet(android.content.Context c) {
-        int[] v = pmyOf(c); StringBuilder sb = new StringBuilder(Access.set(c).getString("pmode", "off")).append(';');
+        int[] v = pmyOf(c); StringBuilder sb = new StringBuilder(Access.set(c).getString("pmode", "fb")).append(';');
         for (int k = 0; k < v.length; k++) sb.append(k > 0 ? "," : "").append(v[k]);
         return sb.toString();
     }
