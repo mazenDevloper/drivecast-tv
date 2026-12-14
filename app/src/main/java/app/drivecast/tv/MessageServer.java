@@ -112,7 +112,8 @@ public class MessageServer extends Service {
         String head = readHead(in);
         String first = head.split("\r\n", 2)[0];
         if (!first.startsWith("POST ")) {
-            if (first.startsWith("GET /reciters")) reply(s.getOutputStream(), "application/json", reciters());
+            if (first.startsWith("GET /logo?u=")) logo(s, first);   // 🎨 a team logo for the home page's colour reading
+            else if (first.startsWith("GET /reciters")) reply(s.getOutputStream(), "application/json", reciters());
             else if (first.startsWith("GET /board")) reply(s.getOutputStream(), "application/json", HomeActivity.readBoard(this));
             else if (first.startsWith("GET /pmode")) reply(s.getOutputStream(), "text/plain", PlayerActivity.pictureGet(this));
             else if (first.startsWith("GET /phrase")) reply(s.getOutputStream(), "text/plain", getSharedPreferences("ui", MODE_PRIVATE).getString("phrase", ""));
@@ -370,6 +371,17 @@ public class MessageServer extends Service {
         out.write(("HTTP/1.1 200 OK\r\nContent-Type: " + type + "\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: " + f.length() + "\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.UTF_8));
         try (InputStream in = new java.io.FileInputStream(f)) { byte[] b = new byte[64 * 1024]; int n; while ((n = in.read(b)) > 0) out.write(b, 0, n); }
         out.flush();
+    }
+    /** 🎨 a team logo from a server that gives no CORS (winwin), so the home page can read its colours from a canvas. Only for the
+     *  TV itself (loopback) and only winwin's image host: not an open proxy on the home network */
+    private static void logo(Socket s, String first) throws Exception {
+        String u = java.net.URLDecoder.decode(first.substring(first.indexOf("?u=") + 3).split(" ")[0], "UTF-8");
+        android.net.Uri p = android.net.Uri.parse(u);
+        if (!s.getInetAddress().isLoopbackAddress() || !"https".equals(p.getScheme()) || !"assets.winwin.com".equals(p.getHost())) { replyBytes(s.getOutputStream(), "text/plain", new byte[0]); return; }
+        androidx.media3.datasource.DataSource ds = new Net.Http(Iptv.ua(), 8000, 8000).createDataSource();
+        ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[16384]; int n;
+        try { ds.open(new androidx.media3.datasource.DataSpec(p)); while ((n = ds.read(b, 0, b.length)) > 0 && o.size() < 1 << 20) o.write(b, 0, n); } finally { ds.close(); }
+        replyBytes(s.getOutputStream(), "image/webp", o.toByteArray());
     }
     private static void replyBytes(OutputStream out, String type, byte[] b) throws Exception {
         out.write(("HTTP/1.1 200 OK\r\nContent-Type: " + type + "\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: " + b.length + "\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.UTF_8));
