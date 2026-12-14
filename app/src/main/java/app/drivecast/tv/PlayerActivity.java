@@ -645,6 +645,7 @@ public class PlayerActivity extends Activity {
     private static final String[] PNAME = {"☀  السطوع", "◑  التباين", "🎨  الألوان (العشب)", "🔪  الحدّة", "🔍  التفاصيل"};
     private static final int[] PNORM = {50, 0, 4, 0, 2}, PFB = {50, 6, 7, 4, 5};   // T6's own values · football: contrast, colour, edges up
     private int[] pmy() { return pmyOf(this); }
+    private int[] pcur() { return "fb".equals(pmode) ? PFB : "my".equals(pmode) ? pmy() : PNORM; }
     static int[] pmyOf(android.content.Context c) {
         int[] v = PFB.clone(); String[] p = Access.set(c).getString("pgrade", "").split(",");
         for (int k = 0; k < v.length && p.length == v.length; k++) try { v[k] = Integer.parseInt(p[k].trim()); } catch (Exception ignored) { }
@@ -1226,7 +1227,7 @@ public class PlayerActivity extends Activity {
             if (prevI >= 0 && prevI < urls.length && prevI != i) menuRow("recall", "⏮  القناة السابقة: " + label(prevI));
             menuRow("up4k", "🔷  تحسين الصورة: " + (up4k ? "يعمل" : "مطفأ"));
             menuRow("pmode", "⚽  وضع الصورة: " + ("fb".equals(pmode) ? "كرة قدم HDR" : "my".equals(pmode) ? "مخصّص" : "عادي"));
-            if ("my".equals(pmode)) { int[] v = pmy(); for (int x = 0; x < v.length; x++) menuRow("pg" + x, PNAME[x] + ": " + v[x]); }
+            { int[] v = pcur(); for (int x = 0; x < v.length; x++) menuRow("pg" + x, PNAME[x] + ": " + v[x]); }   // always shown: switching the mode must not make rows come and go
             menuRow("clock", "🕐  الساعة: " + (hang != null && hang.getVisibility() == View.VISIBLE ? "ظاهرة" : "مخفية"));
             String myNum = chNumOf(ch);
             menuRow("num", myNum.isEmpty() ? "🔢  اختصار لهذه القناة  ·  رقم من خانة إلى ٣ خانات" : "🔢  اختصار هذه القناة: " + myNum + "  ·  غيّره");
@@ -1364,7 +1365,7 @@ public class PlayerActivity extends Activity {
                 pmode = "off".equals(pmode) ? "fb" : "fb".equals(pmode) ? "my" : "off";
                 Access.set(this).edit().putString("pmode", pmode).apply(); pApply(); menuFill(); return;
             case "pg0": case "pg1": case "pg2": case "pg3": case "pg4": {   // OK steps the value on (and round); the screen shows it at once
-                int x = k.charAt(2) - '0'; int[] v = pmy(); int[] st = PSTEP[x]; int j = 0;
+                int x = k.charAt(2) - '0'; int[] v = pcur().clone(); int[] st = PSTEP[x]; int j = 0; pmode = "my"; Access.set(this).edit().putString("pmode", pmode).apply();
                 while (j < st.length && st[j] <= v[x]) j++;
                 v[x] = st[j % st.length];
                 StringBuilder sb = new StringBuilder(); for (int y = 0; y < v.length; y++) sb.append(y == 0 ? "" : ",").append(v[y]);
