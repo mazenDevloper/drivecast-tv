@@ -644,19 +644,39 @@ public class PlayerActivity extends Activity {
     private static final int[][] PSTEP = { {30, 40, 50, 60, 70}, {0, 2, 4, 6, 8, 10}, {2, 4, 5, 6, 7, 8, 10}, {0, 2, 4, 6, 8, 10}, {0, 2, 4, 6, 8, 10} };
     private static final String[] PNAME = {"☀  السطوع", "◑  التباين", "🎨  الألوان (العشب)", "🔪  الحدّة", "🔍  التفاصيل"};
     private static final int[] PNORM = {50, 0, 4, 0, 2}, PFB = {50, 6, 7, 4, 5};   // T6's own values · football: contrast, colour, edges up
-    private int[] pmy() {
-        int[] v = PFB.clone(); String[] p = Access.set(this).getString("pgrade", "").split(",");
+    private int[] pmy() { return pmyOf(this); }
+    static int[] pmyOf(android.content.Context c) {
+        int[] v = PFB.clone(); String[] p = Access.set(c).getString("pgrade", "").split(",");
         for (int k = 0; k < v.length && p.length == v.length; k++) try { v[k] = Integer.parseInt(p[k].trim()); } catch (Exception ignored) { }
         return v;
     }
-    private void pApply() {
-        int[] v = "fb".equals(pmode) ? PFB : "my".equals(pmode) ? pmy() : PNORM;
+    private void pApply() { pSend(getApplicationContext(), "fb".equals(pmode) ? PFB : "my".equals(pmode) ? pmy() : PNORM, () -> runOnUiThread(() -> flash("⚽ وضع الصورة: هالجهاز ما فيه محرّك الصورة (Allwinner) أو تصحيح الشبكة مطفأ"))); }
+    /** the numbers into the display engine, through the TV's own adb (no player needed); «fail» when the engine does not answer */
+    static void pSend(android.content.Context c, int[] v, Runnable fail) {
         StringBuilder sb = new StringBuilder();
         for (int k = 0; k < v.length; k++) sb.append("service call vendor.display.output.IDisplayOutputManager/default 25 i32 0 i32 ").append(POPT[k]).append(" i32 ").append(v[k]).append(";");
-        android.content.Context c = getApplicationContext(); String cmd = sb.toString();
-        new Thread(() -> { String r = ""; try { r = SelfAdb.shell(c, cmd, 0, 8000); } catch (Exception ignored) { }
-            if (!r.contains("Parcel(00000000")) runOnUiThread(() -> flash("⚽ وضع الصورة: هالجهاز ما فيه محرّك الصورة (Allwinner) أو تصحيح الشبكة مطفأ"));
+        android.content.Context app = c.getApplicationContext(); String cmd = sb.toString();
+        new Thread(() -> { String r = ""; try { r = SelfAdb.shell(app, cmd, 0, 8000); } catch (Exception ignored) { }
+            if (!r.contains("Parcel(00000000") && fail != null) fail.run();
         }, "pq").start();
+    }
+    /** 📱 the phone remote reads: «mode;bright,contrast,colour,edge,detail» (mode: off / fb / my) */
+    static String pictureGet(android.content.Context c) {
+        int[] v = pmyOf(c); StringBuilder sb = new StringBuilder(Access.set(c).getString("pmode", "off")).append(';');
+        for (int k = 0; k < v.length; k++) sb.append(k > 0 ? "," : "").append(v[k]);
+        return sb.toString();
+    }
+    /** 📱 the phone remote sets: «off», «fb», «my» or «my:50,6,7,4,5» — saved, applied, and shown in an open player's menu */
+    static void pictureSet(android.content.Context c, String body) {
+        String m = body == null ? "" : body.trim(); String vals = null;
+        if (m.startsWith("my:")) { vals = m.substring(3); m = "my"; }
+        if (!m.equals("off") && !m.equals("fb") && !m.equals("my")) return;
+        if (vals != null) { String[] p = vals.split(","); if (p.length != POPT.length) return; StringBuilder ok = new StringBuilder();
+            for (int k = 0; k < p.length; k++) try { int x = Integer.parseInt(p[k].trim()); if (x < 0 || x > 100) return; ok.append(k > 0 ? "," : "").append(x); } catch (Exception e) { return; }
+            Access.set(c).edit().putString("pgrade", ok.toString()).apply(); }
+        Access.set(c).edit().putString("pmode", m).apply();
+        PlayerActivity p = live; if (p != null) p.pmode = m;
+        pSend(c, m.equals("fb") ? PFB : m.equals("my") ? pmyOf(c) : PNORM, () -> { PlayerActivity q = live; if (q != null) q.flash("⚽ وضع الصورة: هالجهاز ما فيه محرّك الصورة (Allwinner) أو تصحيح الشبكة مطفأ"); });
     }
     private void up4kOff(String why, boolean reopen) {
         if (!up4k) return; up4k = false;

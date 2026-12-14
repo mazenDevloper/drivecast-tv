@@ -114,6 +114,7 @@ public class MessageServer extends Service {
         if (!first.startsWith("POST ")) {
             if (first.startsWith("GET /reciters")) reply(s.getOutputStream(), "application/json", reciters());
             else if (first.startsWith("GET /board")) reply(s.getOutputStream(), "application/json", HomeActivity.readBoard(this));
+            else if (first.startsWith("GET /pmode")) reply(s.getOutputStream(), "text/plain", PlayerActivity.pictureGet(this));
             else if (first.startsWith("GET /phrase")) reply(s.getOutputStream(), "text/plain", getSharedPreferences("ui", MODE_PRIVATE).getString("phrase", ""));
             else if (first.startsWith("GET /cloudkey")) reply(s.getOutputStream(), "application/json", "{\"tv\":\"" + Remote.id(this) + "\",\"key\":\"" + Remote.key(this) + "\"}");   // for the phone page's upload of an M3U file to the hub
             else if (first.startsWith("GET /matches")) { String r = pageAsk("window.remoteMatches ? remoteMatches() : '{}'", 6); if (r == null) r = RC_CACHE.get("matches"); if (r == null) r = HomeActivity.alive == null ? "{\"m\":[],\"off\":true}" : "{\"busy\":1}"; else if (r.length() > 20) RC_CACHE.put("matches", r); reply(s.getOutputStream(), "application/json", r); }
@@ -264,6 +265,9 @@ public class MessageServer extends Service {
         } else if (first.startsWith("POST /input")) {   // 📺 show another TV here (its IP), the list (empty) or back to this TV («off»)
             String ip = body.trim();
             main.post(() -> { if (ip.equals("off")) { InputActivity a = InputActivity.live; if (a != null) a.finish(); } else InputActivity.open(this, ip); });
+        } else if (first.startsWith("POST /pmode")) {   // ⚽ the picture mode, from the phone remote
+            String pm = body.trim();
+            main.post(() -> PlayerActivity.pictureSet(this, pm));
         } else if (first.startsWith("POST /key")) {
             String k = body.trim();
             main.post(() -> key(k));

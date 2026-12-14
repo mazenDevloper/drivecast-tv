@@ -162,6 +162,7 @@ body.simple .kids{display:grid}
 #scr button.on{background:var(--ink);color:#0b1411;border-color:var(--ink)}
 #scr button small{font-weight:500;font-size:11px;opacity:.7;direction:ltr}
 #scr i{width:8px;height:8px;border-radius:50%;background:#666}#scr i.up{background:#2ecc71}
+#pmRow button.on{outline:2px solid #3da5ff}
 #scr button.ed{padding:7px 10px;font-size:13px;opacity:.8}
 /* 🖥 another screen slides in like a desktop: its own remote, the name and IP top-left; this one stays under it (its control is not cut) */
 #desk{position:fixed;inset:0;z-index:50;background:#000;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
@@ -276,6 +277,10 @@ body.simple .kids{display:grid}
   <input id="vq" maxlength="200" placeholder="مثلاً: ام بي سي دراما · مباراة الهلال · مسلسل مناعة" style="margin-top:8px;width:100%;height:54px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 17px inherit;font-family:inherit;padding:0 14px;box-sizing:border-box">
   <div class="row" style="margin-top:8px"><button id="vgo" style="flex:1">🔎 ابحث وشغّل</button><button id="vtype" style="flex:1">⌨️ اكتب في الخانة</button></div></div>
 
+  <label>⚽ وضع الصورة (يغيّر صورة التلفزيون نفسها بدون تقطيع)</label>
+  <div class="row" id="pmRow" style="margin-top:8px"><button data-pm="off" style="flex:1">عادي</button><button data-pm="fb" style="flex:1">⚽ كرة قدم HDR</button><button data-pm="my" style="flex:1">🎚 مخصّص</button></div>
+  <div id="pmMy" class="hide" style="margin-top:8px"></div>
+
   <label>عبارة وضع الصورة (تبقى على الشاشة كل مرة، بخط ثمانية)</label>
   <div class="row" style="margin-top:8px"><input id="ph" maxlength="120" placeholder="مثلاً: ﴿ألا بذكر الله تطمئن القلوب﴾" style="flex:3;height:54px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 17px inherit;font-family:inherit;padding:0 14px"><button id="phs" style="flex:1">احفظ</button></div>
 
@@ -301,6 +306,18 @@ body.simple .kids{display:grid}
 <script>
 const $ = i => document.getElementById(i), SURAHS = ["الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس"];
 const post = (u, b) => fetch(u, { method: 'POST', body: b }).then(r => { $('st').textContent = 'متصل'; return r; }).catch(() => { $('st').textContent = 'غير متصل'; $('s').textContent = 'ما وصلت، تأكد إنك على نفس الواي فاي'; });
+// ⚽ the picture mode: three buttons, and for «مخصّص» a slider per value (the same steps as the TV's own menu); each change goes to the box's display engine
+const PM_N = ['☀ السطوع', '◑ التباين', '🎨 الألوان (العشب)', '🔪 الحدّة', '🔍 التفاصيل'], PM_S = [[30, 40, 50, 60, 70], [0, 2, 4, 6, 8, 10], [2, 4, 5, 6, 7, 8, 10], [0, 2, 4, 6, 8, 10], [0, 2, 4, 6, 8, 10]];
+const PM = { m: 'off', v: [50, 6, 7, 4, 5] }; let pmT;
+const pmSend = () => post('/pmode', PM.m === 'my' ? 'my:' + PM.v.join(',') : PM.m);
+function pmDraw() {
+  document.querySelectorAll('#pmRow button').forEach(b => b.classList.toggle('on', b.dataset.pm === PM.m));
+  const box = $('pmMy'); box.classList.toggle('hide', PM.m !== 'my'); if (PM.m !== 'my') return;
+  box.innerHTML = PM_N.map((n, k) => { const st = PM_S[k], i = Math.max(0, st.indexOf(PM.v[k])); return `<div style="display:flex;align-items:center;gap:10px;margin:8px 0"><span style="flex:0 0 130px">${n}</span><input type="range" min="0" max="${st.length - 1}" step="1" value="${i}" data-k="${k}" style="flex:1"><b style="width:30px;text-align:center">${st[i]}</b></div>`; }).join('');
+  box.querySelectorAll('input').forEach(r => { r.oninput = () => { const k = +r.dataset.k; PM.v[k] = PM_S[k][+r.value]; r.nextElementSibling.textContent = PM.v[k]; clearTimeout(pmT); pmT = setTimeout(pmSend, 250); }; });
+}
+document.querySelectorAll('#pmRow button').forEach(b => { b.onclick = () => { PM.m = b.dataset.pm; pmDraw(); pmSend(); }; });
+fetch('/pmode').then(r => r.text()).then(t => { const q = t.split(';'); if (['off', 'fb', 'my'].includes(q[0])) { PM.m = q[0]; const v = (q[1] || '').split(',').map(Number); if (v.length === 5 && v.every(x => !isNaN(x))) PM.v = v; pmDraw(); } }).catch(() => { });
 const buzz = () => navigator.vibrate && navigator.vibrate(10);
 // ---- the tabs: at the bottom (the thumb's place); «المزيد» holds what is used now and then
 const NAV = [['r', '🎮', 'ريموت'], ['mt', '⚽', 'المباريات'], ['pl', '📂', 'القوائم'], ['w', '⌨️', 'اكتب'], ['a', '🧩', 'التطبيقات'], ['x', '☰', 'المزيد']];
