@@ -549,7 +549,7 @@ html.gtv .gico svg{width:34px;height:34px}html.gtv .gico:focus{background:#e8eae
 #gtv .gwide .gcard{width:352px;height:198px;border-radius:18px}.sxt{position:absolute;top:10px;left:10px;padding:4px 12px;border-radius:10px;background:rgba(0,0,0,.72);color:#fff;font:700 22px/1.2 inherit;font-style:normal}.sxt.live{background:#e5484d}.fbrow .sxt,#s-sxfb .sxt{font-size:36px;line-height:1.1;padding:5px 13px;border-radius:19px}   /* Football's times: 2× (a third less than 3×) */
 #gtv .gsq .gcard{border-radius:22px;background:#1d1a24}#gtv .gsq .gcard>img{object-fit:contain;padding:14px}   /* Football / Live Now: wide cards like the matches; Events: squares, the whole logo seen */   /* the Google TV home: channels round like the apps, the same size */
 #s-sxfb .gcard,#s-cm .gcard{width:332px;height:187px;border-radius:17px}#s-cm .gcard>img{object-fit:cover;padding:0;width:100%;height:100%}#s-cm .sxt{font-size:36px;line-height:1.1;padding:5px 13px;border-radius:19px}.sxs{position:absolute;bottom:10px;left:10px;padding:4px 14px;border-radius:16px;background:rgba(0,0,0,.78);color:#fff;font-weight:800;font-size:34px;line-height:1.15;font-style:normal;display:flex;gap:6px;direction:ltr}   /* ⚽ the day's row: Stremio's picture, the minute top left, the score bottom left */#s-cm .mpic{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;padding:0 18px 34px}#s-cm .mpic img{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.45))}
-/* 🔷 a league with no card of its own (the known ones have Stremio's): a bright gradient of the two teams' colours like beIN's cards, under the First Division poster's pattern (light and dark glass shapes) */
+/* 🔷 a league with no card of its own (the known ones have Stremio's): its league's deep gradient like beIN's cards, under the First Division poster's pattern (light and dark glass shapes) */
 #s-cm .mpic{--p:rgba(255,255,255,.24);--q:rgba(0,0,0,.24);background:linear-gradient(118deg,var(--p) 0 17%,transparent 17% 34%,var(--p) 34% 51%,transparent 51%) 0 0/100% 50% no-repeat,
   radial-gradient(100% 100% at 0 100%,var(--q) 0 99%,transparent 100%) 100% 100%/28% 50% no-repeat,
   linear-gradient(118deg,transparent 0 22%,var(--q) 22% 44%,transparent 44%) 0 100%/64% 50% no-repeat,
@@ -1130,29 +1130,10 @@ function gtvUi() {
 }
 setTimeout(() => hintUi("home"), 0);
 setTimeout(gtvUi, 1500); setInterval(() => { if (GTVH && !document.hidden && $('#p-home').classList.contains('on')) gtvUi(); }, 15e3);
-// 🎨 a team's colour, from its own logo (the most colourful pixels of it at 24×24, kept by the logo's address); until it's read,
-// or when the logo's server refuses (no CORS), a vivid colour from the league's
-const TCOL = (() => { try { return JSON.parse(localStorage.tcol2 || '{}'); } catch (e) { return {}; } })(), TCOLT = new Set();
-// a logo's colour made bright: its hue kept, saturation ≥ 70%, lightness 45–58% (a navy becomes a vivid blue, not a dark card)
-function vivid(r, g, b) {
-  r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
-  const h = !d ? 0 : mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4, l = (mx + mn) / 2, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
-  return `hsl(${Math.round(h * 60)} ${Math.round(Math.max(s, .7) * 100)}% ${Math.round(Math.min(Math.max(l, .45), .58) * 100)}%)`;
-}
-function tCol(t, hue) {
-  const u = t?.logo; if (u && TCOL[u]) return TCOL[u];
-  if (u && !TCOLT.has(u)) { TCOLT.add(u); const im = new Image(); im.crossOrigin = 'anonymous';
-    const via = /^https:\/\/assets\.winwin\.com\//.test(u) ? 'http://127.0.0.1:8080/logo?u=' + encodeURIComponent(u) : u;   // winwin gives no CORS: through the TV
-    im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 24; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 24, 24);
-      const d = x.getImageData(0, 0, 24, 24).data; let R = 0, G = 0, B = 0, W = 0;
-      for (let k = 0; k < d.length; k += 4) { if (d[k + 3] < 200) continue; const w = Math.max(d[k], d[k + 1], d[k + 2]) - Math.min(d[k], d[k + 1], d[k + 2]); if (w < 50) continue; R += d[k] * w; G += d[k + 1] * w; B += d[k + 2] * w; W += w; }
-      TCOL[u] = W ? vivid(R / W, G / W, B / W) : '';   // a white / grey logo: '' → the team's own vivid colour below
-      localStorage.tcol2 = JSON.stringify(TCOL);
-      clearTimeout(tCol.t); tCol.t = setTimeout(couchRows, 400); } catch (e) { swallow(e); } };
-    im.src = via; }
-  const th = [...String(t?.name || '')].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, hue);   // until then: each team its own vivid colour
-  return `hsl(${Math.abs(th) % 360} 75% 50%)`;
-}
+// 🎨 a league's card colours: one of these deep two-colour gradients (beIN's kind: blue, violet, magenta, crimson — no washed
+// greens or oranges), the same for every match of the league, so a row of one league reads as one competition
+const LPAL = [['#1f4fd8', '#7b2ff7'], ['#6a1bd1', '#d6246e'], ['#c2185b', '#6a1b9a'], ['#0b6fd0', '#3b2db5'], ['#3a1c9e', '#1565c0'],
+  ['#b0123f', '#5b1aa8'], ['#00796b', '#1e3fa8'], ['#283593', '#8e24aa'], ['#8e1d5c', '#2b3bb8'], ['#0d47a1', '#00838f']];
 // 🏟 a league's own card (its colours and pattern, after its broadcasters' look); the others: the two teams' colours
 const LTPL = [[/البرتغال|portug/i, 'tp-pt'], [/كأس إيطاليا|coppa italia/i, 'tp-ci'], [/الإيطالي|serie a/i, 'tp-it'], [/الإنجليزي|premier league/i, 'tp-en'],
   [/الإسباني|laliga|la liga/i, 'tp-es'], [/أبطال أوروبا|champions league/i, 'tp-ucl'], [/الألماني|bundesliga/i, 'tp-de'], [/الفرنسي|ligue 1/i, 'tp-fr'],
@@ -1173,7 +1154,7 @@ function couchRows() {
         img = g0.sx && go ? go.bg || go.logo : '', lg = String(m.league?.id || m.league?.name || ''), hue = [...lg].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 0) % 360,
         logo = t => t?.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '';
       return { live, t: m.timestamp || 0, html: `<button class="gcard f ${live ? 'live' : ''}" data-mi="${i}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">`
-        : `<div class="mpic ${lTpl(m.league?.name) || ''}" style="${lTpl(m.league?.name) ? '' : `--a:${tCol(m.home, hue)};--b:${tCol(m.away, hue + 150)}`}">${logo(m.home)}${m.league?.logo ? `<img class="ml" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>'}${logo(m.away)}</div>`}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hm24(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
+        : `<div class="mpic ${lTpl(m.league?.name) || ''}" style="${lTpl(m.league?.name) ? '' : `--a:${LPAL[Math.abs(hue) % LPAL.length][0]};--b:${LPAL[Math.abs(hue) % LPAL.length][1]}`}">${logo(m.home)}${m.league?.logo ? `<img class="ml" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>'}${logo(m.away)}</div>`}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hm24(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
       .concat(rest.map(([c, i]) => ({ live: sxLive(c), t: sxT(c) || 0, html: sxCard(c, sxr + ':' + i) })));   // shortcut: Stremio-only matches keep their English names (no Arabic source for them)
     $('#s-cm').innerHTML = cards.sort((a, b) => b.live - a.live || a.t - b.t).map(c => c.html).join(''); }
   if (vd) { vd.style.display = S('c-vod', 'off') === 'off' || !VODL.length ? 'none' : '';
