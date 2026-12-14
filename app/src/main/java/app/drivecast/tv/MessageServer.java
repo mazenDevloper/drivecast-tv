@@ -114,6 +114,7 @@ public class MessageServer extends Service {
         if (!first.startsWith("POST ")) {
             if (first.startsWith("GET /reciters")) reply(s.getOutputStream(), "application/json", reciters());
             else if (first.startsWith("GET /board")) reply(s.getOutputStream(), "application/json", HomeActivity.readBoard(this));
+            else if (first.startsWith("GET /perf")) { String r = pageAsk("JSON.stringify({keys: window.__perf || [], fxoff: document.body.classList.contains('fx-off')})", 4); reply(s.getOutputStream(), "application/json", r == null ? "{}" : r); }   // ⚡ the arrow-key→frame times the page measured
             else if (first.startsWith("GET /pmode")) reply(s.getOutputStream(), "text/plain", PlayerActivity.pictureGet(this));
             else if (first.startsWith("GET /phrase")) reply(s.getOutputStream(), "text/plain", getSharedPreferences("ui", MODE_PRIVATE).getString("phrase", ""));
             else if (first.startsWith("GET /cloudkey")) reply(s.getOutputStream(), "application/json", "{\"tv\":\"" + Remote.id(this) + "\",\"key\":\"" + Remote.key(this) + "\"}");   // for the phone page's upload of an M3U file to the hub

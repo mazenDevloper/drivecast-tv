@@ -200,7 +200,7 @@ html.tfont h1,html.tfont h2,html.tfont h3,html.tfont .bhead b,html.tfont .spirit
 .nextm:focus .tv span{color:#111;border-color:#bbb}
 #homeScroll{display:flex;flex-direction:column;gap:var(--s3)}
 /* ⚡ the light look (on a TV by default): no frosted glass anywhere, no smooth-scroll animation — the moves answer at once */
-body.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.lite *,body.fx-off *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.lite .glass{background:rgba(18,26,34,.9)!important}
 body.lite .ichan,body.lite .f{transition-duration:.08s!important}
 .grid.ch>.ichan,.epgg>*{content-visibility:auto;contain-intrinsic-size:auto 120px}
@@ -6620,6 +6620,26 @@ document.addEventListener('click', e => {
 }, true);
 document.addEventListener('change', e => { const i = e.target.closest && e.target.closest('[data-sin]'); if (i) { setPref(i.dataset.sin, i.value.trim()); serUi(); if (typeof mbcUi === 'function') mbcUi(); } });
 { const ob = window.onTvBack; window.onTvBack = () => SERV ? serClose() : ob(); }
+</script>
+<script>
+// ⚡ a slow box tells on itself: the time from an arrow key to the next drawn frame is watched. If the last 12 presses took
+// 150 ms or more (median), the glass blur (the costliest effect) goes off for a week — the rule the Lite edition ships with.
+// The numbers are kept in window.__perf and read by the phone remote's GET /perf.
+(() => {
+  const KEY = 'fxoff', WEEK = 7 * 864e5, T = [];
+  try { const at = +localStorage[KEY] || 0; if (at && Date.now() - at < WEEK) document.body.classList.add('fx-off'); else if (at) localStorage.removeItem(KEY); } catch (e) { }
+  window.__perf = T;
+  addEventListener('keydown', e => {
+    if (e.repeat || document.hidden) return;
+    const t0 = performance.now();
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      T.push(Math.round(performance.now() - t0)); if (T.length > 40) T.shift();
+      if (T.length < 12 || document.body.classList.contains('fx-off')) return;
+      const m = T.slice(-12).sort((a, b) => a - b)[6];
+      if (m >= 150) { document.body.classList.add('fx-off'); try { localStorage[KEY] = Date.now(); } catch (e2) { } }
+    }));
+  }, true);
+})();
 </script>
 </body>
 </html>
