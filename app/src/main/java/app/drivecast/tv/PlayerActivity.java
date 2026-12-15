@@ -642,10 +642,12 @@ public class PlayerActivity extends Activity {
      * the surface comes back when no one asks any more.
      */
     private android.view.TextureView capTex; private boolean capOn;
+    // only the boxes whose capture misses the video surface (Mi); TX shows the player as it is — no TextureView (GPU composition) there
+    private static final boolean CAP_TEX = "xiaomi".equalsIgnoreCase(android.os.Build.MANUFACTURER) || "xiaomi".equalsIgnoreCase(android.os.Build.BRAND);
     private final Runnable capWatch = new Runnable() { @Override public void run() {
         if (isFinishing() || player == null) return;
         try {
-            boolean want = Cast.on != null && System.currentTimeMillis() - Cast.askedAt < 20000;
+            boolean want = CAP_TEX && Cast.on != null && System.currentTimeMillis() - Cast.askedAt < 20000;
             if (want != capOn) {
                 capOn = want;
                 if (want) {
