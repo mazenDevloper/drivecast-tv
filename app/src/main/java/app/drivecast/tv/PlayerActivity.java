@@ -587,6 +587,7 @@ public class PlayerActivity extends Activity {
         player = new ExoPlayer.Builder(this, rf).setBandwidthMeter(meter).setTrackSelector(trackSel).setLoadControl(loadCtl)
                 .setMediaSourceFactory(new androidx.media3.exoplayer.source.DefaultMediaSourceFactory(new androidx.media3.datasource.DefaultDataSource.Factory(this, http))).build();
         view.setPlayer(player);
+        h.removeCallbacks(capWatch); h.postDelayed(capWatch, 1500);
         up4k = "on".equals(Access.set(this).getString("up4k", "off"));
         if (up4k) try { player.setVideoEffects(Up4K.effects(this)); } catch (Throwable t) { up4k = false; }   // 🔷 sharpened at its own size; scaled only on a 4K output
         pmode = Access.set(this).getString("pmode", "fb"); if (!"off".equals(pmode)) pSend(this, pcur(), null);   // quiet: a box with no engine is not told so on every channel
@@ -634,6 +635,36 @@ public class PlayerActivity extends Activity {
 
     // ---- the picture's width: 0 smart, 1 as it is (black sides stay), 2 fill the screen (crops)
     private PlayerView view;
+
+    /**
+     * 📺 another TV is looking at this screen (Cast): the video's own surface is a hardware layer the screen capture does not see
+     * (the viewer got a black picture with sound — Mi boxes), so while someone watches the video goes to a TextureView, which it does;
+     * the surface comes back when no one asks any more.
+     */
+    private android.view.TextureView capTex; private boolean capOn;
+    private final Runnable capWatch = new Runnable() { @Override public void run() {
+        if (isFinishing() || player == null) return;
+        try {
+            boolean want = Cast.on != null && System.currentTimeMillis() - Cast.askedAt < 20000;
+            if (want != capOn) {
+                capOn = want;
+                if (want) {
+                    if (capTex == null) {
+                        capTex = new android.view.TextureView(PlayerActivity.this);
+                        View f = view.findViewById(androidx.media3.ui.R.id.exo_content_frame);
+                        if (f instanceof android.view.ViewGroup) ((android.view.ViewGroup) f).addView(capTex, Math.min(1, ((android.view.ViewGroup) f).getChildCount()), new FrameLayout.LayoutParams(-1, -1));
+                        else rootF.addView(capTex, 1, new FrameLayout.LayoutParams(-1, -1));
+                    }
+                    capTex.setVisibility(View.VISIBLE); player.setVideoTextureView(capTex);
+                } else {
+                    View sv = view.getVideoSurfaceView();
+                    if (sv instanceof android.view.SurfaceView) player.setVideoSurfaceView((android.view.SurfaceView) sv);
+                    if (capTex != null) capTex.setVisibility(View.GONE);
+                }
+            }
+        } catch (Throwable t) { Crash.note(PlayerActivity.this, "cast surface: " + t); }
+        h.postDelayed(this, 1500);
+    } };
     private boolean up4k;
     private volatile long rateBps; private volatile boolean segRate;   // the stream's own bitrate, measured
     // ⚽ «وضع الصورة» like a TV's football mode: set in the box's own display engine (Allwinner's «enhance», the picture's last

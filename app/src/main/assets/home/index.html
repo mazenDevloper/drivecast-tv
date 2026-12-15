@@ -992,6 +992,8 @@ const LITE = (() => { try { return !!(TV.lite && TV.lite()) || /[?&]lite=1\b/.te
 if (LITE) document.documentElement.classList.add('lite');
 // ---- the settings (kept on the TV: the adhan, the player and the mouse read the same ones)
 let SET = {};
+// 📺 «الشاشات» — always the first card of today's matches (a Mi remote's Back/Menu cannot open the screens list)
+const SCRCARD = '<button class="gcard gupd f scrcard" data-act="screens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><b>الشاشات</b><small>OK: تلفزيونات البيت</small></button>';
 function loadSet() { setTimeout(() => window.DCW && DCW.refresh(), 0); setTimeout(() => document.body.classList.toggle('dev', S('dev', 'off') === 'on'), 0); setTimeout(() => document.documentElement.classList.toggle('noanim', S('anim', 'off') !== 'on'), 0); try { SET = JSON.parse(window.TV && TV.prefs ? TV.prefs() : (localStorage.set || '{}')) || {}; } catch (e) { SET = {}; } }
 let QMODE = ''; try { QMODE = new URLSearchParams(location.search).get('mode') || ''; } catch (e) { swallow(e); }   // ?mode=series (the web page): that mode, whatever the TV has
 const S = (k, d) => (k === 'mode' && QMODE) || (SET[k] ?? d);
@@ -1120,7 +1122,7 @@ function gtvUi() {
   setRow($('#g-fav'), GTVDEV() ? (GTVG.map((g, i) => `<button class="gcard ggrp f" data-ggrp="${i}">${g.logo ? `<img src="${esc(g.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<em>${g.chs.length === 1 ? 'قناة' : g.chs.length === 2 ? 'قناتين' : AR(g.chs.length) + ' قنوات'}</em><span>${esc(g.t)}</span></button>`).join('') || '<div class="gempty">ما لقيت قنوات ألوان ولا الكاس ولا عمان ولا ثمانية في قوائمك</div>') : GTVF.map((c, i) => `<button class="gcard f" data-ilist="gtv" data-i="${i}">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>${esc(c.name)}</span></button>`).join('')
     || '<div class="gempty">ما فيه قنوات بعد — أضف رابط قائمتك من القنوات</div>');
   setRow($('#g-apps'), apps.map(a => `<button class="gapp f ${a.ico || !a.tv ? '' : 'ban'}" data-pkg="${esc(a.pkg)}" aria-label="${esc(a.label)}"><img src="${a.ico || a.art}" alt=""></button>`).join('') || '<div class="gempty">ما فيه تطبيقات</div>');
-  setRow($('#g-mt'), GTVM.map(([m, c], i) => { const live = m.status === 'live', fin = m.status === 'finished';
+  setRow($('#g-mt'), SCRCARD + GTVM.map(([m, c], i) => { const live = m.status === 'live', fin = m.status === 'finished';
     return `<button class="gcard gm f ${live ? 'live' : ''}" data-gm="${i}"><div class="gl">${esc(m.league?.name || '')}</div><div class="gt">
       <div>${m.home?.logo ? `<img src="${esc(m.home.logo)}" alt="" loading="lazy">` : ''}${esc(m.home?.name || '')}</div>
       <b class="scx">${live || fin ? scFx(m.score?.home ?? 0, m.score?.away ?? 0) : hm24(m.timestamp)}</b>
@@ -1159,7 +1161,7 @@ function couchRows() {
     ms = TOMM.map((m, i) => [m, 't' + i]).filter(([m]) => m.status !== 'finished').slice(0, 14); rest = sxRest(1, TOMM);
   }
   { const h = mt && mt.querySelector('h2'); if (h) h.textContent = tom ? 'مباريات بكرة' : 'مباريات اليوم'; } if (sb) sb.hidden = true;   // ⚽ one row: Stremio's Football joins the day's matches
-  if (mt) { mt.style.display = S('c-mt', 'on') === 'off' || !(ms.length || rest.length) ? 'none' : '';
+  if (mt) { mt.style.display = S('c-mt', 'on') === 'off' ? 'none' : '';   // (never empty: «الشاشات» leads it)
     // ⚽ one look for every card (asked 14 Dec): a picture (Stremio's, else the two logos on the league's own colour), the time /
     // minute top left, the league's logo top right, the Arabic names at the bottom, the score bottom left; live first, then by time
     const cards = ms.map(([m, i]) => { const live = m.status === 'live', g0 = matchLinks(m).find(x => x.c) || {}, go = g0.c, mn = mMin(m),
@@ -1168,7 +1170,7 @@ function couchRows() {
       return { live, t: m.timestamp || 0, html: `<button class="gcard f ${live ? 'live' : ''}" data-dm="${i}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">`
         : `<div class="mpic ${lTpl(m.league?.name) || ''}" style="${lTpl(m.league?.name) ? '' : `--a:${LPAL[Math.abs(hue) % LPAL.length][0]};--b:${LPAL[Math.abs(hue) % LPAL.length][1]}`}">${logo(m.home)}${m.league?.logo ? `<img class="ml" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>'}${logo(m.away)}</div>`}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hm24(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
       .concat(rest.map(([c, i]) => ({ live: sxLive(c), t: sxT(c) || 0, html: sxCard(c, i) })));   // shortcut: Stremio-only matches keep their English names (no Arabic source for them)
-    const cmH = cards.sort((a, b) => b.live - a.live || a.t - b.t).map(c => c.html).join('');
+    const cmH = SCRCARD + cards.sort((a, b) => b.live - a.live || a.t - b.t).map(c => c.html).join('');
     // ⚡ not reordered under the arrows (a match going live would move the cards being walked): a moment after the last key
     if (cmH !== $('#s-cm').__h && busyKeys() && $('#s-cm').contains(document.activeElement)) { clearTimeout(couchRows.t); couchRows.t = setTimeout(couchRows, 4100); }
     else { setRow($('#s-cm'), cmH);
@@ -5486,6 +5488,7 @@ document.addEventListener('click', e => {
   if (b.dataset.act === 'settings') return settings(true);
   if (b.dataset.act === 'gset') return TV.settings ? TV.settings() : settings(true);
   if (b.dataset.ggrp != null) { const g = GTVG[+b.dataset.ggrp]; if (!g) return; try { TV.listNext && TV.listNext(); } catch (e) { swallow(e); } return playChannel(g.chs, 0); }
+  if (b.dataset.act === 'screens') { try { TV.screens && TV.screens(); } catch (e) { swallow(e); } return; }
   if (b.dataset.act === 'gupd') return updAuto999(true);   // ⚙ the device's own settings (long OK: DriveCast's)
   if (b.dataset.act === 'gsearch') { show('iptv'); setTimeout(() => { const q = $('#s-isearch'); if (q) { q.focus(); q.scrollIntoView({ block: 'center' }); } }, 300); return; }
   if (b.dataset.gch != null) return playChannel(GTVF, +b.dataset.gch);

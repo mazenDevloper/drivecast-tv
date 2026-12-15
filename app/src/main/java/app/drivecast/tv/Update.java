@@ -37,8 +37,21 @@ public class Update extends BroadcastReceiver {
         } catch (Exception e) { return 0; }
     }
 
+    static final String REL = "https://github.com/mazenDevloper/drivecast-tv/releases/latest/download/";
     /** {have, latest, url, newer, at} — or {error} */
     static String check(Context c) {
+        // ⬆️ first the release's own small version.json (GitHub's file links: no API, so no 60-an-hour limit shared by every TV and
+        // phone of the house — the limit that left the Mi «up to date» on an old build); the API only when that file is not there
+        try {
+            HttpURLConnection h = (HttpURLConnection) new URL(REL + "version.json?t=" + System.currentTimeMillis()).openConnection();
+            h.setRequestProperty("User-Agent", "DriveCastTV"); h.setInstanceFollowRedirects(true); h.setConnectTimeout(10000); h.setReadTimeout(15000); h.setUseCaches(false);
+            JSONObject v; try (InputStream in = h.getInputStream()) { v = new JSONObject(new String(readAll(in), "UTF-8")); }
+            long latest = v.optLong("build");
+            if (latest > 0) {
+                String url = REL + (BuildConfig.LITE ? "DriveCastTVLite.apk" : "DriveCastTV.apk");
+                return new JSONObject().put("have", have(c)).put("latest", latest).put("url", url).put("newer", latest > have(c)).put("at", v.optString("at")).toString();
+            }
+        } catch (Exception ignored) { }
         JSONObject o = new JSONObject();
         try {
             o.put("have", have(c));
@@ -93,6 +106,13 @@ public class Update extends BroadcastReceiver {
                     if (pct != last && pct % 5 == 0) { last = pct; p.at("down", pct); }
                 }
             }
+            if (len > 0 && got != len) throw new java.io.IOException("الملف ما وصل كامل (" + got + " من " + len + ")");
+            // the right app, and newer than this one — a half or stale file never reaches the installer
+            android.content.pm.PackageInfo pi = a.getPackageManager().getPackageArchiveInfo(f.getAbsolutePath(), 0);
+            if (pi == null) throw new java.io.IOException("الملف مو تطبيق سليم");
+            long vc = Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
+            if (!a.getPackageName().equals(pi.packageName)) throw new java.io.IOException("الملف لنسخة ثانية: " + pi.packageName);
+            if (vc <= have(a)) throw new java.io.IOException("الملف نفس النسخة اللي عندك (" + vc + ")");
             return f;
     }
 
