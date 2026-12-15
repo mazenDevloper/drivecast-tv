@@ -567,6 +567,7 @@ html.gtv .gico svg{width:34px;height:34px}html.gtv .gico:focus{background:#e8eae
 #s-cm .tp-acl{background:linear-gradient(140deg,#0b2b6b,#13306e 55%,#c9a24b 55% 58%,#0b2b6b 58%)}
 #s-cm .tp-ci .ml{background:rgba(255,255,255,.96);box-shadow:0 2px 10px rgba(0,0,0,.25)}
 #s-cm .mpic img.ml,#s-cm .mpic i{width:62px;height:62px;padding:6px;border-radius:50%;background:rgba(255,255,255,.92);box-sizing:border-box}#s-cm .mpic i{visibility:hidden}   /* 🏆 the league in the middle, as in the Saudi League's own cards */
+.gmore{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.08)!important}.gmore b{font-size:26px}.gmore small{opacity:.7}
 #s-cm .sxt,#s-cm .sxs{font-family:"Antonio",sans-serif;font-weight:400}   /* the glass cards' figures */
 #s-sxfb .gcard>img{object-fit:cover;padding:0;width:100%;height:100%}   /* the full home's Football: 15% smaller */   /* the channel's picture covers the whole rounded card, 16:9 */
 .gapp{flex:none;width:150px;height:150px;border-radius:50%;border:0;background:#fff;padding:0;overflow:hidden}.gapp img{width:100%;height:100%;object-fit:cover}
@@ -1115,7 +1116,7 @@ function gtvUi() {
   $('#g-favh').textContent = GTVDEV() ? 'المجموعات' : 'قنواتك المفضّلة';
   document.querySelectorAll('#gtv .gdev').forEach(e => { e.hidden = !GTVH; });
   document.querySelectorAll('#gtv .gsx').forEach(e => { e.hidden = !GTVH; });   // shown before any addon too: it says how to add one
-  const sxRow = (r, ri) => `<h3 class="gh">${esc(r.t)}</h3><div class="grow ${/event/i.test(r.t) ? 'gsq' : 'gwide'}${/football/i.test(r.t) ? ' fbrow' : ''}">${r.l.map((c, i) => sxCard(c, ri + ':' + i)).join('')}</div>`;
+  const sxRow = (r, ri) => `<h3 class="gh">${esc(r.t)}</h3><div class="grow ${/event/i.test(r.t) ? 'gsq' : 'gwide'}${/football/i.test(r.t) ? ' fbrow' : ''}">${r.l.slice(0, capN('sx' + ri)).map((c, i) => sxCard(c, ri + ':' + i)).join('')}${moreCard('sx' + ri, r.l.length - capN('sx' + ri))}</div>`;
   setRow($('#g-sx1'), GSXR.length ? sxRow(GSXR[0], 0) : `<h3 class="gh">Stremio</h3><div class="gempty">${SXHINT}</div>`);   // the first row above the apps
   setRow($('#g-sx'), GSXR.slice(1).map((r, ri) => sxRow(r, ri + 1)).join(''));
   if (GTVH) $('#g-upd').innerHTML = `<button class="gcard gupd f" data-act="gupd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><b>تحديث التطبيق</b><small>OK: يجيب آخر نسخة ويثبّتها</small></button>`;
@@ -1167,17 +1168,17 @@ function couchRows() {
     const cards = ms.map(([m, i]) => { const live = m.status === 'live', g0 = matchLinks(m).find(x => x.c) || {}, go = g0.c, mn = mMin(m),
         img = g0.sx && go ? go.bg || go.logo : '', lg = String(m.league?.id || m.league?.name || ''), hue = [...lg].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 0) % 360,
         logo = t => t?.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '';
-      return { live, t: m.timestamp || 0, html: `<button class="gcard f ${live ? 'live' : ''}" data-dm="${i}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">`
+      return { live, t: m.timestamp || 0, html: `<button class="gcard f ${live ? 'live' : ''}" data-dm="${i}">${img ? `<img src="${esc(cardImg(img))}" alt="" loading="lazy" ${imgFb(img)}>`
         : `<div class="mpic ${lTpl(m.league?.name) || ''}" style="${lTpl(m.league?.name) ? '' : `--a:${LPAL[Math.abs(hue) % LPAL.length][0]};--b:${LPAL[Math.abs(hue) % LPAL.length][1]}`}">${logo(m.home)}${m.league?.logo ? `<img class="ml" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>'}${logo(m.away)}</div>`}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hm24(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
       .concat(rest.map(([c, i]) => ({ live: sxLive(c), t: sxT(c) || 0, html: sxCard(c, i) })));   // shortcut: Stremio-only matches keep their English names (no Arabic source for them)
-    const cmH = SCRCARD + cards.sort((a, b) => b.live - a.live || a.t - b.t).map(c => c.html).join('');
+    const cmS = cards.sort((a, b) => b.live - a.live || a.t - b.t), cmH = SCRCARD + cmS.slice(0, capN('cm')).map(c => c.html).join('') + moreCard('cm', cmS.length - capN('cm'));
     // ⚡ not reordered under the arrows (a match going live would move the cards being walked): a moment after the last key
-    if (cmH !== $('#s-cm').__h && busyKeys() && $('#s-cm').contains(document.activeElement)) { clearTimeout(couchRows.t); couchRows.t = setTimeout(couchRows, 4100); }
-    else { setRow($('#s-cm'), cmH);
+    if (cmH !== $('#s-cm').__h && busyKeys() && $('#s-cm').contains(document.activeElement) && !couchRows.now) { clearTimeout(couchRows.t); couchRows.t = setTimeout(couchRows, 4100); }
+    else { couchRows.now = 0; setRow($('#s-cm'), cmH);
       // 📸 the row as last drawn, with the lists its cards point into: shown the moment the home opens next time (couchSnap)
       if (cmH && Date.now() - (couchRows.sv || 0) > 30e3) { couchRows.sv = Date.now(); try { localStorage.snapCm = JSON.stringify({ at: Date.now(), tom, h: cmH, l: (tom ? TOMM : ROWL).slice(0, 60) }); } catch (e) { swallow(e); } } } }
   if (vd) { vd.style.display = S('c-vod', 'off') === 'off' || !VODL.length ? 'none' : '';
-    setRow($('#s-vod'), VODL.slice(0, 60).map((c, k) => `<button class="vcard f" data-vod="${k}"><div class="po" ${c.logo ? `style="background-image:url('${esc(c.logo)}')"` : ''}>${c.logo ? '' : '🎬'}</div><b>${esc(c.name)}</b><small>${esc(c.group || '')}</small></button>`).join('')); }
+    setRow($('#s-vod'), VODL.slice(0, Math.min(60, capN('vod'))).map((c, k) => `<button class="vcard f" data-vod="${k}"><div class="po" ${c.logo ? `style="background-image:url('${esc(cardImg(c.logo, 240, 360))}')"` : ''}>${c.logo ? '' : '🎬'}</div><b>${esc(c.name)}</b><small>${esc(c.group || '')}</small></button>`).join('') + moreCard('vod', Math.min(60, VODL.length) - capN('vod'))); }
 }
 // the films: ordered by their group, the newest year first, then the name
 function vodSet(l) {
@@ -2707,6 +2708,13 @@ function logoOf(c) {
 }
 // ⚡ a logo made small by the image service (240 px WebP): the libraries' logos are up to 2000 px PNGs, and a few hundred of them,
 // decoded at each scroll, slowed the arrows; the original if the service fails
+// ⚡ a card's picture at the card's size (asked 15 Dec, measured on T6: Stremio's 1920-px backgrounds in 332-px cards made the
+// first move into a row take 1–1.7 s of decoding and drawing): WebP from the image service, the original if the service fails
+const cardImg = (u, w = 400, h = 225) => /^https?:/.test(u || '') && !/wsrv\.nl/.test(u) ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${w}&h=${h}&fit=cover&q=75&output=webp` : (u || '');
+const imgFb = u => `data-o="${esc(u)}" onerror="if(this.dataset.o&&this.src!==this.dataset.o){this.src=this.dataset.o;this.dataset.o=''}else this.remove()"`;
+// ⚡ a long row shows its first cards; «المزيد» at its end adds the next ones (fewer nodes, images and paint on the weak boxes)
+const ROWCAP = {}, capN = k => ROWCAP[k] || 20;
+const moreCard = (k, left) => left > 0 ? `<button class="gcard f gmore" data-act="rowmore" data-row="${k}"><b>المزيد</b><small>${AR(left)} ›</small></button>` : '';
 const smallLogo = u => /^https?:/.test(u || '') ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=240&h=160&fit=inside&output=webp&q=80` : u;
 const logoImg = (c, cls, hide) => { const u = logoOf(c); return u ? `<img${cls ? ` class="${cls}"` : ''} src="${esc(smallLogo(u))}" data-raw="${esc(u)}" data-raw2="${esc(c.logo && c.logo !== u ? c.logo : '')}" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.raw){this.src=this.dataset.raw;this.dataset.raw=''}else if(this.dataset.raw2){this.src=this.dataset.raw2;this.dataset.raw2=''}else ${hide ? "this.style.visibility='hidden'" : 'this.remove()'}">` : ''; };
 const ICO_UP = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
@@ -5488,6 +5496,9 @@ document.addEventListener('click', e => {
   if (b.dataset.act === 'settings') return settings(true);
   if (b.dataset.act === 'gset') return TV.settings ? TV.settings() : settings(true);
   if (b.dataset.ggrp != null) { const g = GTVG[+b.dataset.ggrp]; if (!g) return; try { TV.listNext && TV.listNext(); } catch (e) { swallow(e); } return playChannel(g.chs, 0); }
+  if (b.dataset.act === 'rowmore') { const k = b.dataset.row, row = b.parentElement, at = [...row.children].indexOf(b); ROWCAP[k] = capN(k) + 20;
+    if (k === 'cm' || k === 'vod') { couchRows.now = 1; couchRows(); } else if (k === 'fb') sxFbUi(); else { GTVSIG = ''; gtvUi(); }
+    const n = row.children[at]; if (n) n.focus({ preventScroll: true }); return; }
   if (b.dataset.act === 'screens') { try { TV.screens && TV.screens(); } catch (e) { swallow(e); } return; }
   if (b.dataset.act === 'gupd') return updAuto999(true);   // ⚙ the device's own settings (long OK: DriveCast's)
   if (b.dataset.act === 'gsearch') { show('iptv'); setTimeout(() => { const q = $('#s-isearch'); if (q) { q.focus(); q.scrollIntoView({ block: 'center' }); } }, 300); return; }
@@ -5889,12 +5900,12 @@ function gsxSet(ls, part) {
 const SXHINT = '🎬 أضف رابط إضافة Stremio من ريموت الجوال: 📂 قائمة قنوات خاصة ← الصق الرابط (…/manifest.json) ← 📺 افتح';
 // a match with its time: the picture without the printed «UTC» time, and the time in Muscat's (or 🔴 LIVE) in its corner
 const sxWhen = c => { if (!c.rel) return ''; if (/live/i.test(c.rel)) return '<i class="sxt live">LIVE</i>'; const t = Date.parse(c.rel.replace('·', '')); return isNaN(t) ? '' : `<i class="sxt">${hm24(t / 1000)}</i>`; };
-const sxCard = (c, k) => { const w = sxWhen(c), img = w && c.bg ? c.bg : c.logo; return `<button class="gcard f" data-gsx="${k}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}${w}<span>${esc(c.name)}</span></button>`; };
+const sxCard = (c, k) => { const w = sxWhen(c), img = w && c.bg ? c.bg : c.logo; return `<button class="gcard f" data-gsx="${k}">${img ? `<img src="${esc(cardImg(img))}" alt="" loading="lazy" ${imgFb(img)}>` : ''}${w}<span>${esc(c.name)}</span></button>`; };
 // ⚽ the full home (T6): the Football row under «قنوات مباشرة»
 function sxFbUi() {
   if (LITE) return; const box = $('#s-sxfb'); if (!box) return; gsxLoad();
   const r = GSXR.findIndex(x => /football/i.test(x.t));
-  setRow(box, r < 0 ? `<div class="empty">${SXHINT}</div>` : GSXR[r].l.map((c, i) => sxOver(c) ? '' : sxCard(c, r + ':' + i)).join(''));
+  setRow(box, r < 0 ? `<div class="empty">${SXHINT}</div>` : (() => { const l = GSXR[r].l.map((c, i) => [c, i]).filter(([c]) => !sxOver(c)); return l.slice(0, capN('fb')).map(([c, i]) => sxCard(c, r + ':' + i)).join('') + moreCard('fb', l.length - capN('fb')); })());
 }
 setTimeout(sxFbUi, 4000); setInterval(() => { if (!document.hidden) gsxLoad(); }, 10 * 6e4);   // the rows asked again every hour (gsxLoad keeps the hour), not only when the home starts
 async function sxOpen(u, say) {
