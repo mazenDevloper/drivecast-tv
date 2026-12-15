@@ -263,10 +263,20 @@ public class HomeActivity extends Activity {
     static final String BROWSER = "Mozilla/5.0 (Linux; Android 12; TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 
     static String download(String url) { return download(url, 0); }
-    /** (a redirect from http to https — some channel sites send one — is followed by hand: Java does not cross protocols) */
+    // ⚡ the home's data hosts through Chrome's own network stack (Cronet: HTTP/2 / QUIC, one warm connection per host, already built
+    // for the players) instead of a new HTTP/1.1 connection each time; anything else, or Cronet failing, the plain way as before
+    private static final java.util.regex.Pattern CRO_HOSTS = java.util.regex.Pattern.compile("(studio|drivecast)\\.c-p\\.workers\\.dev|raw\\.githubusercontent\\.com|www\\.winwin\\.com|webws\\.365scores\\.com|imagecache\\.365scores\\.com");
     static String download(String url, int hops) {
+        org.chromium.net.CronetEngine ce = Net.eng;
+        if (ce != null && !Net.off) try {
+            java.net.URL u = new java.net.URL(url);
+            if (CRO_HOSTS.matcher(u.getHost()).matches()) { String r = download(url, hops, (java.net.HttpURLConnection) ce.openConnection(u)); if (r != null) return r; }
+        } catch (Throwable ignored) { }
+        try { return download(url, hops, (java.net.HttpURLConnection) new java.net.URL(url).openConnection()); } catch (Exception e) { return null; }
+    }
+    /** (a redirect from http to https — some channel sites send one — is followed by hand: Java does not cross protocols) */
+    static String download(String url, int hops, java.net.HttpURLConnection c) {
         try {
-            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
             c.setInstanceFollowRedirects(false);
             c.setConnectTimeout(12000); c.setReadTimeout(30000);
             if (url.contains("youtube.com/results")) {   // YouTube search: the normal page, in Arabic

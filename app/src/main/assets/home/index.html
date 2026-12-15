@@ -667,7 +667,10 @@ body.couch.cdeep .cScene .cScrim{background:rgba(8,10,24,.62)}
 .cDate{position:absolute;top:calc(var(--ct,13vh) - 9.5vh);left:0;right:0;transform:translateX(var(--cdx,0px));text-align:center;font-size:var(--t3);font-weight:600;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.3)}
 .cDate span{display:inline-block;padding:6px 24px;border-radius:var(--r);background:rgba(30,20,28,.28);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);box-shadow:inset 0 0 0 1px rgba(255,220,230,.18)}
 body.couch #homeScroll{padding-top:var(--cpad,54.5vh)!important}
-body.couch #p-home .glass,body.couch .mrow .mc,body.couch .vcard{background:rgba(30,20,28,.32)!important;-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+body.couch .vcard{background:rgba(30,20,28,.62)!important}   /* ⚡ the poster covers the card: its blur was drawn for a thin strip, 60 times over */
+/* ⚡ the rows below the first screen are laid out and painted when they come near the screen, not all at start and on every change */
+body.couch #shHl,body.couch #shVod,body.couch #shRec,body.couch #shApps,body.couch #shSer,body.couch #shMbc{content-visibility:auto;contain-intrinsic-size:auto 360px}
+body.couch #p-home .glass,body.couch .mrow .mc{background:rgba(30,20,28,.32)!important;-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
   box-shadow:inset 0 0 0 1px rgba(255,210,220,.16),inset 0 1px 0 rgba(255,220,230,.14),0 22px 56px rgba(0,0,0,.28)!important}
 body.couch #p-home h2{text-shadow:0 2px 14px rgba(0,0,0,.45)}
 .cRow{display:none}body.couch .cRow{display:block}
@@ -862,15 +865,16 @@ body:not(.mode-series) #shSer,body:not(.mode-series) #shMbc{display:none!importa
   </div></div>
 </div>
 
-<script src="stars.js"></script>
+<!-- ⚡ the widgets and the star map (~420 KB) after the home's own script: it draws first; their users wait for window.DCW / STARS -->
+<script src="stars.js" defer></script>
 <script src="wall/rk-masks.js"></script>
 <script src="wall/rk-faces.js"></script>
-<script src="cw/icon-sets.js"></script>
-<script src="cw/widget-caps.js"></script>
-<script src="cw/widget-words.js"></script>
-<script src="cw/qr.js"></script>
-<script src="cw/widgets.js"></script>
-<script src="cw/dcw.js"></script>
+<script src="cw/icon-sets.js" defer></script>
+<script src="cw/widget-caps.js" defer></script>
+<script src="cw/widget-words.js" defer></script>
+<script src="cw/qr.js" defer></script>
+<script src="cw/widgets.js" defer></script>
+<script src="cw/dcw.js" defer></script>
 <script>
 // 🧾 an error caught and let go is no longer lost: the last 50 are kept (window.__errs: time, message, where) for the crash report / DevTools
 const __errs = []; window.__errs = __errs;
@@ -1110,19 +1114,19 @@ function gtvUi() {
   document.querySelectorAll('#gtv .gdev').forEach(e => { e.hidden = !GTVH; });
   document.querySelectorAll('#gtv .gsx').forEach(e => { e.hidden = !GTVH; });   // shown before any addon too: it says how to add one
   const sxRow = (r, ri) => `<h3 class="gh">${esc(r.t)}</h3><div class="grow ${/event/i.test(r.t) ? 'gsq' : 'gwide'}${/football/i.test(r.t) ? ' fbrow' : ''}">${r.l.map((c, i) => sxCard(c, ri + ':' + i)).join('')}</div>`;
-  $('#g-sx1').innerHTML = GSXR.length ? sxRow(GSXR[0], 0) : `<h3 class="gh">Stremio</h3><div class="gempty">${SXHINT}</div>`;   // the first row above the apps
-  $('#g-sx').innerHTML = GSXR.slice(1).map((r, ri) => sxRow(r, ri + 1)).join('');
+  setRow($('#g-sx1'), GSXR.length ? sxRow(GSXR[0], 0) : `<h3 class="gh">Stremio</h3><div class="gempty">${SXHINT}</div>`);   // the first row above the apps
+  setRow($('#g-sx'), GSXR.slice(1).map((r, ri) => sxRow(r, ri + 1)).join(''));
   if (GTVH) $('#g-upd').innerHTML = `<button class="gcard gupd f" data-act="gupd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><b>تحديث التطبيق</b><small>OK: يجيب آخر نسخة ويثبّتها</small></button>`;
-  $('#g-fav').innerHTML = GTVDEV() ? (GTVG.map((g, i) => `<button class="gcard ggrp f" data-ggrp="${i}">${g.logo ? `<img src="${esc(g.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<em>${g.chs.length === 1 ? 'قناة' : g.chs.length === 2 ? 'قناتين' : AR(g.chs.length) + ' قنوات'}</em><span>${esc(g.t)}</span></button>`).join('') || '<div class="gempty">ما لقيت قنوات ألوان ولا الكاس ولا عمان ولا ثمانية في قوائمك</div>') : GTVF.map((c, i) => `<button class="gcard f" data-ilist="gtv" data-i="${i}">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>${esc(c.name)}</span></button>`).join('')
-    || '<div class="gempty">ما فيه قنوات بعد — أضف رابط قائمتك من القنوات</div>';
-  $('#g-apps').innerHTML = apps.map(a => `<button class="gapp f ${a.ico || !a.tv ? '' : 'ban'}" data-pkg="${esc(a.pkg)}" aria-label="${esc(a.label)}"><img src="${a.ico || a.art}" alt=""></button>`).join('') || '<div class="gempty">ما فيه تطبيقات</div>';
-  $('#g-mt').innerHTML = GTVM.map(([m, c], i) => { const live = m.status === 'live', fin = m.status === 'finished';
+  setRow($('#g-fav'), GTVDEV() ? (GTVG.map((g, i) => `<button class="gcard ggrp f" data-ggrp="${i}">${g.logo ? `<img src="${esc(g.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<em>${g.chs.length === 1 ? 'قناة' : g.chs.length === 2 ? 'قناتين' : AR(g.chs.length) + ' قنوات'}</em><span>${esc(g.t)}</span></button>`).join('') || '<div class="gempty">ما لقيت قنوات ألوان ولا الكاس ولا عمان ولا ثمانية في قوائمك</div>') : GTVF.map((c, i) => `<button class="gcard f" data-ilist="gtv" data-i="${i}">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>${esc(c.name)}</span></button>`).join('')
+    || '<div class="gempty">ما فيه قنوات بعد — أضف رابط قائمتك من القنوات</div>');
+  setRow($('#g-apps'), apps.map(a => `<button class="gapp f ${a.ico || !a.tv ? '' : 'ban'}" data-pkg="${esc(a.pkg)}" aria-label="${esc(a.label)}"><img src="${a.ico || a.art}" alt=""></button>`).join('') || '<div class="gempty">ما فيه تطبيقات</div>');
+  setRow($('#g-mt'), GTVM.map(([m, c], i) => { const live = m.status === 'live', fin = m.status === 'finished';
     return `<button class="gcard gm f ${live ? 'live' : ''}" data-gm="${i}"><div class="gl">${esc(m.league?.name || '')}</div><div class="gt">
       <div>${m.home?.logo ? `<img src="${esc(m.home.logo)}" alt="" loading="lazy">` : ''}${esc(m.home?.name || '')}</div>
       <b class="scx">${live || fin ? scFx(m.score?.home ?? 0, m.score?.away ?? 0) : hm24(m.timestamp)}</b>
       <div>${m.away?.logo ? `<img src="${esc(m.away.logo)}" alt="" loading="lazy">` : ''}${esc(m.away?.name || '')}</div></div>
       <div class="gc">${live ? '🔴 ' + (mMin(m) != null ? mMin(m) + '′ · ' : '') : fin ? 'انتهت · ' : ''}${c ? '▶ ' + esc(chEn(c.name)) : 'ما لقيت قناة عربية'}</div></button>`; }).join('')
-    || '<div class="gempty">ما فيه مباريات اليوم</div>';
+    || '<div class="gempty">ما فيه مباريات اليوم</div>');
   if ((GTVF.length || apps.length) && !gtvUi.ready) { gtvUi.ready = 1; try { TV.ready && TV.ready(); } catch (e) { swallow(e); } }   // 🖼 the cover over the restarting page fades
   if (hsel) { const n = $('#gtv ' + hsel); if (n) n.focus({ preventScroll: true }); }
   else if (inG && had.dataset.ggrp != null) $(`#gtv [data-ggrp="${had.dataset.ggrp}"]`)?.focus({ preventScroll: true });
@@ -1164,9 +1168,14 @@ function couchRows() {
       return { live, t: m.timestamp || 0, html: `<button class="gcard f ${live ? 'live' : ''}" data-dm="${i}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">`
         : `<div class="mpic ${lTpl(m.league?.name) || ''}" style="${lTpl(m.league?.name) ? '' : `--a:${LPAL[Math.abs(hue) % LPAL.length][0]};--b:${LPAL[Math.abs(hue) % LPAL.length][1]}`}">${logo(m.home)}${m.league?.logo ? `<img class="ml" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>'}${logo(m.away)}</div>`}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hm24(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
       .concat(rest.map(([c, i]) => ({ live: sxLive(c), t: sxT(c) || 0, html: sxCard(c, i) })));   // shortcut: Stremio-only matches keep their English names (no Arabic source for them)
-    $('#s-cm').innerHTML = cards.sort((a, b) => b.live - a.live || a.t - b.t).map(c => c.html).join(''); }
+    const cmH = cards.sort((a, b) => b.live - a.live || a.t - b.t).map(c => c.html).join('');
+    // ⚡ not reordered under the arrows (a match going live would move the cards being walked): a moment after the last key
+    if (cmH !== $('#s-cm').__h && busyKeys() && $('#s-cm').contains(document.activeElement)) { clearTimeout(couchRows.t); couchRows.t = setTimeout(couchRows, 4100); }
+    else { setRow($('#s-cm'), cmH);
+      // 📸 the row as last drawn, with the lists its cards point into: shown the moment the home opens next time (couchSnap)
+      if (cmH && Date.now() - (couchRows.sv || 0) > 30e3) { couchRows.sv = Date.now(); try { localStorage.snapCm = JSON.stringify({ at: Date.now(), tom, h: cmH, l: (tom ? TOMM : ROWL).slice(0, 60) }); } catch (e) { swallow(e); } } } }
   if (vd) { vd.style.display = S('c-vod', 'off') === 'off' || !VODL.length ? 'none' : '';
-    $('#s-vod').innerHTML = VODL.slice(0, 60).map((c, k) => `<button class="vcard f" data-vod="${k}"><div class="po" ${c.logo ? `style="background-image:url('${esc(c.logo)}')"` : ''}>${c.logo ? '' : '🎬'}</div><b>${esc(c.name)}</b><small>${esc(c.group || '')}</small></button>`).join(''); }
+    setRow($('#s-vod'), VODL.slice(0, 60).map((c, k) => `<button class="vcard f" data-vod="${k}"><div class="po" ${c.logo ? `style="background-image:url('${esc(c.logo)}')"` : ''}>${c.logo ? '' : '🎬'}</div><b>${esc(c.name)}</b><small>${esc(c.group || '')}</small></button>`).join('')); }
 }
 // the films: ordered by their group, the newest year first, then the name
 function vodSet(l) {
@@ -1278,10 +1287,10 @@ function hlUi() {
   if (couchOn() && !HL.length && !hlUi.asked && Date.now() - (hlUi.at || 0) > 5 * 60e3) { hlUi.asked = 1; hlUi.at = Date.now(); setTimeout(() => hlLoad(true).finally(() => { hlUi.asked = 0; }), 0); }
   const on = couchOn() && S('c-hl', 'on') !== 'off' && HL.length; el.style.display = on ? '' : 'none'; if (!on) return;
   // «ملخص مباراة ليفربول ومانشستر يونايتد | الدوري الإنجليزي الممتاز - الجولة 11» → «ليفربول × مانشستر يونايتد» and its league
-  $('#s-hl').innerHTML = HL.map(v => { const [a, lg] = v.t.split('|').map(x => x.trim()); let name = (a || v.t).replace(/^ملخص\s+(مباراة\s+)?/, '');
+  setRow($('#s-hl'), HL.map(v => { const [a, lg] = v.t.split('|').map(x => x.trim()); let name = (a || v.t).replace(/^ملخص\s+(مباراة\s+)?/, '');
     const mm = /^(.+?)\s+و\s*(\S.+)$/.exec(name); if (/^ملخص/.test(v.t) && mm) name = mm[1] + ' × ' + mm[2];
     const fresh = Date.now() - v.at < 6 * 3600e3;
-    return `<button class="vid hl f" data-yt="${esc(v.id)}">${fresh ? '<b class="hlnew">جديد</b>' : ''}<img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy"><span>${esc(name)}</span><em>${esc((lg || '').replace(/\s*-\s*/g, ' · '))}${lg ? ' · ' : ''}${hlAgo(v.at)}</em></button>`; }).join('');
+    return `<button class="vid hl f" data-yt="${esc(v.id)}">${fresh ? '<b class="hlnew">جديد</b>' : ''}<img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy"><span>${esc(name)}</span><em>${esc((lg || '').replace(/\s*-\s*/g, ' · '))}${lg ? ' · ' : ''}${hlAgo(v.at)}</em></button>`; }).join(''));
 }
 setTimeout(() => hlLoad(), 6000); setInterval(() => hlLoad(), 30 * 60e3);
 // the first shelf sits at the foot of the photo (the clock and the mosque stay whole); further down the photo dims behind the rows
@@ -2511,6 +2520,19 @@ function markScan() {
 let LASTKEY = 0, HOLDAT = 0;
 document.addEventListener('keydown', () => { const t = Date.now(); LASTKEY = t; if (t - HOLDAT > 1500 && window.TV && TV.scanHold) { HOLDAT = t; try { TV.scanHold(6000); } catch (e) { swallow(e); } } }, true);
 const busyKeys = () => Date.now() - LASTKEY < 4000;
+// ⚡ a row's cards written in place: the cards that did not change stay the same nodes (no new layout, paint or image decode for
+// them, the cursor stays on its card); only the changed ones are swapped; the same markup again is nothing at all
+function setRow(el, html) {
+  if (!el) return; html = String(html); if (el.__h === html && el.__f === el.firstChild && el.__l === el.lastChild) return; el.__h = html;   // (written elsewhere meanwhile: its first / last node changed)
+  const t = document.createElement('template'); t.innerHTML = html;
+  const fresh = [...t.content.childNodes], pool = new Map(), a = document.activeElement, had = el.contains(a) ? [...el.children].indexOf(a.closest && [...el.children].find(c => c.contains(a)) || a) : -1;
+  for (const n of el.childNodes) { const k = n.outerHTML ?? n.textContent; (pool.get(k) || pool.set(k, []).get(k)).push(n); }
+  const out = fresh.map(n => { const q = pool.get(n.outerHTML ?? n.textContent); return q && q.length ? q.shift() : n; });
+  out.forEach((n, i) => { if (el.childNodes[i] !== n) el.insertBefore(n, el.childNodes[i] || null); });
+  while (el.childNodes.length > out.length) el.removeChild(el.lastChild);
+  el.__f = el.firstChild; el.__l = el.lastChild;
+  if (had >= 0 && !el.contains(document.activeElement)) { const c = el.children[Math.min(had, el.children.length - 1)]; const f = c && (c.matches('.f') ? c : c.querySelector('.f')); if (f) f.focus({ preventScroll: true }); }
+}
 // ---- filters (checkboxes) on the scan's findings + a name search
 const FILT = { ok: true, k4: false, fhd: false, hd: false, hdr: false, b10: false, avc: false, hevc: false, q: '' };
 const FILT_ALL = [['ok', 'تعمل فقط'], ['k4', '4K'], ['fhd', 'Full HD وأعلى'], ['hd', 'HD وأعلى'], ['hdr', 'HDR'], ['b10', '10-bit'], ['avc', 'H.264'], ['hevc', 'HEVC']];
@@ -3179,7 +3201,7 @@ function liveRefresh(force) {
   if (!force && (REORD || (typeof busyKeys === 'function' && busyKeys()))) return setTimeout(liveRefresh, 5000);   // never redraw under the arrows
   if (SERIES()) nowUi();
   const a = document.activeElement, i = a && a.dataset && a.dataset.ilist === 'live' ? a.dataset.i : null, la = a && a.dataset && a.dataset.lar ? [a.dataset.lar, a.dataset.li] : null;
-  $('#s-live').innerHTML = LIVE.map((c, k) => liveHtml(c, k)).join('') || $('#s-live').innerHTML;
+  setRow($('#s-live'), LIVE.map((c, k) => liveHtml(c, k)).join('') || $('#s-live').innerHTML);
   if (REORD) { const b = $(`#s-live [data-i="${REORD.i}"]`); if (b) { b.classList.add('moving'); b.focus({ preventScroll: true }); b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } return; }
   if (i != null) $(`#s-live [data-i="${i}"]`)?.focus({ preventScroll: true });
   if (la) $(`#s-live [data-lar="${la[0]}"][data-li="${la[1]}"]`)?.focus({ preventScroll: true });
@@ -3388,7 +3410,7 @@ function liveUi() {
   const ord = HORD(); if (ord.length) { const known = LIVE.filter(c => ord.includes(favKey(c))).sort((a, b) => ord.indexOf(favKey(a)) - ord.indexOf(favKey(b))); let k = 0; LIVE = LIVE.map(c => ord.includes(favKey(c)) ? known[k++] : c); }   // a channel the saved order lacks keeps its usual place
   if (SERIES()) nowUi();
   const was = document.activeElement, keepI = was && was.closest && was.closest('#s-live') ? was.dataset.i : null;
-  $('#s-live').innerHTML = LIVE.map((c, i) => liveHtml(c, i)).join('') || '<div class="empty">لا اتصال بالإنترنت</div>';
+  setRow($('#s-live'), LIVE.map((c, i) => liveHtml(c, i)).join('') || '<div class="empty">لا اتصال بالإنترنت</div>');
   if (LIVE.length && !GTVH && !liveUi.ready) { liveUi.ready = 1; setTimeout(() => { try { TV.ready && TV.ready(); } catch (e) { swallow(e); } }, 300); }   // 🖼 the cover fades
   if (keepI != null) { const b = $(`#s-live [data-i="${keepI}"]`) || $('#s-live .ichan'); if (b) b.focus({ preventScroll: true }); }
   else if (window.__first && !LASTKEY && LIVE.length && $('#p-home').classList.contains('on') && (was === document.body || (was && was.matches && was.matches('.tab.on')))) window.__first = 0;   // nothing pressed yet: the first channel again
@@ -3744,6 +3766,15 @@ async function loadTom() {
   catch (e) { swallow(e); TOMM.at = Date.now(); } finally { loadTom.busy = 0; }
   couchRows();
 }
+// 📸 the matches row of the last visit, at once (asked 15 Dec: the home's first look without waiting for any source); its cards
+// work (their lists come back with it); the live data replaces it as soon as it is in. Older than 3 h: not shown (the day moved on)
+(function couchSnap() {
+  try { const v = JSON.parse(localStorage.snapCm || 'null'), el = document.getElementById('s-cm'), mt = document.getElementById('shMt');
+    if (!v || !el || !v.h || Date.now() - v.at > 3 * 3600e3 || el.children.length || !couchOn() || S('c-mt', 'on') === 'off') return;
+    if (v.tom) TOMM = v.l; else { DAYM = v.l; ROWL = v.l; }   // DAYM.at stays 0: the real list is still read
+    el.innerHTML = v.h; if (mt) { mt.style.display = ''; const h = mt.querySelector('h2'); if (h) h.textContent = v.tom ? 'مباريات بكرة' : 'مباريات اليوم'; }
+  } catch (e) { swallow(e); }
+})();
 /** a row card's match, as an index of the schedule's list (added at its head when the schedule shows another tab) */
 function dmI(k) {
   const m = (k[0] === 't' ? TOMM : ROWL)[+k.slice(1)]; if (!m) return 0;
@@ -5860,7 +5891,7 @@ const sxCard = (c, k) => { const w = sxWhen(c), img = w && c.bg ? c.bg : c.logo;
 function sxFbUi() {
   if (LITE) return; const box = $('#s-sxfb'); if (!box) return; gsxLoad();
   const r = GSXR.findIndex(x => /football/i.test(x.t));
-  box.innerHTML = r < 0 ? `<div class="empty">${SXHINT}</div>` : GSXR[r].l.map((c, i) => sxOver(c) ? '' : sxCard(c, r + ':' + i)).join('');
+  setRow(box, r < 0 ? `<div class="empty">${SXHINT}</div>` : GSXR[r].l.map((c, i) => sxOver(c) ? '' : sxCard(c, r + ':' + i)).join(''));
 }
 setTimeout(sxFbUi, 4000); setInterval(() => { if (!document.hidden) gsxLoad(); }, 10 * 6e4);   // the rows asked again every hour (gsxLoad keeps the hour), not only when the home starts
 async function sxOpen(u, say) {
