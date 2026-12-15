@@ -643,7 +643,7 @@ public class PlayerActivity extends Activity {
     private static final int[] POPT = {1, 2, 6, 5, 4};   // the engine's items: bright, contrast, saturation, edge, detail
     private static final int[][] PSTEP = { {3, 4, 5, 6, 7}, {0, 2, 4, 6, 8, 10}, {2, 4, 5, 6, 7, 8, 10}, {0, 2, 4, 6, 8, 10}, {0, 2, 4, 6, 8, 10} };
     private static final String[] PNAME = {"☀  السطوع", "◑  التباين", "🎨  الألوان (العشب)", "🔪  الحدّة", "🔍  التفاصيل"};
-    private static final int[] PNORM = {5, 0, 4, 0, 2}, PFB = {5, 6, 7, 4, 5};   // brightness is 0–10 on T6 (50 read back as 10: the whole picture washed out)   // T6's own values · football: contrast, colour, edges up
+    private static final int[] PNORM = {5, 0, 4, 0, 2}, PFB = {5, 8, 8, 10, 10};   // tuned on T6 by eye (2026-12-15)   // brightness is 0–10 on T6 (50 read back as 10: the whole picture washed out)   // T6's own values · football: contrast, colour, edges up
     private int[] pmy() { return pmyOf(this); }
     private int[] pcur() { return "fb".equals(pmode) ? PFB : "my".equals(pmode) ? pmy() : PNORM; }
     static int[] pmyOf(android.content.Context c) {
