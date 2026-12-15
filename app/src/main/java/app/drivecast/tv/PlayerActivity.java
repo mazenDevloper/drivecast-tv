@@ -682,7 +682,7 @@ public class PlayerActivity extends Activity {
     static int[] pvals(android.content.Context c, String m) { return "fb".equals(m) ? PFB : "dk".equals(m) ? PDK : "my".equals(m) ? pmyOf(c) : PNORM; }
     static int[] pmyOf(android.content.Context c) {
         int[] v = PFB.clone(); String[] p = Access.set(c).getString("pgrade", "").split(",");
-        // builds before 396 saved five values: the rest keep their defaults
+        // builds before 396 saved five values: the others keep their defaults
         for (int k = 0; k < v.length && k < p.length && p.length >= 5; k++) try { v[k] = Integer.parseInt(p[k].trim()); } catch (Exception ignored) { }
         if (v[0] > 10) v[0] = 5;   // saved by builds that took brightness for 0–100
         return v;
