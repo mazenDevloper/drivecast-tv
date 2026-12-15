@@ -2077,7 +2077,17 @@ function getText(url) {
   p.then(t => { if (t == null || t === '') GTC.delete(url); else if (keep) dxSet(url, t, keep); });   // a failed one is asked again
   return p;
 }
-function getText0(url) {   // through the app (no CORS limits); in a browser preview, plain fetch
+// ⚡ the day's matches and Stremio's lists through DriveCast's shared edge cache (studio /x): one read near the TV serves every
+// TV, instead of each asking winwin / the addon itself; the source directly when the cache does not answer
+const XC = 'https://studio.c-p.workers.dev/x?u=', XCOK = /^https:\/\/www\.winwin\.com\/api\/component_data\/|\/manifest\.json$|\/catalog\/[^?#]+\.json$/;
+function getText0(url) {
+  if (XCOK.test(url) && !getText0.noX) return getText1(XC + encodeURIComponent(url)).then(t => {
+    if (t && /^\s*[[{]/.test(t) && !/^\{"ok":true,"endpoints"/.test(t)) return t;
+    if (/^\{"ok":true,"endpoints"/.test(t || '')) getText0.noX = 1;   // the cache isn't deployed yet: straight to the sources from now on
+    return getText1(url); });
+  return getText1(url);
+}
+function getText1(url) {   // through the app (no CORS limits); in a browser preview, plain fetch
   if (!window.TV || !TV.fetch || TV === FAKE) return fetch(url).then(r => r.text()).catch(() => null);
   return new Promise(res => { const n = '__cb' + (++cbN); window[n] = t => { delete window[n]; res(t); }; TV.fetch(url, n); });
 }
