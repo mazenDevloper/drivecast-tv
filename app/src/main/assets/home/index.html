@@ -1145,17 +1145,25 @@ function couchRows() {
   if (!couchOn()) { const sb = $('#shSxfb'); if (sb) sb.hidden = false; return; }
   const mt = $('#shMt'), vd = $('#shVod');
   // 🧹 a finished match, or 2h15 past its kick-off, leaves the row (asked 13 Dec)
-  const ms = MTAB === 'all' ? MLIST.map((m, i) => [m, i]).filter(([m]) => m.status !== 'finished' && Date.now() / 1000 - m.timestamp < 8100).slice(0, 14) : [];
-  const sxr = sxRow(), rest = sxRest(), sb = $('#shSxfb'); if (sb) sb.hidden = true;   // ⚽ one row: Stremio's Football joins the day's matches
+  if (MTAB !== 'all' && Date.now() - (DAYM.at || 0) > 60e3) loadDay();
+  ROWL = MTAB === 'all' ? MLIST : DAYM;
+  const keep = m => m.status === 'live' || (m.status !== 'finished' && Date.now() / 1000 - m.timestamp < 8100);
+  let ms = ROWL.map((m, i) => [m, 'd' + i]).filter(([m]) => keep(m)).slice(0, 14);
+  let rest = sxRest(0, ROWL), tom = false; const sb = $('#shSxfb');
+  if (!ms.length && !rest.length) {   // today is over: tomorrow's, under «مباريات بكرة»
+    tom = true; if (Date.now() - (TOMM.at || 0) > 3 * 60e3) loadTom();
+    ms = TOMM.map((m, i) => [m, 't' + i]).filter(([m]) => m.status !== 'finished').slice(0, 14); rest = sxRest(1, TOMM);
+  }
+  { const h = mt && mt.querySelector('h2'); if (h) h.textContent = tom ? 'مباريات بكرة' : 'مباريات اليوم'; } if (sb) sb.hidden = true;   // ⚽ one row: Stremio's Football joins the day's matches
   if (mt) { mt.style.display = S('c-mt', 'on') === 'off' || !(ms.length || rest.length) ? 'none' : '';
     // ⚽ one look for every card (asked 14 Dec): a picture (Stremio's, else the two logos on the league's own colour), the time /
     // minute top left, the league's logo top right, the Arabic names at the bottom, the score bottom left; live first, then by time
     const cards = ms.map(([m, i]) => { const live = m.status === 'live', g0 = matchLinks(m).find(x => x.c) || {}, go = g0.c, mn = mMin(m),
         img = g0.sx && go ? go.bg || go.logo : '', lg = String(m.league?.id || m.league?.name || ''), hue = [...lg].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 0) % 360,
         logo = t => t?.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '';
-      return { live, t: m.timestamp || 0, html: `<button class="gcard f ${live ? 'live' : ''}" data-mi="${i}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">`
+      return { live, t: m.timestamp || 0, html: `<button class="gcard f ${live ? 'live' : ''}" data-dm="${i}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">`
         : `<div class="mpic ${lTpl(m.league?.name) || ''}" style="${lTpl(m.league?.name) ? '' : `--a:${LPAL[Math.abs(hue) % LPAL.length][0]};--b:${LPAL[Math.abs(hue) % LPAL.length][1]}`}">${logo(m.home)}${m.league?.logo ? `<img class="ml" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>'}${logo(m.away)}</div>`}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hm24(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
-      .concat(rest.map(([c, i]) => ({ live: sxLive(c), t: sxT(c) || 0, html: sxCard(c, sxr + ':' + i) })));   // shortcut: Stremio-only matches keep their English names (no Arabic source for them)
+      .concat(rest.map(([c, i]) => ({ live: sxLive(c), t: sxT(c) || 0, html: sxCard(c, i) })));   // shortcut: Stremio-only matches keep their English names (no Arabic source for them)
     $('#s-cm').innerHTML = cards.sort((a, b) => b.live - a.live || a.t - b.t).map(c => c.html).join(''); }
   if (vd) { vd.style.display = S('c-vod', 'off') === 'off' || !VODL.length ? 'none' : '';
     $('#s-vod').innerHTML = VODL.slice(0, 60).map((c, k) => `<button class="vcard f" data-vod="${k}"><div class="po" ${c.logo ? `style="background-image:url('${esc(c.logo)}')"` : ''}>${c.logo ? '' : '🎬'}</div><b>${esc(c.name)}</b><small>${esc(c.group || '')}</small></button>`).join(''); }
@@ -3709,6 +3717,28 @@ function loadApps() {
 // matches page — and the user's teams (⭐) marked and on their own tab.
 const DCAPI = 'https://drivecast.c-p.workers.dev/api/matches';
 let MTAB = 'all', MLIST = [], MINE = new Set(), mAt = {};
+// ⚽ «مباريات اليوم» keeps its own lists (asked 15 Dec): today's whatever tab the schedule is on, and tomorrow's for when today is over
+let DAYM = [], TOMM = [], ROWL = [];
+const fDay0 = (off = 0) => Date.parse(new Date(Date.now() + 4 * 3600e3 - 5 * 3600e3).toISOString().slice(0, 10) + 'T01:00:00Z') / 1000 + off * 86400;   // the football day: 05:00 Oman to 05:00
+async function loadDay() {
+  if (loadDay.busy) return; loadDay.busy = 1;
+  try { const [all, mine] = await Promise.all([mFetch('all'), mFetch('mine')]), mm = (mine && mine.matches) || [], ms = ((all && all.matches) || []).slice(), d0 = fDay0();
+    for (const m of mm) if (m.timestamp >= d0 && m.timestamp < d0 + 86400 && !ms.some(x => mSame(x, m))) ms.push(m);   // your teams' matches of the day, as in the schedule
+    DAYM = ms.sort((a, b) => ((b.status === 'live') - (a.status === 'live')) || (a.timestamp - b.timestamp)); DAYM.at = Date.now();
+  } catch (e) { swallow(e); DAYM.at = Date.now(); } finally { loadDay.busy = 0; }
+  couchRows();
+}
+async function loadTom() {
+  if (loadTom.busy) return; loadTom.busy = 1;
+  try { const d = await mFetch('tom'); TOMM = ((d && d.matches) || []).slice().sort((a, b) => a.timestamp - b.timestamp); TOMM.at = Date.now(); }
+  catch (e) { swallow(e); TOMM.at = Date.now(); } finally { loadTom.busy = 0; }
+  couchRows();
+}
+/** a row card's match, as an index of the schedule's list (added at its head when the schedule shows another tab) */
+function dmI(k) {
+  const m = (k[0] === 't' ? TOMM : ROWL)[+k.slice(1)]; if (!m) return 0;
+  let i = (MLIST || []).findIndex(x => mKey(x) === mKey(m)); if (i < 0) { MLIST = [m, ...(MLIST || [])]; i = 0; } return i;
+}
 const mCache = {};
 const WINWIN = 'https://www.winwin.com/api/component_data/match_landing_section/82053?path=%2Fmatches&v=01&date=';
 async function winwinDay(plus) {
@@ -4296,7 +4326,10 @@ function mpFind(want, pools) { const p = MPICK[mpKey(want)]; if (!p) return null
 const LKC = new Map();
 // ⚽ Stremio's «Football» card for a match of the day: both sides by sound in their places («Lazio vs Roma» = لاتسيو - روما), or one side
 // with the same kick-off (±20 min) or both live — its link plays first, the match's other carriers follow for ▲▼ (asked 13 Dec)
-const sxT = c => { const t = Date.parse(String(c.rel || '').replace('·', ' ')); return isNaN(t) ? null : t / 1e3; };
+const sxT = c => { const rel = String(c.rel || '').replace('·', ' '), now = Date.now(); let t = Date.parse(rel);
+  if (!isNaN(t) && Math.abs(now - t) > 300 * 86400e3) t = NaN;   // a date without a year parses as 2001
+  if (isNaN(t)) { const hm = rel.match(/(\d{1,2}):(\d{2})/); if (hm) { const mu = new Date(now + 4 * 3600e3); t = Date.UTC(mu.getUTCFullYear(), mu.getUTCMonth(), mu.getUTCDate(), +hm[1] - 4, +hm[2]); if (now - t > 12 * 3600e3) t += 24 * 3600e3; } }
+  return isNaN(t) ? null : t / 1e3; };
 const sxLive = c => /live/i.test(c.rel || '');
 const sxOver = c => { const t = sxT(c); return !sxLive(c) && t != null && Date.now() / 1e3 - t > 8100; };   // 🧹 2h15 after kick-off: over
 const sxRow = () => GSXR.findIndex(x => /football/i.test(x.t));
@@ -4316,10 +4349,18 @@ function sxFor(m) {
   return (e.sx = best);
 }
 /** the Football cards no match of the day has (they join the day's row as they are), finished ones gone */
-function sxRest() {
-  const r = sxRow(); if (r < 0) return [];
-  const used = new Set(MLIST.map(sxFor).filter(Boolean));
-  return GSXR[r].l.map((c, i) => [c, i]).filter(([c]) => !used.has(c) && !sxOver(c)).sort(([a], [b]) => sxLive(b) - sxLive(a) || (sxT(a) || 0) - (sxT(b) || 0));
+function sxRest(off = 0, list = MLIST) {
+  const r = sxRow(), used = new Set(list.map(sxFor).filter(Boolean)), d0 = fDay0(off), seen = new Set(), out = [];
+  const nm = c => String(c.name || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  GSXR.forEach((row, ri) => row.l.forEach((c, i) => {
+    const live = sxLive(c), t = sxT(c);
+    if (ri !== r && !live) return;   // the other rows (Live Now, Events) give only what is on now
+    if (used.has(c) || sxOver(c) || seen.has(nm(c))) return;
+    if (!live && (t == null || t < d0 || t >= d0 + 86400)) return;   // tomorrow's, or no time at all: not today's
+    if (live && off) return;
+    seen.add(nm(c)); out.push([c, ri + ':' + i]);
+  }));
+  return out.sort(([a], [b]) => sxLive(b) - sxLive(a) || (sxT(a) || 0) - (sxT(b) || 0));
 }
 function lkGet(m) {
   const k = mKey(m) + '|' + (m.timestamp || ''), e = LKC.get(k), src = [ILIST, ILIST.length, GSP, PINS, MYFAV, IFAV, EPG, YTLIVE, DYNCH, APPS, GSXR];
@@ -5458,6 +5499,7 @@ document.addEventListener('click', e => {
   if (b.dataset.mbell != null) return mBell(+b.dataset.mbell);
   if (b.dataset.mpen != null) return mpickOpen(+b.dataset.mpen);
   if (b.dataset.mpk != null || b.dataset.mpw != null) return mpickDo(b);
+  if (b.dataset.dm != null) return playMatch(dmI(b.dataset.dm));
   if (b.dataset.mi != null) return playMatch(+b.dataset.mi);
   if (b.dataset.vod != null) { const c = VODL[+b.dataset.vod]; if (c && TV.vod) return TV.vod(JSON.stringify([{ url: c.url, name: c.name, st: 0 }]), 0); return playChannel(VODL, +b.dataset.vod); }   // 🎬 a film of your lists
   if (b.dataset.act === 'm3u-add') return m3uAdd($('#m3uIn').value);
@@ -5986,6 +6028,7 @@ function holdPlay(b) {
   if (b.dataset.rec) return recMenu(b.dataset.rec);
   if (b.dataset.epg) return epgMenu(b.dataset.epg);
   if (b.dataset.mg != null) return M3UV.url && mgroupToggle(M3UV.url, b.dataset.mg);
+  if (b.dataset.dm != null) return matchPanel(dmI(b.dataset.dm));
   if (b.dataset.mi != null) return matchPanel(+b.dataset.mi);
   if (b.dataset.ilist === 'live' && S('hold', 'menu') !== 'ext') return reorderStart(+b.dataset.i);   // ↔ like Google TV: a long press picks the channel up
   if (S('hold', 'menu') === 'ext') {
@@ -6171,7 +6214,7 @@ async function ctxDo(k) {
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && HOLD === 'done') { e.preventDefault(); e.stopImmediatePropagation(); return; }   // the long press's own OK, still held
   if (e.key !== 'Enter' || S('hold', 'menu') === 'off' || CTX) return;
-  const b = document.activeElement; const menu = !!b && !!b.dataset && !!(b.dataset.ilist || b.dataset.rec || b.dataset.act === 'gset' || (GTVH && b.dataset.pkg) || (b.dataset.epg && TV.recAdd) || b.dataset.act === 'nextm' || b.dataset.mi != null || (b.dataset.mg != null && b.dataset.mg !== 'all'));
+  const b = document.activeElement; const menu = !!b && !!b.dataset && !!(b.dataset.ilist || b.dataset.rec || b.dataset.act === 'gset' || (GTVH && b.dataset.pkg) || (b.dataset.epg && TV.recAdd) || b.dataset.act === 'nextm' || b.dataset.mi != null || b.dataset.dm != null || (b.dataset.mg != null && b.dataset.mg !== 'all'));
   const goHome = !menu && !!b && !/^(INPUT|TEXTAREA|SELECT)$/.test(b.tagName) && !document.body.classList.contains('chome') && !document.body.classList.contains('ambient') && !document.querySelector('.player.on');   // 🏠 any other button: a long OK goes home
   if (!menu && !goHome) return;
   e.preventDefault(); e.stopImmediatePropagation();
