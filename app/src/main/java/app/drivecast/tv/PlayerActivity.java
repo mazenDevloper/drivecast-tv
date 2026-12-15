@@ -643,16 +643,17 @@ public class PlayerActivity extends Activity {
     private static final int[] POPT = {1, 2, 6, 5, 4};   // the engine's items: bright, contrast, saturation, edge, detail
     private static final int[][] PSTEP = { {3, 4, 5, 6, 7}, {0, 2, 4, 6, 8, 10}, {2, 4, 5, 6, 7, 8, 10}, {0, 2, 4, 6, 8, 10}, {0, 2, 4, 6, 8, 10} };
     private static final String[] PNAME = {"☀  السطوع", "◑  التباين", "🎨  الألوان (العشب)", "🔪  الحدّة", "🔍  التفاصيل"};
-    private static final int[] PNORM = {5, 0, 4, 0, 2}, PFB = {5, 8, 8, 10, 10};   // tuned on T6 by eye (2026-12-15)   // brightness is 0–10 on T6 (50 read back as 10: the whole picture washed out)   // T6's own values · football: contrast, colour, edges up
+    private static final int[] PNORM = {5, 0, 4, 0, 2}, PFB = {5, 8, 8, 10, 10}, PDK = {4, 10, 6, 10, 8};   // dk: the deep-green, cinema-graded look (darker mids, less saturation)   // tuned on T6 by eye (2026-12-15)   // brightness is 0–10 on T6 (50 read back as 10: the whole picture washed out)   // T6's own values · football: contrast, colour, edges up
     private int[] pmy() { return pmyOf(this); }
-    private int[] pcur() { return "fb".equals(pmode) ? PFB : "my".equals(pmode) ? pmy() : PNORM; }
+    private int[] pcur() { return pvals(this, pmode); }
+    static int[] pvals(android.content.Context c, String m) { return "fb".equals(m) ? PFB : "dk".equals(m) ? PDK : "my".equals(m) ? pmyOf(c) : PNORM; }
     static int[] pmyOf(android.content.Context c) {
         int[] v = PFB.clone(); String[] p = Access.set(c).getString("pgrade", "").split(",");
         for (int k = 0; k < v.length && p.length == v.length; k++) try { v[k] = Integer.parseInt(p[k].trim()); } catch (Exception ignored) { }
         if (v[0] > 10) v[0] = 5;   // saved by builds that took brightness for 0–100
         return v;
     }
-    private void pApply() { pSend(getApplicationContext(), "fb".equals(pmode) ? PFB : "my".equals(pmode) ? pmy() : PNORM, () -> runOnUiThread(() -> flash("⚽ وضع الصورة: هالجهاز ما فيه محرّك الصورة (Allwinner) أو تصحيح الشبكة مطفأ"))); }
+    private void pApply() { pSend(getApplicationContext(), pcur(), () -> runOnUiThread(() -> flash("⚽ وضع الصورة: هالجهاز ما فيه محرّك الصورة (Allwinner) أو تصحيح الشبكة مطفأ"))); }
     /** the numbers into the display engine, through the TV's own adb (no player needed); «fail» when the engine does not answer */
     private static final boolean ENGINE = android.os.Build.HARDWARE.startsWith("sun");   // Allwinner (T6: sun50iw9p1) — the only display engine wired up
     private static volatile int[] sent;   // what the engine holds since this app started
@@ -666,7 +667,7 @@ public class PlayerActivity extends Activity {
             if (r.contains("Parcel(00000000")) sent = now; else if (fail != null) fail.run();
         }, "pq").start();
     }
-    /** 📱 the phone remote reads: «mode;bright,contrast,colour,edge,detail» (mode: off / fb / my) */
+    /** 📱 the phone remote reads: «mode;bright,contrast,colour,edge,detail» (mode: off / fb / dk / my) */
     static String pictureGet(android.content.Context c) {
         int[] v = pmyOf(c); StringBuilder sb = new StringBuilder(Access.set(c).getString("pmode", "fb")).append(';');
         for (int k = 0; k < v.length; k++) sb.append(k > 0 ? "," : "").append(v[k]);
@@ -676,13 +677,13 @@ public class PlayerActivity extends Activity {
     static void pictureSet(android.content.Context c, String body) {
         String m = body == null ? "" : body.trim(); String vals = null;
         if (m.startsWith("my:")) { vals = m.substring(3); m = "my"; }
-        if (!m.equals("off") && !m.equals("fb") && !m.equals("my")) return;
+        if (!m.equals("off") && !m.equals("fb") && !m.equals("dk") && !m.equals("my")) return;
         if (vals != null) { String[] p = vals.split(","); if (p.length != POPT.length) return; StringBuilder ok = new StringBuilder();
             for (int k = 0; k < p.length; k++) try { int x = Integer.parseInt(p[k].trim()); if (x < 0 || x > 100) return; ok.append(k > 0 ? "," : "").append(x); } catch (Exception e) { return; }
             Access.set(c).edit().putString("pgrade", ok.toString()).apply(); }
         Access.set(c).edit().putString("pmode", m).apply();
         PlayerActivity p = live; if (p != null) p.pmode = m;
-        pSend(c, m.equals("fb") ? PFB : m.equals("my") ? pmyOf(c) : PNORM, () -> { PlayerActivity q = live; if (q != null) q.flash("⚽ وضع الصورة: هالجهاز ما فيه محرّك الصورة (Allwinner) أو تصحيح الشبكة مطفأ"); });
+        pSend(c, pvals(c, m), () -> { PlayerActivity q = live; if (q != null) q.flash("⚽ وضع الصورة: هالجهاز ما فيه محرّك الصورة (Allwinner) أو تصحيح الشبكة مطفأ"); });
     }
     private void up4kOff(String why, boolean reopen) {
         if (!up4k) return; up4k = false;
@@ -1231,7 +1232,7 @@ public class PlayerActivity extends Activity {
             menuRow("fit", "📐  حجم الصورة: " + FIT_NAMES[fitMode]);
             if (prevI >= 0 && prevI < urls.length && prevI != i) menuRow("recall", "⏮  القناة السابقة: " + label(prevI));
             menuRow("up4k", "🔷  تحسين الصورة: " + (up4k ? "يعمل" : "مطفأ"));
-            if (ENGINE) menuRow("pmode", "⚽  وضع الصورة: " + ("fb".equals(pmode) ? "كرة قدم HDR" : "my".equals(pmode) ? "مخصّص" : "عادي"));
+            if (ENGINE) menuRow("pmode", "⚽  وضع الصورة: " + ("fb".equals(pmode) ? "كرة قدم HDR" : "dk".equals(pmode) ? "كرة قدم غامق" : "my".equals(pmode) ? "مخصّص" : "عادي"));
             if (ENGINE) { int[] v = pcur(); for (int x = 0; x < v.length; x++) menuRow("pg" + x, PNAME[x] + ": " + v[x]); }   // always shown, so switching the mode does not make rows come and go
             menuRow("clock", "🕐  الساعة: " + (hang != null && hang.getVisibility() == View.VISIBLE ? "ظاهرة" : "مخفية"));
             String myNum = chNumOf(ch);
@@ -1367,7 +1368,7 @@ public class PlayerActivity extends Activity {
                 }
                 menuFill(); return;
             case "pmode":
-                pmode = "off".equals(pmode) ? "fb" : "fb".equals(pmode) ? "my" : "off";
+                pmode = "off".equals(pmode) ? "fb" : "fb".equals(pmode) ? "dk" : "dk".equals(pmode) ? "my" : "off";
                 Access.set(this).edit().putString("pmode", pmode).apply(); pApply(); menuFill(); return;
             case "pg0": case "pg1": case "pg2": case "pg3": case "pg4": {   // OK steps the value on (and round); the screen shows it at once
                 int x = k.charAt(2) - '0'; int[] v = pcur().clone(); int[] st = PSTEP[x]; int j = 0; pmode = "my"; Access.set(this).edit().putString("pmode", pmode).apply();

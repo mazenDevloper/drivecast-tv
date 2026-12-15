@@ -278,7 +278,7 @@ body.simple .kids{display:grid}
   <div class="row" style="margin-top:8px"><button id="vgo" style="flex:1">🔎 ابحث وشغّل</button><button id="vtype" style="flex:1">⌨️ اكتب في الخانة</button></div></div>
 
   <label>⚽ وضع الصورة (يغيّر صورة التلفزيون نفسها بدون تقطيع)</label>
-  <div class="row" id="pmRow" style="margin-top:8px"><button data-pm="off" style="flex:1">عادي</button><button data-pm="fb" style="flex:1">⚽ كرة قدم HDR</button><button data-pm="my" style="flex:1">🎚 مخصّص</button></div>
+  <div class="row" id="pmRow" style="margin-top:8px"><button data-pm="off" style="flex:1">عادي</button><button data-pm="fb" style="flex:1">⚽ كرة قدم HDR</button><button data-pm="dk" style="flex:1">🌲 كرة قدم غامق</button><button data-pm="my" style="flex:1">🎚 مخصّص</button></div>
   <div id="pmMy" class="hide" style="margin-top:8px"></div>
 
   <label>عبارة وضع الصورة (تبقى على الشاشة كل مرة، بخط ثمانية)</label>
@@ -317,7 +317,7 @@ function pmDraw() {
   box.querySelectorAll('input').forEach(r => { r.oninput = () => { const k = +r.dataset.pk; PM.v[k] = PM_S[k][+r.value]; r.nextElementSibling.textContent = PM.v[k]; clearTimeout(pmT); pmT = setTimeout(pmSend, 250); }; });
 }
 document.querySelectorAll('#pmRow button').forEach(b => { b.onclick = () => { PM.m = b.dataset.pm; pmDraw(); pmSend(); }; });
-fetch('/pmode').then(r => r.text()).then(t => { const q = t.split(';'); if (['off', 'fb', 'my'].includes(q[0])) { PM.m = q[0]; const v = (q[1] || '').split(',').map(Number); if (v.length === 5 && v.every(x => !isNaN(x))) PM.v = v; pmDraw(); } }).catch(() => { });
+fetch('/pmode').then(r => r.text()).then(t => { const q = t.split(';'); if (['off', 'fb', 'dk', 'my'].includes(q[0])) { PM.m = q[0]; const v = (q[1] || '').split(',').map(Number); if (v.length === 5 && v.every(x => !isNaN(x))) PM.v = v; pmDraw(); } }).catch(() => { });
 const buzz = () => navigator.vibrate && navigator.vibrate(10);
 // ---- the tabs: at the bottom (the thumb's place); «المزيد» holds what is used now and then
 const NAV = [['r', '🎮', 'ريموت'], ['mt', '⚽', 'المباريات'], ['pl', '📂', 'القوائم'], ['w', '⌨️', 'اكتب'], ['a', '🧩', 'التطبيقات'], ['x', '☰', 'المزيد']];
