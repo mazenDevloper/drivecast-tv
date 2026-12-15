@@ -676,7 +676,7 @@ public class PlayerActivity extends Activity {
     private static final int[] POPT = {1, 2, 6, 5, 4, 3, -1};   // the engine's items: bright, contrast, saturation, edge, detail, denoise · -1: colour temperature (its own call, 31)
     private static final int[][] PSTEP = { {3, 4, 5, 6, 7}, {0, 2, 4, 6, 8, 10}, {2, 4, 5, 6, 7, 8, 10}, {0, 2, 4, 6, 8, 10}, {0, 2, 4, 6, 8, 10}, {0, 1, 2, 3, 4, 5, 6, 8, 10}, {10, 15, 20, 25, 30, 35, 40} };   // shortcut: the temperature's range and which way is cool are untested (T6 read 25), check on T6 then fix the steps
     private static final String[] PNAME = {"☀  السطوع", "◑  التباين", "🎨  الألوان (العشب)", "🔪  الحدّة", "🔍  التفاصيل", "🧹  إزالة التشويش", "🌡  حرارة اللون"};
-    private static final int[] PNORM = {5, 0, 4, 0, 2, 5, 25}, PFB = {5, 8, 8, 10, 10, 2, 25}, PDK = {4, 10, 6, 10, 8, 2, 25};   // dk: the deep-green, cinema-graded look (darker mids, less saturation)   // tuned on T6 by eye (2026-12-15)   // brightness is 0–10 on T6 (50 read back as 10: the whole picture washed out)   // T6's own values · football: contrast, colour, edges up
+    private static final int[] PNORM = {5, 0, 4, 0, 2, 5, 25}, PFB = {5, 8, 8, 10, 10, 5, 25}, PDK = {4, 10, 6, 10, 8, 5, 25};   // dk: the deep-green, cinema-graded look (darker mids, less saturation)   // tuned on T6 by eye (2026-12-15)   // brightness is 0–10 on T6 (50 read back as 10: the whole picture washed out)   // T6's own values · football: contrast, colour, edges up
     private int[] pmy() { return pmyOf(this); }
     private int[] pcur() { return pvals(this, pmode); }
     static int[] pvals(android.content.Context c, String m) { return "fb".equals(m) ? PFB : "dk".equals(m) ? PDK : "my".equals(m) ? pmyOf(c) : PNORM; }

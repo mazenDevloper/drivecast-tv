@@ -312,7 +312,7 @@ const $ = i => document.getElementById(i), SURAHS = ["الفاتحة", "البق
 const post = (u, b) => fetch(u, { method: 'POST', body: b }).then(r => { $('st').textContent = 'متصل'; return r; }).catch(() => { $('st').textContent = 'غير متصل'; $('s').textContent = 'ما وصلت، تأكد إنك على نفس الواي فاي'; });
 // ⚽ the picture mode (sliders carry data-pk, never data-k: that one sends a key to the TV): three buttons, and for «مخصّص» a slider per value (the same steps as the TV's own menu); each change goes to the box's display engine
 const PM_N = ['☀ السطوع', '◑ التباين', '🎨 الألوان (العشب)', '🔪 الحدّة', '🔍 التفاصيل', '🧹 إزالة التشويش', '🌡 حرارة اللون'], PM_S = [[3, 4, 5, 6, 7], [0, 2, 4, 6, 8, 10], [2, 4, 5, 6, 7, 8, 10], [0, 2, 4, 6, 8, 10], [0, 2, 4, 6, 8, 10], [0, 1, 2, 3, 4, 5, 6, 8, 10], [10, 15, 20, 25, 30, 35, 40]];
-const PM = { m: 'fb', v: [5, 8, 8, 10, 10, 2, 25] }; let pmT;
+const PM = { m: 'fb', v: [5, 8, 8, 10, 10, 5, 25] }; let pmT;
 const pmSend = () => post('/pmode', PM.m === 'my' ? 'my:' + PM.v.join(',') : PM.m);
 function pmDraw() {
   document.querySelectorAll('#pmRow button').forEach(b => b.classList.toggle('on', b.dataset.pm === PM.m));
