@@ -1001,6 +1001,10 @@ function scrUi() {
       box.append(ed);
     }
   });
+  const one = document.createElement('button'); one.textContent = '🔗 رابط موحّد';   // one link for every screen: the page lists them, a tap opens that TV's remote
+  one.onclick = () => { buzz(); const u = 'https://mazendevloper.github.io/drivecast-tv/tv/#scr=' + encodeURIComponent(JSON.stringify(SCR.map(s => ({ n: s.n, ip: s.ip, id: s.id }))));
+    (navigator.clipboard ? navigator.clipboard.writeText(u).then(() => 1, () => 0) : Promise.resolve(0)).then(ok => { if (ok) $('s').textContent = '🔗 انسخ الرابط: جاهز للصق'; else prompt('انسخ الرابط', u); }); };
+  box.append(one);
   const add = document.createElement('button'); add.textContent = '＋ شاشة';
   add.onclick = async () => {
     const ip = (prompt('عنوان التلفزيون (IP)، مثل 192.168.100.147') || '').trim(); if (!ip) return;

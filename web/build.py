@@ -38,6 +38,7 @@ p = p.replace('<head>', '<head>\n<script src="../hub.js"></script>\n<script src=
 # 🔔 the remote on the Home Screen is an app of its own (iOS 16.4+): it can get the match alerts with the phone locked
 p = p.replace('<head>', '<head>\n<link rel="manifest" href="manifest.json">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="الريموت">\n<link rel="apple-touch-icon" href="icon.png">', 1)
 (site / 'remote').mkdir()
+(site / 'tv').mkdir(); shutil.copy(root / 'web/tv.html', site / 'tv/index.html')   # one link for every screen: pick one, its own remote opens
 (site / 'remote/index.html').write_text(p, encoding='utf-8')
 import json
 (site / 'remote/manifest.json').write_text(json.dumps({'name': 'ريموت DriveCast TV', 'short_name': 'الريموت', 'start_url': './', 'scope': './', 'display': 'standalone', 'dir': 'rtl', 'lang': 'ar',

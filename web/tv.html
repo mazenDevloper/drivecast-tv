@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شاشات DriveCast</title>
+<style>
+:root{--bg:#0b0f0d;--card:#151c18;--tx:#eef3f0;--mu:#8fa196;--acc:#5ad07a}
+@media (prefers-color-scheme:light){:root{--bg:#f3f6f4;--card:#fff;--tx:#14201a;--mu:#5d6f64;--acc:#1c8c45}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.5 -apple-system,system-ui,"SF Arabic","Geeza Pro",sans-serif;padding:20px 16px;max-width:520px;margin-inline:auto}
+h1{font-size:24px;margin:8px 0 4px}p{color:var(--mu);margin:0 0 18px}
+.t{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:20px;padding:16px 18px;margin:10px 0;text-decoration:none;color:inherit;min-height:64px}
+.t b{flex:1;font-weight:600}.t small{color:var(--mu);direction:ltr}
+.t button{background:none;border:0;color:var(--mu);font-size:20px;min-width:44px;min-height:44px}
+.add{display:flex;gap:8px;margin-top:20px}.add input{flex:1;min-width:0;background:var(--card);color:var(--tx);border:0;border-radius:14px;padding:12px;font-size:16px}
+.add button{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:0 18px;font-size:16px;min-height:44px}
+a.w{display:block;text-align:center;margin-top:22px;color:var(--acc)}
+</style></head><body>
+<h1>📺 شاشاتي</h1><p>اضغط الشاشة اللي تبي ريموتها. الجوال لازم يكون على نفس الواي فاي.</p>
+<div id="l"></div>
+<div class="add"><input id="n" placeholder="الاسم"><input id="ip" placeholder="IP مثل 192.168.1.20" inputmode="decimal" dir="ltr"><button id="a">أضف</button></div>
+<a class="w" href="../remote/">من شبكة ثانية؟ افتح ريموت الويب</a>
+<script>
+const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let L=[];try{L=JSON.parse(localStorage.scr||'[]')}catch(e){}
+const m=location.hash.match(/scr=([^&]*)/);
+if(m){try{const o=JSON.parse(decodeURIComponent(m[1]));for(const s of o)if(s&&s.ip&&!L.some(x=>x.ip===s.ip))L.push({n:s.n||s.ip,ip:s.ip,id:s.id})}catch(e){}history.replaceState(null,'',location.pathname)}
+const save=()=>{try{localStorage.scr=JSON.stringify(L)}catch(e){}};
+const rank=s=>/t6/i.test(s.n)?0:/tx/i.test(s.n)?1:2;
+function ui(){save();const b=document.getElementById('l');
+  b.innerHTML=L.length?'':'<p>ما فيه شاشات بعد. افتح ريموت أي شاشة من جوالك، وفيه زر «رابط موحّد» يجيبها هنا، أو أضفها يدوياً تحت.</p>';
+  L.slice().sort((a,c)=>rank(a)-rank(c)).forEach(s=>{
+    const a=document.createElement('a');a.className='t';a.href='http://'+s.ip+':8080/#scr='+encodeURIComponent(JSON.stringify(L));
+    a.innerHTML='<b>'+E(s.n)+'</b><small>'+E(s.ip)+'</small>';
+    const x=document.createElement('button');x.textContent='✕';x.onclick=e=>{e.preventDefault();if(confirm('أحذف '+s.n+'؟')){L.splice(L.indexOf(s),1);ui()}};a.append(x);b.append(a)})}
+document.getElementById('a').onclick=()=>{const ip=document.getElementById('ip').value.trim();if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip))return;
+  L.push({n:document.getElementById('n').value.trim()||ip,ip});document.getElementById('ip').value=document.getElementById('n').value='';ui()};
+ui();
+</script></body></html>
