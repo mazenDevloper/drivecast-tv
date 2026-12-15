@@ -1168,10 +1168,10 @@ function couchRows() {
     const cards = ms.map(([m, i]) => { const live = m.status === 'live', g0 = matchLinks(m).find(x => x.c) || {}, go = g0.c, mn = mMin(m),
         img = g0.sx && go ? go.bg || go.logo : '', lg = String(m.league?.id || m.league?.name || ''), hue = [...lg].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 0) % 360,
         logo = t => t?.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '';
-      return { live, t: m.timestamp || 0, html: `<button class="gcard f ${live ? 'live' : ''}" data-dm="${i}">${img ? `<img src="${esc(cardImg(img))}" alt="" loading="lazy" ${imgFb(img)}>`
+      return { live, mine: m.mine ? 1 : 0, t: m.timestamp || 0, html: `<button class="gcard f ${live ? 'live' : ''}" data-dm="${i}">${img ? `<img src="${esc(cardImg(img))}" alt="" loading="lazy" ${imgFb(img)}>`
         : `<div class="mpic ${lTpl(m.league?.name) || ''}" style="${lTpl(m.league?.name) ? '' : `--a:${LPAL[Math.abs(hue) % LPAL.length][0]};--b:${LPAL[Math.abs(hue) % LPAL.length][1]}`}">${logo(m.home)}${m.league?.logo ? `<img class="ml" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>'}${logo(m.away)}</div>`}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hm24(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
       .concat(rest.map(([c, i]) => ({ live: sxLive(c), t: sxT(c) || 0, html: sxCard(c, i) })));   // shortcut: Stremio-only matches keep their English names (no Arabic source for them)
-    const cmS = cards.sort((a, b) => b.live - a.live || a.t - b.t), cmH = SCRCARD + cmS.slice(0, capN('cm')).map(c => c.html).join('') + moreCard('cm', cmS.length - capN('cm'));
+    const cmS = cards.sort((a, b) => (b.mine || 0) - (a.mine || 0) || b.live - a.live || a.t - b.t)   // your teams first, then live, then by time, cmH = SCRCARD + cmS.slice(0, capN('cm')).map(c => c.html).join('') + moreCard('cm', cmS.length - capN('cm'));
     // ⚡ not reordered under the arrows (a match going live would move the cards being walked): a moment after the last key
     if (cmH !== $('#s-cm').__h && busyKeys() && $('#s-cm').contains(document.activeElement) && !couchRows.now) { clearTimeout(couchRows.t); couchRows.t = setTimeout(couchRows, 4100); }
     else { couchRows.now = 0; setRow($('#s-cm'), cmH);
@@ -3765,6 +3765,7 @@ const fDay0 = (off = 0) => Date.parse(new Date(Date.now() + 4 * 3600e3 - 5 * 360
 async function loadDay() {
   if (loadDay.busy) return; loadDay.busy = 1;
   try { const [all, mine] = await Promise.all([mFetch('all'), mFetch('mine')]), mm = (mine && mine.matches) || [], ms = ((all && all.matches) || []).slice(), d0 = fDay0();
+    for (const m of ms) if (mm.some(y => mSame(m, y))) m.mine = 1;   // your teams, marked as the schedule does
     for (const m of mm) if (m.timestamp >= d0 && m.timestamp < d0 + 86400 && !ms.some(x => mSame(x, m))) ms.push(m);   // your teams' matches of the day, as in the schedule
     DAYM = ms.sort((a, b) => ((b.status === 'live') - (a.status === 'live')) || (a.timestamp - b.timestamp)); DAYM.at = Date.now();
   } catch (e) { swallow(e); DAYM.at = Date.now(); } finally { loadDay.busy = 0; }
@@ -4405,7 +4406,7 @@ function sxRest(off = 0, list = MLIST) {
   const nm = c => String(c.name || '').toLowerCase().replace(/\s+/g, ' ').trim();
   GSXR.forEach((row, ri) => row.l.forEach((c, i) => {
     const live = sxLive(c), t = sxT(c);
-    if (ri !== r && !live) return;   // the other rows (Live Now, Events) give only what is on now
+    if (ri !== r && (!live || !/\svs\.?\s/i.test(c.name || ''))) return;   // the other rows (Live Now, Events) give only a match on now — «A vs B», not a channel's name
     if (used.has(c) || sxOver(c) || seen.has(nm(c))) return;
     if (!live && (t == null || t < d0 || t >= d0 + 86400)) return;   // tomorrow's, or no time at all: not today's
     if (live && off) return;
@@ -5869,9 +5870,9 @@ async function sxList(u, pick) {   // → { nm, l, cats } (l empty: nothing came
 // Sonix addon's channels named «event». Google TV's home (MI) shows the three; the full home (T6) the Football one, under the live channels
 const SXROWS = [{ t: '⚽ Football', cat: /^football$/i }, { t: '🔴 Live Now', cat: /live ?now/i }, { t: '🎟️ Events', addon: /sonix/i, name: /event/i }];
 // the last rows kept, so the day's matches show Stremio's pictures and links as soon as the home opens (then read again)
-let GSXR = (() => { try { return JSON.parse(localStorage.gsxr || '[]'); } catch (e) { return []; } })(), gsxAt = 0;
+let GSXR = (() => { try { return JSON.parse(localStorage.gsxr || '[]').map(r => ({ ...r, l: (r.l || []).filter(c => !/nuvio/i.test((c.sx && c.sx.base) || '')) })).filter(r => r.l.length); } catch (e) { return []; } })(), gsxAt = 0;
 function gsxLoad() {
-  const us = m3uvRecent().filter(x => /\/manifest\.json(\?|$)/i.test(x)); if (!us.length || Date.now() - gsxAt < 3600e3) return; gsxAt = Date.now();
+  const us = m3uvRecent().filter(x => /\/manifest\.json(\?|$)/i.test(x) && !/nuvio/i.test(x));   // 🚫 Nuvio Sport not on the home (asked 15 Dec: its Live Now is channels, Sporty's is the events) if (!us.length || Date.now() - gsxAt < 3600e3) return; gsxAt = Date.now();
   // ⚽ Football first (the matches shared with the day's list are there), the other rows after it
   const fb = c => SXROWS[0].cat.test(String(c.name || c.id)), pick = (c, mf) => SXROWS.some(r => r.cat ? r.cat.test(String(c.name || c.id)) : r.addon.test(mf.name || ''));
   const load = p => Promise.all(us.map(u => sxList(u, p).then(r => r.l).catch(e => { swallow(e); return []; })));
