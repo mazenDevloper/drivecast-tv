@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
  * asks the person to confirm (its rule for any app that installs). The same key signs every build, so it installs over this one.
  */
 public class Update extends BroadcastReceiver {
-    static final String API = "https://api.github.com/repos/mazenDevloper/drivecast-tv/releases/latest";
+    static final String API = "https://api.github.com/repos/mazenDevloper/drivecast-tv/releases/tags/latest";
 
     static long have(Context c) {
         try {
@@ -37,7 +37,7 @@ public class Update extends BroadcastReceiver {
         } catch (Exception e) { return 0; }
     }
 
-    static final String REL = "https://github.com/mazenDevloper/drivecast-tv/releases/latest/download/";
+    static final String REL = "https://github.com/mazenDevloper/drivecast-tv/releases/download/latest/";   // the «latest» tag itself: «releases/latest» is the newest release of any kind (the Windows one)
     /** {have, latest, url, newer, at} — or {error} */
     static String check(Context c) {
         // ⬆️ first the release's own small version.json (GitHub's file links: no API, so no 60-an-hour limit shared by every TV and

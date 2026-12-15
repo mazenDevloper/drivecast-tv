@@ -51,4 +51,4 @@ jobs:
           # ⬆️ last, once both APKs are up: the build number the TVs' «تحديث» reads (a file link, not the rate-limited API)
           echo "{\"build\": ${{ github.run_number }}, \"at\": \"$(date -u +%FT%TZ)\"}" > version.json
           gh release upload latest --clobber version.json
-          gh release edit latest -t "DriveCast TV (build ${{ github.run_number }})" || true
+          gh release edit latest -t "DriveCast TV (build ${{ github.run_number }})" --latest || true   # ⬆️ GitHub's «latest release» = this one (older TVs ask the API for it; the Windows release had taken it)
