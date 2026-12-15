@@ -33,4 +33,10 @@ function ui(){save();const b=document.getElementById('l');
 document.getElementById('a').onclick=()=>{const ip=document.getElementById('ip').value.trim();if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip))return;
   L.push({n:document.getElementById('n').value.trim()||ip,ip});document.getElementById('ip').value=document.getElementById('n').value='';ui()};
 ui();
+// 🔗 the TVs on this home network, as DriveCast's server knows them (each TV reports its address): found ones join the list, a moved TV's address is updated by its id
+fetch('https://studio.c-p.workers.dev/lan',{cache:'no-store'}).then(r=>r.json()).then(f=>{let ch=false;
+  for(const j of f){if(!j||!j.ip)continue;const o=L.find(x=>(j.id&&x.id===j.id)||x.ip===j.ip);
+    if(o){if(o.ip!==j.ip){o.ip=j.ip;ch=true}if(!o.id&&j.id){o.id=j.id;ch=true}continue}
+    L.push({n:j.name||j.ip,ip:j.ip,id:j.id});ch=true}
+  if(ch)ui()}).catch(()=>{});
 </script></body></html>

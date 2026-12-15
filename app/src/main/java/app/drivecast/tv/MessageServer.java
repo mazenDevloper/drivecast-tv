@@ -54,6 +54,7 @@ public class MessageServer extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        lanReport();
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel("msg", "رسائل الجوال", NotificationManager.IMPORTANCE_MIN));
         Notification n = new Notification.Builder(this, "msg")
@@ -276,6 +277,24 @@ public class MessageServer extends Service {
             main.post(this::hideDrawing);
         }
         reply(s.getOutputStream(), "text/plain", "ok");
+    }
+
+    private static volatile boolean lanOn;
+    /** 🔗 tells DriveCast's server this TV's home-network address (name, id, 192.168.x.x) every 5 minutes, so the one link /tv/ finds it wherever its IP moved to;
+     *  the server keeps it 2 days, filed under the home router's public address (only a phone on that same network can read it back) */
+    private void lanReport() {
+        if (lanOn) return; lanOn = true;
+        final android.content.Context app = getApplicationContext();
+        Thread t = new Thread(() -> { while (true) {
+            try { String ip = HomeActivity.lanIp();
+                if (ip.matches("\\d+\\.\\d+\\.\\d+\\.\\d+")) {
+                    byte[] body = new org.json.JSONObject().put("ip", ip).put("name", tvName()).put("id", Remote.id(app)).toString().getBytes("UTF-8");
+                    java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL("https://studio.c-p.workers.dev/lan").openConnection();
+                    c.setRequestMethod("POST"); c.setDoOutput(true); c.setConnectTimeout(5000); c.setReadTimeout(5000); c.setRequestProperty("content-type", "application/json");
+                    c.getOutputStream().write(body); c.getResponseCode(); c.disconnect();
+                } } catch (Exception ignored) { }
+            try { Thread.sleep(300000); } catch (InterruptedException e) { lanOn = false; return; } } }, "lan");
+        t.setDaemon(true); t.start();
     }
 
     /** this TV's name: the one set in Android's settings (Device name), else its model (T6, MiTV-AFKR0…) */
