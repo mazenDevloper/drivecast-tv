@@ -693,7 +693,7 @@ public class PlayerActivity extends Activity {
     static void pSend(android.content.Context c, int[] v, Runnable fail) {
         if (!ENGINE) { if (fail != null) fail.run(); return; }   // no self-adb call on boxes without it (MI, TX): it blinked the picture
         StringBuilder sb = new StringBuilder(); final int[] was = sent;
-        for (int k = 0; k < v.length; k++) if (was == null || was[k] != v[k]) sb.append(POPT[k] < 0 ? "service call vendor.display.output.IDisplayOutputManager/default 31 i32 0 i32 " + v[k] + ";"
+        for (int k = 0; k < v.length; k++) if ((was == null ? !(POPT[k] < 0 && v[k] == 25) : was[k] != v[k])) sb.append(POPT[k] < 0 ? "service call vendor.display.output.IDisplayOutputManager/default 31 i32 0 i32 " + v[k] + ";"
             : "service call vendor.display.output.IDisplayOutputManager/default 25 i32 0 i32 " + POPT[k] + " i32 " + v[k] + ";");
         if (sb.length() == 0) return;   // each write makes the panel blink: only what changed, nothing when a channel opens with the same mode
         android.content.Context app = c.getApplicationContext(); String cmd = sb.toString(); final int[] now = v.clone();
