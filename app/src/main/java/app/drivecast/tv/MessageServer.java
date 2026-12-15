@@ -458,6 +458,7 @@ public class MessageServer extends Service {
         }
         MouseService m = MouseService.on;
         if (m != null && k.equals("back")) { m.command("b"); return; }
+        if (k.equals("screens")) { main.post(() -> InputActivity.open(this, "")); return; }   // 📺 the screens list over whatever is open (the phone's «الشاشات»)
         // another app is open: the shortcuts first bring the home screen back
         if (k.equals("ambient") || k.equals("board") || k.equals("quran") || k.equals("live") || k.equals("match")) {
             try { startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)); } catch (Exception ignored) { }

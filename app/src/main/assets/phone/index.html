@@ -64,6 +64,14 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 #r{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:calc(100dvh - 160px);justify-content:flex-end}
 .quick{display:flex;gap:8px;width:100%;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.quick::-webkit-scrollbar{display:none}
 .quick button{flex:none;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--dim);font:600 14px inherit;font-family:inherit}
+.pad3{direction:ltr;display:grid;grid-template-columns:62px 1fr 62px;align-items:center;gap:10px;width:min(100%,380px);margin:4px 0 18px}
+.pad3 .dpad{width:min(58vw,250px,36dvh);margin:auto}.pad3 .rk2{height:min(58vw,250px,36dvh);width:62px}
+.nav1{width:min(100%,380px);display:flex;justify-content:center;margin:2px 0 8px}.nav1 button{height:46px;padding:0 28px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px inherit;font-family:inherit}
+.bot3{direction:ltr;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;width:min(100%,330px)}
+.bot3>button:not(.mic){height:64px;border-radius:50%;aspect-ratio:1;justify-self:center;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.bot3 small{font-size:9px;color:var(--dim);font-weight:600}
+.chc{display:flex;gap:8px;width:100%;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}.chc::-webkit-scrollbar{display:none}
+.chc button{flex:none;display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px inherit;font-family:inherit}.chc b{color:var(--acc)}
 .media{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,330px)}
 .media button{height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px}
 .dpad{position:relative;width:min(76vw,290px,40dvh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 40%,#1b2c25,#111c18);border:1px solid var(--line);box-shadow:inset 0 2px 0 rgba(255,255,255,.05),0 16px 40px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none}
@@ -177,25 +185,21 @@ body.simple .kids{display:grid}
 
 <section id="r">
   <div id="live" class="hide"></div>
-  <div class="quick"><button data-k="live">📺 القنوات</button><button data-k="match">⚽ المباراة الآن</button><button data-k="quran">📖 القرآن</button><button data-k="ambient">🕌 وضع الصورة</button><button data-k="board">📌 اللوحة</button><button id="scrT">🖥️ الشاشة واللمس</button><button class="tiny" id="numT">١٢٣</button></div>
+  <div class="quick"><button data-k="screens">🖥️ الشاشات</button><button data-k="live">📺 القنوات</button><button data-k="match">⚽ المباراة الآن</button><button data-k="quran">📖 القرآن</button><button data-k="ambient">🕌 وضع الصورة</button><button data-k="board">📌 اللوحة</button><button id="scrT">🖥️ الشاشة واللمس</button><button class="tiny" id="numT">١٢٣</button></div>
   <div class="nums hide" id="nums"><button data-k="1">١</button><button data-k="2">٢</button><button data-k="3">٣</button><button data-k="4">٤</button><button data-k="5">٥</button><button data-k="6">٦</button><button data-k="7">٧</button><button data-k="8">٨</button><button data-k="9">٩</button><i></i><button data-k="0">٠</button><i></i></div>
-  <div class="media"><button data-k="prev">⏮</button><button data-k="play">⏯</button><button data-k="next">⏭</button></div>
-  <div class="rock">
-    <div class="rk2"><button data-k="volup" data-rep>＋</button><span id="muteB" data-k="mute">🔇 الصوت</span><button data-k="voldown" data-rep>−</button></div>
-    <button class="mic" id="mic">🎙️</button>
+  <!-- 🎛 the simple remote (asked 15 Dec): the channel cards, the menu, channel ⌃⌄ · the circle · volume ＋−, then home · mic · back -->
+  <div class="chc" id="chc"></div>
+  <div class="nav1"><button data-k="menu">☰ القائمة</button></div>
+  <div class="pad3">
     <div class="rk2"><button data-k="chup" data-rep>⌃</button><span>القناة</span><button data-k="chdown" data-rep>⌄</button></div>
+    <div class="dpad" id="dpad">
+      <button class="u" data-k="up" data-rep>▲</button><button class="d" data-k="down" data-rep>▼</button>
+      <button class="rr" data-k="right" data-rep>▶</button><button class="l" data-k="left" data-rep>◀</button>
+      <button class="ok" data-k="ok" data-long>OK<span class="lpm">⏳ مطوّل</span></button>
+    </div>
+    <div class="rk2"><button data-k="volup" data-rep>＋</button><span id="muteB" data-k="mute">🔇 الصوت</span><button data-k="voldown" data-rep>−</button></div>
   </div>
-  <div class="kids"><button data-k="live"><i>📺</i>القنوات</button><button data-nav="mt"><i>⚽</i>المباريات</button><button data-k="quran"><i>📖</i>القرآن</button></div>
-  <div class="nav3"><button data-k="back" data-long>↩︎ رجوع</button><button data-k="home">🏠 الرئيسية</button><button data-k="menu">☰ القائمة</button></div>
-  <div class="dpad" id="dpad">
-    <button class="u" data-k="up" data-rep>▲</button><button class="d" data-k="down" data-rep>▼</button>
-    <button class="rr" data-k="right" data-rep>▶</button><button class="l" data-k="left" data-rep>◀</button>
-    <button class="ok" data-k="ok" data-long>OK<span class="lpm">⏳ مطوّل</span></button>
-    <button class="cn c1" data-k="home">🏠<small>الرئيسية</small></button><button class="cn c2" data-k="volup" data-rep>🔊<small>＋</small></button>
-    <button class="cn c3" data-k="back" data-long>↩︎<small>رجوع</small></button><button class="cn c4" data-k="voldown" data-rep>🔉<small>−</small></button>
-    <div class="hint">🕹️ حرّك إصبعك على الدائرة للتنقّل</div>
-  </div>
-  <div class="lptip">⏳ <b>اضغط مطوّلاً</b> على <b>OK</b> (ثانية ونص) — تطلع قائمة القناة أو الخيارات، وتشوف دائرة تتعبّى حول الزر</div>
+  <div class="bot3"><button data-k="home">🏠<small>الرئيسية</small></button><button class="mic" id="mic">🎙️</button><button data-k="back" data-long>↩︎<small>رجوع</small></button></div>
 </section>
 
 <section id="pl" class="hide">
@@ -764,6 +768,8 @@ function liveDraw(j) {
     } catch (e) { $('pushOn').textContent = 'ما ضبط: ' + e.message; }
   };
 })();
+function chcLoad() { rc({ f: 'shorts' }).then(j => { const l = (j && j.l) || []; $('chc').innerHTML = l.map(x => `<button data-sk="${E(x.k)}"><b>${E(x.k)}</b>${E(x.n)}</button>`).join(''); $('chc').classList.toggle('hide', !l.length); }).catch(() => $('chc').classList.add('hide')); }
+setTimeout(chcLoad, 600);
 function status() { fetch('/status').then(r => r.json()).then(j => $('mwarn').classList.toggle('hide', !!j.mouse)).catch(() => {}); }
 document.getElementById('mon').onclick = mouseOn;
 // ---- Quran: DriveCast's reciters (through the TV), a surah, played on the TV as sound
@@ -945,7 +951,9 @@ const SCR = (() => {
 const scrSave = () => { try { localStorage.scr = JSON.stringify(SCR); } catch (e) {} if (location.port === '8080') fetch('/screens', { method: 'POST', body: JSON.stringify(SCR.map(s => ({ n: s.n, ip: s.ip }))) }).catch(() => {}); };   // this TV keeps the list too (its 📺 inputs)
 // 🖥 slide to another screen: its remote opens in front (this one keeps running under it); back = slide back, the phone's Back too
 // the other screen's own page opens at the top level (its OK and every button work there); the slide only shows the change
-const scrSlide = s => {
+const scrSlide = async s => {
+  // on another router (the Mi's 192.168.100.x from a phone on the T6's network): this phone cannot open its page — the web remote can
+  if (!(await scrPing(s.ip))) { $('s').innerHTML = '📡 ' + E(s.n) + ' على شبكة ثانية — افتحه من <a href="https://mazendevloper.github.io/drivecast-tv/remote/" style="color:var(--acc)">ريموت الويب</a> (يوصل من أي مكان)'; return; }
   let o = $('desk');
   if (!o) {
     o = document.createElement('div'); o.id = 'desk';
@@ -976,12 +984,14 @@ function scrFind() {
     if (ch) { scrSave(); scrUi(); }
   }).catch(() => {});
 }
+// 📺 the order of the screens bar: T6, then TX, then the rest (asked 15 Dec); one this phone reaches comes before one it does not
+const scrRank = s => /t6/i.test(s.n) ? 0 : /tx/i.test(s.n) ? 1 : 2, SCRUP = {};
 function scrUi() {
   const box = $('scr'); box.innerHTML = '';
-  SCR.forEach(s => {
+  SCR.slice().sort((a, b) => (SCRUP[b.ip] === true) - (SCRUP[a.ip] === true) || scrRank(a) - scrRank(b)).forEach(s => {
     const b = document.createElement('button'), me = s.ip === location.hostname, d = document.createElement('i'), ip = document.createElement('small');
     b.className = me ? 'on' : ''; ip.textContent = s.ip; b.append(d, s.n, ip);
-    scrPing(s.ip).then(up => d.className = up ? 'up' : '');
+    scrPing(s.ip).then(up => { d.className = up ? 'up' : ''; if (SCRUP[s.ip] !== up) { const was = s.ip in SCRUP; SCRUP[s.ip] = up; if (was) scrUi(); } });
     b.onclick = () => { if (!me) return scrSlide(s); buzz(); const n = prompt('اسم الشاشة (امسحه وخلّه فاضي لو تبي تحذفها)', s.n); if (n !== null && !n.trim() && !me) { scrNo(s); SCR.splice(SCR.indexOf(s), 1); scrSave(); return scrUi(); } if (n && n.trim()) { s.n = n.trim(); scrSave(); scrUi(); } };
     b.oncontextmenu = e => { e.preventDefault(); if (!me && confirm('أحذف ' + s.n + '؟')) { scrNo(s); SCR.splice(SCR.indexOf(s), 1); scrSave(); scrUi(); } };
     box.append(b);

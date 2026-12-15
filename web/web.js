@@ -152,7 +152,7 @@
     document.documentElement.appendChild(player);
     return player;
   }
-  function closePlayer() { if (!player) return; const v = player.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } if (player.hls) player.hls.destroy(); player.remove(); player = null; }
+  function closePlayer() { if (!player) return; if (player.mvOff) player.mvOff(); const v = player.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } if (player.hls) player.hls.destroy(); player.remove(); player = null; }
   const hlsReady = () => window.Hls ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.15/hls.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   async function playHere(urls, names, i) {
     const p = overlay('<video controls autoplay playsinline style="width:100%;height:100%;background:#000"></video>');
@@ -202,13 +202,61 @@
     p.addEventListener('mousemove', p.showBar);
     p.zap = d => { p.i = (p.i + d + p.urls.length) % p.urls.length; go(); };
     const go0 = go; go = async () => { p.showBar(); return go0(); };
+    // ⊞ two or four channels at once (asked 15 Dec; the computer's screen and processor are big enough): the list's next ones, each
+    // in its own tile; one tile is heard (a click moves the sound), a double click opens that one alone. G or the ⊞ button: 1 → 2 → 4
+    const mvPlay = async (v, u) => {
+      const blocked = !DESK && location.protocol === 'https:' && u.startsWith('http:');
+      const one = async (src, last) => {
+        if (v.hls) { v.hls.destroy(); v.hls = null; }
+        const next = () => { if (!last) one(VIA(u), true); };
+        v.onerror = next;
+        if (!v.canPlayType('application/vnd.apple.mpegurl') && !/\.(mp4|webm|mp3|aac|mpd)(\?|$)/i.test(u)) {
+          try { await hlsReady(); const h = v.hls = new Hls({ maxBufferLength: 20, backBufferLength: 10, capLevelToPlayerSize: true, startFragPrefetch: true });
+            h.loadSource(src); h.attachMedia(v); h.on(Hls.Events.ERROR, (e, d) => { if (d.fatal && v.hls === h) { h.destroy(); v.hls = null; next(); } }); } catch (e) { v.src = src; }
+        } else v.src = src;
+        v.play().catch(() => {});
+      };
+      one(blocked ? VIA(u) : u, blocked);
+    };
+    p.mvOff = () => { if (!p.mv) return; for (const v of p.mv.querySelectorAll('video')) { if (v.hls) v.hls.destroy(); v.pause(); v.removeAttribute('src'); v.load(); } p.mv.remove(); p.mv = null; };
+    p.grid = n => {
+      p.mvOff(); const main = p.querySelector('video');
+      if (n < 2 || p.urls.length < 2) { main.style.display = ''; if (main.paused) go(); return; }
+      main.pause(); if (p.hls) { p.hls.destroy(); p.hls = null; } main.style.display = 'none';
+      n = Math.min(n, p.urls.length);
+      const g = p.mv = document.createElement('div');
+      g.style.cssText = `position:absolute;inset:0;display:grid;gap:4px;background:#000;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(${n > 2 ? 2 : 1},1fr)`;
+      for (let k = 0; k < n; k++) {
+        const j = (p.i + k) % p.urls.length, t = document.createElement('div');
+        t.style.cssText = 'position:relative;outline:3px solid transparent;outline-offset:-3px;cursor:pointer';
+        t.innerHTML = `<video autoplay playsinline ${k ? 'muted' : ''} style="width:100%;height:100%;background:#000;object-fit:contain"></video><span style="position:absolute;top:8px;right:10px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:600 14px system-ui,'SF Arabic',Tahoma">${j + 1} · ${String(p.names[j] || '').replace(/[&<>]/g, '')}</span>`;
+        const v = t.querySelector('video'); t.dataset.j = j;
+        t.onclick = () => { for (const x of g.children) { x.querySelector('video').muted = x !== t; x.style.outlineColor = x === t ? '#3ddc97' : 'transparent'; } };
+        t.ondblclick = () => { p.i = +t.dataset.j; p.grid(1); };
+        g.appendChild(t); mvPlay(v, p.urls[j]);
+      }
+      g.firstChild.style.outlineColor = '#3ddc97';
+      p.insertBefore(g, p.firstChild.nextSibling);
+    };
+    p.gridN = 1;
+    const gb = document.createElement('button'); gb.textContent = '⊞'; gb.title = 'شاشتين / أربع شاشات (G)';
+    gb.style.cssText = 'position:absolute;top:16px;left:70px;border:0;border-radius:999px;padding:10px 16px;background:rgba(255,255,255,.14);color:#fff;font:600 16px system-ui;cursor:pointer;z-index:3';
+    gb.onclick = () => { p.gridN = p.gridN === 1 ? 2 : p.gridN === 2 ? 4 : 1; p.grid(p.gridN); };
+    p.appendChild(gb); p.gridB = gb;
     go();
   }
   function playYt(id) { overlay(`<iframe src="https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1" allow="autoplay; fullscreen; encrypted-media" allowfullscreen style="width:100%;height:100%;border:0"></iframe>`); }
   addEventListener('keydown', e => {
     if (!player) return;
-    if (e.key === 'Escape') closePlayer();
-    else if (player.zap && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) player.zap(e.key === 'ArrowUp' ? 1 : -1);
+    // ⌨️ the computer's keys: ↑↓ channels, M sound, F full screen, Space pause, 1–9 the list's channel, G 1 → 2 → 4 at once
+    const v = player.querySelector('video'), k = e.key.toLowerCase();
+    if (e.key === 'Escape') { if (document.fullscreenElement) return; closePlayer(); }
+    else if (player.zap && !player.mv && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) player.zap(e.key === 'ArrowUp' ? 1 : -1);
+    else if (k === 'm' && v) { if (player.mv) for (const x of player.mv.querySelectorAll('video')) x.muted = true; else v.muted = !v.muted; toast(v.muted ? '🔇' : '🔊'); }
+    else if (k === 'f') { if (document.fullscreenElement) document.exitFullscreen(); else player.requestFullscreen().catch(() => {}); }
+    else if (e.key === ' ' && v && !player.mv) { if (v.paused) v.play(); else v.pause(); }
+    else if (/^[1-9]$/.test(e.key) && player.urls && +e.key <= player.urls.length) { player.i = +e.key - 1; if (player.mv) player.grid(player.gridN); else player.zap(0); }
+    else if (k === 'g' && player.gridB) player.gridB.click();
     else return;
     e.preventDefault(); e.stopImmediatePropagation();
   }, true);
