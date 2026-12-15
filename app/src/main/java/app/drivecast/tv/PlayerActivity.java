@@ -640,16 +640,16 @@ public class PlayerActivity extends Activity {
     // stop before the HDMI), so the decoder and the GPU do nothing more and the stream can't stutter from it. Through the TV's
     // own adb (SelfAdb): only the display service's setEnhanceComponent (25) with this app's fixed numbers.
     private String pmode = "fb";
-    private static final int[] POPT = {1, 2, 6, 5, 4};   // the engine's items: bright, contrast, saturation, edge, detail
-    private static final int[][] PSTEP = { {3, 4, 5, 6, 7}, {0, 2, 4, 6, 8, 10}, {2, 4, 5, 6, 7, 8, 10}, {0, 2, 4, 6, 8, 10}, {0, 2, 4, 6, 8, 10} };
-    private static final String[] PNAME = {"☀  السطوع", "◑  التباين", "🎨  الألوان (العشب)", "🔪  الحدّة", "🔍  التفاصيل"};
-    private static final int[] PNORM = {5, 0, 4, 0, 2}, PFB = {5, 8, 8, 10, 10}, PDK = {4, 10, 6, 10, 8};   // dk: the deep-green, cinema-graded look (darker mids, less saturation)   // tuned on T6 by eye (2026-12-15)   // brightness is 0–10 on T6 (50 read back as 10: the whole picture washed out)   // T6's own values · football: contrast, colour, edges up
+    private static final int[] POPT = {1, 2, 6, 5, 4, 3, -1};   // the engine's items: bright, contrast, saturation, edge, detail, denoise · -1: colour temperature (its own call, 31)
+    private static final int[][] PSTEP = { {3, 4, 5, 6, 7}, {0, 2, 4, 6, 8, 10}, {2, 4, 5, 6, 7, 8, 10}, {0, 2, 4, 6, 8, 10}, {0, 2, 4, 6, 8, 10}, {0, 1, 2, 3, 4, 5, 6, 8, 10}, {10, 15, 20, 25, 30, 35, 40} };   // shortcut: the temperature's range and which way is cool are untested (T6 read 25), check on T6 then fix the steps
+    private static final String[] PNAME = {"☀  السطوع", "◑  التباين", "🎨  الألوان (العشب)", "🔪  الحدّة", "🔍  التفاصيل", "🧹  إزالة التشويش", "🌡  حرارة اللون"};
+    private static final int[] PNORM = {5, 0, 4, 0, 2, 5, 25}, PFB = {5, 8, 8, 10, 10, 2, 25}, PDK = {4, 10, 6, 10, 8, 2, 25};   // dk: the deep-green, cinema-graded look (darker mids, less saturation)   // tuned on T6 by eye (2026-12-15)   // brightness is 0–10 on T6 (50 read back as 10: the whole picture washed out)   // T6's own values · football: contrast, colour, edges up
     private int[] pmy() { return pmyOf(this); }
     private int[] pcur() { return pvals(this, pmode); }
     static int[] pvals(android.content.Context c, String m) { return "fb".equals(m) ? PFB : "dk".equals(m) ? PDK : "my".equals(m) ? pmyOf(c) : PNORM; }
     static int[] pmyOf(android.content.Context c) {
         int[] v = PFB.clone(); String[] p = Access.set(c).getString("pgrade", "").split(",");
-        for (int k = 0; k < v.length && p.length == v.length; k++) try { v[k] = Integer.parseInt(p[k].trim()); } catch (Exception ignored) { }
+        for (int k = 0; k < v.length && k < p.length && p.length >= 5; k++)   // builds before 396 saved five try { v[k] = Integer.parseInt(p[k].trim()); } catch (Exception ignored) { }
         if (v[0] > 10) v[0] = 5;   // saved by builds that took brightness for 0–100
         return v;
     }
@@ -660,7 +660,8 @@ public class PlayerActivity extends Activity {
     static void pSend(android.content.Context c, int[] v, Runnable fail) {
         if (!ENGINE) { if (fail != null) fail.run(); return; }   // no self-adb call on boxes without it (MI, TX): it blinked the picture
         StringBuilder sb = new StringBuilder(); final int[] was = sent;
-        for (int k = 0; k < v.length; k++) if (was == null || was[k] != v[k]) sb.append("service call vendor.display.output.IDisplayOutputManager/default 25 i32 0 i32 ").append(POPT[k]).append(" i32 ").append(v[k]).append(";");
+        for (int k = 0; k < v.length; k++) if (was == null || was[k] != v[k]) sb.append(POPT[k] < 0 ? "service call vendor.display.output.IDisplayOutputManager/default 31 i32 0 i32 " + v[k] + ";"
+            : "service call vendor.display.output.IDisplayOutputManager/default 25 i32 0 i32 " + POPT[k] + " i32 " + v[k] + ";");
         if (sb.length() == 0) return;   // each write makes the panel blink: only what changed, nothing when a channel opens with the same mode
         android.content.Context app = c.getApplicationContext(); String cmd = sb.toString(); final int[] now = v.clone();
         new Thread(() -> { String r = ""; try { r = SelfAdb.shell(app, cmd, 0, 8000); } catch (Exception ignored) { }
@@ -1370,7 +1371,7 @@ public class PlayerActivity extends Activity {
             case "pmode":
                 pmode = "off".equals(pmode) ? "fb" : "fb".equals(pmode) ? "dk" : "dk".equals(pmode) ? "my" : "off";
                 Access.set(this).edit().putString("pmode", pmode).apply(); pApply(); menuFill(); return;
-            case "pg0": case "pg1": case "pg2": case "pg3": case "pg4": {   // OK steps the value on (and round); the screen shows it at once
+            case "pg0": case "pg1": case "pg2": case "pg3": case "pg4": case "pg5": case "pg6": {   // OK steps the value on (and round); the screen shows it at once
                 int x = k.charAt(2) - '0'; int[] v = pcur().clone(); int[] st = PSTEP[x]; int j = 0; pmode = "my"; Access.set(this).edit().putString("pmode", pmode).apply();
                 while (j < st.length && st[j] <= v[x]) j++;
                 v[x] = st[j % st.length];
