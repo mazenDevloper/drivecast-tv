@@ -592,6 +592,7 @@ public class PlayerActivity extends Activity {
         if (up4k) try { player.setVideoEffects(Up4K.effects(this)); } catch (Throwable t) { up4k = false; }   // 🔷 sharpened at its own size; scaled only on a 4K output
         pmode = Access.set(this).getString("pmode", "fb"); if (!"off".equals(pmode)) pSend(this, pcur(), null);   // quiet: a box with no engine is not told so on every channel
         player.addListener(new Player.Listener() {
+            @Override public void onRenderedFirstFrame() { if (ENGINE && !"off".equals(pmode)) { sent = null; pSend(PlayerActivity.this, pcur(), null); } }   // the engine may fall back with a new stream: the mode written again after its first picture
             @Override public void onPlaybackStateChanged(int s) {
                 if (s == Player.STATE_READY && replayAt != 0) h.postDelayed(PlayerActivity.this::replayTry, 1500);
                 if (s == Player.STATE_READY && listNext) { listNext = false; h.postDelayed(() -> { if (!listOn && !menuOn) listShow(true); }, 400); }   // 📂 a group card   // ⏪ «شاهد الهدف»
@@ -717,7 +718,7 @@ public class PlayerActivity extends Activity {
             for (int k = 0; k < p.length; k++) try { int x = Integer.parseInt(p[k].trim()); if (x < 0 || x > 100) return; ok.append(k > 0 ? "," : "").append(x); } catch (Exception e) { return; }
             Access.set(c).edit().putString("pgrade", ok.toString()).apply(); }
         Access.set(c).edit().putString("pmode", m).apply();
-        PlayerActivity p = live; if (p != null) p.pmode = m;
+        PlayerActivity p = live; if (p != null) { p.pmode = m; p.h.post(() -> { if (p.menuOn && p.menuLv == 0) p.menuFill(); }); }   // an open menu shows the new values
         pSend(c, pvals(c, m), () -> { PlayerActivity q = live; if (q != null) q.flash("⚽ وضع الصورة: هالجهاز ما فيه محرّك الصورة (Allwinner) أو تصحيح الشبكة مطفأ"); });
     }
     private void up4kOff(String why, boolean reopen) {
