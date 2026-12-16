@@ -947,6 +947,8 @@ const SCR = (() => {
   let l = []; try { l = JSON.parse(localStorage.scr || '[]'); } catch (e) {}
   const h = location.hash.match(/scr=([^&]*)/);
   if (h) { try { l = JSON.parse(decodeURIComponent(h[1])); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); }
+  // 📌 the house's screens at their fixed addresses (asked 16 Dec): T6, TX, MI — the same as the one link (/tv/)
+  for (const [n, ip] of [['T6', '192.168.68.103'], ['TX', '192.168.100.147'], ['MI', '192.168.100.146']]) if (!l.some(s => s.n === n || s.ip === ip)) l.push({ n, ip });
   if (!l.some(s => s.ip === location.hostname)) l.push({ n: 'هذي الشاشة', ip: location.hostname });
   return l;
 })();

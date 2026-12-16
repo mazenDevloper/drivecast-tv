@@ -22,6 +22,10 @@ const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"
 let L=[];try{L=JSON.parse(localStorage.scr||'[]')}catch(e){}
 const m=location.hash.match(/scr=([^&]*)/);
 if(m){try{const o=JSON.parse(decodeURIComponent(m[1]));for(const s of o)if(s&&s.ip&&!L.some(x=>x.ip===s.ip))L.push({n:s.n||s.ip,ip:s.ip,id:s.id})}catch(e){}history.replaceState(null,'',location.pathname)}
+// 📌 the house's screens at their fixed addresses (asked 16 Dec), the first that answers first; one that moved follows the server's
+// address — never onto an address another screen keeps
+const FIX=[{n:'T6',ips:['192.168.68.103','192.168.68.100']},{n:'TX',ips:['192.168.100.147']},{n:'MI',ips:['192.168.100.146','192.168.100.32']}];
+for(const d of FIX)if(!L.some(x=>x.n===d.n||d.ips.includes(x.ip)))L.push({n:d.n,ip:d.ips[0]});
 const save=()=>{try{localStorage.scr=JSON.stringify(L)}catch(e){}};
 const rank=s=>/t6/i.test(s.n)?0:/tx/i.test(s.n)?1:2;
 function ui(){save();const b=document.getElementById('l');
@@ -35,7 +39,10 @@ document.getElementById('a').onclick=()=>{const ip=document.getElementById('ip')
 ui();
 // 🔗 the TVs on this home network, as DriveCast's server knows them (each TV reports its address): found ones join the list, a moved TV's address is updated by its id
 fetch('https://studio.c-p.workers.dev/lan',{cache:'no-store'}).then(r=>r.json()).then(f=>{let ch=false;
-  for(const j of f){if(!j||!j.ip)continue;const o=L.find(x=>(j.id&&x.id===j.id)||x.ip===j.ip);
+  for(const j of f){if(!j||!j.ip)continue;
+    const dev=FIX.find(d=>d.ips.includes(j.ip))||FIX.find(d=>new RegExp('\\b'+d.n+'\\b','i').test(j.name||'')),
+      kept=FIX.some(d=>d!==dev&&d.ips.includes(j.ip)),o=L.find(x=>(j.id&&x.id===j.id)||x.ip===j.ip||(dev&&x.n===dev.n));
+    if(kept&&(!o||o.n!==FIX.find(d=>d.ips.includes(j.ip)).n))continue;   // another screen's fixed address
     if(o){if(o.ip!==j.ip){o.ip=j.ip;ch=true}if(!o.id&&j.id){o.id=j.id;ch=true}continue}
     L.push({n:j.name||j.ip,ip:j.ip,id:j.id});ch=true}
   if(ch)ui()}).catch(()=>{});
