@@ -289,6 +289,13 @@ public class MessageServer extends Service {
             try { String ip = HomeActivity.lanIp();
                 if (ip.matches("\\d+\\.\\d+\\.\\d+\\.\\d+")) {
                     byte[] body = new org.json.JSONObject().put("ip", ip).put("name", tvName()).put("id", Remote.id(app)).toString().getBytes("UTF-8");
+                    // once over IPv4 (the home as the TVs without IPv6 report it), then as Android likes (IPv6 on some boxes: the TX) —
+                    // the server ties the two, so a phone on either sees this TV
+                    try { okhttp3.OkHttpClient v4 = new okhttp3.OkHttpClient.Builder().callTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
+                            .dns(h -> { java.util.List<java.net.InetAddress> all = okhttp3.Dns.SYSTEM.lookup(h), four = new java.util.ArrayList<>();
+                                for (java.net.InetAddress x : all) if (x instanceof java.net.Inet4Address) four.add(x); return four.isEmpty() ? all : four; }).build();
+                        v4.newCall(new okhttp3.Request.Builder().url("https://studio.c-p.workers.dev/lan").post(okhttp3.RequestBody.create(body, okhttp3.MediaType.get("application/json"))).build()).execute().close();
+                    } catch (Exception ignored) { }
                     java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL("https://studio.c-p.workers.dev/lan").openConnection();
                     c.setRequestMethod("POST"); c.setDoOutput(true); c.setConnectTimeout(5000); c.setReadTimeout(5000); c.setRequestProperty("content-type", "application/json");
                     c.getOutputStream().write(body); c.getResponseCode(); c.disconnect();
