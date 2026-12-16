@@ -93,8 +93,12 @@ public class Update extends BroadcastReceiver {
 
     /** the APK into the app's own folder on the TV's storage (which the TV's debugging shell can read too) */
     static File download(Context a, String url, Progress p) throws Exception {
-            File dir = a.getExternalFilesDir(null); if (dir == null) dir = a.getCacheDir();
-            File f = new File(dir, "update.apk");
+            // 📥 the Downloads folder first: the TV's own debugging shell (pm) must read the file, and on Android 11 (the Mi) it may not
+            // read the app's own folder under Android/data ("Can't open file"); the app's folder when Downloads cannot be written
+            File f = null;
+            try { File dl = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS); File t = new File(dl, "drivecast-update.apk");
+                if (dl != null && (dl.isDirectory() || dl.mkdirs())) { new FileOutputStream(t).close(); f = t; } } catch (Exception ignored) { }
+            if (f == null) { File dir = a.getExternalFilesDir(null); if (dir == null) dir = a.getCacheDir(); f = new File(dir, "update.apk"); }
             HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
             h.setInstanceFollowRedirects(true); h.setConnectTimeout(15000); h.setReadTimeout(30000);
             long len = h.getContentLengthLong(), got = 0; int last = -1;
