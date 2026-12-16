@@ -13,9 +13,9 @@ h1{font-size:24px;margin:8px 0 4px}p{color:var(--mu);margin:0 0 18px}
 .add button{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:0 18px;font-size:16px;min-height:44px}
 a.w{display:block;text-align:center;margin-top:22px;color:var(--acc)}
 </style></head><body>
-<h1>📺 شاشاتي</h1><p>اضغط الشاشة اللي تبي ريموتها. الجوال لازم يكون على نفس الواي فاي.</p>
+<h1>📺 شاشاتي</h1><p>الشاشات تطلع هنا بنفسها (كل تلفزيون يبلّغ عن عنوانه). اضغط الشاشة اللي تبي ريموتها.</p><p id="find" style="opacity:.6">🔎 أدوّر على الشاشات…</p>
 <div id="l"></div>
-<div class="add"><input id="n" placeholder="الاسم"><input id="ip" placeholder="IP مثل 192.168.1.20" inputmode="decimal" dir="ltr"><button id="a">أضف</button></div>
+<details style="margin-top:18px;opacity:.75"><summary>إضافة يدوية (لو شاشة ما طلعت)</summary><div class="add"><input id="n" placeholder="الاسم"><input id="ip" placeholder="IP مثل 192.168.1.20" inputmode="decimal" dir="ltr"><button id="a">أضف</button></div></details>
 <a class="w" href="../remote/">من شبكة ثانية؟ افتح ريموت الويب</a>
 <script>
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -38,7 +38,7 @@ document.getElementById('a').onclick=()=>{const ip=document.getElementById('ip')
   L.push({n:document.getElementById('n').value.trim()||ip,ip});document.getElementById('ip').value=document.getElementById('n').value='';ui()};
 ui();
 // 🔗 the TVs on this home network, as DriveCast's server knows them (each TV reports its address): found ones join the list, a moved TV's address is updated by its id
-fetch('https://studio.c-p.workers.dev/lan',{cache:'no-store'}).then(r=>r.json()).then(f=>{let ch=false;
+const find=()=>fetch('https://studio.c-p.workers.dev/lan',{cache:'no-store'}).then(r=>r.json()).then(f=>{let ch=false;const fd=document.getElementById('find');if(fd)fd.textContent=f.length?'✅ لقيت '+f.length+' شاشة شغّالة على هالشبكة':'ما لقيت شاشات مبلّغة بعد — تأكد إن التلفزيون شغّال';
   for(const j of f){if(!j||!j.ip)continue;
     const dev=FIX.find(d=>d.ips.includes(j.ip))||FIX.find(d=>new RegExp('\\b'+d.n+'\\b','i').test(j.name||'')),
       kept=FIX.some(d=>d!==dev&&d.ips.includes(j.ip)),o=L.find(x=>(j.id&&x.id===j.id)||x.ip===j.ip||(dev&&x.n===dev.n));
@@ -46,4 +46,5 @@ fetch('https://studio.c-p.workers.dev/lan',{cache:'no-store'}).then(r=>r.json())
     if(o){if(o.ip!==j.ip){o.ip=j.ip;ch=true}if(!o.id&&j.id){o.id=j.id;ch=true}continue}
     L.push({n:j.name||j.ip,ip:j.ip,id:j.id});ch=true}
   if(ch)ui()}).catch(()=>{});
+find();setInterval(()=>{if(!document.hidden)find()},20000);   // a TV that comes on shows within seconds of its report
 </script></body></html>
