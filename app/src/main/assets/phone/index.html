@@ -943,12 +943,16 @@ $('scrT').onclick = () => fetch('/web', { cache: 'no-store' }).then(r => r.json(
 
 // 📺 screens: each TV serves this page itself, so switching = opening that TV's own page (every action, the mirror and the kept lists go there);
 // each TV's page keeps its own storage, so the list travels along in the #fragment (never sent to any server)
+// 🔁 each screen's two addresses (asked 16 Dec): when one does not answer, the other — both ways
+const SCRALT = { T6: ['192.168.68.103', '192.168.68.100'], TX: ['192.168.100.147'], MI: ['192.168.100.146', '192.168.100.32'] };
+const scrIps = s => [s.ip, ...(s.alt || []).filter(x => x !== s.ip)];
 const SCR = (() => {
   let l = []; try { l = JSON.parse(localStorage.scr || '[]'); } catch (e) {}
   const h = location.hash.match(/scr=([^&]*)/);
   if (h) { try { l = JSON.parse(decodeURIComponent(h[1])); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); }
   // 📌 the house's screens at their fixed addresses (asked 16 Dec): T6, TX, MI — the same as the one link (/tv/)
   for (const [n, ip] of [['T6', '192.168.68.103'], ['TX', '192.168.100.147'], ['MI', '192.168.100.146']]) if (!l.some(s => s.n === n || s.ip === ip)) l.push({ n, ip });
+  for (const s of l) { const a = SCRALT[s.n] || Object.values(SCRALT).find(x => x.includes(s.ip)); if (a) s.alt = a; }
   if (!l.some(s => s.ip === location.hostname)) l.push({ n: 'هذي الشاشة', ip: location.hostname });
   return l;
 })();
@@ -957,6 +961,7 @@ const scrSave = () => { try { localStorage.scr = JSON.stringify(SCR); } catch (e
 // the other screen's own page opens at the top level (its OK and every button work there); the slide only shows the change
 const scrSlide = async s => {
   // on another router (the Mi's 192.168.100.x from a phone on the T6's network): this phone cannot open its page — the web remote can
+  for (const ip of scrIps(s)) if (await scrPing(ip)) { if (ip !== s.ip) { s.ip = ip; scrSave(); } break; }   // the other address when this one is silent
   if (!(await scrPing(s.ip))) { $('s').innerHTML = '📡 ' + E(s.n) + ' على شبكة ثانية — افتحه من <a href="https://mazendevloper.github.io/drivecast-tv/remote/" style="color:var(--acc)">ريموت الويب</a> (يوصل من أي مكان)'; return; }
   let o = $('desk');
   if (!o) {
@@ -995,7 +1000,7 @@ function scrUi() {
   SCR.slice().sort((a, b) => (SCRUP[b.ip] === true) - (SCRUP[a.ip] === true) || scrRank(a) - scrRank(b)).forEach(s => {
     const b = document.createElement('button'), me = s.ip === location.hostname, d = document.createElement('i'), ip = document.createElement('small');
     b.className = me ? 'on' : ''; ip.textContent = s.ip; b.append(d, s.n, ip);
-    scrPing(s.ip).then(up => { d.className = up ? 'up' : ''; if (SCRUP[s.ip] !== up) { const was = s.ip in SCRUP; SCRUP[s.ip] = up; if (was) scrUi(); } });
+    (async () => { for (const ip of scrIps(s)) if (await scrPing(ip)) { if (ip !== s.ip) { s.ip = ip; scrSave(); } return true; } return false; })().then(up => { d.className = up ? 'up' : ''; if (SCRUP[s.ip] !== up) { const was = s.ip in SCRUP; SCRUP[s.ip] = up; if (was) scrUi(); } });
     b.onclick = () => { if (!me) return scrSlide(s); buzz(); const n = prompt('اسم الشاشة (امسحه وخلّه فاضي لو تبي تحذفها)', s.n); if (n !== null && !n.trim() && !me) { scrNo(s); SCR.splice(SCR.indexOf(s), 1); scrSave(); return scrUi(); } if (n && n.trim()) { s.n = n.trim(); scrSave(); scrUi(); } };
     b.oncontextmenu = e => { e.preventDefault(); if (!me && confirm('أحذف ' + s.n + '؟')) { scrNo(s); SCR.splice(SCR.indexOf(s), 1); scrSave(); scrUi(); } };
     box.append(b);
