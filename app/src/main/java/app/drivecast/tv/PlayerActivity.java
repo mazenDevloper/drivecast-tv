@@ -192,7 +192,7 @@ public class PlayerActivity extends Activity {
             if ("home".equals(side)) sp.setSpan(new android.text.style.ForegroundColorSpan(0xFF34C759), 0, ab[0].length(), 0);
             else if ("away".equals(side)) sp.setSpan(new android.text.style.ForegroundColorSpan(0xFF34C759), ab[0].length() + 3, sp.length(), 0);
             p.gscore.setText(sp); }
-        p.gbox.animate().cancel(); p.gbox.setAlpha(0f); p.gbox.setVisibility(View.VISIBLE); p.gbox.animate().alpha(1f).setDuration(250);
+        if (p.gbox.getVisibility() != View.VISIBLE || p.gbox.getAlpha() < 0.5f) { p.gbox.animate().cancel(); p.gbox.setAlpha(0f); p.gbox.setVisibility(View.VISIBLE); p.gbox.animate().alpha(1f).setDuration(250); }   // the second call (the scorer arriving) changes the card in place, no new fade
         p.h.removeCallbacks(p.goalHide); p.h.postDelayed(p.goalHide, 20000);
         p.scoresFill();
     }
