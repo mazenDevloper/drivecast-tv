@@ -4665,13 +4665,14 @@ let RSTATE = {};
 // A goal the 🔔 loop already showed (or the other way round) shows once
 const GOALAT = {}, HUBSEEN = new Set(), HUB0 = Date.now() - 90e3;
 // who scored, from the DriveCast app's own scorer list (the same source as the app); null when it is not there within 3 s
-async function goalSide(m) {
+async function goalSide(m, want) {
   window.GPHOTO = '';
   if (!m || !ID365(m)) return null;
   const x = await Promise.race([fetch(`https://drivecast.c-p.workers.dev/api/matches/details?${new URLSearchParams({ id: ID365(m), league: m.league?.id || '', homeId: m.home?.id || '', home: m.home?.name || '', away: m.away?.name || '', fresh: '1' })}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null), new Promise(r => setTimeout(() => r(null), 3000))]);
   const l = ((x && x.scorers) || []).filter(q => q.player && (q.side === 'home' || q.side === 'away'));
-  window.GPHOTO = l.length ? (l[l.length - 1].photo || '') : '';   // the scorer's picture, for the goal card's round avatar
-  return l.length ? l[l.length - 1].side : null;
+  const q = l[l.length - 1];
+  window.GPHOTO = q && (!want || q.side === want) ? (q.photo || '') : '';   // the scorer's picture, for the goal card's round avatar (only when the list agrees with the score's side)
+  return want || (q ? q.side : null);
 }
 window.hubMatch = async a => {
   if (a && a.kind === 'scores') return hubScores(a);
@@ -4680,7 +4681,7 @@ window.hubMatch = async a => {
   const mid = String(a.match || ''), i = (MLIST || []).findIndex(m => ID365(m) === mid || m.id === mid), m = i >= 0 ? MLIST[i] : null;
   const k = mid + ':' + a.kind;
   if (Date.now() - (GOALAT[k] || 0) < 120e3) return; GOALAT[k] = Date.now();
-  const sd = a.kind === 'goal' ? await goalSide(m) : null;   // the logo of the team that scored
+  const sd = a.kind === 'goal' ? await goalSide(m, a.side === 'home' || a.side === 'away' ? a.side : '') : null;   // the logo of the team that scored
   rOffer(a.title + (a.body && a.kind === 'goal' ? ' · ' + a.body : ''), (sd === 'away' ? m?.away?.logo : m?.home?.logo) || m?.home?.logo || '', () => i >= 0 ? playMatch(i) : null, a.kind === 'goal' ? 1 : 0, m ? { k: mKey(m), h: m.home?.name || '', a: m.away?.name || '' } : null);
   setTimeout(() => { remindLoop(true); }, 300);   // the corner's score moves now, not in 20 s
 };
@@ -4777,7 +4778,7 @@ async function remindRun() {
       } else if (hk('goal' + sh + '-' + sa)) {
         // who scored: the DriveCast app's own answer (its scorer list, the same source) — the score's side when that is not there in 3 s
         let sd = dh > 0 && da <= 0 ? 'home' : da > 0 && dh <= 0 ? 'away' : null;
-        if (ID365(m)) { const x = await Promise.race([fetch(`https://drivecast.c-p.workers.dev/api/matches/details?${new URLSearchParams({ id: ID365(m), league: m.league?.id || '', homeId: m.home?.id || '', home: m.home?.name || '', away: m.away?.name || '', fresh: '1' })}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null), new Promise(r => setTimeout(() => r(null), 3000))]); const l = ((x && x.scorers) || []).filter(q => q.player && (q.side === 'home' || q.side === 'away')); if (l.length) { sd = l[l.length - 1].side; window.GPHOTO = l[l.length - 1].photo || ''; } }
+        if (ID365(m)) { const x = await Promise.race([fetch(`https://drivecast.c-p.workers.dev/api/matches/details?${new URLSearchParams({ id: ID365(m), league: m.league?.id || '', homeId: m.home?.id || '', home: m.home?.name || '', away: m.away?.name || '', fresh: '1' })}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null), new Promise(r => setTimeout(() => r(null), 3000))]); const l = ((x && x.scorers) || []).filter(q => q.player && (q.side === 'home' || q.side === 'away')); if (l.length) { const q = l[l.length - 1]; if (!sd) sd = q.side; window.GPHOTO = q.side === sd ? (q.photo || '') : ''; } }   // the score's own side wins: the scorer list can lag a minute and name the previous goal's team
         const sideTeam = sd === 'home' ? m.home : sd === 'away' ? m.away : null;
         const who = dh > 0 && da > 0 && !sideTeam ? 'هدفان' : (sideTeam ? sideTeam.name : (dh > 0 ? m.home?.name : m.away?.name) || ''), n = dh + da > 1 && !(dh > 0 && da > 0) ? ' ×' + (dh + da) : '';
         const t2 = '⚽ هدف ' + (who ? 'لـ' + iso(who) : '') + n + '!\n' + title + mn;   // two lines: who scored, then the match
