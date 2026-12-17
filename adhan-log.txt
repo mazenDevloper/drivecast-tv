@@ -1,0 +1,4 @@
+next 1@1797495900000
+11:16:49 adhan sound: volume 3/15
+11:16:49 iqama المغرب — iqama.mp3
+11:16:24 adhan المغرب — banner only (something else is playing or the home screen is not in front)
