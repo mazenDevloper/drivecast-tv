@@ -785,6 +785,11 @@ public class HomeActivity extends Activity {
             if (PlayerActivity.live == null) return false;
             runOnUiThread(() -> PlayerActivity.goal(t, logo, photo)); return true;
         }
+        @JavascriptInterface
+        public boolean playerGoal(String t, String logo, String photo, String sc, String logo2, String sub, String side) {
+            if (PlayerActivity.live == null) return false;
+            runOnUiThread(() -> PlayerActivity.goal(t, logo, photo, sc, logo2, sub, side)); return true;
+        }
 
         /** the launcher's alert over a playing channel: true when a channel is playing (the alert went there) */
         @JavascriptInterface

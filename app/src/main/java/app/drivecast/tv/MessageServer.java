@@ -115,6 +115,7 @@ public class MessageServer extends Service {
         if (!first.startsWith("POST ")) {
             if (first.startsWith("GET /reciters")) reply(s.getOutputStream(), "application/json", reciters());
             else if (first.startsWith("GET /board")) reply(s.getOutputStream(), "application/json", HomeActivity.readBoard(this));
+            else if (first.startsWith("GET /goaltest")) { String r = pageAsk("window.goalTest ? window.goalTest(" + (first.contains("photo=1") ? "1" : "0") + ") : 'no'", 4); reply(s.getOutputStream(), "application/json", "{\"ok\":" + (r != null && r.contains("ok")) + "}"); }   // 🧪 test mode: the goal card as a real goal draws it, over the channel playing
             else if (first.startsWith("GET /perf")) { String r = pageAsk("JSON.stringify({keys: window.__perf || [], fxoff: document.body.classList.contains('fx-off')})", 4); reply(s.getOutputStream(), "application/json", r == null ? "{}" : r); }   // ⚡ the arrow-key→frame times the page measured
             else if (first.startsWith("GET /pmode")) reply(s.getOutputStream(), "text/plain", PlayerActivity.pictureGet(this));
             else if (first.startsWith("GET /phrase")) reply(s.getOutputStream(), "text/plain", getSharedPreferences("ui", MODE_PRIVATE).getString("phrase", ""));

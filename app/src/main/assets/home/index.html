@@ -4650,7 +4650,7 @@ function rOffer(t, logo, f, goal, meta) {
   if (goal && TV.recGoal) try { TV.recGoal(String(meta && meta.k || ''), t); } catch (e) { swallow(e); }   // ⏺ the clip of this goal (the carrier's last minutes)
   if (goal && f) { const g = f; f = () => { if (TV.replayNext) TV.replayNext(); return g(); }; GOALNOW.unshift({ t, at: Date.now(), f: g, ...(meta || {}) }); GOALNOW.length = Math.min(GOALNOW.length, 20); }
   OFFERP = f;
-  if (goal && TV.playerGoal && TV.playerGoal(t, logo || '', String(window.GPHOTO || ''))) return;   // ⚽ over a channel: the card, «حوّل للقناة» ready for OK, 6 s
+  if (goal && TV.playerGoal && (meta && meta.ex ? TV.playerGoal(t, logo || '', String(window.GPHOTO || ''), meta.ex.sc || '', meta.ex.logo2 || '', meta.ex.sub || '', meta.ex.side || '') : TV.playerGoal(t, logo || '', String(window.GPHOTO || '')))) return;   // ⚽ over a channel: the card, «حوّل للقناة» ready for OK, 6 s
   if (TV.playerAlert && TV.playerAlert(t)) return;
   if (document.body.classList.contains('ambient')) ambient(false);
   CTX = { offerp: 1, b: document.activeElement }; $('#ctxName').textContent = t; $('#ctxLogo').src = logo || '';
@@ -4674,6 +4674,13 @@ async function goalSide(m, want) {
   window.GPHOTO = q && (!want || q.side === want) ? (q.photo || '') : '';   // the scorer's picture, for the goal card's round avatar (only when the list agrees with the score's side)
   return want || (q ? q.side : null);
 }
+// 🧪 test mode (the phone remote's «تجربة تنبيه الهدف»): the same card a real goal draws, from the first match on the home — with a photo or without
+window.goalTest = withPhoto => {
+  const m = (MLIST || []).find(x => x.home && x.home.logo && x.away && x.away.logo) || { home: { name: 'Home', logo: '' }, away: { name: 'Away', logo: '' } };
+  window.GPHOTO = withPhoto ? (m.away.logo || m.home.logo || '') : '';
+  rOffer('⚽ هدف لـ' + iso(m.home.name) + '!\n' + m.home.name + ' 1-0 ' + m.away.name + ' 67′', m.home.logo, () => null, 1, { k: 'test', h: m.home.name, a: m.away.name, ex: { sc: '1-0', logo2: m.away.logo || '', sub: m.home.name + ' · 67′', side: 'home' } });
+  return 'ok';
+};
 window.hubMatch = async a => {
   if (a && a.kind === 'scores') return hubScores(a);
   if (!a || !a.id || HUBSEEN.has(a.id) || (a.at && a.at < HUB0)) return; HUBSEEN.add(a.id);
@@ -4682,7 +4689,8 @@ window.hubMatch = async a => {
   const k = mid + ':' + a.kind;
   if (Date.now() - (GOALAT[k] || 0) < 120e3) return; GOALAT[k] = Date.now();
   const sd = a.kind === 'goal' ? await goalSide(m, a.side === 'home' || a.side === 'away' ? a.side : '') : null;   // the logo of the team that scored
-  rOffer(a.title + (a.body && a.kind === 'goal' ? ' · ' + a.body : ''), (sd === 'away' ? m?.away?.logo : m?.home?.logo) || m?.home?.logo || '', () => i >= 0 ? playMatch(i) : null, a.kind === 'goal' ? 1 : 0, m ? { k: mKey(m), h: m.home?.name || '', a: m.away?.name || '' } : null);
+  const sc = (String(a.title || '').match(/(\d+)-(\d+)/) || []).slice(1, 3).join('-'), tm = sd === 'away' ? m?.away : m?.home, ot = sd === 'away' ? m?.home : m?.away;
+  rOffer(a.title + (a.body && a.kind === 'goal' ? ' · ' + a.body : ''), (tm && tm.logo) || m?.home?.logo || '', () => i >= 0 ? playMatch(i) : null, a.kind === 'goal' ? 1 : 0, m ? { k: mKey(m), h: m.home?.name || '', a: m.away?.name || '', ex: { sc: /^\d+-\d+$/.test(sc) ? sc : '', logo2: (ot && ot.logo) || '', sub: a.body || (tm && tm.name) || '', side: sd || '' } } : null);
   setTimeout(() => { remindLoop(true); }, 300);   // the corner's score moves now, not in 20 s
 };
 // ⏱ the worker's live scores (each minute): onto every list the TV holds (today's, your teams', the phone's), and the cards
@@ -4783,7 +4791,7 @@ async function remindRun() {
         const who = dh > 0 && da > 0 && !sideTeam ? 'هدفان' : (sideTeam ? sideTeam.name : (dh > 0 ? m.home?.name : m.away?.name) || ''), n = dh + da > 1 && !(dh > 0 && da > 0) ? ' ×' + (dh + da) : '';
         const t2 = '⚽ هدف ' + (who ? 'لـ' + iso(who) : '') + n + '!\n' + title + mn;   // two lines: who scored, then the match
         const scorer = sideTeam || m.home;   // the card carries the logo of the team that scored
-        rOffer(t2, scorer?.logo || m.home?.logo, go, 1, { k, h: m.home?.name || '', a: m.away?.name || '', m: m.elapsed });
+        rOffer(t2, scorer?.logo || m.home?.logo, go, 1, { k, h: m.home?.name || '', a: m.away?.name || '', m: m.elapsed, ex: { sc: sh + '-' + sa, logo2: (sd === 'home' ? m.away : sd === 'away' ? m.home : null)?.logo || '', sub: (sideTeam ? sideTeam.name : '') + (mn ? ' ·' + mn : ''), side: sd || '' } });
         if (!ID365(m)) rPush(t2, m.league?.name);
       }
     }

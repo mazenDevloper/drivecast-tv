@@ -173,41 +173,52 @@ public class PlayerActivity extends Activity {
         }, "slogo").start();
     }
     // ---- ⚽ a goal in a 🔔 match: a card with «حوّل للقناة» ready for OK; untouched, it goes after 20 s (a remote key set to «آخر هدف» brings it back any time)
-    private LinearLayout gbox; private TextView gtxt; private ImageView glogo, gphoto;
+    private LinearLayout gbox; private TextView gtxt, gscore; private ImageView glogo, glogo2, gphoto;
     private final Runnable goalHide = () -> { if (gbox != null) gbox.animate().alpha(0f).setDuration(300).withEndAction(() -> { gbox.setVisibility(View.GONE); scoresFill(); }); if (System.currentTimeMillis() < offerUntil) offerUntil = 0; };
-    static void goal(String text, String logo) { goal(text, logo, ""); }
-    static void goal(String text, String logo, String photo) {
+    static void goal(String text, String logo) { goal(text, logo, "", "", "", "", ""); }
+    static void goal(String text, String logo, String photo) { goal(text, logo, photo, "", "", "", ""); }
+    /** ⚽ the goal pill (wide, bottom-left): [«شاهد الهدف»] [conceding team's logo, small] [score] [«هدف!» + who · minute] [scorer's photo] [scorer's team logo];
+     *  sc = "home-away" after the goal, side = which number scored (it is shown green) */
+    static void goal(String text, String logo, String photo, String sc, String logo2, String sub, String side) {
         PlayerActivity p = live; if (p == null || p.gbox == null) return;
         offerUntil = System.currentTimeMillis() + 20000; goalAt = System.currentTimeMillis();
-        p.gtxt.setText(text);
-        // the logo of the team that scored (smaller card: the logo, the text, the button)
+        p.gtxt.setText(sub != null && !sub.isEmpty() ? sub : (text == null ? "" : text.replace('\n', ' ').replace("⚽ ", "")));
         boolean has = logo != null && !logo.isEmpty(); p.glogo.setVisibility(has ? View.VISIBLE : View.GONE); if (has) { p.glogo.setImageDrawable(null); ScoreBar.logo(p.glogo, logo); }
-        boolean hp = photo != null && !photo.isEmpty(); p.gphoto.setVisibility(hp ? View.VISIBLE : View.GONE); if (hp) { p.gphoto.setImageDrawable(null); ScoreBar.logo(p.gphoto, photo); }   // the scorer's face, in a round avatar, when the data has it
+        boolean hp = photo != null && !photo.isEmpty(); p.gphoto.setVisibility(hp ? View.VISIBLE : View.GONE); if (hp) { p.gphoto.setImageDrawable(null); ScoreBar.logo(p.gphoto, photo); }   // the photo beside the logo, the same size
+        boolean h2 = logo2 != null && !logo2.isEmpty(); p.glogo2.setVisibility(h2 ? View.VISIBLE : View.GONE); if (h2) { p.glogo2.setImageDrawable(null); ScoreBar.logo(p.glogo2, logo2); }
+        boolean hs = sc != null && sc.matches("\\d+-\\d+");
+        p.gscore.setVisibility(hs ? View.VISIBLE : View.GONE);
+        if (hs) { String[] ab = sc.split("-"); android.text.SpannableString sp = new android.text.SpannableString(ab[0] + " – " + ab[1]);
+            if ("home".equals(side)) sp.setSpan(new android.text.style.ForegroundColorSpan(0xFF34C759), 0, ab[0].length(), 0);
+            else if ("away".equals(side)) sp.setSpan(new android.text.style.ForegroundColorSpan(0xFF34C759), ab[0].length() + 3, sp.length(), 0);
+            p.gscore.setText(sp); }
         p.gbox.animate().cancel(); p.gbox.setAlpha(0f); p.gbox.setVisibility(View.VISIBLE); p.gbox.animate().alpha(1f).setDuration(250);
         p.h.removeCallbacks(p.goalHide); p.h.postDelayed(p.goalHide, 20000);
         p.scoresFill();
     }
     private void goalBuild(FrameLayout root) {
-        gbox = new LinearLayout(this); gbox.setOrientation(LinearLayout.VERTICAL); gbox.setGravity(Gravity.CENTER_HORIZONTAL);
-        GradientDrawable b = new GradientDrawable(); b.setColor(0xEE101216); b.setCornerRadius(dp(30)); b.setStroke((int) dp(2), 0xFF34C759); gbox.setBackground(b);
-        gbox.setPadding((int) dp(16), (int) dp(12), (int) dp(16), (int) dp(12));
-        // a small pill at the bottom left: [team logo · scorer's round photo], «Goaaaal!», the line of text, then the white «شاهد الهدف» pill of the same width
-        LinearLayout head = new LinearLayout(this); head.setOrientation(LinearLayout.HORIZONTAL); head.setGravity(Gravity.CENTER);
-        glogo = new ImageView(this); glogo.setVisibility(View.GONE); glogo.setPadding((int) dp(3), (int) dp(3), (int) dp(3), (int) dp(3));
-        GradientDrawable lb = new GradientDrawable(); lb.setColor(0xCC000000); lb.setCornerRadius(dp(10)); glogo.setBackground(lb);   // the black behind it at 20% transparency
-        head.addView(glogo, new LinearLayout.LayoutParams((int) dp(42), (int) dp(42)));
-        gphoto = new ImageView(this); gphoto.setVisibility(View.GONE); gphoto.setScaleType(ImageView.ScaleType.CENTER_CROP); gphoto.setBackgroundColor(0xFF1B2330);
-        gphoto.setClipToOutline(true); gphoto.setOutlineProvider(new android.view.ViewOutlineProvider() { @Override public void getOutline(View v, android.graphics.Outline o) { o.setOval(0, 0, v.getWidth(), v.getHeight()); } });
-        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams((int) dp(42), (int) dp(42)); pp.leftMargin = (int) dp(8); head.addView(gphoto, pp);
-        gbox.addView(head);
-        TextView gl = text(19, Typeface.create("sans-serif-medium", Typeface.BOLD), 0xFF34C759); gl.setText("Goaaaal!"); gl.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(-2, -2); glp.topMargin = (int) dp(4); gbox.addView(gl, glp);
-        gtxt = text(13, Typeface.create("sans-serif-medium", Typeface.NORMAL), 0xFFFFFFFF); gtxt.setGravity(Gravity.CENTER); gtxt.setTextDirection(View.TEXT_DIRECTION_RTL); gtxt.setMaxWidth((int) dp(210));
+        gbox = new LinearLayout(this); gbox.setOrientation(LinearLayout.HORIZONTAL); gbox.setGravity(Gravity.CENTER_VERTICAL); gbox.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        GradientDrawable b = new GradientDrawable(); b.setColor(0xEE101216); b.setCornerRadius(dp(40)); b.setStroke((int) dp(2), 0xFF34C759); gbox.setBackground(b);
+        gbox.setPadding((int) dp(12), (int) dp(9), (int) dp(14), (int) dp(9));
         TextView btn = text(13, Typeface.create("sans-serif-medium", Typeface.BOLD), 0xFF101216); btn.setText("⏪  شاهد الهدف"); btn.setGravity(Gravity.CENTER);
         GradientDrawable bb = new GradientDrawable(); bb.setColor(0xFFFFFFFF); bb.setCornerRadius(dp(40)); btn.setBackground(bb);   // a white pill, drawn as the focused button: OK does it (or *)
-        btn.setPadding((int) dp(14), (int) dp(7), (int) dp(14), (int) dp(7));
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, -2); blp.topMargin = (int) dp(8);
-        gbox.addView(gtxt); gbox.addView(btn, blp);
+        btn.setPadding((int) dp(14), (int) dp(9), (int) dp(14), (int) dp(9));
+        gbox.addView(btn, new LinearLayout.LayoutParams(-2, -2));
+        glogo2 = new ImageView(this); glogo2.setVisibility(View.GONE); glogo2.setPadding((int) dp(2), (int) dp(2), (int) dp(2), (int) dp(2)); glogo2.setAlpha(0.92f);
+        GradientDrawable l2 = new GradientDrawable(); l2.setColor(0xCC000000); l2.setCornerRadius(dp(8)); glogo2.setBackground(l2);
+        LinearLayout.LayoutParams l2p = new LinearLayout.LayoutParams((int) dp(30), (int) dp(30)); l2p.leftMargin = (int) dp(14); gbox.addView(glogo2, l2p);   // the conceding team: smaller
+        gscore = text(23, Typeface.create("sans-serif-medium", Typeface.BOLD), 0xFFFFFFFF); gscore.setVisibility(View.GONE); gscore.setTextDirection(View.TEXT_DIRECTION_LTR);
+        LinearLayout.LayoutParams scp = new LinearLayout.LayoutParams(-2, -2); scp.leftMargin = (int) dp(10); gbox.addView(gscore, scp);
+        LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(Gravity.CENTER_HORIZONTAL);
+        TextView gl = text(22, Typeface.create("sans-serif-medium", Typeface.BOLD), 0xFF34C759); gl.setText("هدف!"); gl.setGravity(Gravity.CENTER); col.addView(gl);
+        gtxt = text(11, Typeface.create("sans-serif-medium", Typeface.NORMAL), 0xFFB5C2BA); gtxt.setGravity(Gravity.CENTER); gtxt.setTextDirection(View.TEXT_DIRECTION_RTL); gtxt.setSingleLine(true); gtxt.setEllipsize(android.text.TextUtils.TruncateAt.END); gtxt.setMaxWidth((int) dp(200)); col.addView(gtxt);
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-2, -2); cp.leftMargin = (int) dp(10); cp.rightMargin = (int) dp(10); gbox.addView(col, cp);
+        gphoto = new ImageView(this); gphoto.setVisibility(View.GONE); gphoto.setScaleType(ImageView.ScaleType.CENTER_CROP); gphoto.setBackgroundColor(0xFF1B2330);
+        gphoto.setClipToOutline(true); gphoto.setOutlineProvider(new android.view.ViewOutlineProvider() { @Override public void getOutline(View v, android.graphics.Outline o) { o.setOval(0, 0, v.getWidth(), v.getHeight()); } });
+        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams((int) dp(50), (int) dp(50)); pp.rightMargin = (int) dp(8); gbox.addView(gphoto, pp);   // the scorer's photo: the logo's size, on its left
+        glogo = new ImageView(this); glogo.setVisibility(View.GONE); glogo.setPadding((int) dp(4), (int) dp(4), (int) dp(4), (int) dp(4));
+        GradientDrawable lb = new GradientDrawable(); lb.setColor(0xCC000000); lb.setCornerRadius(dp(12)); glogo.setBackground(lb);   // the black behind it at 20% transparency
+        gbox.addView(glogo, new LinearLayout.LayoutParams((int) dp(50), (int) dp(50)));
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.LEFT); lp.setMargins((int) dp(36), 0, 0, (int) dp(30));
         root.addView(gbox, lp); gbox.setVisibility(View.GONE);
         sbox = new LinearLayout(this); sbox.setOrientation(LinearLayout.VERTICAL); sbox.setGravity(Gravity.LEFT);
