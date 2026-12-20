@@ -182,8 +182,8 @@ body.simple .kids{display:grid}
 #deskBack{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:999px;padding:7px 14px;font:700 14px system-ui,sans-serif}
 /* ⚽ (asked 20 Dec) your teams' matches in the remote's empty top, as the TV's Stremio cards: the picture (else the two logos on the league's colour),
    the time / minute top left, the score bottom left, the names at the bottom; a tap plays the first carrier on the TV */
-#mine{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;width:100%;min-width:0;align-self:stretch;margin-bottom:auto;padding:2px 0 4px}#mine::-webkit-scrollbar{display:none}
-#mine .sxc{flex:none;position:relative;width:236px;height:133px;border-radius:16px;border:0;padding:0;overflow:hidden;color:#fff;font-family:inherit;text-align:right;background:linear-gradient(135deg,var(--a,#1d3b5c),var(--b,#0d1a2b));box-shadow:0 8px 22px rgba(0,0,0,.35)}
+#mine{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;width:100%;min-width:0;align-self:stretch;padding:2px 0 4px}#mine::-webkit-scrollbar{display:none}
+#mine .sxc{flex:none;position:relative;width:208px;height:117px;border-radius:16px;border:0;padding:0;overflow:hidden;color:#fff;font-family:inherit;text-align:right;background:linear-gradient(135deg,var(--a,#1d3b5c),var(--b,#0d1a2b));box-shadow:0 8px 22px rgba(0,0,0,.35)}
 #mine .sxc>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #mine .sxc .mp{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;padding:0 14px 26px}
 #mine .sxc .mp img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45))}
@@ -791,8 +791,17 @@ async function mineBar() {
 document.addEventListener('click', e => { const b = e.target.closest('[data-mine]'); if (!b) return; buzz();
   if (b.dataset.n) { post('/matchplay', b.dataset.mine + ' 0'); $('s').textContent = '▶ ' + b.dataset.mt + ' · ' + b.dataset.n + ' — على التلفزيون'; }
   else $('s').textContent = 'ما لقيت قناة تنقل ' + b.dataset.mt + ' — صحّحها من تاب المباريات'; });
+// 📐 (asked 20 Dec) the remote fills the screen exactly, from under the screens bar to the bottom bar: no empty space, nothing under the bar,
+// the cards and the pad down where the thumb is
+function fitR() {
+  const r = $('r'), nav = $('nav'); if (!r || r.classList.contains('hide')) return;
+  const rr = r.getBoundingClientRect(), top = rr.top + scrollY, below = Math.max(document.body.getBoundingClientRect().bottom, nav ? nav.offsetHeight : 0) - rr.bottom;   // what stands under it (the status line, the room for the bottom bar)
+  const h = (window.visualViewport ? visualViewport.height : innerHeight) - top - below;
+  r.style.minHeight = Math.max(0, Math.round(h)) + 'px';
+}
+addEventListener('resize', fitR); setTimeout(fitR, 0); setTimeout(fitR, 800);
 async function liveBar() {
-  mineBar();
+  mineBar(); fitR();
   const c = MEM('lch'); if (c && !$('live').children.length) liveDraw(c);
   try { const j = await rc({ f: 'livech' }); if (j.l && j.l.length) { KEEP('lch', j); liveDraw(j); } } catch (e) {}
 }
