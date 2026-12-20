@@ -721,6 +721,17 @@ body:not(.mode-series) #shSer,body:not(.mode-series) #shMbc{display:none!importa
 .vrow .vcard small{display:block;padding:0 10px 12px;font-size:var(--t1);opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow .mc,.vrow .vcard{transition:transform .18s cubic-bezier(.2,.8,.2,1)}
 .mrow .mc:focus,.vrow .vcard:focus{outline:0;transform:scale(1.06);box-shadow:0 0 0 4px #fff,0 26px 60px rgba(0,0,0,.45)!important}
+/* 🕐 (asked 20 Dec) the clock small on the home page, always just to the right of the tabs (the mode switch and the weather pushed to the left);
+   the big glass clock of the couch look gives way to it */
+html:not(.gtv) body:not(.ambient) .top{justify-content:flex-start}
+html:not(.gtv) body:not(.ambient) .top>.clock{order:0;flex:none;display:flex;flex-direction:column;align-items:flex-end;line-height:1.05}
+html:not(.gtv) body:not(.ambient) .top>#hint{order:1}html:not(.gtv) body:not(.ambient) .top>.tabs{order:2}html:not(.gtv) body:not(.ambient) .top>#mSwitch{order:3}
+html:not(.gtv) body:not(.ambient) .top>:last-child{order:4;margin-inline-start:auto}
+body.chome:not(.ambient) .top>.clock b{font-size:32px;font-weight:600}
+body.chome:not(.ambient) .top>.clock span{font-size:15px}
+body.chome:not(.ambient) .top>.clock .line{display:none}
+body.couch.chome #time,body.couch.chome #date{visibility:visible!important}
+body.couch.chome .cScene .gclock,body.couch.chome .cScene .cDate{display:none!important}
 </style>
 <link rel="stylesheet" href="cw/widgets.css">
 <link rel="stylesheet" href="cw/dcw.css">
@@ -1171,7 +1182,7 @@ function couchRows() {
       return { live, mine: m.mine ? 1 : 0, t: m.timestamp || 0, html: `<button class="gcard f ${live ? 'live' : ''}" data-dm="${i}">${img ? `<img src="${esc(cardImg(img))}" alt="" loading="lazy" ${imgFb(img)}>`
         : `<div class="mpic ${lTpl(m.league?.name) || ''}" style="${lTpl(m.league?.name) ? '' : `--a:${LPAL[Math.abs(hue) % LPAL.length][0]};--b:${LPAL[Math.abs(hue) % LPAL.length][1]}`}">${logo(m.home)}${m.league?.logo ? `<img class="ml" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>'}${logo(m.away)}</div>`}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hm24(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
       .concat(rest.map(([c, i]) => ({ live: sxLive(c), t: sxT(c) || 0, html: sxCard(c, i) })));   // shortcut: Stremio-only matches keep their English names (no Arabic source for them)
-    const cmS = cards.sort((a, b) => (b.mine || 0) - (a.mine || 0) || a.t - b.t), cmH = SCRCARD + cmS.slice(0, capN('cm')).map(c => c.html).join('') + moreCard('cm', cmS.length - capN('cm'));   // your teams first by time, then the rest by time
+    const cmS = cards.sort((a, b) => (b.live ? 1 : 0) - (a.live ? 1 : 0) || (b.mine || 0) - (a.mine || 0) || a.t - b.t), cmH = SCRCARD + cmS.slice(0, capN('cm')).map(c => c.html).join('') + moreCard('cm', cmS.length - capN('cm'));   // 🔴 every live card first, then your teams by time, then the rest by time (asked 20 Dec)
     // ⚡ not reordered under the arrows (a match going live would move the cards being walked): a moment after the last key
     if (cmH !== $('#s-cm').__h && busyKeys() && $('#s-cm').contains(document.activeElement) && !couchRows.now) { clearTimeout(couchRows.t); couchRows.t = setTimeout(couchRows, 4100); }
     else { couchRows.now = 0; setRow($('#s-cm'), cmH);
@@ -4453,7 +4464,8 @@ function matchLinks(m) {
   // ⭐ among a match's own carriers, beIN SPORTS 1, 2, 3 and Live Event come first (the order of the rest stays)
   const pr = x => { const n = x.c ? x.c.name : x.want, i = BEIN_RES.findIndex(r => r.test(n)); return i >= 0 ? i : 9; };
   // 🏆 a channel chosen for the league (✎ on a match with no carrier): every match of that league with no carrier of its own
-  const lgp = MPICK[lgKey(m)]; if (lgp && !v.some(x => x.c)) { const c = pools.find(c => c && c.url === lgp.url) || pools.find(c => c && c.name === lgp.name && !c.dyn); if (c) v.unshift({ want: '🏆 ' + (m.league?.name || ''), c, hand: 1 }); }
+  //    📱 one set from the phone remote («🏆 للدوري», lead:1) leads every match of the league, before its own carriers (asked 20 Dec)
+  const lgp = MPICK[lgKey(m)]; if (lgp && (lgp.lead || !v.some(x => x.c))) { const c = pools.find(c => c && c.url === lgp.url) || pools.find(c => c && c.name === lgp.name && !c.dyn); if (c) { if (lgp.lead) for (let k = v.length - 1; k >= 0; k--) if (v[k].c && v[k].c.url === c.url) v.splice(k, 1); v.unshift({ want: '🏆 ' + (m.league?.name || ''), c, hand: 1 }); } }
   for (const c of MADD[mKey(m)] || []) if (!v.some(x => x.c && x.c.url === c.url)) v.unshift({ want: '➕ ' + c.name, c, hand: 1 });
   for (let k = v.length - 1; k >= 0; k--) if (v[k].c && (MBAN[mpKey(v[k].want)] || []).includes(v[k].c.url)) v.splice(k, 1);
   // ✎ a carrier picked by hand («Thmanayh-1-4K»): the same brand's other channels that don't play leave the list
@@ -4567,7 +4579,7 @@ async function liveFix(ms, plus = 0) {
 }
 const rmRow = (m, i) => ({ i, h: m.home?.name || '', a: m.away?.name || '', hl: m.home?.logo || '', al: m.away?.logo || '', st: m.status, min: mMin(m) || '',
   t: m.timestamp ? hm24(m.timestamp) : '', s: (m.status === 'live' || m.status === 'finished') && m.score ? `${m.score.home ?? 0} - ${m.score.away ?? 0}` : '',
-  lg: m.league?.name || '', k: mKey(m), rem: REMIND().includes(mKey(m)) ? 1 : 0, mine: m.mine ? 1 : 0,
+  lg: m.league?.name || '', ll: m.league?.logo || '', lgp: (m.league?.name && MPICK[lgKey(m)]?.name) || '', k: mKey(m), rem: REMIND().includes(mKey(m)) ? 1 : 0, mine: m.mine ? 1 : 0,
   dy: m.timestamp ? new Date(m.timestamp * 1000).toLocaleDateString('ar', { weekday: 'long', timeZone: 'Asia/Muscat' }) : '' });
 // 🎬 goals and summaries for the web remote («الأهداف»): the official channels' YouTube feeds (open, no key) — beIN SPORTS, ثمانية,
 // AD Sports, دبي الرياضية, عمان الرياضية — only goals / summaries, the newest first; asked again 4 min after the last time
@@ -4599,7 +4611,7 @@ window.remoteMatches = () => {
   const ord = m => m.status === 'live' ? 0 : m.status === 'upcoming' ? 1 : 2;
   const out = (MLIST || []).map((m, i) => [m, i]).sort((x, y) => ord(x[0]) - ord(y[0]) || (ord(x[0]) === 2 ? y[0].timestamp - x[0].timestamp : 0)).slice(0, 50).map(([m, i]) => {
     let v = []; if (m.status !== 'finished') try { v = matchLinks(m).filter(x => x.c); } catch (e) { swallow(e); }
-    return { ...rmRow(m, i), ch: v.slice(0, 8).map(x => chEn(x.c.name)), cw: v.slice(0, 8).map(x => x.hand ? 1 : 0) };
+    const sx = v.find(x => x.sx && x.c); return { ...rmRow(m, i), ch: v.slice(0, 8).map(x => chEn(x.c.name)), cw: v.slice(0, 8).map(x => x.hand ? 1 : 0), bg: sx ? sx.c.bg || '' : '' };
   });
   return JSON.stringify({ loading: !MLIST || !MLIST.length, m: out });
 };
@@ -4876,6 +4888,12 @@ window.remoteCall = q => {
       const k = mKey(m); MADD[k] = [{ name: c.name, url: c.url, logo: c.logo || '', group: c.group || '' }, ...(MADD[k] || []).filter(x => x.url !== c.url)].slice(0, 6);
       const ks = Object.keys(MADD); if (ks.length > 40) delete MADD[ks[0]];
       try { localStorage.madd = JSON.stringify(MADD); } catch (e) { swallow(e); } LKC.clear(); return out({ ok: 1 });
+    }
+    case 'mlg': {   // 🏆 a channel of the lists (a «search» answer's number) set for the match's whole league, first in every match of it; del:1 back to automatic
+      const m = MLIST && MLIST[+a.i]; if (!m || mKey(m) !== a.mk || !m.league?.name) return out({ ok: 0 }); const lk = lgKey(m);
+      if (a.del) delete MPICK[lk];
+      else { const c = RPOOL[+a.c]; if (!c || c.name !== a.n) return out({ ok: 0 }); MPICK[lk] = { url: c.url, name: c.name, lead: 1 }; }
+      try { localStorage.mpick = JSON.stringify(MPICK); } catch (e) { swallow(e); } LKC.clear(); setTimeout(() => { try { couchRows(); } catch (e) { swallow(e); } }, 300); return out({ ok: 1, lg: m.league.name });
     }
     case 'livech': { const l = homeList().slice(0, 10); return out({ l: l.map((c, i) => ({ i, n: chEn(c.name), lg: c.logo || '', now: epgNow(c) || '' })) }); }   // 📺 the remote's top bar
     case 'livego': { const l = homeList(), c = l[+a.i]; if (!c || chEn(c.name) !== a.n) return out({ ok: 0 }); playChannel(l, +a.i); return out({ ok: 1 }); }
@@ -5940,11 +5958,11 @@ function sxFbUi() {
   if (LITE) return; const box = $('#s-sxfb'); if (!box) return; gsxLoad();
   const r = GSXR.findIndex(x => /football/i.test(x.t));
   setRow(box, r < 0 ? `<div class="empty">${SXHINT}</div>` : (() => {
-    // 🎯 the order (asked 20 Dec): two LIVE cards first (the Football row's live ones; if fewer than two, topped up from «Live Now»), then your teams' matches,
+    // 🎯 the order (asked 20 Dec): EVERY live card first (the Football row's live ones, plus «Live Now»'s football ones not already there), then your teams' matches,
     // then the rest; with nothing live anywhere, your teams come first
     const base = GSXR[r].l.map((c, i) => [c, i]).filter(([c]) => !sxOver(c));
-    const lr = GSXR.findIndex(x => /live ?now/i.test(x.t)), liveF = base.filter(([c]) => sxLive(c)).slice(0, 2), used = new Set(liveF.map(([c]) => c.name));
-    const liveN = lr < 0 ? [] : GSXR[lr].l.map((c, i) => [c, i]).filter(([c]) => !sxOver(c) && !used.has(c.name)).slice(0, 2 - liveF.length).map(([c, i]) => [c, i, lr]);
+    const lr = GSXR.findIndex(x => /live ?now/i.test(x.t)), liveF = base.filter(([c]) => sxLive(c)), used = new Set(liveF.map(([c]) => c.name));
+    const liveN = lr < 0 || liveF.length ? [] : GSXR[lr].l.map((c, i) => [c, i]).filter(([c]) => !sxOver(c) && !used.has(c.name)).slice(0, 2).map(([c, i]) => [c, i, lr]);
     const mineS = new Set((MLIST || []).filter(m => m.mine).map(m => { try { return sxFor(m); } catch (e) { return null; } }).filter(Boolean));
     const head = [...liveF.map(([c, i]) => [c, i, r]), ...liveN], hs = new Set(head.map(([c]) => c));
     const mine = base.filter(([c]) => mineS.has(c) && !hs.has(c)).map(([c, i]) => [c, i, r]), ms = new Set(mine.map(([c]) => c));

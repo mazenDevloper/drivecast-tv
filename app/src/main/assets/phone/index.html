@@ -124,6 +124,8 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .mc .chs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .mc .chs .cw{flex:1 1 45%;display:flex;gap:6px}.mc .chs .cw>button{flex:1}.mc .chs .che,.mc .chs .chx{flex:0 0 52px!important;background:var(--line)!important}.mc:not(.ed) .che{display:none}
 .mc .madd{margin-top:10px}.mc .madd input{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;padding:0 12px;box-sizing:border-box}
+.mc .mlg{font-size:13px;color:var(--dim);margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mc .mlg b{color:var(--ink)}.mc .mlg button{border:0;border-radius:10px;background:var(--line);color:inherit;font:inherit;padding:4px 10px}
+.mc .mrr{display:flex;gap:6px}.mc .mrr>button:first-child{flex:1}.mc .mres .alg{flex:none;background:rgba(255,214,10,.16);color:#ffd60a;font-size:13px;padding:6px 10px}
 .mc .mres{display:flex;flex-direction:column;gap:6px;margin-top:6px}.mc .mres button{min-height:46px;border-radius:12px;border:0;background:var(--line);color:inherit;font:inherit;text-align:start;padding:6px 12px}.mc .chs .chx{flex-basis:100%!important;min-height:40px!important;font-size:14px!important}
 .mc .chs button{flex:1 1 45%;min-height:52px;border-radius:16px;border:0;background:var(--acc);color:#fff;font:700 16px inherit;font-family:inherit;padding:6px 10px}
 .mseg{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;margin-bottom:12px}.mseg button{flex:1;min-height:44px;border:0;border-radius:12px;background:none;color:var(--ink);font:700 15px inherit;font-family:inherit}.mseg button.on{background:var(--acc);color:#fff}
@@ -178,12 +180,32 @@ body.simple .kids{display:grid}
 #deskFrame{width:100%;height:100%;border:0;display:block}
 #deskName{position:absolute;top:12px;left:12px;max-width:70%;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;padding:7px 14px;font:700 14px system-ui,sans-serif;direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #deskBack{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:999px;padding:7px 14px;font:700 14px system-ui,sans-serif}
+/* ⚽ (asked 20 Dec) your teams' matches in the remote's empty top, as the TV's Stremio cards: the picture (else the two logos on the league's colour),
+   the time / minute top left, the score bottom left, the names at the bottom; a tap plays the first carrier on the TV */
+#mine{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;width:100%;min-width:0;align-self:stretch;margin-bottom:auto;padding:2px 0 4px}#mine::-webkit-scrollbar{display:none}
+#mine .sxc{flex:none;position:relative;width:236px;height:133px;border-radius:16px;border:0;padding:0;overflow:hidden;color:#fff;font-family:inherit;text-align:right;background:linear-gradient(135deg,var(--a,#1d3b5c),var(--b,#0d1a2b));box-shadow:0 8px 22px rgba(0,0,0,.35)}
+#mine .sxc>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#mine .sxc .mp{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;padding:0 14px 26px}
+#mine .sxc .mp img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45))}
+#mine .sxc .mp img.ml,#mine .sxc .mp i{width:36px;height:36px;padding:4px;border-radius:50%;background:rgba(255,255,255,.92);box-sizing:border-box}#mine .sxc .mp i{visibility:hidden}
+#mine .sxc .t{position:absolute;top:8px;left:8px;padding:2px 9px;border-radius:10px;background:rgba(0,0,0,.72);font:700 16px/1.2 inherit;font-style:normal;direction:ltr}
+#mine .sxc .t.live{background:#e5484d}
+#mine .sxc .s{position:absolute;bottom:30px;left:8px;padding:2px 10px;border-radius:10px;background:rgba(0,0,0,.78);font-weight:800;font-size:17px;font-style:normal;direction:ltr}
+#mine .sxc>span{position:absolute;inset:auto 0 0 0;padding:5px 10px;font-size:13px;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,.85));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mine .sxc:active{transform:scale(.97)}
+/* 🎛 (asked 20 Dec) the channel and volume rails no taller than their buttons (the empty end gone): home and back come up under them,
+   the menu and the mic go down to the circle's bottom corners */
+.pad3 .rk2{height:auto!important}
+.pad3>.rk2:nth-child(1){grid-area:1/1;align-self:start}.pad3>.dwrap{grid-area:1/2}.pad3>.rk2:nth-child(3){grid-area:1/3;align-self:start}
+.pad3>.cb.hm{grid-area:1/1;align-self:end}.pad3>.cb.bk{grid-area:1/3;align-self:end}.pad3>span:empty{display:none}
+.pad3 .cb.tl,.pad3 .cb.tr{top:auto;bottom:-6px}
 </style></head><body><div class="c">
 <h1>📺 التلفزيون <span style="display:flex;gap:8px;align-items:center"><button class="simpleT" id="simpleT">👶 بسيط</button><small id="st">متصل</small></span></h1>
 <div id="scr"></div>
 <div class="tabs hide"><button data-t="r" class="on"></button></div>
 
 <section id="r">
+  <div id="mine" class="hide"></div>
   <div id="live" class="hide"></div>
   <div class="quick"><button data-k="screens">🖥️ الشاشات</button><button data-k="live">📺 القنوات</button><button data-k="match">⚽ المباراة الآن</button><button data-k="quran">📖 القرآن</button><button data-k="ambient">🕌 وضع الصورة</button><button data-k="board">📌 اللوحة</button><button id="scrT">🖥️ الشاشة واللمس</button><button class="tiny" id="numT">١٢٣</button></div>
   <div class="nums hide" id="nums"><button data-k="1">١</button><button data-k="2">٢</button><button data-k="3">٣</button><button data-k="4">٤</button><button data-k="5">٥</button><button data-k="6">٦</button><button data-k="7">٧</button><button data-k="8">٨</button><button data-k="9">٩</button><i></i><button data-k="0">٠</button><i></i></div>
@@ -547,7 +569,8 @@ const mCard = (m, day) => { const E = EH, L = m.st === 'live', F = m.st === 'fin
     ${F ? `<button class="hlb" data-gh="${E(m.h)}" data-ga="${E(m.a)}">🎬 الملخص على التلفزيون</button>` : ''}${m.ch ? (m.ch.length ? `<div class="chs">${m.ch.map((c, k) => `<span class="cw${k > 0 && !EDM.has(m.k) ? ' more' : ''}"><button data-mi="${m.i}" data-mk="${k}">${m.cw && m.cw[k] ? '✓' : '▶'} ${E(c)}</button><button class="che" data-ci="${m.i}" data-ck="${k}" data-cn="${E(c)}" data-ok="1" aria-label="هذي القناة الصحيحة">✓</button><button class="che" data-ci="${m.i}" data-ck="${k}" data-cn="${E(c)}" data-ok="0" aria-label="احذف هذي القناة">✕</button></span>`).join('')}${m.ch.length > 1 && !EDM.has(m.k) ? `<button class="chm">+${m.ch.length - 1} المزيد</button>` : ''}${MDAY === 't' ? `<button class="chx" data-ek="${E(m.k)}">${EDM.has(m.k) ? 'تم' : '✎ صحّح القنوات'}</button>` : ''}</div>${MDAY === 't' && EDM.has(m.k) ? addBox(m) : ''}` : F ? '' : '<div class="none">ما لقيت قناة تنقلها في قوائمك</div>' + (MDAY === 't' ? `<div class="chs"><button class="chx" data-ek="${E(m.k)}">${EDM.has(m.k) ? 'تم' : '➕ أضف قناة'}</button></div>` + (EDM.has(m.k) ? addBox(m) : '') : '')) : ''}</div>`; };
 // ➕ a channel of the TV's lists added to this match (the card's ✎ open): type its name, tap it
 let ADDAT = 0;   // typing in a card's ➕ search: the 10 s refresh leaves the cards alone for 30 s
-const addBox = m => `<div class="madd" data-ai="${m.i}" data-ak="${EH(m.k)}"><input type="search" placeholder="➕ أضف قناة: اكتب اسمها" autocomplete="off"><div class="mres"></div></div>`;
+// 🏆 (asked 20 Dec) the league's channel set from here: each answer of the search has «🏆 للدوري» beside it — that channel leads every match of the league
+const addBox = m => `<div class="madd" data-ai="${m.i}" data-ak="${EH(m.k)}" data-lg="${EH(m.lg || '')}">${m.lg ? `<div class="mlg">🏆 قناة ${E(m.lg)}: <b>${m.lgp ? E(m.lgp) : 'تلقائي'}</b>${m.lgp ? ' <button data-lgdel="1">↺ تلقائي</button>' : ''}</div>` : ''}<input type="search" placeholder="➕ أضف قناة: اكتب اسمها" autocomplete="off"><div class="mres"></div></div>`;
 async function yday() {
   const box = $('mtl'), md = MDAY, nm = { y: 'أمس', m: 'الغد', f: 'فرقك' }[md], c = MEM('day' + md, 1);
   if (c && c.length && !box.querySelector('.mc')) box.innerHTML = c.map(m => mCard(m, md === 'f')).join('');
@@ -665,11 +688,14 @@ async function matches() {
 let addT = 0;
 document.addEventListener('input', e => { const w = e.target.closest('.madd'); if (!w) return; ADDAT = Date.now(); clearTimeout(addT); const q = e.target.value.trim();
   addT = setTimeout(() => { if (!q) { w.querySelector('.mres').innerHTML = ''; return; } rc({ f: 'search', q }).then(j => { if (e.target.value.trim() !== q) return;
-    w.querySelector('.mres').innerHTML = (j.c || []).slice(0, 12).map(c => `<button data-adc="${c.i}" data-n="${E(c.n)}">${c.ok === 1 ? '● ' : ''}${E(c.n)}</button>`).join('') || '<p class="s">ما لقيت قناة بهالاسم</p>'; }).catch(() => {}); }, 350); });
+    w.querySelector('.mres').innerHTML = (j.c || []).slice(0, 12).map(c => `<span class="mrr"><button data-adc="${c.i}" data-n="${E(c.n)}">${c.ok === 1 ? '● ' : ''}${E(c.n)}</button>${w.dataset.lg ? `<button class="alg" data-alg="${c.i}" data-n="${E(c.n)}">🏆 للدوري</button>` : ''}</span>`).join('') || '<p class="s">ما لقيت قناة بهالاسم</p>'; }).catch(() => {}); }, 350); });
 // ✎ a match's channels corrected from here: ✓ the right one (kept for that carrier), ✕ one that has nothing to do with it («Rai Movies»)
 document.addEventListener('click', e => {
   const mo = e.target.closest('.chm'); if (mo) { buzz(); mo.parentElement.classList.add('open'); return; }
   const x = e.target.closest('.chx'); if (x) { buzz(); const k = x.dataset.ek; EDM.has(k) ? EDM.delete(k) : EDM.add(k); ADDAT = 0; const c = MEM('mt', 1); if (c) $('mtl').innerHTML = c.map(m => mCard(m)).join(''); return; }
+  const lgb = e.target.closest('[data-alg], [data-lgdel]'); if (lgb) { buzz(); const w = lgb.closest('.madd'), del = lgb.dataset.lgdel ? 1 : 0;
+    rc(del ? { f: 'mlg', i: +w.dataset.ai, mk: w.dataset.ak, del: 1 } : { f: 'mlg', i: +w.dataset.ai, mk: w.dataset.ak, c: +lgb.dataset.alg, n: lgb.dataset.n })
+      .then(r => { $('s').textContent = !r.ok ? 'تغيّرت القائمة، جرّب مرة ثانية' : del ? '↺ ' + r.lg + ' — رجعت القناة تلقائية' : '🏆 ' + lgb.dataset.n + ' — صارت قناة ' + r.lg + ' كله'; ADDAT = 0; matches(); }).catch(() => { $('s').textContent = 'ما وصلت للتلفزيون'; }); return; }
   const ad = e.target.closest('[data-adc]'); if (ad) { buzz(); const w = ad.closest('.madd');
     rc({ f: 'madd', i: +w.dataset.ai, mk: w.dataset.ak, c: +ad.dataset.adc, n: ad.dataset.n }).then(r => { $('s').textContent = r.ok ? '➕ ' + ad.dataset.n + ' — أضفتها للمباراة' : 'تغيّرت القائمة، جرّب مرة ثانية'; ADDAT = 0; matches(); }).catch(() => { $('s').textContent = 'ما وصلت للتلفزيون'; }); return; }
   const b = e.target.closest('.che'); if (!b) return; buzz(); const ok = b.dataset.ok === '1';
@@ -746,7 +772,27 @@ document.addEventListener('click', e => {
 });
 // ⚽ live now: the scores on the remote's first screen
 // 📺 the TV's live channels (its home's row: MBC 1 · عمان الرياضية · MBC 4 · عمان مباشر…) with their logos; a tap plays it there
+// ⚽ your teams' matches (the TV's «فرقي»): live first, then by time; asked every 30 s while the remote shows
+const LPALM = [['#1d3b5c', '#0d1a2b'], ['#5c1d2b', '#2b0d14'], ['#1d5c3b', '#0d2b1a'], ['#4a1d5c', '#200d2b'], ['#5c4a1d', '#2b200d'], ['#1d4f5c', '#0d242b']];
+function mineDraw(l) {
+  const box = $('mine'), ord = m => m.st === 'live' ? 0 : 1;
+  const ms = (l || []).filter(m => m.mine && m.st !== 'finished').sort((a, b) => ord(a) - ord(b) || String(a.t).localeCompare(String(b.t)));
+  box.classList.toggle('hide', !ms.length);
+  box.innerHTML = ms.map(m => { const live = m.st === 'live', h = [...String(m.lg || m.h)].reduce((x, c) => (x * 31 + c.charCodeAt(0)) | 0, 0), p = LPALM[Math.abs(h) % LPALM.length];
+    const lo = (u, n) => u ? `<img src="${E(u)}" alt="${E(n)}" onerror="this.style.visibility='hidden'">` : '<i></i>';
+    return `<button class="sxc" data-mine="${m.i}" data-n="${E(m.ch && m.ch[0] || '')}" data-mt="${E(m.h + ' × ' + m.a)}" style="--a:${p[0]};--b:${p[1]}">${m.bg ? `<img class="bg" src="${E(m.bg)}" alt="" onerror="this.remove()">` : `<div class="mp">${lo(m.hl, m.h)}${m.ll ? `<img class="ml" src="${E(m.ll)}" alt="" onerror="this.remove()">` : '<i></i>'}${lo(m.al, m.a)}</div>`}<i class="t${live ? ' live' : ''}">${live ? (m.min ? E(m.min) + (/\d$/.test(m.min) ? '′' : '') : 'LIVE') : E(m.t)}</i>${live && m.s ? `<i class="s">${E(m.s)}</i>` : ''}<span>${E(m.h)} × ${E(m.a)}</span></button>`; }).join('');
+}
+let MINEAT = 0;
+async function mineBar() {
+  if (!$('mine').children.length) { const c = MEM('mt', 1); if (c) mineDraw(c); }
+  if (Date.now() - MINEAT < 30e3) return; MINEAT = Date.now();
+  try { const j = await (await fetch('/matches')).json(); if (j.m && j.m.length) { KEEP('mt', j.m); mineDraw(j.m); } } catch (e) {}
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-mine]'); if (!b) return; buzz();
+  if (b.dataset.n) { post('/matchplay', b.dataset.mine + ' 0'); $('s').textContent = '▶ ' + b.dataset.mt + ' · ' + b.dataset.n + ' — على التلفزيون'; }
+  else $('s').textContent = 'ما لقيت قناة تنقل ' + b.dataset.mt + ' — صحّحها من تاب المباريات'; });
 async function liveBar() {
+  mineBar();
   const c = MEM('lch'); if (c && !$('live').children.length) liveDraw(c);
   try { const j = await rc({ f: 'livech' }); if (j.l && j.l.length) { KEEP('lch', j); liveDraw(j); } } catch (e) {}
 }

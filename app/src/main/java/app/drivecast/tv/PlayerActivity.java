@@ -118,7 +118,7 @@ public class PlayerActivity extends Activity {
         boolean busy = scoresOff;   // the corner stays through OK, the long-OK options, the channel bar and zapping (only ✕ hides it)
         try {
             org.json.JSONArray a = new org.json.JSONArray(SCORES);
-            for (int k = 0; k < a.length() && k < 3; k++) {
+            for (int k = 0; k < a.length() && k < 5; k++) {
                 org.json.JSONObject o = a.optJSONObject(k);
                 LinearLayout row = new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER_VERTICAL);
                 row.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
@@ -438,29 +438,40 @@ public class PlayerActivity extends Activity {
     private final Map<Integer, Integer> altAt = new HashMap<>();   // channel → how many of its other sources were tried
     private final Map<Integer, String> first = new HashMap<>();
     private final java.util.Set<Integer> asked = new java.util.HashSet<>();
-    /** 🔎 a channel the list sent no other sources for: the home page is asked for them (the same name in the other m3u lists, then the nearest by name and number) */
+    private final Map<Integer, Integer> rounds = new HashMap<>();
+    private boolean playedOnce;   // this source reached a picture since it was opened
+    /** 🔎 the home page is asked for this channel's other sources (the same name in the other m3u lists, then the nearest by name and number):
+     *  when the list sent none, and again once the ones it sent have all failed — the new ones are added after those already tried */
     private boolean askAlts(String key) {
         HomeActivity ha = HomeActivity.alive; if (ha == null || ha.web == null || key == null || !key.startsWith("http")) return false;
         asked.add(i); final int at = i; final String nm = names != null && i < names.length && names[i] != null ? names[i] : "";
-        setNote("أدوّر على قناة مطابقة بالاسم…"); showBar(0);
+        setNote("أدوّر على مصدر ثاني لنفس القناة…"); showBar(0);
         try {
             ha.web.evaluateJavascript("window.altsFor?JSON.stringify(altsFor(" + org.json.JSONObject.quote(nm) + "," + org.json.JSONObject.quote(key) + ")):'[]'", v -> {
-                String[] x = new String[0];
-                try { Object o = new org.json.JSONTokener(v).nextValue(); if (o instanceof String) { org.json.JSONArray ar = new org.json.JSONArray((String) o); x = new String[ar.length()]; for (int q = 0; q < x.length; q++) x[q] = ar.optString(q); } } catch (Exception ignored) { }
+                java.util.LinkedHashSet<String> all = new java.util.LinkedHashSet<>(); String[] had = ALTS.get(key); if (had != null) java.util.Collections.addAll(all, had);
+                int before = all.size();
+                try { Object o = new org.json.JSONTokener(v).nextValue(); if (o instanceof String) { org.json.JSONArray ar = new org.json.JSONArray((String) o); for (int q = 0; q < ar.length(); q++) { String u = ar.optString(q); if (u.startsWith("http") && !u.equals(key)) all.add(u); } } } catch (Exception ignored) { }
                 if (isFinishing() || i != at) return;
-                if (x.length > 0) { ALTS.put(key, x); if (nextSource()) return; }
-                errors = Math.max(0, errors - 1); retry();   // nothing found: the usual way on
+                if (all.size() > before) { ALTS.put(key, all.toArray(new String[0])); if (nextSource()) return; }
+                errors = Math.max(0, errors - 1); retry();   // nothing new: the usual way on
             });
         } catch (Throwable e) { return false; }
         return true;
     }
     private boolean nextSource() {
         String key = first.containsKey(i) ? first.get(i) : urls[i]; String[] a = ALTS.get(key);
-        if (a == null && !asked.contains(i) && askAlts(key)) return true;
         int k = altAt.containsKey(i) ? altAt.get(i) : 0;
-        if (a == null || k >= a.length) return false;
+        if ((a == null || k >= a.length) && !asked.contains(i) && askAlts(key)) return true;   // none sent, or all sent have failed: ask for more
+        if (a == null || k >= a.length) {
+            // every source failed: back to the first one, so the next round (or a later visit to this channel) goes through them again
+            // (two full rounds at most, then the usual reconnects and «another player»)
+            int r = rounds.containsKey(i) ? rounds.get(i) : 0;
+            if (first.containsKey(i)) { urls[i] = first.get(i); first.remove(i); }
+            if (r < 1) { rounds.put(i, r + 1); altAt.remove(i); errors = 0; } else if (a != null) altAt.put(i, a.length);
+            return false;
+        }
         first.put(i, key); altAt.put(i, k + 1); urls[i] = a[k]; errors = 0;
-        retryNote = true; setNote("المصدر الأول ما اشتغل — أجرّب مصدر آخر (" + (k + 2) + " من " + (a.length + 1) + ")"); showBar(0);
+        retryNote = true; setNote("المصدر ما اشتغل — أجرّب مصدر آخر تلقائياً (" + (k + 2) + " من " + (a.length + 1) + ")"); showBar(0);
         net.postDelayed(this::open, 400);
         return true;
     }
@@ -625,7 +636,7 @@ public class PlayerActivity extends Activity {
             @Override public void onPlaybackStateChanged(int s) {
                 if (s == Player.STATE_READY && replayAt != 0) h.postDelayed(PlayerActivity.this::replayTry, 1500);
                 if (s == Player.STATE_READY && listNext) { listNext = false; h.postDelayed(() -> { if (!listOn && !menuOn) listShow(true); }, 400); }   // 📂 a group card   // ⏪ «شاهد الهدف»
-                if (s == Player.STATE_READY) { net.removeCallbacks(stall); net.postDelayed(() -> errors = 0, 20000); if (errors > 0 || retryNote) { retryNote = false; setNote(null); if (bar.getAlpha() > 0.01f && player.getPlayWhenReady()) showBar(2500); } fill(); h.removeCallbacks(warmNext); h.postDelayed(warmNext, 3000); }
+                if (s == Player.STATE_READY) { playedOnce = true; net.removeCallbacks(stall); net.postDelayed(() -> errors = 0, 20000); if (errors > 0 || retryNote) { retryNote = false; setNote(null); if (bar.getAlpha() > 0.01f && player.getPlayWhenReady()) showBar(2500); } fill(); h.removeCallbacks(warmNext); h.postDelayed(warmNext, 3000); }
                 if (s == Player.STATE_BUFFERING) { net.removeCallbacks(stall); net.postDelayed(stall, 12000); }
                 if (s == Player.STATE_ENDED) retry();   // a live stream that "ends" has dropped
             }
@@ -1303,6 +1314,7 @@ public class PlayerActivity extends Activity {
             String myNum = chNumOf(ch);
             menuRow("num", myNum.isEmpty() ? "🔢  اختصار لهذه القناة  ·  رقم من خانة إلى ٣ خانات" : "🔢  اختصار هذه القناة: " + myNum + "  ·  غيّره");
             if (!myNum.isEmpty()) menuRow("numdel", "🗑  احذف الاختصار " + myNum);
+            menuRow("bellall", "🔔  المباريات المجرّسة يسار أسفل: " + ("all".equals(Access.set(this).getString("bellall", "live")) ? "كل مباريات اليوم" : "الجارية فقط"));
             if (!"[]".equals(SCORES)) menuRow("sc", scoresOff ? "⚽  النتائج في الزاوية: أظهرها" : "⚽  النتائج في الزاوية: أخفها");
             menuRow("ext", "📺  افتح في مشغّل آخر");
         } else if (menuLv == 1) {
@@ -1450,6 +1462,12 @@ public class PlayerActivity extends Activity {
             }
             case "ext": menuShow(false); openOtherPlayer(); return;
             case "num": menuShow(false); numOpen(ch); return;
+            case "bellall": {   // 🔔 every bell match of the day in the bottom-left corner (live, to come by time, finished) ⇄ only those on now
+                boolean all = !"all".equals(Access.set(this).getString("bellall", "live")); String v = all ? "all" : "live";
+                Access.set(this).edit().putString("bellall", v).apply(); scoresOff = false;
+                if (hm != null) hm.run("try{setPref('bellall','" + v + "');remindLoop(true)}catch(e){}");
+                flash(all ? "🔔 كل مباريات اليوم المجرّسة يسار أسفل" : "🔔 المباريات الجارية فقط يسار أسفل"); menuFill(); return;
+            }
             case "sc": scoresOff = !scoresOff; menuShow(false); scoresFill(); return;
             case "cdel": {   // 🗑 out of every list (kept by the home page, by name); here it leaves the list, the next channel plays
                 if (hm == null) { menuShow(false); return; }
@@ -1620,7 +1638,7 @@ public class PlayerActivity extends Activity {
         if (id != null) { setNote("يوتيوب ما سمح بتشغيله هنا — أفتحه في تطبيق يوتيوب"); try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/watch?v=" + id))); } catch (Throwable ignored) { } }
     }
     private void open() {
-        lastSig = null; try { if (player == null) return;
+        lastSig = null; playedOnce = false; try { if (player == null) return;
         String yid = ytIdOf(urls[i]); if (yid != null) { ytPlay(yid); return; } ytHide();
         // 📡 as an IPTV player: the channel's own headers from its list (user agent, Referer, Origin), else its site's, else
         // the IPTV player's (setting «ua»)
@@ -1946,7 +1964,7 @@ public class PlayerActivity extends Activity {
     private void retry() {
         net.removeCallbacksAndMessages(null);
         errors++;
-        if (errors >= 2 && nextSource()) return;
+        if ((errors >= 2 || (!playedOnce && errors >= 1)) && nextSource()) return;   // 🔁 a source that never gave a picture: the next one at once
         if (auto && errors >= 3 && urls.length > 1) { setNote("القناة ما اشتغلت — الناقل التالي"); showBar(3000); i = (i + 1) % urls.length; play(); return; }   // ⚽ a match: the next carrier by itself
         if (errors >= TRIES) { offerOtherPlayer(); return; }
         retryNote = true; setNote("إعادة الاتصال… (" + errors + " من " + TRIES + ")");
