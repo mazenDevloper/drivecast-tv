@@ -1171,7 +1171,7 @@ function couchRows() {
       return { live, mine: m.mine ? 1 : 0, t: m.timestamp || 0, html: `<button class="gcard f ${live ? 'live' : ''}" data-dm="${i}">${img ? `<img src="${esc(cardImg(img))}" alt="" loading="lazy" ${imgFb(img)}>`
         : `<div class="mpic ${lTpl(m.league?.name) || ''}" style="${lTpl(m.league?.name) ? '' : `--a:${LPAL[Math.abs(hue) % LPAL.length][0]};--b:${LPAL[Math.abs(hue) % LPAL.length][1]}`}">${logo(m.home)}${m.league?.logo ? `<img class="ml" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>'}${logo(m.away)}</div>`}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hm24(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
       .concat(rest.map(([c, i]) => ({ live: sxLive(c), t: sxT(c) || 0, html: sxCard(c, i) })));   // shortcut: Stremio-only matches keep their English names (no Arabic source for them)
-    const cmS = cards.sort((a, b) => (b.mine || 0) - (a.mine || 0) || b.live - a.live || a.t - b.t), cmH = SCRCARD + cmS.slice(0, capN('cm')).map(c => c.html).join('') + moreCard('cm', cmS.length - capN('cm'));   // your teams first, then live, then by time
+    const cmS = cards.sort((a, b) => (b.mine || 0) - (a.mine || 0) || a.t - b.t), cmH = SCRCARD + cmS.slice(0, capN('cm')).map(c => c.html).join('') + moreCard('cm', cmS.length - capN('cm'));   // your teams first by time, then the rest by time
     // ⚡ not reordered under the arrows (a match going live would move the cards being walked): a moment after the last key
     if (cmH !== $('#s-cm').__h && busyKeys() && $('#s-cm').contains(document.activeElement) && !couchRows.now) { clearTimeout(couchRows.t); couchRows.t = setTimeout(couchRows, 4100); }
     else { couchRows.now = 0; setRow($('#s-cm'), cmH);
@@ -3157,12 +3157,27 @@ window.chDelAll = () => { try { localStorage.removeItem('chdel'); } catch (e) { 
 window.chDelN = () => CHDEL().size;
 const chKey = n => String(n || '').replace(/\s*[\(\[][^\)\]]*[\)\]]/g, '').replace(/[ⓈⒼⓎ]/g, '').replace(/\bhd\b/i, '').replace(/\s+/g, ' ').trim().toLowerCase();
 let ALT = new Map();
-/** every other address known for this channel (the other lists, tv.garden's sports, the changing sports' servers) — for the player to fall back on */
+// 🔎 the nearest by name AND number: «beIN Sports 2» ≈ «BEIN_SPORT_2_HD» ≈ «بي ان سبورت 2» (the letters without sport(s)/hd/4k/spaces, plus the digits)
+const nearKey = n => { const t = chKey(n).replace(/[_\-.|]+/g, ' ').replace(/\b(sports?|channel|tv|fhd|uhd|4k|sd|hevc|hd|مباشر)\b/g, ' ').replace(/\s+/g, ' ').trim(), m = t.match(/\d+/); return t.replace(/\d+/g, '').replace(/\s+/g, '') + '#' + (m ? m[0] : ''); };
+let NEARA = null, NEARB = -1, NEARX = new Map();
+function nearIdx() {
+  if (NEARA === ALT && NEARB === STARL.length) return NEARX; NEARA = ALT; NEARB = STARL.length; NEARX = new Map();
+  const put = (n, u) => { if (!/^https?:/.test(u) || /youtu/.test(u)) return; const k = nearKey(n); if (k.length < 4) return; const a = NEARX.get(k) || []; if (a.length < 12) { a.push([n, u]); NEARX.set(k, a); } };
+  for (const [k, us] of ALT) us.slice(0, 3).forEach(u => put(k, u));
+  STARL.forEach(c => put(c.name, c.url));   // the user's other m3u lists too
+  return NEARX;
+}
+/** every other address known for this channel (the other lists, tv.garden's sports, the changing sports' servers) — for the player to fall back on:
+ *  first the same name from the other lists, then the nearest by name and number */
 function altsOf(c) {
   const k = chKey(c.name), out = [...(c.palts || []), ...(ALT.get(k) || [])];
   GSP.forEach(x => chKey(x.name) === k && out.push(x.url)); (SPORTS?.list || []).forEach(x => chKey(x.name) === k && out.push(x.url));
-  return [...new Set(out)].filter(u => u !== c.url && /^https?:/.test(u) && !/youtu/.test(u)).slice(0, 6);
+  const exact = [...new Set(out)].filter(u => u !== c.url && /^https?:/.test(u) && !/youtu/.test(u));
+  const near = (nearIdx().get(nearKey(c.name)) || []).map(x => x[1]).filter(u => u !== c.url && !exact.includes(u));
+  return [...new Set([...exact.slice(0, 5), ...near])].slice(0, 8);
 }
+/** for the player, when a channel fails and the list sent no other sources for it: same name elsewhere, then nearest by name and number */
+window.altsFor = (name, url) => altsOf({ name, url });
 const LISTS = [['languages/ara', ''], ['countries/om', 'عُمان'], ['countries/ae', 'الإمارات'], ['countries/sa', 'السعودية'], ['countries/qa', 'قطر'], ['countries/kw', 'الكويت']];
 let listsAt = 0, LIVE = [];
 async function loadLists() {
@@ -4765,10 +4780,13 @@ async function remindRun() {
   if (noId.length) await liveFix(noId).catch(() => {});   // its 365 id found by the teams (the live list), then its own page from now on
   await Promise.all(watch.filter(m => ID365(m) && m.status !== 'finished').map(async m => { const x = await g365(ID365(m)); if (x) Object.assign(m, { status: x.status, elapsed: x.elapsed, elAt: Date.now(), score: x.score, st365: x.st }); }));
   for (const m of watch) if (m.status === 'finished' && !m.finAt) m.finAt = Date.now();   // the moment it was seen finished: the corner keeps it 5 minutes (FT)
-  const bar = watch.filter(m => liveNow(m) || (m.status === 'finished' && m.finAt && Date.now() - m.finAt < 5 * 60e3)).slice(0, 3);
+  // 🔔 the setting «المباريات المجرّسة في مشغّل القنوات»: «all» = every bell match of the day stays in the corner (live first, then those to come by time, then the finished) — up to 5
+  const rk = m => liveNow(m) ? 0 : m.status === 'upcoming' ? 1 : 2, allBell = S('bellall', 'live') === 'all';
+  const bar = allBell ? list.filter(m => rem.includes(mKey(m)) && Math.abs(m.timestamp - Date.now() / 1000) < 20 * 3600).sort((x, y) => rk(x) - rk(y) || x.timestamp - y.timestamp).slice(0, 5)
+    : watch.filter(m => liveNow(m) || (m.status === 'finished' && m.finAt && Date.now() - m.finAt < 5 * 60e3)).slice(0, 3);
   if (TV.playerScores) try { TV.playerScores(JSON.stringify(bar.map(m => ({
-    hl: m.home?.logo || '', al: m.away?.logo || '', h: m.home?.name || '', a: m.away?.name || '', s: `${m.score?.home ?? 0} - ${m.score?.away ?? 0}`,
-    t: m.status === 'finished' ? 'FT' : m.st365 && !/^\d/.test(m.st365) ? m.st365 : m.elapsed != null ? m.elapsed + '′' : '',
+    hl: m.home?.logo || '', al: m.away?.logo || '', h: m.home?.name || '', a: m.away?.name || '', s: m.status === 'upcoming' ? '×' : `${m.score?.home ?? 0} - ${m.score?.away ?? 0}`,
+    t: m.status === 'upcoming' ? hm24(m.timestamp) : m.status === 'finished' ? 'FT' : m.st365 && !/^\d/.test(m.st365) ? m.st365 : m.elapsed != null ? m.elapsed + '′' : '',
     e: m.status !== 'finished' && !(m.st365 && !/^\d/.test(m.st365)) ? +m.elapsed || 0 : 0, at: m.elAt || Date.now() })))); } catch (e) { swallow(e); }
   const now = {};
   recFeed(watch.filter(m => m.status === 'live')).catch(() => {});   // ⏺ the goals of these matches, kept as clips
@@ -5116,6 +5134,7 @@ function allSections() {
       { dev: 1, k: 'ua', l: 'هوية المشغّل عند سيرفرات IPTV', o: [['vlc', 'مشغّل IPTV (VLC) — الأكثر قبولاً'], ['app', 'DriveCast TV'], ['browser', 'متصفح']], d: 'vlc' },
       { k: 'pq', l: 'جودة القنوات', o: [['smart', 'أعلى جودة وتنزل بس لو النت ما يكفي'], ['max', 'أعلى جودة دايماً (ما تنزل أبداً)']], d: 'smart' },
       { k: 'livepic', l: 'صورة حيّة (طيور، حركة خفيفة)', o: [['on', 'نعم'], ['off', 'لا']], d: LITE ? 'off' : 'on' },
+      { k: 'bellall', l: '🔔 المباريات المجرّسة في زاوية مشغّل القنوات', o: [['live', 'الجارية فقط'], ['all', 'كل مباريات اليوم المجرّسة']], d: 'live' },
       { k: 'player', l: 'تشغيل البث', o: [['in', 'مشغّل DriveCast'], ['ext', 'مشغّل آخر (VLC…)']], d: 'in' },
       { k: 'pip', l: '📺 صورة داخل صورة (Home والقناة شغّالة → تكمل في الزاوية)', o: [['on', 'نعم'], ['off', 'لا']], d: 'on' },
       { k: 'autolast', l: '▶ آخر قناة لما يشتغل التلفزيون', o: [['on', 'نعم'], ['off', 'لا']], d: 'on' },

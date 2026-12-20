@@ -437,8 +437,26 @@ public class PlayerActivity extends Activity {
     static Map<String, String[]> ALTS = new HashMap<>();
     private final Map<Integer, Integer> altAt = new HashMap<>();   // channel → how many of its other sources were tried
     private final Map<Integer, String> first = new HashMap<>();
+    private final java.util.Set<Integer> asked = new java.util.HashSet<>();
+    /** 🔎 a channel the list sent no other sources for: the home page is asked for them (the same name in the other m3u lists, then the nearest by name and number) */
+    private boolean askAlts(String key) {
+        HomeActivity ha = HomeActivity.alive; if (ha == null || ha.web == null || key == null || !key.startsWith("http")) return false;
+        asked.add(i); final int at = i; final String nm = names != null && i < names.length && names[i] != null ? names[i] : "";
+        setNote("أدوّر على قناة مطابقة بالاسم…"); showBar(0);
+        try {
+            ha.web.evaluateJavascript("window.altsFor?JSON.stringify(altsFor(" + org.json.JSONObject.quote(nm) + "," + org.json.JSONObject.quote(key) + ")):'[]'", v -> {
+                String[] x = new String[0];
+                try { Object o = new org.json.JSONTokener(v).nextValue(); if (o instanceof String) { org.json.JSONArray ar = new org.json.JSONArray((String) o); x = new String[ar.length()]; for (int q = 0; q < x.length; q++) x[q] = ar.optString(q); } } catch (Exception ignored) { }
+                if (isFinishing() || i != at) return;
+                if (x.length > 0) { ALTS.put(key, x); if (nextSource()) return; }
+                errors = Math.max(0, errors - 1); retry();   // nothing found: the usual way on
+            });
+        } catch (Throwable e) { return false; }
+        return true;
+    }
     private boolean nextSource() {
         String key = first.containsKey(i) ? first.get(i) : urls[i]; String[] a = ALTS.get(key);
+        if (a == null && !asked.contains(i) && askAlts(key)) return true;
         int k = altAt.containsKey(i) ? altAt.get(i) : 0;
         if (a == null || k >= a.length) return false;
         first.put(i, key); altAt.put(i, k + 1); urls[i] = a[k]; errors = 0;
