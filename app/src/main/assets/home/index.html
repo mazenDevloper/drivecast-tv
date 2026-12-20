@@ -5939,7 +5939,17 @@ const sxCard = (c, k) => { const w = sxWhen(c), img = w && c.bg ? c.bg : c.logo;
 function sxFbUi() {
   if (LITE) return; const box = $('#s-sxfb'); if (!box) return; gsxLoad();
   const r = GSXR.findIndex(x => /football/i.test(x.t));
-  setRow(box, r < 0 ? `<div class="empty">${SXHINT}</div>` : (() => { const l = GSXR[r].l.map((c, i) => [c, i]).filter(([c]) => !sxOver(c)); return l.slice(0, capN('fb')).map(([c, i]) => sxCard(c, r + ':' + i)).join('') + moreCard('fb', l.length - capN('fb')); })());
+  setRow(box, r < 0 ? `<div class="empty">${SXHINT}</div>` : (() => {
+    // 🎯 the order (asked 20 Dec): two LIVE cards first (the Football row's live ones; if fewer than two, topped up from «Live Now»), then your teams' matches,
+    // then the rest; with nothing live anywhere, your teams come first
+    const base = GSXR[r].l.map((c, i) => [c, i]).filter(([c]) => !sxOver(c));
+    const lr = GSXR.findIndex(x => /live ?now/i.test(x.t)), liveF = base.filter(([c]) => sxLive(c)).slice(0, 2), used = new Set(liveF.map(([c]) => c.name));
+    const liveN = lr < 0 ? [] : GSXR[lr].l.map((c, i) => [c, i]).filter(([c]) => !sxOver(c) && !used.has(c.name)).slice(0, 2 - liveF.length).map(([c, i]) => [c, i, lr]);
+    const mineS = new Set((MLIST || []).filter(m => m.mine).map(m => { try { return sxFor(m); } catch (e) { return null; } }).filter(Boolean));
+    const head = [...liveF.map(([c, i]) => [c, i, r]), ...liveN], hs = new Set(head.map(([c]) => c));
+    const mine = base.filter(([c]) => mineS.has(c) && !hs.has(c)).map(([c, i]) => [c, i, r]), ms = new Set(mine.map(([c]) => c));
+    const l = [...head, ...mine, ...base.filter(([c]) => !hs.has(c) && !ms.has(c)).map(([c, i]) => [c, i, r])];
+    return l.slice(0, capN('fb')).map(([c, i, rr]) => sxCard(c, rr + ':' + i)).join('') + moreCard('fb', l.length - capN('fb')); })());
 }
 setTimeout(sxFbUi, 4000); setInterval(() => { if (!document.hidden) gsxLoad(); }, 10 * 6e4);   // the rows asked again every hour (gsxLoad keeps the hour), not only when the home starts
 async function sxOpen(u, say) {
