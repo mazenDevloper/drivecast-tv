@@ -568,6 +568,7 @@ html.gtv .gico svg{width:34px;height:34px}html.gtv .gico:focus{background:#e8eae
 :is(#s-cm,#g-cm) .tp-ci .ml{background:rgba(255,255,255,.96);box-shadow:0 2px 10px rgba(0,0,0,.25)}
 :is(#s-cm,#g-cm) .mpic img.ml,:is(#s-cm,#g-cm) .mpic i{width:62px;height:62px;padding:6px;border-radius:50%;background:rgba(255,255,255,.92);box-sizing:border-box}:is(#s-cm,#g-cm) .mpic i{visibility:hidden}   /* 🏆 the league in the middle, as in the Saudi League's own cards */
 .gmore{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.08)!important}.gmore b{font-size:26px}.gmore small{opacity:.7}
+:is(#s-cm,#g-cm) .sxc{position:absolute;bottom:10px;right:10px;max-width:62%;padding:3px 11px;border-radius:10px;background:rgba(0,0,0,.72);color:#fff;font:600 19px/1.25 inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* 📺 the carrier (asked 21 Dec) */
 :is(#s-cm,#g-cm) .sxt,:is(#s-cm,#g-cm) .sxs{font-family:"Antonio",sans-serif;font-weight:400}   /* the glass cards' figures */
 #s-sxfb .gcard>img{object-fit:cover;padding:0;width:100%;height:100%}   /* the full home's Football: 15% smaller */   /* the channel's picture covers the whole rounded card, 16:9 */
 .gapp{flex:none;width:150px;height:150px;border-radius:50%;border:0;background:#fff;padding:0;overflow:hidden}.gapp img{width:100%;height:100%;object-fit:cover}
@@ -1184,7 +1185,7 @@ function dayCards() {
       img = g0.sx && go && !/عمان|العماني|oman/i.test(m.league?.name || '') ? go.bg || go.logo : '', lg = String(m.league?.id || m.league?.name || ''), hue = [...lg].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 0) % 360,
       logo = t => t?.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '';
     return { live, om: /عمان|العماني|oman/i.test(m.league?.name || '') ? 1 : 0, mine: m.mine ? 1 : 0, t: m.timestamp || 0, html: `<button class="gcard f ${live ? 'live' : ''}" data-dm="${i}">${img ? `<img src="${esc(cardImg(img))}" alt="" loading="lazy" ${imgFb(img)}>`
-      : `<div class="mpic ${lTpl(m.league?.name) || ''}" style="${lTpl(m.league?.name) ? '' : `--a:${LPAL[Math.abs(hue) % LPAL.length][0]};--b:${LPAL[Math.abs(hue) % LPAL.length][1]}`}">${logo(m.home)}${m.league?.logo ? `<img class="ml" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>'}${logo(m.away)}</div>`}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hmC(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
+      : `<div class="mpic ${lTpl(m.league?.name) || ''}" style="${lTpl(m.league?.name) ? '' : `--a:${LPAL[Math.abs(hue) % LPAL.length][0]};--b:${LPAL[Math.abs(hue) % LPAL.length][1]}`}">${logo(m.home)}${m.league?.logo ? `<img class="ml" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>'}${logo(m.away)}</div>`}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hmC(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}${(cn => cn ? `<i class="sxc">${esc(chEn(cn))}</i>` : '')(gtvName(m))}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
     .concat(rest.map(([c, i]) => ({ live: sxLive(c), t: sxT(c) || 0, html: sxCard(c, i) })));   // shortcut: Stremio-only matches keep their English names (no Arabic source for them)
   const srt = cards.slice().sort((a, b) => (b.mine || 0) - (a.mine || 0) || a.t - b.t), L2 = srt.filter(c => c.live).slice(0, 2), cmS = [...L2, ...srt.filter(c => !L2.includes(c))];   // 🔴 two live cards first, then your teams by time, then the rest by time (asked 20 Dec)
   if (!GTVH) return { tom, cmS };
@@ -3212,6 +3213,9 @@ function altsOf(c) {
   return [...new Set([...exact.slice(0, 5), ...near])].slice(0, 8);
 }
 /** for the player, when a channel fails and the list sent no other sources for it: same name elsewhere, then nearest by name and number */
+// 💾 (asked 21 Dec) a channel's source that played after a failed one: kept for it — the home's groups, the favourites and the lists use it from now on
+window.srcWorked = (n, u) => { const k = chKey(n); if (!k || !/^https?:/.test(u || '')) return; BEST[k] = u; try { localStorage.setItem('best', JSON.stringify(BEST)); } catch (e) { swallow(e); }
+  [ILIST, IFAV, MYFAV || [], STARL].forEach(l => l.forEach(c => { if (c && chKey(c.name) === k) c.url = u; })); GTVGC = null; GTVSIG = ''; };
 window.altsFor = (name, url) => { bakLoad(); return altsOf({ name, url }); };   // (the backup lists' sources reach the player at its next ask)
 // 🛟 Mi (asked 21 Dec): the backup = the next of your lists that gives channels, kept the same way (10 groups × 10, once a day);
 // its channels join each channel's other sources (same name, then nearest) — read a minute after the main list, and again when a channel fails
@@ -3228,14 +3232,17 @@ async function bakLoad() {
 // the 11 MB lists never fitted the device's store, so they were downloaded and read again at every start
 function m3uTrim(t) {
   const blocks = [], cnt = new Map(), brand = new Map(); let cur = [];
+  // (asked 21 Dec) the first 10 ⚽ groups, then one MBC group and one Oman group — 10 channels each
+  const want = g => /⚽/.test(g) ? 'sp' : /mbc/i.test(g) ? 'mbc' : /oman|عمان|عُمان/i.test(g) ? 'om' : '', cap = { sp: 10, mbc: 1, om: 1 }, took = { sp: 0, mbc: 0, om: 0 };
   for (const l of String(t || '').split(/\r?\n/)) { if (!l.trim()) continue; cur.push(l); if (!l.trim().startsWith('#')) { blocks.push(cur.join('\n')); cur = []; } }
   const keep = blocks.filter(b => { const c = parseM3u(b)[0]; if (!c || !/^https?:/.test(c.url) || isVod(c)) return false;
     const br = GTVGRP.findIndex(([, re]) => re.test(c.name || '')); if (br >= 0 && (brand.get(br) || 0) < 10) { brand.set(br, (brand.get(br) || 0) + 1); return true; }
-    const n = cnt.get(c.group) || 0; if ((!cnt.has(c.group) && cnt.size >= 10) || n >= 10) return false; cnt.set(c.group, n + 1); return true; });
+    const w = want(c.group || ''); if (!cnt.has(c.group)) { if (!w || took[w] >= cap[w]) return false; took[w]++; }
+    const n = cnt.get(c.group) || 0; if (n >= 10) return false; cnt.set(c.group, n + 1); return true; });
   return keep.length ? '#EXTM3U\n' + keep.join('\n') : '';
 }
 async function dayList(u) {
-  const k = 'm3ud:' + u; try { const o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && Date.now() - o.at < 864e5) return o.t; } catch (e) { swallow(e); }
+  const k = 'm3ud2:' + u; try { const o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && Date.now() - o.at < 864e5) return o.t; } catch (e) { swallow(e); }
   const raw = await getText1((await m3uResolve(u)) || u), t = m3uTrim(m3uHls(u, raw || ''));
   if (raw) try { localStorage.setItem(k, JSON.stringify({ at: Date.now(), t })); } catch (e) { swallow(e); }   // an answer with no channels is kept too (passed over for the day); no answer is asked again
   return t;
@@ -3264,7 +3271,7 @@ async function loadLists() {
     else if (mineU[k] === m3uStar()) STARL = STARL.concat(l.filter(c => /^https?:/.test(c.url)).map(c => ({ ...c, og: c.group, group: '📂 قائمتي', mine: 1, star: 1 }))); M3UN[mineU[k]] = l.length; if (/\/hub\/m3u\?/.test(mineU[k]) && !M3UNAME[mineU[k]]) M3UNAME[mineU[k]] = 'قائمة ' + AR(k + 1); l.forEach(c => { if (!/^https?:/.test(c.url) || seen.has(c.url)) return; seen.add(c.url); alt(c); ILIST.push({ ...c, og: c.group, group: '📂 قائمتي', mine: 1 }); }); });
   m3uUi();
   free.forEach(c => { if (seen.has(c.url)) return; seen.add(c.url); alt(c); if (names.has(chKey(c.name))) return; names.add(chKey(c.name)); ILIST.push(c); });
-  const lead = () => ILIST.forEach(c => { const b = BEST[chKey(c.name)]; if (b && b !== c.url && (ALT.get(chKey(c.name)) || []).includes(b)) c.url = b; });
+  const lead = () => [...ILIST, ...IFAV].forEach(c => { const b = BEST[chKey(c.name)]; if (b && b !== c.url && (GTVH || (ALT.get(chKey(c.name)) || []).includes(b))) c.url = b; });   // (Mi: its backup list is read later, so a kept source is not checked against it)
   // the other lists: a channel Free-TV lacks is added; one it has becomes another source for it, tried when the first fails
   texts.forEach((t, k) => parseM3u(t).forEach(c => { if (seen.has(c.url)) return; seen.add(c.url); alt(c); if (names.has(chKey(c.name))) return; names.add(chKey(c.name)); ILIST.push(LISTS[k][1] ? { ...c, group: LISTS[k][1], arl: 1 } : { ...c, arl: 1 }); }));
   if (LITE) ILIST = ILIST.filter(liteOk);

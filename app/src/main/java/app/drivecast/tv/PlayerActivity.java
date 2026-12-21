@@ -466,6 +466,12 @@ public class PlayerActivity extends Activity {
         } catch (Throwable e) { return false; }
         return true;
     }
+    private String kept;
+    /** 💾 a source reached after a switch played: the home keeps it for this channel (its groups, the favourites, the next time) */
+    private void srcKeep() {
+        if (!first.containsKey(i) || urls[i] == null || urls[i].equals(kept)) return; kept = urls[i];
+        HomeActivity hm = HomeActivity.alive; if (hm != null) hm.run("window.srcWorked && srcWorked(" + org.json.JSONObject.quote(nOf(i)) + "," + org.json.JSONObject.quote(urls[i]) + ")");
+    }
     private boolean nextSource() {
         String key = first.containsKey(i) ? first.get(i) : urls[i]; String[] a = ALTS.get(key);
         int k = altAt.containsKey(i) ? altAt.get(i) : 0;
@@ -644,8 +650,8 @@ public class PlayerActivity extends Activity {
             @Override public void onPlaybackStateChanged(int s) {
                 if (s == Player.STATE_READY && replayAt != 0) h.postDelayed(PlayerActivity.this::replayTry, 1500);
                 if (s == Player.STATE_READY && listNext) { listNext = false; h.postDelayed(() -> { if (!listOn && !menuOn) listShow(true); }, 400); }   // 📂 a group card   // ⏪ «شاهد الهدف»
-                if (s == Player.STATE_READY) { playedOnce = true; net.removeCallbacks(stall); net.postDelayed(() -> errors = 0, 20000); if (errors > 0 || retryNote) { retryNote = false; setNote(null); if (bar.getAlpha() > 0.01f && player.getPlayWhenReady()) showBar(2500); } fill(); h.removeCallbacks(warmNext); h.postDelayed(warmNext, 3000); }
-                if (s == Player.STATE_BUFFERING) { net.removeCallbacks(stall); net.postDelayed(stall, 12000); }
+                if (s == Player.STATE_READY) { srcKeep(); playedOnce = true; net.removeCallbacks(stall); net.postDelayed(() -> errors = 0, 20000); if (errors > 0 || retryNote) { retryNote = false; setNote(null); if (bar.getAlpha() > 0.01f && player.getPlayWhenReady()) showBar(2500); } fill(); h.removeCallbacks(warmNext); h.postDelayed(warmNext, 3000); }
+                if (s == Player.STATE_BUFFERING) { net.removeCallbacks(stall); net.postDelayed(stall, playedOnce ? 12000 : 6000); }   // a source that never played: 6 s, then the next
                 if (s == Player.STATE_ENDED) retry();   // a live stream that "ends" has dropped
             }
             @Override public void onPlayerError(PlaybackException e) {
@@ -1973,7 +1979,7 @@ public class PlayerActivity extends Activity {
     private void retry() {
         net.removeCallbacksAndMessages(null);
         errors++;
-        if (errors >= 3 && nextSource()) return;   // 🔁 three tries on the same source, then its other sources by name (asked 21 Dec)
+        if (nextSource()) return;   // 🔁 one try on a source, then its other sources by name (asked 21 Dec: the wait was long)
         if (auto && errors >= 3 && urls.length > 1) { setNote("القناة ما اشتغلت — الناقل التالي"); showBar(3000); i = (i + 1) % urls.length; play(); return; }   // ⚽ a match: the next carrier by itself
         if (errors >= TRIES) { offerOtherPlayer(); return; }
         retryNote = true; setNote("إعادة الاتصال… (" + errors + " من " + TRIES + ")");
