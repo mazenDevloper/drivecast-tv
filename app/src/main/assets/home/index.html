@@ -3212,27 +3212,40 @@ function altsOf(c) {
 }
 /** for the player, when a channel fails and the list sent no other sources for it: same name elsewhere, then nearest by name and number */
 window.altsFor = (name, url) => { bakLoad(); return altsOf({ name, url }); };   // (the backup lists' sources reach the player at its next ask)
-// 🛟 Mi (asked 21 Dec): the other m3u lists read only when a channel fails, once a day, as more sources for it (same name, then nearest)
-let BAKAT = 0;
+// 🛟 Mi (asked 21 Dec): the backup = the next of your lists that gives channels, kept the same way (10 groups × 10, once a day);
+// its channels join each channel's other sources (same name, then nearest) — read a minute after the main list, and again when a channel fails
+let BAKAT = 0, GTVMAIN = null;
+// 🪶 Mi: the main list = the first of your lists that gives channels (one that answers empty is passed over for the day)
+async function firstList() { for (const u of m3uList()) { const t = await dayList(u); if (t) { GTVMAIN = u; return [u, t]; } } GTVMAIN = null; return [null, '']; }
 async function bakLoad() {
-  if (!GTVH || Date.now() - BAKAT < 864e5) return; BAKAT = Date.now(); NEARA = null;
-  const srcs = [...m3uList().slice(1).map(u => () => dayText(u)), () => getText(FREETV), ...LISTS.map(l => () => getText('https://iptv-org.github.io/iptv/' + l[0] + '.m3u'))];
-  const txt = await Promise.all(srcs.map(g => g().catch(() => '')));   // together, not one after the other: ready before the player's next ask
-  for (const t of txt) try { parseM3u(t).forEach(c => { if (!/^https?:/.test(c.url) || isVod(c)) return; const k = chKey(c.name); if (!ALT.has(k)) ALT.set(k, []); const a = ALT.get(k); if (!a.includes(c.url)) a.push(c.url); }); } catch (e) { swallow(e); }
+  if (!GTVH || Date.now() - BAKAT < 864e5) return; BAKAT = Date.now();
+  for (const u of m3uList().filter(u => u !== GTVMAIN)) { let t = ''; try { t = await dayList(u); } catch (e) { swallow(e); } if (!t) continue;
+    parseM3u(t).forEach(c => { const k = chKey(c.name); if (!ALT.has(k)) ALT.set(k, []); const a = ALT.get(k); if (!a.includes(c.url)) a.push(c.url); }); break; }
   NEARA = null;
 }
-// 🪶 Mi: a list read once a day — its kept copy until then, no network
-async function dayText(u) {
-  try { if (Date.now() - (+localStorage.getItem('m3uct:' + u) || 0) < 864e5) { const c = localStorage.getItem('m3uc:' + u); if (c) return c; } } catch (e) { swallow(e); }
-  return m3uText(u, await m3uResolve(u));
+// 🪶 Mi: a list read once a day and kept small — its first 10 groups × 10 channels, plus 10 of each home group (ألوان, الكاس, عمان, ثمانية);
+// the 11 MB lists never fitted the device's store, so they were downloaded and read again at every start
+function m3uTrim(t) {
+  const blocks = [], cnt = new Map(), brand = new Map(); let cur = [];
+  for (const l of String(t || '').split(/\r?\n/)) { if (!l.trim()) continue; cur.push(l); if (!l.trim().startsWith('#')) { blocks.push(cur.join('\n')); cur = []; } }
+  const keep = blocks.filter(b => { const c = parseM3u(b)[0]; if (!c || !/^https?:/.test(c.url) || isVod(c)) return false;
+    const br = GTVGRP.findIndex(([, re]) => re.test(c.name || '')); if (br >= 0 && (brand.get(br) || 0) < 10) { brand.set(br, (brand.get(br) || 0) + 1); return true; }
+    const n = cnt.get(c.group) || 0; if ((!cnt.has(c.group) && cnt.size >= 10) || n >= 10) return false; cnt.set(c.group, n + 1); return true; });
+  return keep.length ? '#EXTM3U\n' + keep.join('\n') : '';
+}
+async function dayList(u) {
+  const k = 'm3ud:' + u; try { const o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && Date.now() - o.at < 864e5) return o.t; } catch (e) { swallow(e); }
+  const raw = await getText1((await m3uResolve(u)) || u), t = m3uTrim(m3uHls(u, raw || ''));
+  if (raw) try { localStorage.setItem(k, JSON.stringify({ at: Date.now(), t })); } catch (e) { swallow(e); }   // an answer with no channels is kept too (passed over for the day); no answer is asked again
+  return t;
 }
 const LISTS = [['languages/ara', ''], ['countries/om', 'عُمان'], ['countries/ae', 'الإمارات'], ['countries/sa', 'السعودية'], ['countries/qa', 'قطر'], ['countries/kw', 'الكويت']];
 let listsAt = 0, LIVE = [];
 async function loadLists() {
   if (Date.now() - listsAt < (GTVH ? 864e5 : 30 * 60000)) return; listsAt = Date.now();
   await pullFavs();
-  const mineU = GTVH ? m3uList().slice(0, 1) : m3uList();   // 🪶 Mi: the first list only (the others: bakLoad)
-  const [ftv, mineT, ...texts] = await Promise.all([GTVH ? '' : getText(FREETV), Promise.all(mineU.map(async u => m3uHls(u, GTVH ? await dayText(u) : await m3uText(u, await m3uResolve(u))))), ...(GTVH ? [] : LISTS).map(l => getText('https://iptv-org.github.io/iptv/' + l[0] + '.m3u'))]);
+  const F = GTVH ? await firstList() : null, mineU = GTVH ? (F[0] ? [F[0]] : []) : m3uList();   // 🪶 Mi: the first list that has channels (the others: bakLoad)
+  const [ftv, mineT, ...texts] = await Promise.all([GTVH ? '' : getText(FREETV), Promise.all(mineU.map(async u => GTVH ? F[1] : m3uHls(u, await m3uText(u, await m3uResolve(u))))), ...(GTVH ? [] : LISTS).map(l => getText('https://iptv-org.github.io/iptv/' + l[0] + '.m3u'))]);
   const seen = new Set(), names = new Set(); ILIST = []; ALT = new Map(); BAKAT = 0;
   const alt = c => { const k = chKey(c.name); if (!ALT.has(k)) ALT.set(k, []); const a = ALT.get(k); if (!a.includes(c.url) && !/^yt-live:|youtu/.test(c.url)) a.push(c.url); };
   // Free-TV/IPTV: the first source. Its marks (Ⓢ SD, Ⓖ geo-blocked, Ⓨ YouTube) off the names; Arab countries first, in Arabic
@@ -3257,7 +3270,7 @@ async function loadLists() {
   if (CHDEL().size) { ILIST = ILIST.filter(c => !chGone(c)); STARL = STARL.filter(c => !chGone(c)); }   // 🗑 the ones the user deleted
   // ▶️ the leagues' own YouTube channels, always listed (OK opens whatever they stream live then)
   ILIST.push(...YTLG.map(([name, h]) => ({ name: name + ' · YouTube', url: 'yt-live:' + h, logo: '', group: '▶️ دوريات على يوتيوب', pl: 'يوتيوب' })));
-  LISTSOK = Date.now(); MIDX = null; LIDX = null;
+  LISTSOK = Date.now(); MIDX = null; LIDX = null; if (GTVH) setTimeout(bakLoad, 60e3);
   iptvHdrSend(ILIST);
   lead(); liveUi(); setTimeout(homeScan, 20000); iptvUi(); mostUi(); epgUi(); scanMaybe(); loadDyn(); loadGarden(); loadEpg(); loadSpg(); loadK4(); loadLogos();
   setTimeout(() => { if (!$('#p-iptv').classList.contains('on') && !busyKeys()) { window.__iAt = Date.now(); loadIptv(); } }, 12000);   // ⚡ the channels page drawn ahead, hidden: the first visit is instant
