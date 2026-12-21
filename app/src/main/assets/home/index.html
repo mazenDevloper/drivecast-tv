@@ -1180,7 +1180,7 @@ function dayCards() {
   // ⚽ one look for every card (asked 14 Dec): a picture (Stremio's, else the two logos on the league's own colour), the time /
   // minute top left, the league's logo top right, the Arabic names at the bottom, the score bottom left; live first, then by time
   const cards = ms.map(([m, i]) => { const live = m.status === 'live', g0 = matchLinks(m).find(x => x.c) || {}, go = g0.c, mn = mMin(m),
-      img = g0.sx && go ? go.bg || go.logo : '', lg = String(m.league?.id || m.league?.name || ''), hue = [...lg].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 0) % 360,
+      img = g0.sx && go && lTpl(m.league?.name) !== 'tp-om' ? go.bg || go.logo : '', lg = String(m.league?.id || m.league?.name || ''), hue = [...lg].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 0) % 360,
       logo = t => t?.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '';
     return { live, om: /عمان|العماني|oman/i.test(m.league?.name || '') ? 1 : 0, mine: m.mine ? 1 : 0, t: m.timestamp || 0, html: `<button class="gcard f ${live ? 'live' : ''}" data-dm="${i}">${img ? `<img src="${esc(cardImg(img))}" alt="" loading="lazy" ${imgFb(img)}>`
       : `<div class="mpic ${lTpl(m.league?.name) || ''}" style="${lTpl(m.league?.name) ? '' : `--a:${LPAL[Math.abs(hue) % LPAL.length][0]};--b:${LPAL[Math.abs(hue) % LPAL.length][1]}`}">${logo(m.home)}${m.league?.logo ? `<img class="ml" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>'}${logo(m.away)}</div>`}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hm24(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
@@ -4510,7 +4510,7 @@ function matchLinks(m) {
   // 🇸🇦 the Arab carrier first (beIN 1·2·3 before the rest of them); with none, the best-known foreign channel (beIN, Sky, ESPN…) — the card shows the first, the rest are «المزيد»
   const arb = x => x.c && isArabChannel(x.c.name) ? 0 : 1, FAME = [/bein/i, /sky\s*sports/i, /espn/i, /dazn/i, /\btnt\b|bt sport/i, /cbs|fox|nbc|canal|eleven|arena|viaplay|sport\s?tv|supersport/i], fame = x => { const n = x.c ? x.c.name : x.want, i = FAME.findIndex(r => r.test(n)); return i >= 0 ? i : 9; };
   v.sort((a, b) => (a.c ? 0 : 1) - (b.c ? 0 : 1) || (b.hand ? 1 : 0) - (a.hand ? 1 : 0) || arb(a) - arb(b) || pr(a) - pr(b) || fame(a) - fame(b));
-  const sx = sxFor(m); if (sx) v.unshift({ want: '▶ Stremio', c: sx, sx: 1 });   // ⚽ Stremio's link first
+  const sx = sxFor(m); if (sx) { const k = v.findIndex(x => !(x.c && arb(x) === 0 && /^https?:/.test(x.c.url || ''))); v.splice(k < 0 ? v.length : k, 0, { want: '▶ Stremio', c: sx, sx: 1 }); }   // ⚽ the Arab m3u carriers first, then Stremio, then the rest (asked 21 Dec)
   lkE.v = v; return v;
 }
 // 🌍 no named carrier found in the lists: the sports channels of the two sides' own countries, read from the lists as they are
