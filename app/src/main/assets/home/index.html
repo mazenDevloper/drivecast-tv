@@ -1057,6 +1057,7 @@ const CITIES = [
 // ---- 🏟️ the couch-tv look: the glass clock behind the mosque, today's matches and the films of your lists as glass cards
 // the phone's match times as DriveCast shows them: 24 h, Muscat (15:35, not a bare «3:35»)
 const hm24 = t => new Date(t * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Muscat' });
+const hmC = t => new Date(t * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Muscat' }).replace(/\s?[AP]M$/, '');   // the match cards' time (asked 21 Dec)
 let VODL = [];
 function couchOn() { return !LITE && S('mode', MODE0) === 'couch'; }
 function couchApply() {
@@ -1163,7 +1164,7 @@ const LPAL = [['#1f4fd8', '#7b2ff7'], ['#6a1bd1', '#d6246e'], ['#c2185b', '#6a1b
 // 🏟 a league's own card (its colours and pattern, after its broadcasters' look); the others: the two teams' colours
 const LTPL = [[/البرتغال|portug/i, 'tp-pt'], [/كأس إيطاليا|coppa italia/i, 'tp-ci'], [/الإيطالي|serie a/i, 'tp-it'], [/الإنجليزي|premier league/i, 'tp-en'],
   [/الإسباني|laliga|la liga/i, 'tp-es'], [/أبطال أوروبا|champions league/i, 'tp-ucl'], [/الألماني|bundesliga/i, 'tp-de'], [/الفرنسي|ligue 1/i, 'tp-fr'],
-  [/عمان|العماني|oman/i, 'tp-om'], [/أبطال آسيا|afc champions/i, 'tp-acl']];
+  [/أبطال آسيا|afc champions/i, 'tp-acl']];   // (the Omani league: the usual league card, as the others — asked 21 Dec)
 const lTpl = n => (LTPL.find(([r]) => r.test(n || '')) || [])[1];
 /** today's match cards (the day's matches and Stremio's Football in one row): T6's «مباريات اليوم» and Mi's alike */
 function dayCards() {
@@ -1180,10 +1181,10 @@ function dayCards() {
   // ⚽ one look for every card (asked 14 Dec): a picture (Stremio's, else the two logos on the league's own colour), the time /
   // minute top left, the league's logo top right, the Arabic names at the bottom, the score bottom left; live first, then by time
   const cards = ms.map(([m, i]) => { const live = m.status === 'live', g0 = matchLinks(m).find(x => x.c) || {}, go = g0.c, mn = mMin(m),
-      img = g0.sx && go && lTpl(m.league?.name) !== 'tp-om' ? go.bg || go.logo : '', lg = String(m.league?.id || m.league?.name || ''), hue = [...lg].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 0) % 360,
+      img = g0.sx && go && !/عمان|العماني|oman/i.test(m.league?.name || '') ? go.bg || go.logo : '', lg = String(m.league?.id || m.league?.name || ''), hue = [...lg].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 0) % 360,
       logo = t => t?.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '';
     return { live, om: /عمان|العماني|oman/i.test(m.league?.name || '') ? 1 : 0, mine: m.mine ? 1 : 0, t: m.timestamp || 0, html: `<button class="gcard f ${live ? 'live' : ''}" data-dm="${i}">${img ? `<img src="${esc(cardImg(img))}" alt="" loading="lazy" ${imgFb(img)}>`
-      : `<div class="mpic ${lTpl(m.league?.name) || ''}" style="${lTpl(m.league?.name) ? '' : `--a:${LPAL[Math.abs(hue) % LPAL.length][0]};--b:${LPAL[Math.abs(hue) % LPAL.length][1]}`}">${logo(m.home)}${m.league?.logo ? `<img class="ml" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>'}${logo(m.away)}</div>`}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hm24(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
+      : `<div class="mpic ${lTpl(m.league?.name) || ''}" style="${lTpl(m.league?.name) ? '' : `--a:${LPAL[Math.abs(hue) % LPAL.length][0]};--b:${LPAL[Math.abs(hue) % LPAL.length][1]}`}">${logo(m.home)}${m.league?.logo ? `<img class="ml" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>'}${logo(m.away)}</div>`}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hmC(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
     .concat(rest.map(([c, i]) => ({ live: sxLive(c), t: sxT(c) || 0, html: sxCard(c, i) })));   // shortcut: Stremio-only matches keep their English names (no Arabic source for them)
   const srt = cards.slice().sort((a, b) => (b.mine || 0) - (a.mine || 0) || a.t - b.t), L2 = srt.filter(c => c.live).slice(0, 2), cmS = [...L2, ...srt.filter(c => !L2.includes(c))];   // 🔴 two live cards first, then your teams by time, then the rest by time (asked 20 Dec)
   if (!GTVH) return { tom, cmS };
@@ -3736,7 +3737,7 @@ async function playChannel(list, i) {
   // 📂 from anywhere else too: every channel of every playlist follows, so the player's «القوائم» level has each M3U with ALL its groups
   if (list && list[i] && !ILIST.length && !IFAV.length) { listsAt = 0; try { await loadLists(); } catch (e) { swallow(e); } }
   if (list && list[i]) { const c0 = list[i], seen = new Set(list.map(x => x.url));
-    const rest = [...STARL, ...ILIST, ...YTLIVE].filter(x => x && /^https?:/.test(x.url) && !seen.has(x.url) && !/geo-blocked|radio|\bFM\b/i.test(x.name) && (seen.add(x.url), true));
+    const rest = [...(MYFAV || []), ...IFAV, ...STARL, ...ILIST, ...YTLIVE].filter(x => x && /^https?:/.test(x.url) && !seen.has(x.url) && !/geo-blocked|radio|\bFM\b/i.test(x.name) && (seen.add(x.url), true));
     list = [...(fromHome ? list.map(x => ({ ...x, og: '', group: '🏠 الرئيسية', pl: x.pl || 'الرئيسية' })) : list), ...rest]; i = list.findIndex(x => x.url === c0.url); }
   const c = list[i]; if (!c) return;
   lastSet({ k: 'ch', name: c.name, url: c.url, logo: c.logo || '', group: c.group || '' });
@@ -6003,7 +6004,7 @@ function gsxSet(ls, part) {
 }
 const SXHINT = '🎬 أضف رابط إضافة Stremio من ريموت الجوال: 📂 قائمة قنوات خاصة ← الصق الرابط (…/manifest.json) ← 📺 افتح';
 // a match with its time: the picture without the printed «UTC» time, and the time in Muscat's (or 🔴 LIVE) in its corner
-const sxWhen = c => { if (!c.rel) return ''; if (/live/i.test(c.rel)) return '<i class="sxt live">LIVE</i>'; const t = Date.parse(c.rel.replace('·', '')); return isNaN(t) ? '' : `<i class="sxt">${hm24(t / 1000)}</i>`; };
+const sxWhen = c => { if (!c.rel) return ''; if (/live/i.test(c.rel)) return '<i class="sxt live">LIVE</i>'; const t = Date.parse(c.rel.replace('·', '')); return isNaN(t) ? '' : `<i class="sxt">${hmC(t / 1000)}</i>`; };
 const sxCard = (c, k) => { const w = sxWhen(c), img = w && c.bg ? c.bg : c.logo; return `<button class="gcard f" data-gsx="${k}">${img ? `<img src="${esc(cardImg(img))}" alt="" loading="lazy" ${imgFb(img)}>` : ''}${w}<span>${esc(c.name)}</span></button>`; };
 // ⚽ the full home (T6): the Football row under «قنوات مباشرة»
 function sxFbUi() {
