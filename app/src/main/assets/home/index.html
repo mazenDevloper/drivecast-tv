@@ -532,7 +532,7 @@ body.ambient .phrase.on{display:block}
 .gico,#gtv{display:none}
 html.gtv body,html.gtv .screen{background:linear-gradient(180deg,#18121d 0%,#0e0b13 55%,#09090e 100%)!important}
 html.gtv #gtv{display:flex;flex-direction:column;gap:var(--s2);order:-1;padding-top:40px;padding-inline-start:41px}
-html.gtv #homeScroll>:not(#gtv){display:none!important}
+html.gtv #homeScroll>:not(#gtv){display:none!important}html.gtv .tab[data-page="iptv"]{display:none!important}
 html.gtv #mSwitch,html.gtv .top .wx,html.gtv .top .sal,html.gtv .top #date,html.gtv .top .line,html.gtv #cScene{display:none!important}
 html.gtv .top .clock{order:-1;display:flex;align-items:center;gap:var(--s1)}html.gtv .top .clock #time{font-size:34px;font-weight:400;color:#c8c8c8}
 html.gtv .top .clock::before{content:'DriveCast  |';font-size:34px;font-weight:400;color:#c8c8c8;white-space:pre}
@@ -3075,9 +3075,11 @@ const flagOf = c => { const cc = ccOf(c); return /^[a-z]{2}$/i.test(cc) ? String
 // 📅 the programme guide: Free-TV's own guide sources, made small on GitHub every 4 hours (tools/epg.py → branch «epg»)
 const EPGURL = 'https://raw.githubusercontent.com/mazenDevloper/drivecast-tv/epg/epg.json';
 let EPG = {}, EPGN = null, epgAt = 0;
+// 🪶 Mi (asked 21 Dec): the guide kept only for the favourites and the home's channels
+function epgTrim() { try { const keep = new Set([...(MYFAV || []), ...IFAV, ...gtvFav(), ...gtvGroups().flatMap(g => g.chs)].map(epgId).filter(Boolean)); EPG = Object.fromEntries(Object.entries(EPG).filter(([k]) => keep.has(k))); NIDX = null; NID.clear(); } catch (e) { swallow(e); } }
 async function loadEpg() {
   if (Date.now() - epgAt < 2 * 3600e3) return; epgAt = Date.now();
-  const d = await getJ(EPGURL); if (d && d.c) { EPG = d.c; EPGN = d.n || null; NIDX = null; NID.clear(); riseCheck(); RISE.clear(); liveRefresh(); plogoPreload(); if ($('#p-iptv').classList.contains('on')) keepFocus(() => { iptvUi(); epgUi(); }); } else epgAt = 0;
+  const d = await getJ(EPGURL); if (d && d.c) { EPG = d.c; EPGN = d.n || null; NIDX = null; NID.clear(); if (GTVH) epgTrim(); riseCheck(); RISE.clear(); liveRefresh(); plogoPreload(); if ($('#p-iptv').classList.contains('on')) keepFocus(() => { iptvUi(); epgUi(); }); } else epgAt = 0;
 }
 // 🏟️ the sports guide: which channel carries which match, read from the guides of ~50 countries' sports channels (beIN MENA —
 // TOD's channels and Al Kass —, Abu Dhabi / Dubai, Sky / TNT UK, Sport TV PT…; tools/sports_epg.py → branch «epg» every 4 hours)
@@ -3215,7 +3217,8 @@ let BAKAT = 0;
 async function bakLoad() {
   if (!GTVH || Date.now() - BAKAT < 864e5) return; BAKAT = Date.now(); NEARA = null;
   const srcs = [...m3uList().slice(1).map(u => () => dayText(u)), () => getText(FREETV), ...LISTS.map(l => () => getText('https://iptv-org.github.io/iptv/' + l[0] + '.m3u'))];
-  for (const get of srcs) try { parseM3u(await get()).forEach(c => { if (!/^https?:/.test(c.url) || isVod(c)) return; const k = chKey(c.name); if (!ALT.has(k)) ALT.set(k, []); const a = ALT.get(k); if (!a.includes(c.url)) a.push(c.url); }); } catch (e) { swallow(e); }
+  const txt = await Promise.all(srcs.map(g => g().catch(() => '')));   // together, not one after the other: ready before the player's next ask
+  for (const t of txt) try { parseM3u(t).forEach(c => { if (!/^https?:/.test(c.url) || isVod(c)) return; const k = chKey(c.name); if (!ALT.has(k)) ALT.set(k, []); const a = ALT.get(k); if (!a.includes(c.url)) a.push(c.url); }); } catch (e) { swallow(e); }
   NEARA = null;
 }
 // 🪶 Mi: a list read once a day — its kept copy until then, no network

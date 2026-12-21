@@ -475,7 +475,7 @@ public class PlayerActivity extends Activity {
             // (two full rounds at most, then the usual reconnects and «another player»)
             int r = rounds.containsKey(i) ? rounds.get(i) : 0;
             if (first.containsKey(i)) { urls[i] = first.get(i); first.remove(i); }
-            if (r < 1) { rounds.put(i, r + 1); altAt.remove(i); errors = 0; } else if (a != null) altAt.put(i, a.length);
+            if (r < 1) { rounds.put(i, r + 1); altAt.remove(i); errors = 0; asked.remove(i); }   // the next round asks the home again (its backup lists may be ready by then) else if (a != null) altAt.put(i, a.length);
             return false;
         }
         first.put(i, key); altAt.put(i, k + 1); urls[i] = a[k]; errors = 0;
@@ -1185,6 +1185,7 @@ public class PlayerActivity extends Activity {
         listOn = on; letterOn = false; okDown = false; lrCode = 0; level = 0;
         if (!on) { h.removeCallbacks(epgFill); epgCol.animate().cancel(); epgCol.setVisibility(View.GONE); }
         if (on) {
+            li = 0; pi = 0;   // OK: every channel of every list (asked 21 Dec) — ▶ the groups, ▶ again the lists
             listsBuild(); if (li >= lists.size()) li = 0;
             listView(); if (posOf(Math.max(0, cur)) < 0) { li = 0; listView(); }
             sel = Math.max(0, posOf(Math.max(0, cur)));
