@@ -1972,7 +1972,7 @@ public class PlayerActivity extends Activity {
     private void retry() {
         net.removeCallbacksAndMessages(null);
         errors++;
-        if ((errors >= 2 || (!playedOnce && errors >= 1)) && nextSource()) return;   // 🔁 a source that never gave a picture: the next one at once
+        if (errors >= 3 && nextSource()) return;   // 🔁 three tries on the same source, then its other sources by name (asked 21 Dec)
         if (auto && errors >= 3 && urls.length > 1) { setNote("القناة ما اشتغلت — الناقل التالي"); showBar(3000); i = (i + 1) % urls.length; play(); return; }   // ⚽ a match: the next carrier by itself
         if (errors >= TRIES) { offerOtherPlayer(); return; }
         retryNote = true; setNote("إعادة الاتصال… (" + errors + " من " + TRIES + ")");

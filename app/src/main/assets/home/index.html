@@ -1186,7 +1186,11 @@ function dayCards() {
       : `<div class="mpic ${lTpl(m.league?.name) || ''}" style="${lTpl(m.league?.name) ? '' : `--a:${LPAL[Math.abs(hue) % LPAL.length][0]};--b:${LPAL[Math.abs(hue) % LPAL.length][1]}`}">${logo(m.home)}${m.league?.logo ? `<img class="ml" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>'}${logo(m.away)}</div>`}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hm24(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
     .concat(rest.map(([c, i]) => ({ live: sxLive(c), t: sxT(c) || 0, html: sxCard(c, i) })));   // shortcut: Stremio-only matches keep their English names (no Arabic source for them)
   const srt = cards.slice().sort((a, b) => (b.mine || 0) - (a.mine || 0) || a.t - b.t), L2 = srt.filter(c => c.live).slice(0, 2), cmS = [...L2, ...srt.filter(c => !L2.includes(c))];   // 🔴 two live cards first, then your teams by time, then the rest by time (asked 20 Dec)
-  return { tom, cmS: GTVH ? [...cmS.filter(c => c.om), ...cmS.filter(c => !c.om)] : cmS };   // 🇴🇲 Mi: the Omani league first (asked 21 Dec)
+  if (!GTVH) return { tom, cmS };
+  // 🇴🇲 Mi (asked 21 Dec): the Omani league, then your teams, then two on now — the live matches, topped up from the live Events — then the rest by time
+  const om = srt.filter(c => c.om), mi = srt.filter(c => c.mine && !c.om), lv = srt.filter(c => c.live && !c.om && !c.mine).slice(0, 2);
+  if (lv.length < 2) GSXR.forEach((r, ri) => /event/i.test(r.t) && r.l.forEach((c, i) => lv.length < 2 && sxLive(c) && lv.push({ live: 1, html: sxCard(c, ri + ':' + i) })));
+  return { tom, cmS: [...om, ...mi, ...lv, ...srt.filter(c => !om.includes(c) && !mi.includes(c) && !lv.includes(c))] };
 }
 function couchRows() {
   if (GTVH) try { gtvUi(); } catch (e) { swallow(e); }
@@ -2741,7 +2745,7 @@ const imgFb = u => `data-o="${esc(u)}" onerror="if(this.dataset.o&&this.src!==th
 const ROWCAP = {}, capN = k => ROWCAP[k] || (GTVH ? GCAP(k) : k === 'gg' ? 10 : 20);   // the groups row: 10 first, «المزيد» for more
 // 🪶 the Google-TV look on the weak boxes (Mi, asked 21 Dec): each row only the cards the screen shows, then one «المزيد» card;
 // the Stremio rows after Football: only their «المزيد» card until asked
-function GCAP(k) { return k === 'gg' || k === 'gf' ? 7 : k === 'ga' ? 8 : k === 'gm' ? 4 : k === 'sx0' ? 4 : /^sx\d+$/.test(k) ? 0 : 20; }
+function GCAP(k) { return k === 'gg' || k === 'gf' ? 7 : k === 'ga' ? 8 : k === 'gm' ? 6 : k === 'sx0' ? 4 : /^sx\d+$/.test(k) ? 0 : 20; }
 const moreCard = (k, left) => left > 0 ? `<button class="gcard f gmore" data-act="rowmore" data-row="${k}"><b>المزيد</b><small>${AR(left)} ›</small></button>` : '';
 const smallLogo = u => /^https?:/.test(u || '') ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=240&h=160&fit=inside&output=webp&q=80` : u;
 const logoImg = (c, cls, hide) => { const u = logoOf(c); return u ? `<img${cls ? ` class="${cls}"` : ''} src="${esc(smallLogo(u))}" data-raw="${esc(u)}" data-raw2="${esc(c.logo && c.logo !== u ? c.logo : '')}" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.raw){this.src=this.dataset.raw;this.dataset.raw=''}else if(this.dataset.raw2){this.src=this.dataset.raw2;this.dataset.raw2=''}else ${hide ? "this.style.visibility='hidden'" : 'this.remove()'}">` : ''; };
@@ -3209,8 +3213,9 @@ window.altsFor = (name, url) => { bakLoad(); return altsOf({ name, url }); };   
 // 🛟 Mi (asked 21 Dec): the other m3u lists read only when a channel fails, once a day, as more sources for it (same name, then nearest)
 let BAKAT = 0;
 async function bakLoad() {
-  if (!GTVH || Date.now() - BAKAT < 864e5) return; BAKAT = Date.now();
-  for (const u of m3uList().slice(1)) try { parseM3u(await dayText(u)).forEach(c => { if (!/^https?:/.test(c.url) || isVod(c)) return; const k = chKey(c.name); if (!ALT.has(k)) ALT.set(k, []); const a = ALT.get(k); if (!a.includes(c.url)) a.push(c.url); }); } catch (e) { swallow(e); }
+  if (!GTVH || Date.now() - BAKAT < 864e5) return; BAKAT = Date.now(); NEARA = null;
+  const srcs = [...m3uList().slice(1).map(u => () => dayText(u)), () => getText(FREETV), ...LISTS.map(l => () => getText('https://iptv-org.github.io/iptv/' + l[0] + '.m3u'))];
+  for (const get of srcs) try { parseM3u(await get()).forEach(c => { if (!/^https?:/.test(c.url) || isVod(c)) return; const k = chKey(c.name); if (!ALT.has(k)) ALT.set(k, []); const a = ALT.get(k); if (!a.includes(c.url)) a.push(c.url); }); } catch (e) { swallow(e); }
   NEARA = null;
 }
 // 🪶 Mi: a list read once a day — its kept copy until then, no network
@@ -3689,6 +3694,7 @@ async function resolveChannel(c) {
   return fresh ? { ...c, url: fresh.url, logo: c.logo || fresh.logo } : c;
 }
 async function playChannel(list, i) {
+  if (GTVH) bakLoad();   // 🛟 Mi: the backup lists read now, so the player's one ask for other sources finds them
   const fromHome = list === LIVE;
   if (list && list[i] && list[i].sx) { toast('⏳ أطلب روابط البث…', 3000); const a = Math.max(0, i - 15), win = list.slice(a, i + 16), cut = p => Promise.race([p, new Promise(r => setTimeout(() => r(null), 4000))]);
     const got = await Promise.all(win.map(c => c.sx ? cut(sxResolve(c)) : Promise.resolve(c))); if (!got[i - a]) { toast('⛔ الإضافة ما رجّعت رابط بث لهذي القناة', 3500); return; }
