@@ -568,7 +568,7 @@ html.gtv .gico svg{width:34px;height:34px}html.gtv .gico:focus{background:#e8eae
 :is(#s-cm,#g-cm) .tp-ci .ml{background:rgba(255,255,255,.96);box-shadow:0 2px 10px rgba(0,0,0,.25)}
 :is(#s-cm,#g-cm) .mpic img.ml,:is(#s-cm,#g-cm) .mpic i{width:62px;height:62px;padding:6px;border-radius:50%;background:rgba(255,255,255,.92);box-sizing:border-box}:is(#s-cm,#g-cm) .mpic i{visibility:hidden}   /* 🏆 the league in the middle, as in the Saudi League's own cards */
 .gmore{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.08)!important}.gmore b{font-size:26px}.gmore small{opacity:.7}
-:is(#s-cm,#g-cm) .sxc{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);max-width:80%;display:flex;align-items:center;gap:8px;padding:4px 14px;border-radius:12px;background:rgba(0,0,0,.72);color:#fff;font:600 23px/1.25 inherit;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:is(#s-cm,#g-cm) .sxc img{height:30px;width:auto;max-width:60px;object-fit:contain;position:static;padding:0}   /* 📺 the carrier (asked 21 Dec) */
+:is(#s-cm,#g-cm) .sxc{position:absolute;top:50%;bottom:auto;left:50%;transform:translate(-50%,-50%);max-width:86%;display:flex;align-items:center;gap:10px;padding:6px 18px;border-radius:14px;background:rgba(0,0,0,.72);color:#fff;font:700 27px/1.25 inherit;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:is(#s-cm,#g-cm) .sxc img{height:38px;width:auto;max-width:76px;object-fit:contain;position:static;padding:0}   /* 📺 the carrier (asked 21 Dec) */
 :is(#s-cm,#g-cm) .sxt,:is(#s-cm,#g-cm) .sxs{font-family:"Antonio",sans-serif;font-weight:400}   /* the glass cards' figures */
 #s-sxfb .gcard>img{object-fit:cover;padding:0;width:100%;height:100%}   /* the full home's Football: 15% smaller */   /* the channel's picture covers the whole rounded card, 16:9 */
 .gapp{flex:none;width:150px;height:150px;border-radius:50%;border:0;background:#fff;padding:0;overflow:hidden}.gapp img{width:100%;height:100%;object-fit:cover}
@@ -3194,12 +3194,12 @@ window.chDelN = () => CHDEL().size;
 const chKey = n => String(n || '').replace(/\s*[\(\[][^\)\]]*[\)\]]/g, '').replace(/[ⓈⒼⓎ]/g, '').replace(/\bhd\b/i, '').replace(/\s+/g, ' ').trim().toLowerCase();
 let ALT = new Map();
 // 🔎 the nearest by name AND number: «beIN Sports 2» ≈ «BEIN_SPORT_2_HD» ≈ «بي ان سبورت 2» (the letters without sport(s)/hd/4k/spaces, plus the digits)
-const nearKey = n => { const t = chKey(n).replace(/[_\-.|]+/g, ' ').replace(/\b(sports?|channel|tv|fhd|uhd|4k|sd|hevc|hd|مباشر)\b/g, ' ').replace(/\s+/g, ' ').trim(), m = t.match(/\d+/); return t.replace(/\d+/g, '').replace(/\s+/g, '') + '#' + (m ? m[0] : ''); };
+const nearKey = n => { const t = chKey(n).replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 1632).replace(/بي\s*ان\s*سبورت[سز]?|بين\s*سبورت[سز]?/g, 'bein').replace(/[_\-.|]+/g, ' ').replace(/\b(sports?|channel|tv|fhd|uhd|4k|sd|hevc|hd|مباشر)\b/g, ' ').replace(/\s+/g, ' ').trim(), m = t.match(/\d+/); return t.replace(/\d+/g, '').replace(/\s+/g, '') + '#' + (m ? m[0] : ''); };
 let NEARA = null, NEARB = -1, NEARX = new Map();
 function nearIdx() {
   if (NEARA === ALT && NEARB === STARL.length) return NEARX; NEARA = ALT; NEARB = STARL.length; NEARX = new Map();
-  const put = (n, u) => { if (!/^https?:/.test(u) || /youtu/.test(u)) return; const k = nearKey(n); if (k.length < 4) return; const a = NEARX.get(k) || []; if (a.length < 12) { a.push([n, u]); NEARX.set(k, a); } };
-  for (const [k, us] of ALT) us.slice(0, 3).forEach(u => put(k, u));
+  const put = (n, u) => { if (!/^https?:/.test(u) || /youtu/.test(u)) return; const k = nearKey(n); if (k.length < 4) return; const a = NEARX.get(k) || []; if (a.length < 30) { a.push([n, u]); NEARX.set(k, a); } };
+  for (const [k, us] of ALT) us.slice(0, 6).forEach(u => put(k, u));
   STARL.forEach(c => put(c.name, c.url));   // the user's other m3u lists too
   return NEARX;
 }
@@ -3212,8 +3212,9 @@ function altsOf(c) {
   // (asked 21 Dec) the nearest in order: the same name in another quality (HD › FHD), then the name written otherwise (BEIN SPORTS 2 › bein 2), the Arabic last
   const qk = n => chKey(n).replace(/[_\-.|\s]+/g, ' ').replace(/\b(fhd|uhd|hd|sd|4k|hevc)\b/g, '').replace(/\s+/g, '').trim(), q0 = qk(c.name), lk = n => String(n || '').replace(/[^a-z0-9]/gi, '').length;
   const rk = n => (/[\u0600-\u06FF]/.test(n) ? 4 : 0) + (qk(n) === q0 ? 0 : 1) + Math.min(2, Math.abs(lk(n) - lk(c.name)) / 6);
-  const near = (nearIdx().get(nearKey(c.name)) || []).filter(x => x[1] !== c.url && !exact.includes(x[1])).sort((a, b) => rk(a[0]) - rk(b[0])).map(x => x[1]);
-  return [...new Set([...exact.slice(0, 5), ...near])].slice(0, 8);
+  const near = (nearIdx().get(nearKey(c.name)) || []).filter(x => x[1] !== c.url && !exact.includes(x[1])).map(x => [rk(x[0]) + (/\bfhd\b/i.test(x[0]) ? 0.3 : /uhd|4k/i.test(x[0]) ? 0.6 : 0), x[1]]);
+  const pool = [...exact.map(u => [0, u]), ...near].sort((a, b) => a[0] - b[0]).map(x => x[1]);   // HD › FHD › another writing › the Arabic: one order, the first that plays is kept (srcWorked)
+  return [...new Set(pool)].slice(0, 25);
 }
 /** for the player, when a channel fails and the list sent no other sources for it: same name elsewhere, then nearest by name and number */
 // 💾 (asked 21 Dec) a channel's source that played after a failed one: kept for it — the home's groups, the favourites and the lists use it from now on
