@@ -1081,7 +1081,7 @@ const GTVPRI = [/bein.*live.?event/i, /alwan|[اأ]لوان/i, /thm?a?n[ae]?y?ah
 // an Arabic channel by its NAME (an Arabic brand, or written in Arabic) — not by the folder it sits in («Cerezo Osaka - Live Match» sat in an Arabic sports folder)
 const gtvArab = c => !!c && (isArabChannel(c.name || '') || /[؀-ۿ]/.test(c.name || ''));
 const gtvAlwan = () => [...MYFAV, ...IFAV, ...ILIST, ...(M3UV.all || [])].find(c => c && /alwan[\s\-_]*sports?[\s\-_]*1(?!\d)/i.test(c.name || '')) || null;
-let GTVF = [], GTVM = [], GTVSIG = '';
+let GTVF = [], GTVM = [], GTVSIG = '', GTVALW = { at: 0, c: null };
 const GHIDE = () => { try { return new Set(JSON.parse(S('ghide', '[]')) || []); } catch (e) { return new Set(); } };
 const GORD = () => { try { return JSON.parse(S('gord', '[]')) || []; } catch (e) { return []; } };
 function gtvFav() {
@@ -1099,6 +1099,11 @@ function gtvFav() {
 const GAPPOFF = () => { try { return new Set(JSON.parse(S('gappoff', '[]')) || []); } catch (e) { return new Set(); } };
 const GAPPORD = () => { try { return JSON.parse(S('gappord', '[]')) || []; } catch (e) { return []; } };
 function gtvApps() { const off = GAPPOFF(), ord = GAPPORD(), l = APPS.filter(a => !off.has(a.pkg)); return [...ord.map(p => l.find(a => a.pkg === p)).filter(Boolean), ...l.filter(a => !ord.includes(a.pkg))].slice(0, 24); }
+function gtvName(m) {   // the first Arabic carrier among the match's channel names (cached on the match)
+  if (m.__gn !== undefined && m.__gnAt === (m.channels || []).length + ':' + (m.det || []).length) return m.__gn;
+  let n = ''; try { n = mChannels(m).find(x => isArabChannel(x) || /[؀-ۿ]/.test(x)) || ''; } catch (e) { swallow(e); }
+  m.__gnAt = (m.channels || []).length + ':' + (m.det || []).length; return (m.__gn = n);
+}
 function gtvCarrier(m) {
   let a = null; try { a = (matchLinks(m) || []).find(x => x.c && !/^yt-live:/.test(x.c.url || '') && gtvArab(x.c)); } catch (e) { swallow(e); }
   return a ? a.c : gtvAlwan();
@@ -1124,10 +1129,14 @@ function gtvUi() {
   if (!GTVH || !$('#gtv')) return;
   if (!(MLIST || []).length && Date.now() - (gtvUi.mAt || 0) > 5 * 60e3) { gtvUi.mAt = Date.now(); try { loadMatches(); } catch (e) { swallow(e); } }
   GTVF = gtvFav(); GTVG = GTVDEV() ? gtvGroups() : [];
-  GTVM = (MLIST || []).filter(m => m.status !== 'finished' || Date.now() / 1000 - m.timestamp < 3 * 3600).slice(0, 14).map(m => [m, gtvCarrier(m)]);
+  // 📺 (asked 21 Dec) a card names its carrier from the match's own channel names only (as the T6 shows them): no search of the lists for a source
+  // at every redraw — the source is looked for when OK is pressed (gtvCarrier)
+  if (Date.now() - GTVALW.at > (GTVALW.c ? 10 * 60e3 : 30e3)) GTVALW = { at: Date.now(), c: gtvAlwan() };   // the fallback, looked for once in 10 min
+  const alw = GTVALW.c, ml = (MLIST || []).filter(m => m.status !== 'finished' || Date.now() / 1000 - m.timestamp < 3 * 3600);
+  GTVM = ml.slice(0, capN('gm')).map(m => [m, gtvName(m) || (alw ? alw.name : '')]); GTVM.left = ml.length - GTVM.length;
   const apps = gtvApps();
   gsxLoad();
-  const sig = 'S' + GSXR.map(r => r.t + r.l.length).join() + (GTVDEV() ? 'G' + GTVG.map(g => g.t + g.chs.length + g.logo).join() : '') + '|' + GTVF.map(favKey).join() + '|' + apps.map(a => a.pkg).join() + '|' + GTVM.map(([m, c]) => m.id + m.status + (m.score?.home ?? '') + (m.score?.away ?? '') + (c ? c.name : '')).join();
+  const sig = 'S' + GSXR.map(r => r.t + r.l.length).join() + (GTVDEV() ? 'G' + GTVG.map(g => g.t + g.chs.length + g.logo).join() : '') + '|' + GTVF.map(favKey).join() + '|' + apps.map(a => a.pkg).join() + '|' + GTVM.map(([m, c]) => m.id + m.status + (m.score?.home ?? '') + (m.score?.away ?? '') + c).join() + GTVM.left;
   if (sig === GTVSIG) return; GTVSIG = sig;
   const had = document.activeElement, inG = had && had.closest && had.closest('#gtv'), hsel = inG && had.dataset.ggrp == null && had.dataset.act !== 'gupd' ? (had.dataset.ilist ? `[data-ilist="gtv"][data-i="${had.dataset.i}"]` : had.dataset.gm != null ? `[data-gm="${had.dataset.gm}"]` : had.dataset.gsx != null ? `[data-gsx="${had.dataset.gsx}"]` : `[data-pkg="${CSS.escape(had.dataset.pkg || '')}"]`) : null;
   $('#g-favh').textContent = GTVDEV() ? 'المجموعات' : 'قنواتك المفضّلة';
@@ -1137,15 +1146,15 @@ function gtvUi() {
   setRow($('#g-sx1'), GSXR.length ? sxRow(GSXR[0], 0) : `<h3 class="gh">Stremio</h3><div class="gempty">${SXHINT}</div>`);   // the first row above the apps
   setRow($('#g-sx'), GSXR.slice(1).map((r, ri) => sxRow(r, ri + 1)).join(''));
   if (GTVH) $('#g-upd').innerHTML = `<button class="gcard gupd f" data-act="gupd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><b>تحديث التطبيق</b><small>OK: يجيب آخر نسخة ويثبّتها</small></button>`;
-  setRow($('#g-fav'), GTVDEV() ? (GTVG.slice(0, capN('gg')).map((g, i) => `<button class="gcard ggrp f" data-ggrp="${i}">${g.logo ? `<img src="${esc(g.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<em>${g.chs.length === 1 ? 'قناة' : g.chs.length === 2 ? 'قناتين' : AR(g.chs.length) + ' قنوات'}</em><span>${esc(g.t)}</span></button>`).join('') + moreCard('gg', GTVG.length - capN('gg')) || '<div class="gempty">ما لقيت قنوات ألوان ولا الكاس ولا عمان ولا ثمانية في قوائمك</div>') : GTVF.map((c, i) => `<button class="gcard f" data-ilist="gtv" data-i="${i}">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>${esc(c.name)}</span></button>`).join('')
+  setRow($('#g-fav'), GTVDEV() ? (GTVG.slice(0, capN('gg')).map((g, i) => `<button class="gcard ggrp f" data-ggrp="${i}">${g.logo ? `<img src="${esc(g.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<em>${g.chs.length === 1 ? 'قناة' : g.chs.length === 2 ? 'قناتين' : AR(g.chs.length) + ' قنوات'}</em><span>${esc(g.t)}</span></button>`).join('') + moreCard('gg', GTVG.length - capN('gg')) || '<div class="gempty">ما لقيت قنوات ألوان ولا الكاس ولا عمان ولا ثمانية في قوائمك</div>') : GTVF.slice(0, capN('gf')).map((c, i) => `<button class="gcard f" data-ilist="gtv" data-i="${i}">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>${esc(c.name)}</span></button>`).join('') + moreCard('gf', GTVF.length - capN('gf'))
     || '<div class="gempty">ما فيه قنوات بعد — أضف رابط قائمتك من القنوات</div>');
-  setRow($('#g-apps'), apps.map(a => `<button class="gapp f ${a.ico || !a.tv ? '' : 'ban'}" data-pkg="${esc(a.pkg)}" aria-label="${esc(a.label)}"><img src="${a.ico || a.art}" alt=""></button>`).join('') || '<div class="gempty">ما فيه تطبيقات</div>');
+  setRow($('#g-apps'), apps.slice(0, capN('ga')).map(a => `<button class="gapp f ${a.ico || !a.tv ? '' : 'ban'}" data-pkg="${esc(a.pkg)}" aria-label="${esc(a.label)}"><img src="${a.ico || a.art}" alt=""></button>`).join('') + moreCard('ga', apps.length - capN('ga')) || '<div class="gempty">ما فيه تطبيقات</div>');
   setRow($('#g-mt'), SCRCARD + GTVM.map(([m, c], i) => { const live = m.status === 'live', fin = m.status === 'finished';
     return `<button class="gcard gm f ${live ? 'live' : ''}" data-gm="${i}"><div class="gl">${esc(m.league?.name || '')}</div><div class="gt">
       <div>${m.home?.logo ? `<img src="${esc(m.home.logo)}" alt="" loading="lazy">` : ''}${esc(m.home?.name || '')}</div>
       <b class="scx">${live || fin ? scFx(m.score?.home ?? 0, m.score?.away ?? 0) : hm24(m.timestamp)}</b>
       <div>${m.away?.logo ? `<img src="${esc(m.away.logo)}" alt="" loading="lazy">` : ''}${esc(m.away?.name || '')}</div></div>
-      <div class="gc">${live ? '🔴 ' + (mMin(m) != null ? mMin(m) + '′ · ' : '') : fin ? 'انتهت · ' : ''}${c ? '▶ ' + esc(chEn(c.name)) : 'ما لقيت قناة عربية'}</div></button>`; }).join('')
+      <div class="gc">${live ? '🔴 ' + (mMin(m) != null ? mMin(m) + '′ · ' : '') : fin ? 'انتهت · ' : ''}${c ? '▶ ' + esc(chEn(c)) : 'ما لقيت قناة عربية'}</div></button>`; }).join('') + moreCard('gm', GTVM.left)
     || '<div class="gempty">ما فيه مباريات اليوم</div>');
   if ((GTVF.length || apps.length) && !gtvUi.ready) { gtvUi.ready = 1; try { TV.ready && TV.ready(); } catch (e) { swallow(e); } }   // 🖼 the cover over the restarting page fades
   if (hsel) { const n = $('#gtv ' + hsel); if (n) n.focus({ preventScroll: true }); }
@@ -2730,7 +2739,10 @@ function logoOf(c) {
 const cardImg = (u, w = 400, h = 225) => /^https?:/.test(u || '') && !/wsrv\.nl/.test(u) ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${w}&h=${h}&fit=cover&q=75&output=webp` : (u || '');
 const imgFb = u => `data-o="${esc(u)}" onerror="if(this.dataset.o&&this.src!==this.dataset.o){this.src=this.dataset.o;this.dataset.o=''}else this.remove()"`;
 // ⚡ a long row shows its first cards; «المزيد» at its end adds the next ones (fewer nodes, images and paint on the weak boxes)
-const ROWCAP = {}, capN = k => ROWCAP[k] || (k === 'gg' ? 10 : 20);   // the groups row: 10 first, «المزيد» for more
+const ROWCAP = {}, capN = k => ROWCAP[k] || (GTVH ? GCAP(k) : k === 'gg' ? 10 : 20);   // the groups row: 10 first, «المزيد» for more
+// 🪶 the Google-TV look on the weak boxes (Mi, asked 21 Dec): each row only the cards the screen shows, then one «المزيد» card;
+// the Stremio rows after Football: only their «المزيد» card until asked
+function GCAP(k) { return k === 'gg' || k === 'gf' ? 7 : k === 'ga' ? 8 : k === 'gm' ? 4 : k === 'sx0' ? 4 : /^sx\d+$/.test(k) ? 0 : 20; }
 const moreCard = (k, left) => left > 0 ? `<button class="gcard f gmore" data-act="rowmore" data-row="${k}"><b>المزيد</b><small>${AR(left)} ›</small></button>` : '';
 const smallLogo = u => /^https?:/.test(u || '') ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=240&h=160&fit=inside&output=webp&q=80` : u;
 const logoImg = (c, cls, hide) => { const u = logoOf(c); return u ? `<img${cls ? ` class="${cls}"` : ''} src="${esc(smallLogo(u))}" data-raw="${esc(u)}" data-raw2="${esc(c.logo && c.logo !== u ? c.logo : '')}" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.raw){this.src=this.dataset.raw;this.dataset.raw=''}else if(this.dataset.raw2){this.src=this.dataset.raw2;this.dataset.raw2=''}else ${hide ? "this.style.visibility='hidden'" : 'this.remove()'}">` : ''; };
@@ -5562,7 +5574,7 @@ document.addEventListener('click', e => {
   if (b.dataset.act === 'gsearch') { show('iptv'); setTimeout(() => { const q = $('#s-isearch'); if (q) { q.focus(); q.scrollIntoView({ block: 'center' }); } }, 300); return; }
   if (b.dataset.gch != null) return playChannel(GTVF, +b.dataset.gch);
   if (b.dataset.gsx != null) { const [r, i] = b.dataset.gsx.split(':').map(Number); if (GSXR[r]) return playChannel(GSXR[r].l, i); return; }   // 🎬 its row in the player (the links asked for now)
-  if (b.dataset.gm != null) { const x = GTVM[+b.dataset.gm]; if (!x) return; if (!x[1]) return toast('ما لقيت قناة عربية تنقل هالمباراة ولا Alwan Sport 1 في قوائمك'); MATCHPLAY = true; return playChannel([x[1]], 0); }
+  if (b.dataset.gm != null) { const x0 = GTVM[+b.dataset.gm]; if (!x0) return; const x = [x0[0], gtvCarrier(x0[0])]; if (!x[1]) return toast('ما لقيت قناة عربية تنقل هالمباراة ولا Alwan Sport 1 في قوائمك'); MATCHPLAY = true; return playChannel([x[1]], 0); }
   if (b.dataset.act === 'close') return settings(false);
   if (b.dataset.act === 'system') return TV.settings();
   if (b.dataset.act === 'phone') return settings(true);
