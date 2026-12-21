@@ -112,6 +112,13 @@ public class PlayerActivity extends Activity {
     }
     // ✕ hides the corner till it is shown again (☰ → «النتائج في الزاوية»)
     static boolean scoresOff = false;
+    /** the goal pill sits ABOVE the score corner (not over it): lifted by the corner's height while that is showing */
+    private void goalPlace() {
+        if (gbox == null || gbox.getVisibility() != View.VISIBLE) return;
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) gbox.getLayoutParams();
+        int want = (int) dp(30) + (sbox != null && sbox.getVisibility() == View.VISIBLE && sbox.getChildCount() > 0 ? sbox.getHeight() + (int) dp(12) : 0);
+        if (lp.bottomMargin != want) { lp.bottomMargin = want; gbox.setLayoutParams(lp); }
+    }
     private void scoresFill() {
         if (sbox == null) return;
         sbox.removeAllViews();
@@ -195,6 +202,7 @@ public class PlayerActivity extends Activity {
         if (p.gbox.getVisibility() != View.VISIBLE || p.gbox.getAlpha() < 0.5f) { p.gbox.animate().cancel(); p.gbox.setAlpha(0f); p.gbox.setVisibility(View.VISIBLE); p.gbox.animate().alpha(1f).setDuration(250); }   // the second call (the scorer arriving) changes the card in place, no new fade
         p.h.removeCallbacks(p.goalHide); p.h.postDelayed(p.goalHide, 20000);
         p.scoresFill();
+        if (p.sbox != null) p.sbox.post(p::goalPlace); p.gbox.post(p::goalPlace);
     }
     private void goalBuild(FrameLayout root) {
         gbox = new LinearLayout(this); gbox.setOrientation(LinearLayout.HORIZONTAL); gbox.setGravity(Gravity.CENTER_VERTICAL); gbox.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
