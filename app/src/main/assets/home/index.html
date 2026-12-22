@@ -348,7 +348,7 @@ input[readonly]:not([type=time]){caret-color:transparent}
 .epgnav{display:flex;align-items:center;justify-content:space-between;gap:var(--s1);padding:0 6px;font-size:var(--t1);color:rgba(255,255,255,.6)}
 .lar{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:8px 18px;min-height:48px;font:inherit;font-size:var(--t1);min-width:120px}
 .lar:focus{background:#fff;color:#111;transform:scale(1.06)} .lar[disabled]{opacity:.3}
-.ichan.big.moving{outline:4px dashed #ffd60a;outline-offset:6px;transform:scale(1.06) translateY(-6px)!important}#g-fav .gcard.moving{outline:4px dashed #ffd60a!important;outline-offset:6px;transform:scale(1.06)!important}.mvx{position:absolute;top:50%;transform:translateY(-50%);width:60px;height:60px;border-radius:50%;background:#ffd60a;color:#111;display:flex;align-items:center;justify-content:center;font:900 28px/1 sans-serif;font-style:normal;z-index:9;box-shadow:0 4px 14px rgba(0,0,0,.55);pointer-events:none}.mvx.l{left:8px}.mvx.r{right:8px}[data-ilist].moving{position:relative}
+.ichan.big.moving{outline:4px dashed #ffd60a;outline-offset:6px;transform:scale(1.06) translateY(-6px)!important}.f.carry{outline:4px dashed #ffd60a!important;outline-offset:6px}.gcard.carry,.gapp.carry{transform:scale(1.06)!important}.mvx{position:absolute;top:50%;transform:translateY(-50%);width:60px;height:60px;border-radius:50%;background:#ffd60a;color:#111;display:flex;align-items:center;justify-content:center;font:900 28px/1 sans-serif;font-style:normal;z-index:9;box-shadow:0 4px 14px rgba(0,0,0,.55);pointer-events:none}.mvx.l{left:6px}.mvx.r{right:6px}.mvx.u,.mvx.d{left:50%;transform:translateX(-50%);width:44px;height:44px;font-size:20px}.mvx.u{top:4px}.mvx.d{top:auto;bottom:4px}.f.carry{position:relative}
 #liveNote{color:#ffd60a;font-size:var(--t1);margin-inline-start:12px}
 .ichan.big .logo-big{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:auto!important;height:150px!important;min-width:150px;max-width:72%;object-fit:contain;z-index:0;background:#fff;border-radius:var(--r);padding:12px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 body.logo-clear .ichan.big .logo-big{background:none;padding:0;box-shadow:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))}
@@ -1128,7 +1128,7 @@ function gtvGroups0() {
     return chs.length ? { t, chs: chs.slice(0, 10), logo: t === 'عمان' ? (omanPic || chs[0].logo || '') : (chs[0].logo || (chs.find(c => c.logo) || {}).logo || '') } : null; }).filter(Boolean);
 }
 function gtvUi() {
-  if (!GTVH || !$('#gtv') || (REORD && REORD.kind === 'gtv')) return;
+  if (!GTVH || !$('#gtv') || REORD) return;
   if (!(MLIST || []).length && Date.now() - (gtvUi.mAt || 0) > 5 * 60e3) { gtvUi.mAt = Date.now(); try { loadMatches(); } catch (e) { swallow(e); } }
   GTVF = gtvFav(); GTVG = GTVDEV() ? gtvGroups() : [];
   // 📺 (asked 21 Dec) a card names its carrier from the match's own channel names only (as the T6 shows them): no search of the lists for a source
@@ -3301,7 +3301,7 @@ function liveRefresh(force) {
   if (SERIES()) nowUi();
   const a = document.activeElement, i = a && a.dataset && a.dataset.ilist === 'live' ? a.dataset.i : null, la = a && a.dataset && a.dataset.lar ? [a.dataset.lar, a.dataset.li] : null;
   setRow($('#s-live'), LIVE.map((c, k) => liveHtml(c, k)).join('') || $('#s-live').innerHTML);
-  if (REORD) { if (REORD.kind === 'live') reoMark(); return; }
+  if (REORD) { reoMark(); return; }
   if (i != null) $(`#s-live [data-i="${i}"]`)?.focus({ preventScroll: true });
   if (la) $(`#s-live [data-lar="${la[0]}"][data-li="${la[1]}"]`)?.focus({ preventScroll: true });
 }
@@ -3329,6 +3329,7 @@ function homeOrder() {
   if (GTVH) { const tb = (q, on, t) => { const b = $('#tabs ' + q); if (!b) return; b.hidden = !on; if (t) b.textContent = t; };
     tb('[data-page="home"]', 1, 'الصفحة الرئيسية'); tb('[data-page="iptv"]', 1, 'القنوات'); tb('[data-page="matches"]', 1, 'المباريات'); tb('[data-page="apps"]', 1, 'تطبيقات');
     tb('[data-page="quran"]', 0); tb('[data-page="board"]', 0); tb('[data-page="subs"]', 0); tb('[data-act="settings"]', 0); }
+  setTimeout(rowOrder, 0);
 }
 const SERIES_PICKS = [/^MBC ?1\b(?!.*(masr|egypt|usa|iraq))/i, /^Oman TV( \(|$|\s*HD)/i, /^Oman TV (Mubashir|Mubasher|Live)/i, /^Oman TV Cultur/i, /^(Al Quran Al Kareem|Saudi Quran|Quran Kareem|Oman.*Quran)/i,
   /^MBC Drama\b/i, /^MBC ?4\b/i, /^MBC ?5\b/i, /^MBC Masr\b(?! ?2)/i, /^MBC Masr Drama/i, /^MBC Iraq/i, /^MBC ?2\b/i, /^MBC Max/i, /^MBC Action/i, /^MBC ?3\b/i,
@@ -3363,53 +3364,110 @@ const HOME_TOP = [/^MBC ?1\b(?!.*(masr|egypt|usa|iraq))/i, /^(Oman Sports?( TV)?
 // ↔ the home's channels in the user's own order: «رتّب» (long press on a channel) → ◀ ▶ move it, OK (or back) keeps the order
 const HORD = () => { try { return JSON.parse(localStorage.getItem('homeorder2') || '[]'); } catch (e) { return []; } };
 let REORD = null;
-const reoList = () => REORD.kind === 'gtv' ? GTVF : LIVE;
-const reoRow = () => REORD.kind === 'gtv' ? $('#g-fav') : $('#s-live');
-const reoEl = i => reoRow().querySelector(`[data-ilist="${REORD.kind}"][data-i="${i}"]`);
-// the card being carried: its two arrows (one hidden at an end of the row), focus and place on screen
+// ↔↕ a long press carries what it is on (asked 22 Dec): ◀ ▶ moves the card or tab, ▲ ▼ moves its whole row; saved at every step.
+// A long press (or Back) drops it, a short OK drops it and opens its options.
+const cardKey = b => b.dataset.pkg || b.dataset.page || b.getAttribute('aria-label') || (b.querySelector('.cn,span,b,small')?.textContent || b.textContent || '').replace(/[◀▶▲▼]/g, '').trim();
+const rowKey = r => r.id || r.className.split(' ')[0];
+const cardsOf = r => [...r.children].filter(c => c.classList.contains('f') && !c.hidden && !c.classList.contains('gmore'));
+const carryable = b => !!b && !!b.dataset && b.classList.contains('f') && !!b.closest('#p-home, #tabs') && !/^(INPUT|TEXTAREA|SELECT)$/.test(b.tagName)
+  && b.dataset.dm == null && b.dataset.mi == null && b.dataset.act !== 'nextm' && !b.classList.contains('gmore');   // (match cards: long OK stays their channels & bell)
+// the home's rows as blocks (Mi: a heading and what follows it; the full home: each section), in the order on screen
+function rowBlocks() {
+  const gtv = GTVH && $('#gtv'), box = gtv || $('#homeScroll'); if (!box) return [];
+  const els = [...box.children].map((e, i) => [e, +e.style.order || 0, i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]);
+  if (!gtv) return els.map(e => ({ k: rowKey(e), els: [e] }));
+  const out = []; let head = [];
+  for (const e of [...box.children]) { if (e.tagName === 'H3') head.push(e); else { out.push({ k: rowKey(e), els: [...head, e] }); head = []; } }
+  return out.sort((a, b) => (+a.els[0].style.order || 0) - (+b.els[0].style.order || 0));
+}
+const paintBlocks = l => l.forEach((x, i) => x.els.forEach(e => { e.style.order = String((i + 1) * 10); }));
+function rowOrder() {
+  const ord = (jget('rowsord') || []); if (!ord.length) return;
+  const l = rowBlocks(), known = l.filter(x => ord.includes(x.k)).sort((a, b) => ord.indexOf(a.k) - ord.indexOf(b.k)); let n = 0;
+  paintBlocks(l.map(x => ord.includes(x.k) ? known[n++] : x));
+}
+function cardOrder(r) {
+  const ord = r && (jget('cardord') || {})[rowKey(r)]; if (!ord) return;
+  const l = cardsOf(r), known = l.filter(c => ord.includes(cardKey(c))).sort((a, b) => ord.indexOf(cardKey(a)) - ord.indexOf(cardKey(b))); let n = 0;
+  const want = l.map(c => ord.includes(cardKey(c)) ? known[n++] : c); if (want.every((c, i) => c === l[i])) return;
+  const a = document.activeElement, at = document.createComment(''); l[l.length - 1].after(at); want.forEach(c => at.before(c)); at.remove();
+  if (a && r.contains(a) && document.activeElement !== a) a.focus({ preventScroll: true });
+}
+function tabOrder() {
+  const ord = (jget('taborder') || []), box = $('#tabs'); if (!box || !ord.length) return;
+  const l = cardsOf(box), known = l.filter(c => ord.includes(cardKey(c))).sort((a, b) => ord.indexOf(cardKey(a)) - ord.indexOf(cardKey(b))); let n = 0;
+  const at = document.createComment(''); l[l.length - 1].after(at); l.map(c => ord.includes(cardKey(c)) ? known[n++] : c).forEach(c => at.before(c)); at.remove();
+}
+function orderAll() {
+  if (REORD) { cardOrder(REORD.row); if (!reoEl().classList.contains('carry')) reoMark(); return; }   // redrawn while carried: back in its place, still held
+  rowOrder(); tabOrder();
+  const m = (jget('cardord') || {}); if (Object.keys(m).length) document.querySelectorAll('#p-home .f').forEach(b => { if (b === b.parentElement.querySelector(':scope > .f') && m[rowKey(b.parentElement)]) cardOrder(b.parentElement); });
+}
+setTimeout(() => {
+  orderAll(); let t = 0; const h = $('#p-home');   // rows are redrawn at any time: the saved order is put back right after
+  if (h) new MutationObserver(() => { clearTimeout(t); t = setTimeout(orderAll, 30); }).observe(h, { childList: true, subtree: true });
+}, 0);
+const reoEl = () => REORD.b.isConnected && REORD.b.parentElement === REORD.row ? REORD.b : (REORD.b = cardsOf(REORD.row).find(c => cardKey(c) === REORD.key) || REORD.b);
 function reoMark() {
-  const b = reoEl(REORD.i); if (!b) return;
-  document.querySelectorAll('.mvx').forEach(x => x.remove()); document.querySelectorAll('.moving[data-ilist]').forEach(x => x !== b && x.classList.remove('moving'));
-  b.classList.add('moving');
-  const rtl = getComputedStyle(reoRow()).direction === 'rtl', prev = !!reoEl(REORD.i - 1), next = !!reoEl(REORD.i + 1);
-  if (rtl ? next : prev) b.insertAdjacentHTML('beforeend', '<i class="mvx l">◀</i>');
-  if (rtl ? prev : next) b.insertAdjacentHTML('beforeend', '<i class="mvx r">▶</i>');
+  const b = reoEl(); if (!b.isConnected) return;
+  document.querySelectorAll('.mvx').forEach(x => x.remove()); document.querySelectorAll('.carry').forEach(x => x !== b && x.classList.remove('carry', 'moving'));
+  b.classList.add('carry', 'moving');
+  if (REORD.row.id !== 'tabs') {
+    const l = cardsOf(REORD.row), i = l.indexOf(b), rtl = getComputedStyle(REORD.row).direction === 'rtl';
+    const add = (c, t, on) => on && b.insertAdjacentHTML('beforeend', `<i class="mvx ${c}">${t}</i>`);
+    add('l', '◀', rtl ? i < l.length - 1 : i > 0); add('r', '▶', rtl ? i > 0 : i < l.length - 1); add('u', '▲', true); add('d', '▼', true);
+  }
   b.focus({ preventScroll: true }); b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
 }
-function reoSave() {
-  const keys = JSON.stringify(reoList().map(favKey));
-  if (REORD.kind === 'gtv') { setPref('gord', keys); GTVSIG = ''; }
-  else try { localStorage.setItem('homeorder2', keys); } catch (e) { swallow(e); }
-}
-function reorderStart(i, kind = 'live') {
-  REORD = { i, kind }; document.body.classList.add('reorder');
-  const say = $('#liveNote'); if (say) say.textContent = '';
-  toast('↔ ◀ ▶ حرّك القناة · ضغطة مطوّلة أو OK للتثبيت · ▼ خيارات');
+function reorderStart(b) {
+  if (!b || !b.parentElement) return;
+  REORD = { b, row: b.parentElement, key: cardKey(b) }; document.body.classList.add('reorder');
+  toast(REORD.row.id === 'tabs' ? '◀ ▶ حرّك التاب · ضغطة مطوّلة للتثبيت' : '◀ ▶ حرّك الكرت · ▲ ▼ حرّك الصف · مطوّلة للتثبيت · OK خيارات');
   reoMark();
 }
 function reorderEnd() {
-  if (!REORD) return;
-  const b = reoEl(REORD.i); reoSave(); REORD = null; document.body.classList.remove('reorder');
-  document.querySelectorAll('.mvx').forEach(x => x.remove()); b && b.classList.remove('moving');
-  toast('✓ انحفظ الترتيب');
+  if (!REORD) return null;
+  const b = reoEl(); REORD = null; document.body.classList.remove('reorder');
+  document.querySelectorAll('.mvx').forEach(x => x.remove()); b.classList.remove('carry', 'moving'); b.focus({ preventScroll: true });
+  return b;
 }
 function reoMove(d) {
-  const l = reoList(), i = REORD.i, j = i + d, a = reoEl(i), b = reoEl(j);
-  if (!a || !b) return;
-  [l[i], l[j]] = [l[j], l[i]];
-  d > 0 ? b.after(a) : b.before(a); a.dataset.i = j; b.dataset.i = i; REORD.i = j;
-  reoSave(); reoMark();   // saved at every step: leaving the screen loses nothing
+  const row = REORD.row, a = reoEl(), l = cardsOf(row), i = l.indexOf(a), j = i + d;
+  if (i < 0 || j < 0 || j >= l.length) return;
+  const n = a.dataset.ilist, data = n === 'live' ? LIVE : n === 'gtv' ? GTVF : null;
+  d > 0 ? l[j].after(a) : l[j].before(a);
+  if (data) { const x = +a.dataset.i, y = +l[j].dataset.i; [data[x], data[y]] = [data[y], data[x]]; a.dataset.i = y; l[j].dataset.i = x; }
+  const now = cardsOf(row);
+  if (row.id === 'tabs') jset('taborder', now.map(cardKey));
+  else if (n === 'live') jset('homeorder2', LIVE.map(favKey));
+  else if (n === 'gtv') { setPref('gord', JSON.stringify(GTVF.map(favKey))); GTVSIG = ''; }
+  else if (row.id === 'g-apps') { setPref('gappord', JSON.stringify(now.map(c => c.dataset.pkg))); GTVSIG = ''; }
+  else { const m = (jget('cardord') || {}); m[rowKey(row)] = now.map(cardKey); jset('cardord', m); }
+  reoMark();
 }
+function reoRowMove(d) {
+  if (REORD.row.id === 'tabs') return;
+  const l = rowBlocks(), i = l.findIndex(x => x.els.some(e => e.contains(REORD.row))); if (i < 0) return;
+  let j = i + d; while (j >= 0 && j < l.length && !l[j].els.some(e => e.offsetHeight && e.querySelector('.f'))) j += d;   // (past the hidden and empty ones)
+  if (j < 0 || j >= l.length) return;
+  const [x] = l.splice(i, 1); l.splice(j, 0, x); paintBlocks(l); jset('rowsord', l.map(y => y.k)); reoMark();
+}
+let REOT = 0;
+const reoDone = () => { clearTimeout(REOT); REOT = 0; };
 document.addEventListener('keydown', e => {
   if (!REORD) return;
   const k = e.key; e.preventDefault(); e.stopImmediatePropagation();
   if (e.repeat) return;   // the OK still held from the long press that started it
-  if (k === 'ArrowDown') { const kind = REORD.kind, i = REORD.i, b = reoEl(i); reorderEnd(); if (b) { b.focus({ preventScroll: true }); ctxOpen(b); } return; }
-  if (k === 'Enter') { reorderEnd(); HOLD = 'done'; return; }   // (a long press to drop it: its repeats are swallowed, not a new pick-up)
-  if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || k === 'BrowserBack') return reorderEnd();
+  if (k === 'Enter') { reoDone(); REOT = setTimeout(() => { REOT = 0; reorderEnd(); HOLD = 'done'; toast('✓ انحفظ الترتيب'); }, 600); return; }
+  if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || k === 'BrowserBack') { reorderEnd(); return toast('✓ انحفظ الترتيب'); }
+  if (k === 'ArrowUp' || k === 'ArrowDown') return reoRowMove(k === 'ArrowDown' ? 1 : -1);
   if (k !== 'ArrowLeft' && k !== 'ArrowRight') return;
-  const rtl = getComputedStyle(reoRow()).direction === 'rtl';
-  reoMove((k === 'ArrowLeft') === rtl ? 1 : -1);
+  reoMove((k === 'ArrowLeft') === (getComputedStyle(REORD.row).direction === 'rtl') ? 1 : -1);
+}, true);
+document.addEventListener('keyup', e => {
+  if (e.key !== 'Enter' || !REORD || !REOT) return;   // (the pick-up's own release has no press of its own here)
+  e.preventDefault(); e.stopImmediatePropagation(); reoDone(); HOLD = null;
+  const b = reorderEnd(); if (b && (b.dataset.ilist || b.dataset.rec || b.dataset.epg || b.dataset.pkg || b.dataset.act === 'gset' || b.dataset.mg != null)) holdPlay(b, true);
 }, true);
 // ---- 🗑 a channel off the home row (and back: Settings → الشاشة الرئيسية ← «أرجع المحذوفة»; adding it again from the player too)
 const HHIDE = () => { try { return new Set(JSON.parse(S('homehide', '[]')) || []); } catch (e) { return new Set(); } };
@@ -4120,7 +4178,7 @@ window.mBellKey = key => { const m = MPL.get(key); if (!m) return; const i = (ML
 window.playMatchCh = (key, k) => { const m = MPL.get(key); if (!m) return; const ln = matchLinks(m).filter(x => x.c), c = ln[k] && ln[k].c; if (!c) return; const pool = ln.map(x => x.c).filter((x, i, a) => a.indexOf(x) === i); playChannel([c, ...pool.filter(x => x !== c)], 0); };
 /** the player's options: «رتّب قنوات الرئيسية» — the channel picked up on the home row (put there first if it isn't) */
 window.reorderFromPlayer = c => { try { show('home'); let i = LIVE.findIndex(x => favKey(x) === favKey(c)); if (i < 0) { if (!isPin(c)) togglePin(c); iptvUi(); liveUi(); i = LIVE.findIndex(x => favKey(x) === favKey(c)); }
-  setTimeout(() => { const b = $(`#s-live [data-i="${i}"]`); if (b) { b.focus({ preventScroll: true }); reorderStart(i); } }, 400); } catch (e) { swallow(e); } };
+  setTimeout(() => { const b = $(`#s-live [data-i="${i}"]`); if (b) { b.focus({ preventScroll: true }); reorderStart(b); } }, 400); } catch (e) { swallow(e); } };
 window.pinFromPlayer = c => { try { togglePin(c); iptvUi(); liveUi(); favUi(); } catch (e) { swallow(e); } };
 window.playOffer = () => { if (OFFERP) { const f = OFFERP; OFFERP = null; return f(); } const m = OFFER; if (!m) return; MLIST = [m]; playMatch(0); };
 setInterval(keep(() => matchAlerts()), 30e3); setTimeout(matchAlerts, 15e3);
@@ -6229,7 +6287,8 @@ function move(dir, full) {
   if (couchOn()) { const sc = $('#homeScroll'), row = sc && best.closest('#homeScroll > div'); if (row) { const pad = parseFloat(getComputedStyle(sc).paddingTop) || 0; if (row.offsetTop - sc.offsetTop - pad < 260) sc.scrollTop = 0; document.body.classList.toggle('cdeep', sc.scrollTop > 200); } }   // same frame: no jump   // at once: the remote never waits for a scroll
 }
 let HOLD = null, MVF = 0, HOLDS = 0, HOLDL = 0;
-function holdPlay(b) {
+function holdPlay(b, opts) {
+  if (!opts && carryable(b) && S('hold', 'menu') !== 'ext') return reorderStart(b);
   if (GTVH && b.dataset.pkg) return appMenu(b);
   if (b.dataset.act === 'gset') return settings(true);   // ⚙ long OK: DriveCast's own settings
   if (b.dataset.rec) return recMenu(b.dataset.rec);
@@ -6237,7 +6296,6 @@ function holdPlay(b) {
   if (b.dataset.mg != null) return M3UV.url && mgroupToggle(M3UV.url, b.dataset.mg);
   if (b.dataset.dm != null) return matchPanel(dmI(b.dataset.dm));
   if (b.dataset.mi != null) return matchPanel(+b.dataset.mi);
-  if ((b.dataset.ilist === 'live' || b.dataset.ilist === 'gtv') && S('hold', 'menu') !== 'ext') return reorderStart(+b.dataset.i, b.dataset.ilist);   // ↔ like Google TV: a long press picks the channel up
   if (S('hold', 'menu') === 'ext') {
     if (b.dataset.act === 'nextm') return playMatchChannel(true);
     const list = listOf(b.dataset.ilist), c = list && list[+b.dataset.i];
@@ -6407,7 +6465,7 @@ async function ctxDo(k) {
   if (x.match) return k === 'play' ? playMatchChannel() : k === 'ext' ? playMatchChannel(true) : show('matches');
   if (k === 'play') return playChannel(x.list, x.i);
   if (k === 'ext') { const c = await resolveChannel(x.c); return TV.external ? TV.external(c.url) : TV.link(c.url); }
-  if (k === 'reorder') return reorderStart(x.i, x.b.dataset.ilist);
+  if (k === 'reorder') return reorderStart(x.b);
   if (k === 'cdel') { chDel(x.c.name); if (x.list && x.list !== ILIST) { const j = x.list.indexOf(x.c); if (j >= 0) x.list.splice(j, 1); } x.b && x.b.remove(); toast('🗑 «' + x.c.name + '» انحذفت من القوائم · ♻ ترجّعها من نفس القائمة'); return; }
   if (k === 'cback') { chDelAll(); toast('♻ رجعت القنوات المحذوفة'); return; }
   if (k === 'hpos') { const inH = homeList().some(c => favKey(c) === favKey(x.c)); return numPick(x.c.name, homeList().length + (inH ? 0 : 1), n => homePlace(x.c, n)); }
@@ -6421,7 +6479,7 @@ async function ctxDo(k) {
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && HOLD === 'done') { e.preventDefault(); e.stopImmediatePropagation(); return; }   // the long press's own OK, still held
   if (e.key !== 'Enter' || S('hold', 'menu') === 'off' || CTX) return;
-  const b = document.activeElement; const menu = !!b && !!b.dataset && !!(b.dataset.ilist || b.dataset.rec || b.dataset.act === 'gset' || (GTVH && b.dataset.pkg) || (b.dataset.epg && TV.recAdd) || b.dataset.act === 'nextm' || b.dataset.mi != null || b.dataset.dm != null || (b.dataset.mg != null && b.dataset.mg !== 'all'));
+  const b = document.activeElement; const menu = !!b && !!b.dataset && !!(b.dataset.ilist || b.dataset.rec || b.dataset.act === 'gset' || (GTVH && b.dataset.pkg) || (b.dataset.epg && TV.recAdd) || b.dataset.act === 'nextm' || b.dataset.mi != null || b.dataset.dm != null || (b.dataset.mg != null && b.dataset.mg !== 'all') || carryable(b));
   const goHome = !menu && !!b && !/^(INPUT|TEXTAREA|SELECT)$/.test(b.tagName) && !document.body.classList.contains('chome') && !document.body.classList.contains('ambient') && !document.querySelector('.player.on');   // 🏠 any other button: a long OK goes home
   if (!menu && !goHome) return;
   e.preventDefault(); e.stopImmediatePropagation();
