@@ -1106,6 +1106,32 @@ public class PlayerActivity extends Activity {
     // 🪶 Lite (Mi, asked 22 Dec): a group shows 10 channels and the groups 10 at a time, the last row «⬇ مزيد» brings 10 more
     private static final boolean PAGED = BuildConfig.LITE; private static final String MOREG = "⬇ مزيد — 10 مجموعات أخرى";
     private int gPage = 1, cPage = 1, cLi = -1, lmore = 0;
+    // 📚 every group of every list (name → channels), from the home; the ones not sent with the channel are listed too and filled when opened
+    static volatile Map<String, Integer> GX = new java.util.LinkedHashMap<>();
+    private final java.util.Set<String> gxAsked = new java.util.HashSet<>();
+    private void gxAsk(String g) {
+        Integer full = GX.get(g); if (full == null || gxAsked.contains(g)) return;
+        int have = 0; for (int k = 0; k < urls.length; k++) if (g.equals(gOf(k))) have++;
+        if (have >= full) return;
+        HomeActivity ha = HomeActivity.alive; if (ha == null || ha.web == null) return;
+        gxAsked.add(g);
+        ha.web.evaluateJavascript("window.grpGive?grpGive(" + org.json.JSONObject.quote(g) + "):'[]'", v -> {
+            if (isFinishing()) return;
+            try {
+                Object o = new org.json.JSONTokener(v).nextValue(); org.json.JSONArray a = new org.json.JSONArray(String.valueOf(o));
+                if (a.length() == 0) { gxAsked.remove(g); return; }
+                java.util.Set<String> had = new java.util.HashSet<>(); for (int k = 0; k < urls.length; k++) if (g.equals(gOf(k))) had.add(key0(k));
+                java.util.List<org.json.JSONObject> add = new java.util.ArrayList<>();
+                for (int q = 0; q < a.length(); q++) { org.json.JSONObject c = a.getJSONObject(q); if (had.add(c.optString("url"))) add.add(c); }
+                int n = urls.length, m = n + add.size(); String[] us = java.util.Arrays.copyOf(urls, m), ns = grow(names, n, m), ls = grow(logos, n, m), gs = grow(groups, n, m), cs = grow(ccs, n, m), ps = grow(pls, n, m);
+                for (int q = 0; q < add.size(); q++) { org.json.JSONObject c = add.get(q); int k = n + q; us[k] = c.optString("url"); ns[k] = c.optString("name"); ls[k] = c.optString("logo"); gs[k] = g; cs[k] = c.optString("cc"); ps[k] = c.optString("pl");
+                    if (!c.optString("ua").isEmpty() || !c.optString("ref").isEmpty() || !c.optString("org").isEmpty()) Iptv.HDR.put(us[k], new String[]{c.optString("ua"), c.optString("ref"), c.optString("org")}); }
+                names = ns; logos = ls; groups = gs; ccs = cs; pls = ps; urls = us;
+                if (listOn && level == 0 && li < lists.size() && g.equals(lists.get(li))) { int keep = sel; listView(); sel = Math.max(0, Math.min(keep, lview.length - 1)); listFill(); listMark(); }
+            } catch (Throwable t) { gxAsked.remove(g); Crash.note(this, "group: " + t); }
+        });
+    }
+    private static String[] grow(String[] a, int n, int m) { String[] r = new String[m]; for (int k = 0; k < m; k++) r[k] = k < n && a != null && k < a.length && a[k] != null ? a[k] : ""; return r; }
     private int[] lview = new int[0];                      // its channels (indexes into urls)
     private boolean letterOn; private int letterAt; private java.util.List<String> letters = new java.util.ArrayList<>();
     private String gOf(int k) { return groups != null && k < groups.length && groups[k] != null ? groups[k] : ""; }
@@ -1125,6 +1151,7 @@ public class PlayerActivity extends Activity {
         lists.clear(); lists.add("الكل"); gCount.clear(); int all = 0;
         for (int k = 0; k < urls.length; k++) { if (!inPl(k)) continue; all++; String g = gOf(k); if (g.isEmpty()) continue; if (!lists.contains(g)) lists.add(g); gCount.merge(g, 1, Integer::sum); }
         gCount.put("الكل", all);
+        if (pi == 0) for (Map.Entry<String, Integer> e : GX.entrySet()) { if (!gCount.containsKey(e.getKey())) lists.add(e.getKey()); gCount.merge(e.getKey(), e.getValue(), Math::max); }
         if (lists.size() == 2) lists.remove(1);   // one group only: «الكل» is it
         if (PAGED && lists.size() > 10 * gPage + 1) { int left = lists.size() - (10 * gPage + 1); while (lists.size() > 10 * gPage + 1) lists.remove(lists.size() - 1); lists.add(MOREG); gCount.put(MOREG, left); }
         usualNow = usual(); pins = pinned(); favs = favSet();
@@ -1154,7 +1181,7 @@ public class PlayerActivity extends Activity {
                 v.clear(); v.addAll(on); v.addAll(off);
             }
         }
-        lmore = 0;
+        lmore = 0; if (li > 0) gxAsk(g);
         if (PAGED && li > 0) {   // a group: 10 at a time (as many tens as reach the channel playing)
             if (li != cLi) { cLi = li; cPage = 1; }
             int at = v.indexOf(cur), cap = Math.max(10 * cPage, at < 0 ? 0 : (at / 10 + 1) * 10);

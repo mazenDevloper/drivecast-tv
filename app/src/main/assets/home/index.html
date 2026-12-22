@@ -1127,7 +1127,7 @@ function gtvGroups0() {
   return GTVGRP.map(([t, re]) => { const chs = pool.filter(c => re.test(c.name || '')).sort((a, b) => (chOrder(a) || 99) - (chOrder(b) || 99) || /backup/i.test(a.name) - /backup/i.test(b.name) || /4k/i.test(a.name) - /4k/i.test(b.name) || String(a.name).localeCompare(String(b.name)));
     return chs.length ? { t, chs: chs.slice(0, 10), logo: t === 'عمان' ? (omanPic || chs[0].logo || '') : (chs[0].logo || (chs.find(c => c.logo) || {}).logo || '') } : null; }).filter(Boolean)
     // (asked 22 Dec) then the day list's own groups (the Arab sports one, every «دوري», Oman, MBC, Emirates, Kuwait…), in its order
-    .concat((() => { if (!GTVH) return []; const by = new Map(); for (const c of ILIST) { const g = c && c.mine && c.og; if (!g || g === 'أخرى') continue; if (!by.has(g)) by.set(g, []); by.get(g).push(c); }
+    .concat((() => { if (!GTVH) return []; if (GFULL.length) return GFULL.map(g => ({ t: g.t.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '') || g.t, key: g.t, n: g.n, chs: [], logo: g.logo })); const by = new Map(); for (const c of ILIST) { const g = c && c.mine && c.og; if (!g || g === 'أخرى') continue; if (!by.has(g)) by.set(g, []); by.get(g).push(c); }
       return [...by].map(([t, chs]) => ({ t: t.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '') || t, chs, logo: (chs.find(c => c.logo) || {}).logo || '' })); })());
 }
 function gtvUi() {
@@ -1139,7 +1139,7 @@ function gtvUi() {
   const DC = dayCards(), mtH = SCRCARD + DC.cmS.slice(0, capN('gm')).map(c => c.html).join('') + moreCard('gm', DC.cmS.length - capN('gm'));   // ⚽ as on the T6 (asked 21 Dec)
   const apps = gtvApps();
   gsxLoad();
-  const sig = 'S' + GSXR.map(r => r.t + r.l.length).join() + (GTVDEV() ? 'G' + GTVG.map(g => g.t + g.chs.length + g.logo).join() : '') + '|' + GTVF.map(favKey).join() + '|' + apps.map(a => a.pkg).join() + '|' + mtH;
+  const sig = 'S' + GSXR.map(r => r.t + r.l.length).join() + (GTVDEV() ? 'G' + GTVG.map(g => g.t + (g.n || g.chs.length) + g.logo).join() : '') + '|' + GTVF.map(favKey).join() + '|' + apps.map(a => a.pkg).join() + '|' + mtH;
   if (sig === GTVSIG) return; GTVSIG = sig;
   const had = document.activeElement, inG = had && had.closest && had.closest('#gtv'), hsel = inG && had.dataset.ggrp == null && had.dataset.act !== 'gupd' ? (had.dataset.ilist ? `[data-ilist="gtv"][data-i="${had.dataset.i}"]` : had.dataset.dm != null ? `[data-dm="${had.dataset.dm}"]` : had.dataset.gsx != null ? `[data-gsx="${had.dataset.gsx}"]` : `[data-pkg="${CSS.escape(had.dataset.pkg || '')}"]`) : null;
   $('#g-favh').textContent = GTVDEV() ? 'المجموعات' : 'قنواتك المفضّلة';
@@ -1151,7 +1151,7 @@ function gtvUi() {
   setRow($('#g-sx'), SXR.map(r => sxRow(r, GSXR.indexOf(r))).join(''));
   { const g = $('#g-mt'); if (g) { g.style.display = 'none'; if (g.previousElementSibling) g.previousElementSibling.style.display = 'none'; } }
   if (GTVH) $('#g-upd').innerHTML = `<button class="gcard gupd f" data-act="gupd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><b>تحديث التطبيق</b><small>OK: يجيب آخر نسخة ويثبّتها</small></button>`;
-  setRow($('#g-fav'), GTVDEV() ? (GTVG.slice(0, capN('gg')).map((g, i) => `<button class="gcard ggrp f" data-ggrp="${i}">${g.logo ? `<img src="${esc(g.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<em>${g.chs.length === 1 ? 'قناة' : g.chs.length === 2 ? 'قناتين' : AR(g.chs.length) + ' قنوات'}</em><span>${esc(g.t)}</span></button>`).join('') + moreCard('gg', GTVG.length - capN('gg')) || '<div class="gempty">ما لقيت قنوات ألوان ولا الكاس ولا عمان ولا ثمانية في قوائمك</div>') : GTVF.slice(0, capN('gf')).map((c, i) => `<button class="gcard f" data-ilist="gtv" data-i="${i}">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>${esc(c.name)}</span></button>`).join('') + moreCard('gf', GTVF.length - capN('gf'))
+  setRow($('#g-fav'), GTVDEV() ? (GTVG.slice(0, capN('gg')).map((g, i) => `<button class="gcard ggrp f" data-ggrp="${i}">${g.logo ? `<img src="${esc(g.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<em>${(n => n === 1 ? 'قناة' : n === 2 ? 'قناتين' : AR(n) + (n > 10 ? ' قناة' : ' قنوات'))(g.n || g.chs.length)}</em><span>${esc(g.t)}</span></button>`).join('') + moreCard('gg', GTVG.length - capN('gg')) || '<div class="gempty">ما لقيت قنوات ألوان ولا الكاس ولا عمان ولا ثمانية في قوائمك</div>') : GTVF.slice(0, capN('gf')).map((c, i) => `<button class="gcard f" data-ilist="gtv" data-i="${i}">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span>${esc(c.name)}</span></button>`).join('') + moreCard('gf', GTVF.length - capN('gf'))
     || '<div class="gempty">ما فيه قنوات بعد — أضف رابط قائمتك من القنوات</div>');
   setRow($('#g-apps'), apps.slice(0, capN('ga')).map(a => `<button class="gapp f ${a.ico || !a.tv ? '' : 'ban'}" data-pkg="${esc(a.pkg)}" aria-label="${esc(a.label)}"><img src="${a.ico || a.art}" alt=""></button>`).join('') + moreCard('ga', apps.length - capN('ga')) || '<div class="gempty">ما فيه تطبيقات</div>');
   if ((GTVF.length || apps.length) && !gtvUi.ready) { gtvUi.ready = 1; try { TV.ready && TV.ready(); } catch (e) { swallow(e); } }   // 🖼 the cover over the restarting page fades
@@ -3234,67 +3234,83 @@ window.altsFor = (name, url) => { bakLoad(); return altsOf({ name, url }); };   
 let BAKAT = 0, GTVMAIN = null;
 // 🪶 Mi: the main list = the first of your lists that gives channels (one that answers empty is passed over for the day)
 async function firstList() { for (const u of m3uList()) { const t = await dayList(u); if (t) { GTVMAIN = u; return [u, t]; } } GTVMAIN = null; return [null, '']; }
-// ⚽ «رياضة عربية» from EVERY m3u list, not the first one only (asked 22 Dec): of the lists after the backup only these channels are read and kept, once a day
-async function sportDay(u) {
-  const k = 'm3us1:' + u; try { const o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && Date.now() - o.at < 864e5) return o.t; } catch (e) { swallow(e); }
-  const raw = await getText1((await m3uResolve(u)) || u), t = m3uTrim(m3uHls(u, raw || ''), true);
-  if (raw) try { localStorage.setItem(k, JSON.stringify({ at: Date.now(), t })); } catch (e) { swallow(e); }
-  return t;
-}
-function sportAdd(u, t) {   // a new name joins the group; one already there becomes another source for it
-  const have = new Set(ILIST.filter(c => c.og === MIARS).map(c => chKey(c.name)));
-  parseM3u(t).filter(c => c.group === MIARS).forEach(c => { const k = chKey(c.name); if (!ALT.has(k)) ALT.set(k, []); const a = ALT.get(k); if (!a.includes(c.url)) a.push(c.url);
-    if (have.has(k) || chGone(c)) return; have.add(k); ILIST.push({ ...c, pl: plName(u), og: MIARS, group: '📂 قائمتي', mine: 1 }); });
-}
 async function bakLoad() {
   if (!GTVH || Date.now() - BAKAT < 864e5) return; BAKAT = Date.now();
   const add = (n, url) => { const k = chKey(n); if (!ALT.has(k)) ALT.set(k, []); const a = ALT.get(k); if (!a.includes(url)) a.push(url); };
   const idx = u => { try { return JSON.parse(localStorage.getItem('m3ui:' + u) || '[]'); } catch (e) { return []; } };
   if (GTVMAIN) idx(GTVMAIN).forEach(([n, url]) => add(n, url));   // the main list's every channel
-  let bak = false;   // the first other list that answers: whole (the backup); every list after it: its Arab sports only
-  for (const u of m3uList().filter(u => u !== GTVMAIN)) { let t = ''; try { t = bak ? await sportDay(u) : await dayList(u); } catch (e) { swallow(e); } if (!t) continue;
-    if (!bak) { bak = true; idx(u).forEach(([n, url]) => add(n, url)); parseM3u(t).forEach(c => add(c.name, c.url)); }
-    sportAdd(u, t); }
-  try { iptvHdrSend(ILIST); GTVGC = null; if (!busyKeys()) gtvUi(); } catch (e) { swallow(e); }
+  for (const u of m3uList().filter(u => u !== GTVMAIN)) { let t = ''; try { t = await dayList(u); } catch (e) { swallow(e); } if (!t) continue;
+    idx(u).forEach(([n, url]) => add(n, url)); parseM3u(t).forEach(c => add(c.name, c.url)); break; }
   NEARA = null;
 }
 // 🪶 Mi: a list read once a day and kept small (the 11 MB lists never fitted the device's store, so they were read again at every start).
 // (asked 22 Dec) the groups kept: one «⚽ رياضة عربية» gathered from every group (the Arab channels and Thmanyah with «sport» in the name),
 // then every live group of the list (m3uTrim);
 // up to 40 channels each (the player shows 10, «مزيد» for 10 more), plus 10 of each home brand (ألوان, الكاس, عمان, ثمانية)
-const MIGK = [['lg', /دور[يى]/], ['om', /\boman|عمان|عُمان/i], ['mbc', /\bmbc|ام ?بي ?سي/i], ['ae', /emirates|\buae\b|امارات|إمارات|abu ?dhabi|ابوظبي|أبوظبي|dubai|دبي|sharjah|الشارقة/i], ['kw', /kuwait|الكويت/i]];
+const MIGK = [['lg', /دور[يى]/], ['om', /(^|[^a-z])oman|عمان|عُمان|^\W*om\s*[|:\-]/i], ['mbc', /(^|[^a-z])mbc|ام ?بي ?سي/i], ['ae', /emirates|(^|[^a-z])uae([^a-z]|$)|امارات|إمارات|abu ?dhabi|ابوظبي|أبوظبي|dubai|دبي|sharjah|الشارقة/i], ['kw', /kuwait|الكويت/i]];
 const MIARS = '⚽ رياضة عربية';
-function m3uTrim(t, sportOnly) {
+function grpOrder(names) {   // the groups' order: one of each kind in turn, then the others as the list has them
+  const gs = names.filter(g => !/(^|[^a-z])(xxx|adults?)([^a-z]|$)|\+ ?18|18 ?\+|للكبار/i.test(g)), took = new Set(), kinds = [...MIGK.map(k => k[1]), /⚽|sport|رياض|bein|بي ?[اإ]ن/i].map(re => gs.filter(g => !took.has(g) && re.test(g) && took.add(g)));
+  const pick = []; for (let k = 0; kinds.some(q => k < q.length); k++) for (const q of kinds) if (k < q.length) pick.push(q[k]);
+  return { pick, more: gs.filter(g => !took.has(g)), took };
+}
+// ⚽ an Arab sports channel: «sport» in its name, and an Arab name («Jordan Sport», «IRAQIA_SPORT», Thmanyah…) — 1 — or a group whose name is (partly) in Arabic — 2
+const ARSW = /(^|[^a-z])(jordan|iraq|oman|kuwait|bahrain|qatar|saudi|ksa|uae|emirat|dubai|abu ?dhabi|sharjah|ajman|yas|libya|sudan|tunis|maroc|morocc|arr?iyad|alger|egypt|nile|palestin|leban|liban|syria|yemen|al ?kass|alwan|thm?a?n[ae]?y|on ?time|shahid|ssc)/i;
+const arabSport = c => { const n = String(c.name || '').replace(/[_.\-|]+/g, ' '); return !/sport|رياضي|رياض[ةه]/i.test(n) ? 0 : ARSW.test(n) || isArabChannel(n) ? 1 : /[\u0621-\u064a]{2}/.test(c.group || '') ? 2 : 0; };
+// 📚 every group of every list, from the app's store (TV.m3uBuild reads each list to its end, once a day): the home's row and the player list them all,
+// a group's channels are read when it is opened
+let GFULL = [], GFSP = null;
+const grpChs = t => { if (t === MIARS) return GFSP || []; const g = GFULL.find(x => x.t === t); if (!g) return []; const seen = new Set();
+  return g.src.flatMap(u => { try { return parseM3u(m3uHls(u, TV.m3uGroup(u, t)) || '').map(c => ({ ...c, pl: plName(u), og: t, group: '📂 قائمتي', mine: 1 })); } catch (e) { swallow(e); return []; } }).filter(c => !seen.has(c.url) && seen.add(c.url) && !chGone(c)).slice(0, 3000); };
+window.grpGive = t => JSON.stringify(grpChs(t).map(c => ({ name: c.name, url: c.url, logo: c.logo || '', cc: ccOf(c), pl: c.pl, ua: c.ua || '', ref: c.ref || '', org: c.org || '' })));
+const storeOf = async u => { const f = (await m3uResolve(u)) || u; return new Promise(res => { const n = '__cb' + (++cbN); window[n] = t => { delete window[n]; res(t || ''); }; TV.m3uBuild(u, f, n); }); };
+async function fullAll() {
+  if (!GTVH || !TV.m3uBuild || fullAll.busy) return; fullAll.busy = 1;
+  try {
+    const by = new Map(), sp = [[], []], seen = new Set();
+    for (const u of m3uList()) {
+      let t = ''; try { t = await storeOf(u); } catch (e) { swallow(e); }
+      for (const l of t.split('\n')) { const [n, logo, ...r] = l.split('\t'), name = r.join('\t'); if (!name || name === '\u0001sport') continue;
+        const g = by.get(name) || { t: name, n: 0, logo: '', src: [] }; g.n += +n; g.logo = g.logo || logo; g.src.push(u); by.set(name, g); }
+      if (t) parseM3u(m3uHls(u, TV.m3uGroup(u, '\u0001sport')) || '').forEach(c => { const a = arabSport(c), k = chKey(c.name); if (!a || seen.has(k) || chGone(c)) return; seen.add(k); sp[a - 1].push({ ...c, pl: plName(u), og: MIARS, group: '📂 قائمتي', mine: 1 }); });
+      const o = grpOrder([...by.keys()]); GFULL = [...o.pick, ...o.more].map(k => by.get(k)); GFSP = [...sp[0], ...sp[1]];
+      if (GFSP.length) GFULL.unshift({ t: MIARS, n: GFSP.length, logo: (GFSP.find(c => c.logo) || {}).logo || '', src: [] });
+      GTVGC = null; try { TV.grpIndex && TV.grpIndex(JSON.stringify(GFULL.map(g => [g.t, g.n]))); } catch (e) { swallow(e); }
+      if (!busyKeys()) gtvUi();
+    }
+    // the matches find their carriers among the Arab sports of every list too
+    const have = new Set(ILIST.filter(c => c.og === MIARS).map(c => c.url)); (GFSP || []).slice(0, 300).forEach(c => { if (!have.has(c.url)) ILIST.push(c); }); iptvHdrSend(GFSP || []);
+  } finally { fullAll.busy = 0; }
+}
+function m3uTrim(t) {
   const blocks = []; let cur = [];
   for (const l of String(t || '').split(/\r?\n/)) { if (!l.trim()) continue; cur.push(l); if (!l.trim().startsWith('#')) { blocks.push(cur.join('\n')); cur = []; } }
   const byG = new Map(), arsG = new Map(), arsSeen = new Set(), brand = new Map(), brandB = [];
   for (const b of blocks) { const c = parseM3u(b)[0]; if (!c || !/^https?:/.test(c.url) || isVod(c)) continue;
     if (!byG.has(c.group)) byG.set(c.group, []); byG.get(c.group).push(b);
     const nm = c.name || '';
-    if (/sport|رياضي|رياضة/i.test(nm) && (/thm?a?n[ae]?y?ah?|ثماني/i.test(nm) || isArabChannel(nm) || /[؀-ۿ]/.test(nm)) && !arsSeen.has(chKey(nm))) {
+    if (arabSport(c) && !arsSeen.has(chKey(nm))) {
       arsSeen.add(chKey(nm)); if (!arsG.has(c.group)) arsG.set(c.group, []);
       arsG.get(c.group).push(b.replace(/group-title="[^"]*"/, 'group-title="' + MIARS + '"').replace(/^(#EXTINF[^,\n]*?)(,)/m, (m0, a, z) => /group-title=/.test(a) ? m0 : a + ' group-title="' + MIARS + '"' + z)); }
     const br = GTVGRP.findIndex(([, re]) => re.test(nm)); if (br >= 0 && (brand.get(br) || 0) < 10) { brand.set(br, (brand.get(br) || 0) + 1); brandB.push(b); }
   }
   // the Arab sports group: a channel from each group in turn (not 60 from the first one), 60 at most
   const ars = [], aq = [...arsG.values()]; for (let k = 0; ars.length < 60 && aq.some(q => k < q.length); k++) for (const q of aq) if (k < q.length && ars.length < 60) ars.push(q[k]);
-  if (sportOnly) return ars.length ? '#EXTM3U\n' + ars.join('\n') : '';
   // (asked 22 Dec, evening) EVERY live group of the list, none left out: «دوري», Oman, MBC, Emirates, Kuwait, sports one of each in turn
   // (so 3 MBC and 4 beIN groups don't fill the first page), then the others in the list's own order. 40 channels in the first kinds;
-  // the others share what is left of ~1600 channels, 10 each at least (the Mi's memory)
-  const gs = [...byG.keys()].filter(g => !/\bxxx\b|adults?\b|\+ ?18|18 ?\+|للكبار/i.test(g)), took = new Set(), kinds = [...MIGK.map(k => k[1]), /⚽|sport|رياض|bein|بي ?[اإ]ن/i].map(re => gs.filter(g => !took.has(g) && re.test(g) && took.add(g)));
-  const pick = []; for (let k = 0; kinds.some(q => k < q.length); k++) for (const q of kinds) if (k < q.length) pick.push(q[k]);
-  const more = gs.filter(g => !took.has(g)), lead = pick.length > 40 ? 20 : 40, used = pick.reduce((n, g) => n + Math.min(lead, byG.get(g).length), 0);
-  const each = Math.max(10, Math.min(40, Math.floor((1600 - used) / (more.length || 1))));
+  // the others share what is left of ~1000 channels, 5 each at least (the Mi's memory)
+  const { pick, more, took } = grpOrder([...byG.keys()]), lead = pick.length > 40 ? 20 : 40, used = pick.reduce((n, g) => n + Math.min(lead, byG.get(g).length), 0);
+  const each = Math.max(5, Math.min(20, Math.floor((1000 - used) / (more.length || 1))));   // (the rest of a group is read when it is opened: grpChs)
   const out = [...ars], inOut = new Set();
   for (const g of [...pick, ...more]) for (const b of byG.get(g).slice(0, took.has(g) ? lead : each)) { out.push(b); inOut.add(b); }
   for (const b of brandB) if (!inOut.has(b)) out.push(b);
   return out.length ? '#EXTM3U\n' + out.join('\n') : '';
 }
 async function dayList(u) {
-  if (!dayList.swept) { dayList.swept = 1; try { Object.keys(localStorage).filter(k => /^m3ud[1-5]2?:/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { swallow(e); } }   // the older trims' room back
-  const k = 'm3ud6:' + u; try { const o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && Date.now() - o.at < 864e5) return o.t; } catch (e) { swallow(e); }
-  const raw = await getText1((await m3uResolve(u)) || u), t = m3uTrim(m3uHls(u, raw || ''));
+  if (!dayList.swept) { dayList.swept = 1; try { Object.keys(localStorage).filter(k => /^(m3ud[1-6]2?|m3us1):/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { swallow(e); } }   // the older trims' room back
+  const k = 'm3ud7:' + u; try { const o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && Date.now() - o.at < 864e5) return o.t; } catch (e) { swallow(e); }
+  // the whole list through the app's store (its live channels only, films left out); an older app: the plain download (12 MB at most)
+  const raw = TV.m3uBuild ? ((await storeOf(u)) ? TV.m3uGroup(u, '') : '') : await getText1((await m3uResolve(u)) || u), t = m3uTrim(m3uHls(u, raw || ''));
   if (raw) { const v = JSON.stringify({ at: Date.now(), t }); try { localStorage.setItem(k, v); } catch (e) {   // no room: the names' indexes give way to the list itself
     try { Object.keys(localStorage).filter(x => x.startsWith('m3ui:')).forEach(x => localStorage.removeItem(x)); localStorage.setItem(k, v); } catch (e2) { swallow(e2); } } }
   // 🔎 every channel's name and link too (not shown): the other sources of a channel outside the 12 groups (Sharjah, Kuwait…) are found in it
@@ -3332,7 +3348,7 @@ async function loadLists() {
   if (CHDEL().size) { ILIST = ILIST.filter(c => !chGone(c)); STARL = STARL.filter(c => !chGone(c)); }   // 🗑 the ones the user deleted
   // ▶️ the leagues' own YouTube channels, always listed (OK opens whatever they stream live then)
   ILIST.push(...YTLG.map(([name, h]) => ({ name: name + ' · YouTube', url: 'yt-live:' + h, logo: '', group: '▶️ دوريات على يوتيوب', pl: 'يوتيوب' })));
-  LISTSOK = Date.now(); MIDX = null; LIDX = null; if (GTVH) setTimeout(bakLoad, 60e3);
+  LISTSOK = Date.now(); MIDX = null; LIDX = null; if (GTVH) { setTimeout(bakLoad, 60e3); setTimeout(fullAll, 1500); }
   iptvHdrSend(ILIST);
   lead(); liveUi(); setTimeout(homeScan, 20000); iptvUi(); mostUi(); epgUi(); scanMaybe(); loadDyn(); loadGarden(); loadEpg(); loadSpg(); loadK4(); loadLogos();
   setTimeout(() => { if (!$('#p-iptv').classList.contains('on') && !busyKeys()) { window.__iAt = Date.now(); loadIptv(); } }, 12000);   // ⚡ the channels page drawn ahead, hidden: the first visit is instant
@@ -5745,7 +5761,7 @@ document.addEventListener('click', e => {
   if (b.dataset.page) return show(b.dataset.page);
   if (b.dataset.act === 'settings') return settings(true);
   if (b.dataset.act === 'gset') return TV.settings ? TV.settings() : settings(true);
-  if (b.dataset.ggrp != null) { const g = GTVG[+b.dataset.ggrp]; if (!g) return; try { TV.listNext && TV.listNext(); } catch (e) { swallow(e); } return playChannel(g.chs, 0); }
+  if (b.dataset.ggrp != null) { const g = GTVG[+b.dataset.ggrp]; if (!g) return; const l = g.key ? grpChs(g.key) : g.chs; if (!l.length) return toast('ما قدرت أفتح المجموعة — جرّب بعد شوي'); try { TV.listNext && TV.listNext(); } catch (e) { swallow(e); } return playChannel(l, 0); }
   if (b.dataset.act === 'rowmore') { const k = b.dataset.row, row = b.parentElement, at = [...row.children].indexOf(b); ROWCAP[k] = capN(k) + (GTVH && k === 'gg' ? 10 : 20);
     if (k === 'cm' || k === 'vod') { couchRows.now = 1; couchRows(); } else if (k === 'fb') sxFbUi(); else { GTVSIG = ''; gtvUi(); }
     const n = row.children[at]; if (n) n.focus({ preventScroll: true }); return; }

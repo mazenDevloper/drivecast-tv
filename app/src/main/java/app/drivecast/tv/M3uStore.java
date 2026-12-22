@@ -1,0 +1,96 @@
+package app.drivecast.tv;
+
+import java.io.BufferedOutputStream;
+import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.RandomAccessFile;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * 📚 A whole M3U list on the device (asked 22 Dec: every group, every channel, by «المزيد»). The list is read as a stream, to its end —
+ * the page's own download stops at 12 MB, and a list whose films come first lost its last groups there. Films and episodes are dropped
+ * while reading; the live channels are written group after group in one file, with an index (name, count, logo, place), so a group is
+ * read alone when it is opened. No Android class here: it is tested on a plain JVM.
+ */
+final class M3uStore {
+    static final String SPORT = "\u0001sport";   // every channel with «sport» in its name, whatever its group
+    private static final Pattern GROUP = Pattern.compile("group-title=\"([^\"]*)\""), LOGO = Pattern.compile("tvg-logo=\"([^\"]*)\"");
+    private static final Pattern VOD = Pattern.compile("\\.(mp4|mkv|avi|mov|m4v|wmv|flv)(\\?|$)|/(movie|movies|series|vod)/", Pattern.CASE_INSENSITIVE);
+    private static final Pattern SPORTN = Pattern.compile("sport|رياضي|رياضة|رياضه", Pattern.CASE_INSENSITIVE);
+    private static final int MAX = 60_000;       // live channels kept
+
+    private static final class G { final ByteArrayOutputStream b = new ByteArrayOutputStream(); int n; String logo = ""; }
+
+    static File dir(File cache, String url) {
+        return new File(new File(cache, "m3ug"), Integer.toHexString(url.hashCode()) + "-" + url.length());
+    }
+    /** reads the list to its end; the number of live channels (0: not a list — the store on disk is left as it was) */
+    static int build(InputStream in, File dir) throws IOException {
+        Map<String, G> gs = new LinkedHashMap<>(); G sp = new G(); int all = 0; IOException cut = null;
+        BufferedReader r = new BufferedReader(new InputStreamReader(in, "UTF-8"), 1 << 16);
+        StringBuilder head = new StringBuilder(); String inf = null, l;
+        try {
+            while (all < MAX && (l = r.readLine()) != null) {
+                l = l.trim(); if (l.isEmpty() || l.startsWith("#EXTM3U") || l.startsWith("\uFEFF#EXTM3U")) continue;
+                if (l.charAt(0) == '#') { if (l.startsWith("#EXTINF")) inf = l; if (head.length() < 8000) head.append(l).append('\n'); continue; }
+                String i = inf, h = head.toString(); inf = null; head.setLength(0);
+                if (i == null || !l.startsWith("http") || VOD.matcher(l).find()) continue;
+                Matcher m = GROUP.matcher(i); String g = m.find() && !m.group(1).trim().isEmpty() ? m.group(1) : "أخرى";
+                G x = gs.get(g); if (x == null) gs.put(g, x = new G());
+                byte[] b = (h + l + "\n").getBytes("UTF-8"); x.b.write(b, 0, b.length); x.n++; all++;
+                if (x.logo.isEmpty()) { Matcher lm = LOGO.matcher(i); if (lm.find()) x.logo = lm.group(1); }
+                if (SPORTN.matcher(i.substring(i.lastIndexOf(',') + 1)).find()) { sp.b.write(b, 0, b.length); sp.n++; }
+            }
+        } catch (IOException e) { cut = e; }
+        if (all == 0) { if (cut != null) throw cut; return 0; }
+        if (cut != null && new File(dir, "index").exists()) throw cut;   // broken off half way: the whole one from before is better
+        dir.mkdirs(); File data = new File(dir, "data.tmp"), idx = new File(dir, "index.tmp");
+        StringBuilder ix = new StringBuilder(); long at = 0;
+        try (BufferedOutputStream o = new BufferedOutputStream(new FileOutputStream(data))) {
+            for (Map.Entry<String, G> e : gs.entrySet()) { at = put(o, ix, e.getKey(), e.getValue(), at); }
+            put(o, ix, SPORT, sp, at);
+        }
+        try (FileOutputStream o = new FileOutputStream(idx)) { o.write(ix.toString().getBytes("UTF-8")); }
+        File i0 = new File(dir, "index"), d0 = new File(dir, "data"); i0.delete(); d0.delete();
+        if (!data.renameTo(d0) || !idx.renameTo(i0)) throw new IOException("store");
+        if (cut != null) i0.setLastModified(1000);   // half a list: shown, and asked again at the next start
+        return all;
+    }
+    private static long put(BufferedOutputStream o, StringBuilder ix, String name, G g, long at) throws IOException {
+        g.b.writeTo(o); int len = g.b.size();
+        ix.append(at).append('\t').append(len).append('\t').append(g.n).append('\t').append(g.logo.replaceAll("[\\t\\n]", "")).append('\t').append(name.replaceAll("[\\t\\n]", " ")).append('\n');
+        return at + len;
+    }
+    static long at(File dir) { return new File(dir, "index").lastModified(); }
+    private static String text(File f) throws IOException {
+        byte[] b = new byte[(int) f.length()]; try (FileInputStream in = new FileInputStream(f)) { int n = 0, r; while (n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r; } return new String(b, "UTF-8");
+    }
+    /** the groups, a line each: count TAB logo TAB name (the sport one last) */
+    static synchronized String groups(File dir) {
+        try { StringBuilder o = new StringBuilder(); for (String l : text(new File(dir, "index")).split("\n")) { String[] p = l.split("\t", 5); if (p.length == 5) o.append(p[2]).append('\t').append(p[3]).append('\t').append(p[4]).append('\n'); } return o.toString(); }
+        catch (IOException e) { return ""; }
+    }
+    /** one group as M3U text; null: every group (the sport copies left out) */
+    static String group(File dir, String name) {
+        try (RandomAccessFile f = new RandomAccessFile(new File(dir, "data"), "r")) {
+            long at = 0; int len = name == null ? (int) f.length() : -1;
+            for (String l : text(new File(dir, "index")).split("\n")) {
+                String[] p = l.split("\t", 5); if (p.length < 5) continue;
+                if (name == null) { if (p[4].equals(SPORT)) len = (int) Long.parseLong(p[0]); }
+                else if (p[4].equals(name)) { at = Long.parseLong(p[0]); len = Integer.parseInt(p[1]); break; }
+            }
+            if (len < 0) return "";
+            byte[] b = new byte[len]; f.seek(at); f.readFully(b); return "#EXTM3U\n" + new String(b, "UTF-8");
+        } catch (Exception e) { return ""; }
+    }
+    private M3uStore() { }
+}
