@@ -3234,13 +3234,28 @@ window.altsFor = (name, url) => { bakLoad(); return altsOf({ name, url }); };   
 let BAKAT = 0, GTVMAIN = null;
 // 🪶 Mi: the main list = the first of your lists that gives channels (one that answers empty is passed over for the day)
 async function firstList() { for (const u of m3uList()) { const t = await dayList(u); if (t) { GTVMAIN = u; return [u, t]; } } GTVMAIN = null; return [null, '']; }
+// ⚽ «رياضة عربية» from EVERY m3u list, not the first one only (asked 22 Dec): of the lists after the backup only these channels are read and kept, once a day
+async function sportDay(u) {
+  const k = 'm3us1:' + u; try { const o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && Date.now() - o.at < 864e5) return o.t; } catch (e) { swallow(e); }
+  const raw = await getText1((await m3uResolve(u)) || u), t = m3uTrim(m3uHls(u, raw || ''), true);
+  if (raw) try { localStorage.setItem(k, JSON.stringify({ at: Date.now(), t })); } catch (e) { swallow(e); }
+  return t;
+}
+function sportAdd(u, t) {   // a new name joins the group; one already there becomes another source for it
+  const have = new Set(ILIST.filter(c => c.og === MIARS).map(c => chKey(c.name)));
+  parseM3u(t).filter(c => c.group === MIARS).forEach(c => { const k = chKey(c.name); if (!ALT.has(k)) ALT.set(k, []); const a = ALT.get(k); if (!a.includes(c.url)) a.push(c.url);
+    if (have.has(k) || chGone(c)) return; have.add(k); ILIST.push({ ...c, pl: plName(u), og: MIARS, group: '📂 قائمتي', mine: 1 }); });
+}
 async function bakLoad() {
   if (!GTVH || Date.now() - BAKAT < 864e5) return; BAKAT = Date.now();
   const add = (n, url) => { const k = chKey(n); if (!ALT.has(k)) ALT.set(k, []); const a = ALT.get(k); if (!a.includes(url)) a.push(url); };
   const idx = u => { try { return JSON.parse(localStorage.getItem('m3ui:' + u) || '[]'); } catch (e) { return []; } };
   if (GTVMAIN) idx(GTVMAIN).forEach(([n, url]) => add(n, url));   // the main list's every channel
-  for (const u of m3uList().filter(u => u !== GTVMAIN)) { let t = ''; try { t = await dayList(u); } catch (e) { swallow(e); } if (!t) continue; idx(u).forEach(([n, url]) => add(n, url));
-    parseM3u(t).forEach(c => { const k = chKey(c.name); if (!ALT.has(k)) ALT.set(k, []); const a = ALT.get(k); if (!a.includes(c.url)) a.push(c.url); }); break; }
+  let bak = false;   // the first other list that answers: whole (the backup); every list after it: its Arab sports only
+  for (const u of m3uList().filter(u => u !== GTVMAIN)) { let t = ''; try { t = bak ? await sportDay(u) : await dayList(u); } catch (e) { swallow(e); } if (!t) continue;
+    if (!bak) { bak = true; idx(u).forEach(([n, url]) => add(n, url)); parseM3u(t).forEach(c => add(c.name, c.url)); }
+    sportAdd(u, t); }
+  try { iptvHdrSend(ILIST); GTVGC = null; if (!busyKeys()) gtvUi(); } catch (e) { swallow(e); }
   NEARA = null;
 }
 // 🪶 Mi: a list read once a day and kept small (the 11 MB lists never fitted the device's store, so they were read again at every start).
@@ -3249,7 +3264,7 @@ async function bakLoad() {
 // up to 40 channels each (the player shows 10, «مزيد» for 10 more), plus 10 of each home brand (ألوان, الكاس, عمان, ثمانية)
 const MIGK = [['lg', /دور[يى]/], ['om', /\boman|عمان|عُمان/i], ['mbc', /\bmbc|ام ?بي ?سي/i], ['ae', /emirates|\buae\b|امارات|إمارات|abu ?dhabi|ابوظبي|أبوظبي|dubai|دبي|sharjah|الشارقة/i], ['kw', /kuwait|الكويت/i]];
 const MIARS = '⚽ رياضة عربية';
-function m3uTrim(t) {
+function m3uTrim(t, sportOnly) {
   const blocks = []; let cur = [];
   for (const l of String(t || '').split(/\r?\n/)) { if (!l.trim()) continue; cur.push(l); if (!l.trim().startsWith('#')) { blocks.push(cur.join('\n')); cur = []; } }
   const byG = new Map(), arsG = new Map(), arsSeen = new Set(), brand = new Map(), brandB = [];
@@ -3263,6 +3278,7 @@ function m3uTrim(t) {
   }
   // the Arab sports group: a channel from each group in turn (not 60 from the first one), 60 at most
   const ars = [], aq = [...arsG.values()]; for (let k = 0; ars.length < 60 && aq.some(q => k < q.length); k++) for (const q of aq) if (k < q.length && ars.length < 60) ars.push(q[k]);
+  if (sportOnly) return ars.length ? '#EXTM3U\n' + ars.join('\n') : '';
   // (asked 22 Dec, evening) EVERY live group of the list, none left out: «دوري», Oman, MBC, Emirates, Kuwait, sports one of each in turn
   // (so 3 MBC and 4 beIN groups don't fill the first page), then the others in the list's own order. 40 channels in the first kinds;
   // the others share what is left of ~1600 channels, 10 each at least (the Mi's memory)
