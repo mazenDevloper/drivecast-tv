@@ -3220,6 +3220,11 @@ function altsOf(c) {
 // 💾 (asked 21 Dec) a channel's source that played after a failed one: kept for it — the home's groups, the favourites and the lists use it from now on
 window.srcWorked = (n, u) => { const k = chKey(n); if (!k || !/^https?:/.test(u || '')) return; BEST[k] = u; try { localStorage.setItem('best', JSON.stringify(BEST)); } catch (e) { swallow(e); }
   [ILIST, IFAV, MYFAV || [], STARL].forEach(l => l.forEach(c => { if (c && chKey(c.name) === k) c.url = u; })); GTVGC = null; GTVSIG = ''; };
+// 🔄 (asked 22 Dec) the player's «بدّل المصدر»: every source in the lists whose name has all the words (the quality words aside), nearest name first
+window.srcFind = (name, q) => { if (GTVH) bakLoad();
+  const ws = chKey(q || name).replace(/\b(fhd|uhd|hd|sd|4k|hevc|1080[pi]?|720p?)\b/g, ' ').split(/[\s_\-.|]+/).filter(Boolean), out = [], seen = new Set();
+  for (const [k, us] of ALT) if (ws.every(w => k.includes(w))) us.forEach(u => { if (/^https?:/.test(u) && !seen.has(u)) { seen.add(u); out.push([k, u]); } });
+  return out.sort((a, b) => Math.abs(a[0].length - chKey(name).length) - Math.abs(b[0].length - chKey(name).length)).slice(0, 40); };
 window.altsFor = (name, url) => { bakLoad(); return altsOf({ name, url }); };   // (the backup lists' sources reach the player at its next ask)
 // 🛟 Mi (asked 21 Dec): the backup = the next of your lists that gives channels, kept the same way (10 groups × 10, once a day);
 // its channels join each channel's other sources (same name, then nearest) — read a minute after the main list, and again when a channel fails
@@ -3240,7 +3245,7 @@ async function bakLoad() {
 function m3uTrim(t) {
   const blocks = [], cnt = new Map(), brand = new Map(); let cur = [];
   // (asked 21 Dec) the first 10 ⚽ groups, then one MBC group and one Oman group — 10 channels each
-  const want = g => /⚽/.test(g) ? 'sp' : /mbc/i.test(g) ? 'mbc' : /oman|عمان|عُمان/i.test(g) ? 'om' : '', cap = { sp: 10, mbc: 1, om: 1 }, took = { sp: 0, mbc: 0, om: 0 };
+  const want = g => /الدوري|الدورى/.test(g) ? 'lg' : /⚽/.test(g) ? 'sp' : /mbc/i.test(g) ? 'mbc' : /oman|عمان|عُمان/i.test(g) ? 'om' : '', cap = { lg: 99, sp: 10, mbc: 1, om: 1 }, took = { lg: 0, sp: 0, mbc: 0, om: 0 };   // + every group named «الدوري» (asked 22 Dec: 12×10 at least)
   for (const l of String(t || '').split(/\r?\n/)) { if (!l.trim()) continue; cur.push(l); if (!l.trim().startsWith('#')) { blocks.push(cur.join('\n')); cur = []; } }
   const keep = blocks.filter(b => { const c = parseM3u(b)[0]; if (!c || !/^https?:/.test(c.url) || isVod(c)) return false;
     const br = GTVGRP.findIndex(([, re]) => re.test(c.name || '')); if (br >= 0 && (brand.get(br) || 0) < 10) { brand.set(br, (brand.get(br) || 0) + 1); return true; }
@@ -3249,7 +3254,7 @@ function m3uTrim(t) {
   return keep.length ? '#EXTM3U\n' + keep.join('\n') : '';
 }
 async function dayList(u) {
-  const k = 'm3ud3:' + u; try { const o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && Date.now() - o.at < 864e5) return o.t; } catch (e) { swallow(e); }
+  const k = 'm3ud4:' + u; try { const o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && Date.now() - o.at < 864e5) return o.t; } catch (e) { swallow(e); }
   const raw = await getText1((await m3uResolve(u)) || u), t = m3uTrim(m3uHls(u, raw || ''));
   if (raw) try { localStorage.setItem(k, JSON.stringify({ at: Date.now(), t })); } catch (e) { swallow(e); }
   // 🔎 every channel's name and link too (not shown): the other sources of a channel outside the 12 groups (Sharjah, Kuwait…) are found in it
@@ -4946,7 +4951,7 @@ async function remindRun() {
   await Promise.all(watch.filter(m => ID365(m) && m.status !== 'finished').map(async m => { const x = await g365(ID365(m)); if (x) Object.assign(m, { status: x.status, elapsed: x.elapsed, elAt: Date.now(), score: x.score, st365: x.st }); }));
   for (const m of watch) if (m.status === 'finished' && !m.finAt) m.finAt = Date.now();   // the moment it was seen finished: the corner keeps it 5 minutes (FT)
   // 🔔 the setting «المباريات المجرّسة في مشغّل القنوات»: «all» = every bell match of the day stays in the corner (live first, then those to come by time, then the finished) — up to 5
-  const rk = m => liveNow(m) ? 0 : m.status === 'upcoming' ? 1 : 2, allBell = S('bellall', 'live') === 'all';
+  const rk = m => liveNow(m) ? 0 : m.status === 'upcoming' ? 1 : 2, allBell = false;   // only the bell matches on now (the «all of today» choice removed, asked 22 Dec)
   const bar = allBell ? list.filter(m => rem.includes(mKey(m)) && Math.abs(m.timestamp - Date.now() / 1000) < 20 * 3600).sort((x, y) => rk(x) - rk(y) || x.timestamp - y.timestamp).slice(0, 5)
     : watch.filter(m => liveNow(m) || (m.status === 'finished' && m.finAt && Date.now() - m.finAt < 5 * 60e3)).slice(0, 3);
   if (TV.playerScores) try { TV.playerScores(JSON.stringify(bar.map(m => ({
@@ -5305,7 +5310,6 @@ function allSections() {
       { dev: 1, k: 'ua', l: 'هوية المشغّل عند سيرفرات IPTV', o: [['vlc', 'مشغّل IPTV (VLC) — الأكثر قبولاً'], ['app', 'DriveCast TV'], ['browser', 'متصفح']], d: 'vlc' },
       { k: 'pq', l: 'جودة القنوات', o: [['smart', 'أعلى جودة وتنزل بس لو النت ما يكفي'], ['max', 'أعلى جودة دايماً (ما تنزل أبداً)']], d: 'smart' },
       { k: 'livepic', l: 'صورة حيّة (طيور، حركة خفيفة)', o: [['on', 'نعم'], ['off', 'لا']], d: LITE ? 'off' : 'on' },
-      { k: 'bellall', l: '🔔 المباريات المجرّسة في زاوية مشغّل القنوات', o: [['live', 'الجارية فقط'], ['all', 'كل مباريات اليوم المجرّسة']], d: 'live' },
       { k: 'player', l: 'تشغيل البث', o: [['in', 'مشغّل DriveCast'], ['ext', 'مشغّل آخر (VLC…)']], d: 'in' },
       { k: 'pip', l: '📺 صورة داخل صورة (Home والقناة شغّالة → تكمل في الزاوية)', o: [['on', 'نعم'], ['off', 'لا']], d: 'on' },
       { k: 'autolast', l: '▶ آخر قناة لما يشتغل التلفزيون', o: [['on', 'نعم'], ['off', 'لا']], d: 'on' },

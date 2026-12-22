@@ -466,6 +466,28 @@ public class PlayerActivity extends Activity {
         } catch (Throwable e) { return false; }
         return true;
     }
+    /** 🔄 (asked 22 Dec) a source picked by hand: the home searches the m3u lists (the channel's name, or words typed); the one chosen plays and, once it plays, is kept for the channel */
+    private void srcPick(String q) {
+        HomeActivity ha = HomeActivity.alive; if (ha == null || ha.web == null) return;
+        final int at = i; final String nm = nOf(i);
+        ha.web.evaluateJavascript("window.srcFind?JSON.stringify(srcFind(" + org.json.JSONObject.quote(nm) + "," + org.json.JSONObject.quote(q) + ")):'[]'", v -> {
+            if (isFinishing() || i != at) return;
+            java.util.List<String> lbl = new java.util.ArrayList<>(), us = new java.util.ArrayList<>(); lbl.add("🔎  ابحث باسم آخر…");
+            try { Object o = new org.json.JSONTokener(v).nextValue(); org.json.JSONArray ar = new org.json.JSONArray(o instanceof String ? (String) o : "[]");
+                for (int q2 = 0; q2 < ar.length(); q2++) { org.json.JSONArray x = ar.getJSONArray(q2); String u = x.getString(1), host = android.net.Uri.parse(u).getHost();
+                    lbl.add((u.equals(urls[i]) ? "▶  " : "") + x.getString(0) + "   ·  " + (host == null ? "" : host)); us.add(u); } } catch (Exception ignored) { }
+            if (us.isEmpty()) lbl.add("ما لقيت مصدر بهالاسم — جرّب كلمة ثانية");
+            new android.app.AlertDialog.Builder(this).setTitle("مصادر «" + q + "»").setItems(lbl.toArray(new String[0]), (d, w) -> {
+                if (w == 0) { srcAsk(q); return; } if (w - 1 >= us.size()) return;
+                String key = first.containsKey(i) ? first.get(i) : urls[i]; first.put(i, key); urls[i] = us.get(w - 1); errors = 0; kept = null;
+                setNote("المصدر اللي اخترته…"); showBar(3000); open();
+            }).show();
+        });
+    }
+    private void srcAsk(String q) {
+        android.widget.EditText et = new android.widget.EditText(this); et.setSingleLine(true); et.setText(q); et.setSelectAllOnFocus(true);
+        new android.app.AlertDialog.Builder(this).setTitle("ابحث في قوائم m3u").setView(et).setPositiveButton("ابحث", (d, w) -> srcPick(et.getText().toString().trim())).setNegativeButton("إلغاء", null).show();
+    }
     private String kept;
     /** 💾 a source reached after a switch played: the home keeps it for this channel (its groups, the favourites, the next time) */
     private void srcKeep() {
@@ -1318,6 +1340,7 @@ public class PlayerActivity extends Activity {
             if (mts.length() > 0) menuRow("matches", "⚽  المباريات الآن  (" + mts.length() + ")");
             menuRow("guide", "📅  دليل البرامج");
             if (urls.length > 1) menuRow("list", "📺  قائمة القنوات");
+            if (HomeActivity.alive != null) menuRow("src", "🔄  بدّل مصدر القناة (بحث في قوائم m3u)");
             if (HomeActivity.alive != null) menuRow("cdel", "🗑  احذف هذي القناة من القوائم");
             if (audioGroups().size() > 1) menuRow("audio", "🔊  صوت آخر  (" + audioGroups().size() + ")");
             menuRow("fit", "📐  حجم الصورة: " + FIT_NAMES[fitMode]);
@@ -1329,7 +1352,6 @@ public class PlayerActivity extends Activity {
             String myNum = chNumOf(ch);
             menuRow("num", myNum.isEmpty() ? "🔢  اختصار لهذه القناة  ·  رقم من خانة إلى ٣ خانات" : "🔢  اختصار هذه القناة: " + myNum + "  ·  غيّره");
             if (!myNum.isEmpty()) menuRow("numdel", "🗑  احذف الاختصار " + myNum);
-            menuRow("bellall", "🔔  المباريات المجرّسة يسار أسفل: " + ("all".equals(Access.set(this).getString("bellall", "live")) ? "كل مباريات اليوم" : "الجارية فقط"));
             if (!"[]".equals(SCORES)) menuRow("sc", scoresOff ? "⚽  النتائج في الزاوية: أظهرها" : "⚽  النتائج في الزاوية: أخفها");
             menuRow("ext", "📺  افتح في مشغّل آخر");
         } else if (menuLv == 1) {
@@ -1484,6 +1506,7 @@ public class PlayerActivity extends Activity {
                 flash(all ? "🔔 كل مباريات اليوم المجرّسة يسار أسفل" : "🔔 المباريات الجارية فقط يسار أسفل"); menuFill(); return;
             }
             case "sc": scoresOff = !scoresOff; menuShow(false); scoresFill(); return;
+            case "src": menuShow(false); srcPick(nOf(i)); return;
             case "cdel": {   // 🗑 out of every list (kept by the home page, by name); here it leaves the list, the next channel plays
                 if (hm == null) { menuShow(false); return; }
                 String nm = nOf(ch); gone.add(nm.trim().toLowerCase(Locale.ROOT));
