@@ -3245,9 +3245,9 @@ async function bakLoad() {
 }
 // 🪶 Mi: a list read once a day and kept small (the 11 MB lists never fitted the device's store, so they were read again at every start).
 // (asked 22 Dec) the groups kept: one «⚽ رياضة عربية» gathered from every group (the Arab channels and Thmanyah with «sport» in the name),
-// then EVERY group named «دوري», every Oman, MBC, Emirates and Kuwait group, then ⚽ groups until there are 15 at least;
+// then every live group of the list (m3uTrim);
 // up to 40 channels each (the player shows 10, «مزيد» for 10 more), plus 10 of each home brand (ألوان, الكاس, عمان, ثمانية)
-const MIGK = [['lg', /دور[يى]/], ['om', /oman|عمان|عُمان/i], ['mbc', /\bmbc|ام ?بي ?سي/i], ['ae', /emirates|\buae\b|امارات|إمارات|abu ?dhabi|ابوظبي|أبوظبي|dubai|دبي|sharjah|الشارقة/i], ['kw', /kuwait|الكويت/i]];
+const MIGK = [['lg', /دور[يى]/], ['om', /\boman|عمان|عُمان/i], ['mbc', /\bmbc|ام ?بي ?سي/i], ['ae', /emirates|\buae\b|امارات|إمارات|abu ?dhabi|ابوظبي|أبوظبي|dubai|دبي|sharjah|الشارقة/i], ['kw', /kuwait|الكويت/i]];
 const MIARS = '⚽ رياضة عربية';
 function m3uTrim(t) {
   const blocks = []; let cur = [];
@@ -3263,19 +3263,24 @@ function m3uTrim(t) {
   }
   // the Arab sports group: a channel from each group in turn (not 60 from the first one), 60 at most
   const ars = [], aq = [...arsG.values()]; for (let k = 0; ars.length < 60 && aq.some(q => k < q.length); k++) for (const q of aq) if (k < q.length && ars.length < 60) ars.push(q[k]);
-  const gs = [...byG.keys()], pick = [], took = new Set();
-  for (const [, re] of MIGK) for (const g of gs) if (!took.has(g) && re.test(g)) { took.add(g); pick.push(g); }
-  for (const g of gs) { if (pick.length + (ars.length ? 1 : 0) >= 15) break; if (!took.has(g) && /⚽|sport|رياض/i.test(g)) { took.add(g); pick.push(g); } }
+  // (asked 22 Dec, evening) EVERY live group of the list, none left out: «دوري», Oman, MBC, Emirates, Kuwait, sports one of each in turn
+  // (so 3 MBC and 4 beIN groups don't fill the first page), then the others in the list's own order. 40 channels in the first kinds;
+  // the others share what is left of ~1600 channels, 10 each at least (the Mi's memory)
+  const gs = [...byG.keys()].filter(g => !/\bxxx\b|adults?\b|\+ ?18|18 ?\+|للكبار/i.test(g)), took = new Set(), kinds = [...MIGK.map(k => k[1]), /⚽|sport|رياض|bein|بي ?[اإ]ن/i].map(re => gs.filter(g => !took.has(g) && re.test(g) && took.add(g)));
+  const pick = []; for (let k = 0; kinds.some(q => k < q.length); k++) for (const q of kinds) if (k < q.length) pick.push(q[k]);
+  const more = gs.filter(g => !took.has(g)), lead = pick.length > 40 ? 20 : 40, used = pick.reduce((n, g) => n + Math.min(lead, byG.get(g).length), 0);
+  const each = Math.max(10, Math.min(40, Math.floor((1600 - used) / (more.length || 1))));
   const out = [...ars], inOut = new Set();
-  for (const g of pick) for (const b of byG.get(g).slice(0, 40)) { out.push(b); inOut.add(b); }
+  for (const g of [...pick, ...more]) for (const b of byG.get(g).slice(0, took.has(g) ? lead : each)) { out.push(b); inOut.add(b); }
   for (const b of brandB) if (!inOut.has(b)) out.push(b);
   return out.length ? '#EXTM3U\n' + out.join('\n') : '';
 }
 async function dayList(u) {
-  if (!dayList.swept) { dayList.swept = 1; try { Object.keys(localStorage).filter(k => /^m3ud[1-4]2?:/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { swallow(e); } }   // the older trims' room back
-  const k = 'm3ud5:' + u; try { const o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && Date.now() - o.at < 864e5) return o.t; } catch (e) { swallow(e); }
+  if (!dayList.swept) { dayList.swept = 1; try { Object.keys(localStorage).filter(k => /^m3ud[1-5]2?:/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { swallow(e); } }   // the older trims' room back
+  const k = 'm3ud6:' + u; try { const o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && Date.now() - o.at < 864e5) return o.t; } catch (e) { swallow(e); }
   const raw = await getText1((await m3uResolve(u)) || u), t = m3uTrim(m3uHls(u, raw || ''));
-  if (raw) try { localStorage.setItem(k, JSON.stringify({ at: Date.now(), t })); } catch (e) { swallow(e); }
+  if (raw) { const v = JSON.stringify({ at: Date.now(), t }); try { localStorage.setItem(k, v); } catch (e) {   // no room: the names' indexes give way to the list itself
+    try { Object.keys(localStorage).filter(x => x.startsWith('m3ui:')).forEach(x => localStorage.removeItem(x)); localStorage.setItem(k, v); } catch (e2) { swallow(e2); } } }
   // 🔎 every channel's name and link too (not shown): the other sources of a channel outside the 12 groups (Sharjah, Kuwait…) are found in it
   if (raw) try { localStorage.setItem('m3ui:' + u, JSON.stringify(parseM3u(m3uHls(u, raw)).filter(c => /^https?:/.test(c.url) && !isVod(c)).map(c => [c.name, c.url]))); } catch (e) { swallow(e); }   // an answer with no channels is kept too (passed over for the day); no answer is asked again
   return t;
@@ -3301,13 +3306,13 @@ async function loadLists() {
   try { serSet(mineT.flatMap((t, k) => /الحلقة|الحلقه|حلقة|حلقه|\bS\d{1,2} ?E\d|episode|\/series\//i.test(t) ? parseM3u(t).map(c => ({ ...c, pl: plName(mineU[k]) })) : [])); } catch (e) { swallow(e); }
   mineT.forEach((t, k) => { const l = parseM3u(t).filter(c => !isVod(c)).map(c => ({ ...c, pl: plName(mineU[k]) })), gs = MG[mineU[k]];
     if (gs && gs.length) STARL = STARL.concat(l.filter(c => /^https?:/.test(c.url) && gs.includes(c.group)).map(c => ({ ...c, mine: 1, star: 1 })));
-    else if (mineU[k] === m3uStar()) STARL = STARL.concat(l.filter(c => /^https?:/.test(c.url)).map(c => ({ ...c, og: c.group, group: '📂 قائمتي', mine: 1, star: 1 }))); M3UN[mineU[k]] = l.length; if (/\/hub\/m3u\?/.test(mineU[k]) && !M3UNAME[mineU[k]]) M3UNAME[mineU[k]] = 'قائمة ' + AR(k + 1); l.forEach(c => { if (!/^https?:/.test(c.url) || seen.has(c.url)) return; seen.add(c.url); alt(c); ILIST.push({ ...c, og: c.group, group: '📂 قائمتي', mine: 1 }); }); });
+    else if (mineU[k] === m3uStar()) STARL = STARL.concat(l.filter(c => /^https?:/.test(c.url)).map(c => ({ ...c, og: c.group, group: '📂 قائمتي', mine: 1, star: 1 }))); M3UN[mineU[k]] = l.length; if (/\/hub\/m3u\?/.test(mineU[k]) && !M3UNAME[mineU[k]]) M3UNAME[mineU[k]] = 'قائمة ' + AR(k + 1); l.forEach(c => { const sk = GTVH ? c.url + '\n' + c.group : c.url; if (!/^https?:/.test(c.url) || seen.has(sk)) return; seen.add(sk); seen.add(c.url); alt(c); ILIST.push({ ...c, og: c.group, group: '📂 قائمتي', mine: 1 }); }); });
   m3uUi();
   free.forEach(c => { if (seen.has(c.url)) return; seen.add(c.url); alt(c); if (names.has(chKey(c.name))) return; names.add(chKey(c.name)); ILIST.push(c); });
   const lead = () => [...ILIST, ...IFAV].forEach(c => { const b = BEST[chKey(c.name)]; if (b && b !== c.url && (GTVH || (ALT.get(chKey(c.name)) || []).includes(b))) c.url = b; });   // (Mi: its backup list is read later, so a kept source is not checked against it)
   // the other lists: a channel Free-TV lacks is added; one it has becomes another source for it, tried when the first fails
   texts.forEach((t, k) => parseM3u(t).forEach(c => { if (seen.has(c.url)) return; seen.add(c.url); alt(c); if (names.has(chKey(c.name))) return; names.add(chKey(c.name)); ILIST.push(LISTS[k][1] ? { ...c, group: LISTS[k][1], arl: 1 } : { ...c, arl: 1 }); }));
-  if (LITE) ILIST = ILIST.filter(liteOk);
+  if (LITE) ILIST = ILIST.filter(c => (GTVH && c.mine) || liteOk(c));   // Mi: the user's own list whole (its groups were emptied of names not Arab)
   if (CHDEL().size) { ILIST = ILIST.filter(c => !chGone(c)); STARL = STARL.filter(c => !chGone(c)); }   // 🗑 the ones the user deleted
   // ▶️ the leagues' own YouTube channels, always listed (OK opens whatever they stream live then)
   ILIST.push(...YTLG.map(([name, h]) => ({ name: name + ' · YouTube', url: 'yt-live:' + h, logo: '', group: '▶️ دوريات على يوتيوب', pl: 'يوتيوب' })));
@@ -3860,8 +3865,9 @@ async function playChannel(list, i) {
   // picks a group, ▶ again a playlist
   // 📂 from anywhere else too: every channel of every playlist follows, so the player's «القوائم» level has each M3U with ALL its groups
   if (list && list[i] && !ILIST.length && !IFAV.length) { listsAt = 0; try { await loadLists(); } catch (e) { swallow(e); } }
-  if (list && list[i]) { const c0 = list[i], seen = new Set(list.map(x => x.url));
-    const rest = [...(MYFAV || []), ...IFAV, ...STARL, ...ILIST, ...YTLIVE].filter(x => x && /^https?:/.test(x.url) && !seen.has(x.url) && !/geo-blocked|radio|\bFM\b/i.test(x.name) && (seen.add(x.url), true));
+  if (list && list[i]) { const uk = x => GTVH && x.mine && x.og ? x.url + '\n' + x.og : x.url;   // Mi: a channel stays in each of its groups
+    const c0 = list[i], seen = new Set(list.map(uk));
+    const rest = [...(MYFAV || []), ...IFAV, ...STARL, ...ILIST, ...YTLIVE].filter(x => x && /^https?:/.test(x.url) && !seen.has(uk(x)) && !/geo-blocked|radio|\bFM\b/i.test(x.name) && (seen.add(uk(x)), true));
     list = [...(fromHome ? list.map(x => ({ ...x, og: '', group: '🏠 الرئيسية', pl: x.pl || 'الرئيسية' })) : list), ...rest]; i = list.findIndex(x => x.url === c0.url); }
   const c = list[i]; if (!c) return;
   lastSet({ k: 'ch', name: c.name, url: c.url, logo: c.logo || '', group: c.group || '' });
