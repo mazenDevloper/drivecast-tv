@@ -348,7 +348,7 @@ input[readonly]:not([type=time]){caret-color:transparent}
 .epgnav{display:flex;align-items:center;justify-content:space-between;gap:var(--s1);padding:0 6px;font-size:var(--t1);color:rgba(255,255,255,.6)}
 .lar{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:8px 18px;min-height:48px;font:inherit;font-size:var(--t1);min-width:120px}
 .lar:focus{background:#fff;color:#111;transform:scale(1.06)} .lar[disabled]{opacity:.3}
-.ichan.big.moving{outline:4px dashed #ffd60a;outline-offset:6px;transform:scale(1.06) translateY(-6px)!important}
+.ichan.big.moving{outline:4px dashed #ffd60a;outline-offset:6px;transform:scale(1.06) translateY(-6px)!important}#g-fav .gcard.moving{outline:4px dashed #ffd60a!important;outline-offset:6px;transform:scale(1.06)!important}.mvx{position:absolute;top:50%;transform:translateY(-50%);width:60px;height:60px;border-radius:50%;background:#ffd60a;color:#111;display:flex;align-items:center;justify-content:center;font:900 28px/1 sans-serif;font-style:normal;z-index:9;box-shadow:0 4px 14px rgba(0,0,0,.55);pointer-events:none}.mvx.l{left:8px}.mvx.r{right:8px}[data-ilist].moving{position:relative}
 #liveNote{color:#ffd60a;font-size:var(--t1);margin-inline-start:12px}
 .ichan.big .logo-big{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:auto!important;height:150px!important;min-width:150px;max-width:72%;object-fit:contain;z-index:0;background:#fff;border-radius:var(--r);padding:12px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 body.logo-clear .ichan.big .logo-big{background:none;padding:0;box-shadow:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))}
@@ -568,7 +568,7 @@ html.gtv .gico svg{width:34px;height:34px}html.gtv .gico:focus{background:#e8eae
 :is(#s-cm,#g-cm) .tp-ci .ml{background:rgba(255,255,255,.96);box-shadow:0 2px 10px rgba(0,0,0,.25)}
 :is(#s-cm,#g-cm) .mpic img.ml,:is(#s-cm,#g-cm) .mpic i{width:62px;height:62px;padding:6px;border-radius:50%;background:rgba(255,255,255,.92);box-sizing:border-box}:is(#s-cm,#g-cm) .mpic i{visibility:hidden}   /* 🏆 the league in the middle, as in the Saudi League's own cards */
 .gmore{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.08)!important}.gmore b{font-size:26px}.gmore small{opacity:.7}
-:is(#s-cm,#g-cm) .sxc{position:absolute;top:50%;bottom:auto;left:50%;transform:translate(-50%,-50%);max-width:86%;display:flex;align-items:center;gap:10px;padding:6px 18px;border-radius:14px;background:rgba(0,0,0,.72);color:#fff;font:700 27px/1.25 inherit;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:is(#s-cm,#g-cm) .sxc img{height:38px;width:auto;max-width:76px;object-fit:contain;position:static;padding:0}   /* 📺 the carrier (asked 21 Dec) */
+:is(#s-cm,#g-cm) .sxc{position:absolute;bottom:54px;left:50%;transform:translateX(-50%);max-width:92%;display:flex;align-items:center;gap:10px;padding:6px 16px 6px 8px;border-radius:16px;background:rgba(0,0,0,.78);color:#fff;font:800 30px/1.25 inherit;font-style:normal;white-space:nowrap;overflow:hidden}:is(#s-cm,#g-cm) .sxc img{flex:none;width:52px;height:52px;box-sizing:border-box;padding:5px;border-radius:13px;background:#fff;object-fit:contain;position:static}   /* 📺 the carrier (asked 21 Dec) */
 :is(#s-cm,#g-cm) .sxt,:is(#s-cm,#g-cm) .sxs{font-family:"Antonio",sans-serif;font-weight:400}   /* the glass cards' figures */
 #s-sxfb .gcard>img{object-fit:cover;padding:0;width:100%;height:100%}   /* the full home's Football: 15% smaller */   /* the channel's picture covers the whole rounded card, 16:9 */
 .gapp{flex:none;width:150px;height:150px;border-radius:50%;border:0;background:#fff;padding:0;overflow:hidden}.gapp img{width:100%;height:100%;object-fit:cover}
@@ -1128,7 +1128,7 @@ function gtvGroups0() {
     return chs.length ? { t, chs: chs.slice(0, 10), logo: t === 'عمان' ? (omanPic || chs[0].logo || '') : (chs[0].logo || (chs.find(c => c.logo) || {}).logo || '') } : null; }).filter(Boolean);
 }
 function gtvUi() {
-  if (!GTVH || !$('#gtv')) return;
+  if (!GTVH || !$('#gtv') || (REORD && REORD.kind === 'gtv')) return;
   if (!(MLIST || []).length && Date.now() - (gtvUi.mAt || 0) > 5 * 60e3) { gtvUi.mAt = Date.now(); try { loadMatches(); } catch (e) { swallow(e); } }
   GTVF = gtvFav(); GTVG = GTVDEV() ? gtvGroups() : [];
   // 📺 (asked 21 Dec) a card names its carrier from the match's own channel names only (as the T6 shows them): no search of the lists for a source
@@ -3194,7 +3194,7 @@ window.chDelN = () => CHDEL().size;
 const chKey = n => String(n || '').replace(/\s*[\(\[][^\)\]]*[\)\]]/g, '').replace(/[ⓈⒼⓎ]/g, '').replace(/\bhd\b/i, '').replace(/\s+/g, ' ').trim().toLowerCase();
 let ALT = new Map();
 // 🔎 the nearest by name AND number: «beIN Sports 2» ≈ «BEIN_SPORT_2_HD» ≈ «بي ان سبورت 2» (the letters without sport(s)/hd/4k/spaces, plus the digits)
-const nearKey = n => { const t = chKey(n).replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 1632).replace(/بي\s*ان\s*سبورت[سز]?|بين\s*سبورت[سز]?/g, 'bein').replace(/[_\-.|]+/g, ' ').replace(/\b(sports?|channel|tv|fhd|uhd|4k|sd|hevc|hd|مباشر)\b/g, ' ').replace(/\s+/g, ' ').trim(), m = t.match(/\d+/); return t.replace(/\d+/g, '').replace(/\s+/g, '') + '#' + (m ? m[0] : ''); };
+const nearKey = n => { const t = chKey(n).replace(/عم[ّ]?ان\s*مباشر/g, 'oman mubashir').replace(/\b(1080|720|576|480)\s*[pi]?\b|\bgeo([- ]?blocked)?\b/g, ' ').replace(/\bmubashir\b/g, ' ').replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 1632).replace(/بي\s*ان\s*سبورت[سز]?|بين\s*سبورت[سز]?/g, 'bein').replace(/[_\-.|]+/g, ' ').replace(/\b(sports?|channel|tv|fhd|uhd|4k|sd|hevc|hd|مباشر)\b/g, ' ').replace(/\s+/g, ' ').trim(), m = t.match(/\d+/); return t.replace(/\d+/g, '').replace(/\s+/g, '') + '#' + (m ? m[0] : ''); };
 let NEARA = null, NEARB = -1, NEARX = new Map();
 function nearIdx() {
   if (NEARA === ALT && NEARB === STARL.length) return NEARX; NEARA = ALT; NEARB = STARL.length; NEARX = new Map();
@@ -3301,7 +3301,7 @@ function liveRefresh(force) {
   if (SERIES()) nowUi();
   const a = document.activeElement, i = a && a.dataset && a.dataset.ilist === 'live' ? a.dataset.i : null, la = a && a.dataset && a.dataset.lar ? [a.dataset.lar, a.dataset.li] : null;
   setRow($('#s-live'), LIVE.map((c, k) => liveHtml(c, k)).join('') || $('#s-live').innerHTML);
-  if (REORD) { const b = $(`#s-live [data-i="${REORD.i}"]`); if (b) { b.classList.add('moving'); b.focus({ preventScroll: true }); b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } return; }
+  if (REORD) { if (REORD.kind === 'live') reoMark(); return; }
   if (i != null) $(`#s-live [data-i="${i}"]`)?.focus({ preventScroll: true });
   if (la) $(`#s-live [data-lar="${la[0]}"][data-li="${la[1]}"]`)?.focus({ preventScroll: true });
 }
@@ -3363,27 +3363,53 @@ const HOME_TOP = [/^MBC ?1\b(?!.*(masr|egypt|usa|iraq))/i, /^(Oman Sports?( TV)?
 // ↔ the home's channels in the user's own order: «رتّب» (long press on a channel) → ◀ ▶ move it, OK (or back) keeps the order
 const HORD = () => { try { return JSON.parse(localStorage.getItem('homeorder2') || '[]'); } catch (e) { return []; } };
 let REORD = null;
-function reorderStart(i) {
-  REORD = { i }; document.body.classList.add('reorder');
-  const say = $('#liveNote'); if (say) say.textContent = '↔ ◀ ▶ حرّك القناة · OK للحفظ · ▼ خيارات القناة';
-  liveRefresh(true);
+const reoList = () => REORD.kind === 'gtv' ? GTVF : LIVE;
+const reoRow = () => REORD.kind === 'gtv' ? $('#g-fav') : $('#s-live');
+const reoEl = i => reoRow().querySelector(`[data-ilist="${REORD.kind}"][data-i="${i}"]`);
+// the card being carried: its two arrows (one hidden at an end of the row), focus and place on screen
+function reoMark() {
+  const b = reoEl(REORD.i); if (!b) return;
+  document.querySelectorAll('.mvx').forEach(x => x.remove()); document.querySelectorAll('.moving[data-ilist]').forEach(x => x !== b && x.classList.remove('moving'));
+  b.classList.add('moving');
+  const rtl = getComputedStyle(reoRow()).direction === 'rtl', prev = !!reoEl(REORD.i - 1), next = !!reoEl(REORD.i + 1);
+  if (rtl ? next : prev) b.insertAdjacentHTML('beforeend', '<i class="mvx l">◀</i>');
+  if (rtl ? prev : next) b.insertAdjacentHTML('beforeend', '<i class="mvx r">▶</i>');
+  b.focus({ preventScroll: true }); b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+}
+function reoSave() {
+  const keys = JSON.stringify(reoList().map(favKey));
+  if (REORD.kind === 'gtv') { setPref('gord', keys); GTVSIG = ''; }
+  else try { localStorage.setItem('homeorder2', keys); } catch (e) { swallow(e); }
+}
+function reorderStart(i, kind = 'live') {
+  REORD = { i, kind }; document.body.classList.add('reorder');
+  const say = $('#liveNote'); if (say) say.textContent = '';
+  toast('↔ ◀ ▶ حرّك القناة · ضغطة مطوّلة أو OK للتثبيت · ▼ خيارات');
+  reoMark();
 }
 function reorderEnd() {
-  REORD = null; document.body.classList.remove('reorder');
-  try { localStorage.setItem('homeorder2', JSON.stringify(LIVE.map(favKey))); } catch (e) { swallow(e); }
-  const say = $('#liveNote'); if (say) say.textContent = '';
-  liveRefresh(true);
+  if (!REORD) return;
+  const b = reoEl(REORD.i); reoSave(); REORD = null; document.body.classList.remove('reorder');
+  document.querySelectorAll('.mvx').forEach(x => x.remove()); b && b.classList.remove('moving');
+  toast('✓ انحفظ الترتيب');
+}
+function reoMove(d) {
+  const l = reoList(), i = REORD.i, j = i + d, a = reoEl(i), b = reoEl(j);
+  if (!a || !b) return;
+  [l[i], l[j]] = [l[j], l[i]];
+  d > 0 ? b.after(a) : b.before(a); a.dataset.i = j; b.dataset.i = i; REORD.i = j;
+  reoSave(); reoMark();   // saved at every step: leaving the screen loses nothing
 }
 document.addEventListener('keydown', e => {
   if (!REORD) return;
   const k = e.key; e.preventDefault(); e.stopImmediatePropagation();
   if (e.repeat) return;   // the OK still held from the long press that started it
-  if (k === 'ArrowDown') { const i = REORD.i; reorderEnd(); const b = $(`#s-live [data-i="${i}"]`); if (b) { b.focus({ preventScroll: true }); ctxOpen(b); } return; }
-  if (k === 'Enter' || k === 'Escape' || k === 'Backspace' || k === 'GoBack' || k === 'BrowserBack') return reorderEnd();
+  if (k === 'ArrowDown') { const kind = REORD.kind, i = REORD.i, b = reoEl(i); reorderEnd(); if (b) { b.focus({ preventScroll: true }); ctxOpen(b); } return; }
+  if (k === 'Enter') { reorderEnd(); HOLD = 'done'; return; }   // (a long press to drop it: its repeats are swallowed, not a new pick-up)
+  if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || k === 'BrowserBack') return reorderEnd();
   if (k !== 'ArrowLeft' && k !== 'ArrowRight') return;
-  const rtl = getComputedStyle($('#s-live')).direction === 'rtl', d = (k === 'ArrowLeft') === rtl ? 1 : -1, i = REORD.i, j = i + d;
-  if (j < 0 || j >= LIVE.length) return;
-  [LIVE[i], LIVE[j]] = [LIVE[j], LIVE[i]]; REORD.i = j; liveRefresh(true);
+  const rtl = getComputedStyle(reoRow()).direction === 'rtl';
+  reoMove((k === 'ArrowLeft') === rtl ? 1 : -1);
 }, true);
 // ---- 🗑 a channel off the home row (and back: Settings → الشاشة الرئيسية ← «أرجع المحذوفة»; adding it again from the player too)
 const HHIDE = () => { try { return new Set(JSON.parse(S('homehide', '[]')) || []); } catch (e) { return new Set(); } };
@@ -6211,7 +6237,7 @@ function holdPlay(b) {
   if (b.dataset.mg != null) return M3UV.url && mgroupToggle(M3UV.url, b.dataset.mg);
   if (b.dataset.dm != null) return matchPanel(dmI(b.dataset.dm));
   if (b.dataset.mi != null) return matchPanel(+b.dataset.mi);
-  if (b.dataset.ilist === 'live' && S('hold', 'menu') !== 'ext') return reorderStart(+b.dataset.i);   // ↔ like Google TV: a long press picks the channel up
+  if ((b.dataset.ilist === 'live' || b.dataset.ilist === 'gtv') && S('hold', 'menu') !== 'ext') return reorderStart(+b.dataset.i, b.dataset.ilist);   // ↔ like Google TV: a long press picks the channel up
   if (S('hold', 'menu') === 'ext') {
     if (b.dataset.act === 'nextm') return playMatchChannel(true);
     const list = listOf(b.dataset.ilist), c = list && list[+b.dataset.i];
@@ -6381,7 +6407,7 @@ async function ctxDo(k) {
   if (x.match) return k === 'play' ? playMatchChannel() : k === 'ext' ? playMatchChannel(true) : show('matches');
   if (k === 'play') return playChannel(x.list, x.i);
   if (k === 'ext') { const c = await resolveChannel(x.c); return TV.external ? TV.external(c.url) : TV.link(c.url); }
-  if (k === 'reorder') return reorderStart(x.i);
+  if (k === 'reorder') return reorderStart(x.i, x.b.dataset.ilist);
   if (k === 'cdel') { chDel(x.c.name); if (x.list && x.list !== ILIST) { const j = x.list.indexOf(x.c); if (j >= 0) x.list.splice(j, 1); } x.b && x.b.remove(); toast('🗑 «' + x.c.name + '» انحذفت من القوائم · ♻ ترجّعها من نفس القائمة'); return; }
   if (k === 'cback') { chDelAll(); toast('♻ رجعت القنوات المحذوفة'); return; }
   if (k === 'hpos') { const inH = homeList().some(c => favKey(c) === favKey(x.c)); return numPick(x.c.name, homeList().length + (inH ? 0 : 1), n => homePlace(x.c, n)); }
