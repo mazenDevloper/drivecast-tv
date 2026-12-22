@@ -3228,7 +3228,10 @@ let BAKAT = 0, GTVMAIN = null;
 async function firstList() { for (const u of m3uList()) { const t = await dayList(u); if (t) { GTVMAIN = u; return [u, t]; } } GTVMAIN = null; return [null, '']; }
 async function bakLoad() {
   if (!GTVH || Date.now() - BAKAT < 864e5) return; BAKAT = Date.now();
-  for (const u of m3uList().filter(u => u !== GTVMAIN)) { let t = ''; try { t = await dayList(u); } catch (e) { swallow(e); } if (!t) continue;
+  const add = (n, url) => { const k = chKey(n); if (!ALT.has(k)) ALT.set(k, []); const a = ALT.get(k); if (!a.includes(url)) a.push(url); };
+  const idx = u => { try { return JSON.parse(localStorage.getItem('m3ui:' + u) || '[]'); } catch (e) { return []; } };
+  if (GTVMAIN) idx(GTVMAIN).forEach(([n, url]) => add(n, url));   // the main list's every channel
+  for (const u of m3uList().filter(u => u !== GTVMAIN)) { let t = ''; try { t = await dayList(u); } catch (e) { swallow(e); } if (!t) continue; idx(u).forEach(([n, url]) => add(n, url));
     parseM3u(t).forEach(c => { const k = chKey(c.name); if (!ALT.has(k)) ALT.set(k, []); const a = ALT.get(k); if (!a.includes(c.url)) a.push(c.url); }); break; }
   NEARA = null;
 }
@@ -3246,9 +3249,11 @@ function m3uTrim(t) {
   return keep.length ? '#EXTM3U\n' + keep.join('\n') : '';
 }
 async function dayList(u) {
-  const k = 'm3ud2:' + u; try { const o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && Date.now() - o.at < 864e5) return o.t; } catch (e) { swallow(e); }
+  const k = 'm3ud3:' + u; try { const o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && Date.now() - o.at < 864e5) return o.t; } catch (e) { swallow(e); }
   const raw = await getText1((await m3uResolve(u)) || u), t = m3uTrim(m3uHls(u, raw || ''));
-  if (raw) try { localStorage.setItem(k, JSON.stringify({ at: Date.now(), t })); } catch (e) { swallow(e); }   // an answer with no channels is kept too (passed over for the day); no answer is asked again
+  if (raw) try { localStorage.setItem(k, JSON.stringify({ at: Date.now(), t })); } catch (e) { swallow(e); }
+  // 🔎 every channel's name and link too (not shown): the other sources of a channel outside the 12 groups (Sharjah, Kuwait…) are found in it
+  if (raw) try { localStorage.setItem('m3ui:' + u, JSON.stringify(parseM3u(m3uHls(u, raw)).filter(c => /^https?:/.test(c.url) && !isVod(c)).map(c => [c.name, c.url]))); } catch (e) { swallow(e); }   // an answer with no channels is kept too (passed over for the day); no answer is asked again
   return t;
 }
 const LISTS = [['languages/ara', ''], ['countries/om', 'عُمان'], ['countries/ae', 'الإمارات'], ['countries/sa', 'السعودية'], ['countries/qa', 'قطر'], ['countries/kw', 'الكويت']];
@@ -5704,7 +5709,8 @@ document.addEventListener('click', e => {
   if (b.dataset.act === 'gsearch') { show('iptv'); setTimeout(() => { const q = $('#s-isearch'); if (q) { q.focus(); q.scrollIntoView({ block: 'center' }); } }, 300); return; }
   if (b.dataset.gch != null) return playChannel(GTVF, +b.dataset.gch);
   if (b.dataset.gsx != null) { const [r, i] = b.dataset.gsx.split(':').map(Number); if (GSXR[r]) return playChannel(GSXR[r].l, i); return; }   // 🎬 its row in the player (the links asked for now)
-  if (GTVH && b.dataset.dm != null && b.closest('#gtv')) { const m = MLIST[dmI(b.dataset.dm)], c = m && gtvCarrier(m); if (!c) return toast('ما لقيت قناة عربية تنقل هالمباراة ولا Alwan Sport 1 في قوائمك'); MATCHPLAY = true; return playChannel([c], 0); }
+  if (GTVH && b.dataset.dm != null && b.closest('#gtv')) { const mi = dmI(b.dataset.dm), m = MLIST[mi], rt = m && matchRoute(m); if (rt && rt.c) return playMatch(mi);   // as on the T6: the Arab carrier, then Stremio, then the others (asked 22 Dec)
+    const c = m && gtvCarrier(m); if (!c) return toast('ما لقيت قناة عربية تنقل هالمباراة ولا Alwan Sport 1 في قوائمك'); MATCHPLAY = true; return playChannel([c], 0); }
   if (b.dataset.act === 'close') return settings(false);
   if (b.dataset.act === 'system') return TV.settings();
   if (b.dataset.act === 'phone') return settings(true);
