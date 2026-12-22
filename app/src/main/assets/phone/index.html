@@ -742,7 +742,7 @@ async function plGo(path) {
 async function plAsk(path, box, pl, g) {
   {
     if (!path.length) { const [j, sh] = await Promise.all([rc({ f: 'playlists' }), rc({ f: 'shorts' }).catch(() => ({ l: [] }))]); if (j.busy) { box.innerHTML = '<p class="s">التلفزيون مشغول لحظات… أعيد المحاولة</p>'; setTimeout(() => PL.path === path && !PL.q && plGo(path), 1500); return; } const sg = sh && sh.l && sh.l.length ? `<div class="shg">${sh.l.map(x => `<button data-sk="${E(x.k)}"><b>${E(x.k)}</b><span>${E(x.n)}</span></button>`).join('')}</div>` : '';
-    box.innerHTML = sg + (j.l && j.l.length ? j.l.map(x => `<button class="li fold" data-pl="${E(x.n)}"><span class="tx">📂 ${E(x.n)}</span><span class="n">${x.c}</span></button>`).join('') : '<p class="s">ما فيه قوائم بعد على التلفزيون</p>'); }
+    box.innerHTML = sg + (j.l && j.l.length ? j.l.map(x => `<button class="li fold" data-pl="${E(x.n)}"><span class="tx">📂 ${E(x.n)}${x.e ? `<small>${E(x.e)}</small>` : ''}</span><span class="n">${x.c || ''}</span></button>`).join('') : '<p class="s">ما فيه قوائم بعد على التلفزيون</p>'); }
     else if (path.length === 1) { const j = await rc({ f: 'groups', pl }); box.innerHTML = `<button class="li fold" data-g=""><span class="tx">كل القنوات</span></button>` + (j.l || []).map(x => `<button class="li fold" data-g="${E(x.n)}"><span class="tx">${E(x.n)}</span><span class="n">${x.c}</span></button>`).join(''); }
     else { const j = await rc({ f: 'channels', pl, g: g === 'كل القنوات' ? '' : g }); box.innerHTML = '<div class="cgrid">' + (j.l || []).map(chRow).join('') + '</div>' + (j.more ? `<p class="s more">و${j.more} قناة ثانية — استخدم البحث</p>` : ''); }
   }
@@ -896,7 +896,12 @@ $('m3uFile').onchange = async e => {
   } catch (x) { $('s').textContent = 'ما انرفع — تأكد من الإنترنت'; }
 };
 $('m3uOpen').onclick = () => { const u = $('m3u').value.trim(); if (!/^https?:\/\/\S{6,}/.test(u)) { $('s').textContent = 'اكتب رابط يبدأ بـ http'; return; } post('/m3uopen', u); $('s').textContent = '📺 انفتحت على التلفزيون — تصفّحها وفلترها هناك (ما تنحفظ إلا إذا ضغطت «أضف»)'; };
-$('m3uGo').onclick = () => { const u = $('m3u').value.trim(); if (!/^https?:\/\/\S{6,}/.test(u)) { $('s').textContent = 'اكتب رابط يبدأ بـ http'; return; } post('/m3u', u); $('m3u').value = ''; $('s').textContent = '📂 انضافت القائمة — افتح تاب القنوات على التلفزيون'; };
+$('m3uGo').onclick = () => { const u = $('m3u').value.trim(); if (!/^https?:\/\/\S{6,}/.test(u)) { $('s').textContent = 'اكتب رابط يبدأ بـ http'; return; } $('m3u').value = ''; $('s').textContent = '⏳ أضيف القائمة وأحمّلها على التلفزيون…';
+  // what really became of it: the TV is asked until the list has loaded or failed («انضافت» was said before anything was known)
+  post('/m3u', u).then(r => { if (!r) return; let k = 0; const ask = async () => { let j = {}; try { j = await rc({ f: 'm3ust', u }); } catch (e) {}
+    if (j.has && j.n) { $('s').textContent = `✅ انضافت «${j.pl}»: ${j.n} قناة`; if (!PL.path.length && PL.loaded) plGo([]); return; }
+    if (j.done && j.e) { $('s').textContent = `⚠️ القائمة انحفظت بس ما تحمّلت: ${j.e}`; if (!PL.path.length && PL.loaded) plGo([]); return; }
+    if (++k < 60) return setTimeout(ask, 2500); $('s').textContent = '📂 انحفظت القائمة، والتلفزيون للحين يحمّلها — شوف تاب القوائم بعد شوي'; }; setTimeout(ask, 1500); }); };
 document.querySelectorAll('[data-adhan]').forEach(b => b.onclick = () => { post('/adhan', b.dataset.adhan); $('s').textContent = b.dataset.adhan === 'stop' ? 'وقف' : 'يشتغل على التلفزيون… أول مرة ياخذ ثواني لين ينزل الصوت'; });
 fetch('/phrase').then(r => r.text()).then(t => { $('ph').value = t; }).catch(() => {});
 $('phs').onclick = () => post('/phrase', $('ph').value).then(r => r && ($('s').textContent = $('ph').value.trim() ? 'انحفظت العبارة ✅' : 'انشالت العبارة'));

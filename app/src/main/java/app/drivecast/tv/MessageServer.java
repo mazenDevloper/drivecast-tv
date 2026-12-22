@@ -250,7 +250,7 @@ public class MessageServer extends Service {
             if (u.matches("https?://\\S{6,600}")) {
                 android.content.SharedPreferences st = Access.set(this); String old = st.getString("m3u", "");
                 if (!java.util.Arrays.asList(old.split("\\s+")).contains(u)) st.edit().putString("m3u", (old + "\n" + u).trim()).apply();
-                main.post(() -> { HomeActivity h = HomeActivity.front; if (h != null) h.run("window.onM3u && onM3u()"); });
+                main.post(() -> { HomeActivity h = HomeActivity.alive; if (h != null) h.run("window.onM3u && onM3u()"); });
             }
         } else if (first.startsWith("POST /mouse-on")) {   // the phone's «شغّل الماوس»: on now if the adb grant is there
             main.post(() -> { if (!Access.force(this)) Access.openSettings(this); });
