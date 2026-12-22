@@ -1137,6 +1137,7 @@ function gtvGroups0() {
         gc.splice(gc.length && gc[0].key === MIARS ? 1 : 0, 0, ...lc.slice(0, 1)); return [...gc, ...lc.slice(1)]; } const by = new Map(); for (const c of ILIST) { const g = c && c.mine && c.og; if (!g || g === 'أخرى') continue; if (!by.has(g)) by.set(g, []); by.get(g).push(c); }
       return [...by].map(([t, chs]) => ({ t: t.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '') || t, chs, logo: (chs.find(c => c.logo) || {}).logo || '' })); })());
 }
+const gtvSoon = () => { clearTimeout(gtvSoon.t); if (busyKeys()) gtvSoon.t = setTimeout(gtvSoon, 1500); else gtvUi(); };   // the home redrawn as soon as the arrows rest
 function gtvUi() {
   if (!GTVH || !$('#gtv') || REORD) return;
   if (!(MLIST || []).length && Date.now() - (gtvUi.mAt || 0) > 5 * 60e3) { gtvUi.mAt = Date.now(); try { loadMatches(); } catch (e) { swallow(e); } }
@@ -3294,7 +3295,7 @@ async function fullAll() {
       const o = grpOrder([...by.keys()]); GFULL = [...o.pick, ...o.more].map(k => by.get(k)); GFSP = [...sp[0], ...sp[1]];
       if (GFSP.length) GFULL.unshift({ t: MIARS, n: GFSP.length, logo: (GFSP.find(c => c.logo) || {}).logo || '', src: [] });
       GTVGC = null; try { TV.grpIndex && TV.grpIndex(JSON.stringify(GFULL.map(g => [g.t, g.n, g.pn || []]))); } catch (e) { swallow(e); }
-      if (!busyKeys()) gtvUi();
+      gtvSoon();
     }
     // the matches find their carriers among the Arab sports of every list too
     const have = new Set(ILIST.filter(c => c.og === MIARS).map(c => c.url)); (GFSP || []).slice(0, 300).forEach(c => { if (!have.has(c.url)) ILIST.push(c); }); iptvHdrSend(GFSP || []);

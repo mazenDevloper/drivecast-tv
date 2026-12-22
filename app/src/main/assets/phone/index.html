@@ -731,21 +731,27 @@ const PL = { path: [], loaded: 0, q: '' };
 const E = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const rc = a => fetch('/rc', { method: 'POST', body: JSON.stringify(a) }).then(r => r.json());
 function chRow(c) { return `<button class="li${c.ok === 0 ? ' dead' : ''}" data-ci="${c.i}">${c.l ? `<img src="${E(c.l)}" alt="" onerror="this.style.visibility='hidden'">` : '<img alt="">'}<span class="tx">${E(c.n)}${c.now ? `<small>${E(c.now)}</small>` : ''}</span>${c.ok === 1 ? '<span class="ok">●</span>' : ''}</button>`; }
-async function plGo(path) {
-  PL.path = path; PL.loaded = 1; const box = $('pll'), [pl, g] = path;
-  $('crumb').innerHTML = path.length ? `<button class="bk" id="plBack">→ رجوع</button><span>${E(pl)}${g ? ' › ' + E(g) : ''}</span>` : '<span>📂 قوائمك على التلفزيون</span>';
-  const ck = 'pl' + JSON.stringify(path), c = MEM(ck); box.innerHTML = c || '<p class="s">…</p>';
-  // the TV's answer is kept as drawn: shown at once next time
-  try { await plAsk(path, box, pl, g); if (PL.path === path && !PL.q && !box.querySelector('p.s:not(.more)')) KEEP(ck, box.innerHTML); }
-  catch (e) { if (!c) box.innerHTML = '<p class="s">ما وصلت للتلفزيون — تأكد إنه شغّال</p>'; }
+async function plGo(path, again) {
+  PL.path = path; PL.loaded = 1; clearTimeout(PL.t); const box = $('pll'), [pl, g] = path, ck = 'pl' + JSON.stringify(path), on = () => PL.path === path && !PL.q;
+  // again: the same page asked once more — what is on the screen stays (it was wiped and redrawn every 1.5 s: the flicker of 23 Dec)
+  if (!again) { $('crumb').innerHTML = path.length ? `<button class="bk" id="plBack">→ رجوع</button><span>${E(pl)}${g ? ' › ' + E(g) : ''}</span>` : '<span>📂 قوائمك على التلفزيون</span>'; box.innerHTML = MEM(ck) || '<p class="s">…</p>'; box._h = ''; }
+  const note = t => { if (box.querySelector('.li')) $('s').textContent = t; else if (box._h !== t) { box._h = t; box.innerHTML = `<p class="s">${t}</p>`; } };
+  const next = ms => { PL.t = setTimeout(() => on() && !document.hidden && $('pll').offsetParent && plGo(path, 1), ms); };
+  try {
+    const h = await plAsk(path, pl, g); if (!on()) return;
+    if (h.busy) { PL.was = 1; note(h.off ? '📺 DriveCast مو مفتوح على هذا التلفزيون — افتحه وتظهر قوائمك هنا' : '⏳ التلفزيون مشغول لحظات…'); return next(h.off ? 4000 : 2500); }
+    if (PL.was) { PL.was = 0; $('s').textContent = ''; }
+    if (box._h !== h.html) { box._h = h.html; box.innerHTML = h.html; }
+    if (h.wait) return next(3000);   // a list still loading: its count comes by itself
+    if (!box.querySelector('p.s:not(.more)')) KEEP(ck, h.html);
+  } catch (e) { if (on()) note('ما وصلت للتلفزيون — تأكد إنه شغّال'); }
 }
-async function plAsk(path, box, pl, g) {
-  {
-    if (!path.length) { const [j, sh] = await Promise.all([rc({ f: 'playlists' }), rc({ f: 'shorts' }).catch(() => ({ l: [] }))]); if (j.busy) { box.innerHTML = '<p class="s">التلفزيون مشغول لحظات… أعيد المحاولة</p>'; setTimeout(() => PL.path === path && !PL.q && plGo(path), 1500); return; } const sg = sh && sh.l && sh.l.length ? `<div class="shg">${sh.l.map(x => `<button data-sk="${E(x.k)}"><b>${E(x.k)}</b><span>${E(x.n)}</span></button>`).join('')}</div>` : '';
-    box.innerHTML = sg + (j.l && j.l.length ? j.l.map(x => `<button class="li fold" data-pl="${E(x.n)}"><span class="tx">📂 ${E(x.n)}${x.e ? `<small>${E(x.e)}</small>` : ''}</span><span class="n">${x.c || ''}</span></button>`).join('') : '<p class="s">ما فيه قوائم بعد على التلفزيون</p>'); }
-    else if (path.length === 1) { const j = await rc({ f: 'groups', pl }); box.innerHTML = `<button class="li fold" data-g=""><span class="tx">كل القنوات</span></button>` + (j.l || []).map(x => `<button class="li fold" data-g="${E(x.n)}"><span class="tx">${E(x.n)}</span><span class="n">${x.c}</span></button>`).join(''); }
-    else { const j = await rc({ f: 'channels', pl, g: g === 'كل القنوات' ? '' : g }); box.innerHTML = '<div class="cgrid">' + (j.l || []).map(chRow).join('') + '</div>' + (j.more ? `<p class="s more">و${j.more} قناة ثانية — استخدم البحث</p>` : ''); }
-  }
+async function plAsk(path, pl, g) {   // → { html } or { busy, off }
+  if (!path.length) { const [j, sh] = await Promise.all([rc({ f: 'playlists' }), rc({ f: 'shorts' }).catch(() => ({ l: [] }))]); if (j.busy) return j; const sg = sh && sh.l && sh.l.length ? `<div class="shg">${sh.l.map(x => `<button data-sk="${E(x.k)}"><b>${E(x.k)}</b><span>${E(x.n)}</span></button>`).join('')}</div>` : '';
+    return { wait: (j.l || []).some(x => /^⏳/.test(x.e || '')), html: sg + (j.l && j.l.length ? j.l.map(x => `<button class="li fold" data-pl="${E(x.n)}"><span class="tx">📂 ${E(x.n)}${x.e ? `<small>${E(x.e)}</small>` : ''}</span><span class="n">${x.c || ''}</span></button>`).join('') : '<p class="s">ما فيه قوائم بعد على التلفزيون</p>') }; }
+  if (path.length === 1) { const j = await rc({ f: 'groups', pl }); if (j.busy) return j; return { html: `<button class="li fold" data-g=""><span class="tx">كل القنوات</span></button>` + (j.l || []).map(x => `<button class="li fold" data-g="${E(x.n)}"><span class="tx">${E(x.n)}</span><span class="n">${x.c}</span></button>`).join('') }; }
+  const j = await rc({ f: 'channels', pl, g: g === 'كل القنوات' ? '' : g }); if (j.busy) return j;
+  return { html: '<div class="cgrid">' + (j.l || []).map(chRow).join('') + '</div>' + (j.more ? `<p class="s more">و${j.more} قناة ثانية — استخدم البحث</p>` : '') };
 }
 async function plSearch(q) {
   const box = $('pll'); PL.q = q;

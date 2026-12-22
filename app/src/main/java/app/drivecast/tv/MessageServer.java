@@ -202,7 +202,7 @@ public class MessageServer extends Service {
             String q = body.length() > 2000 ? body.substring(0, 2000) : body;
             // the page can be busy for seconds (its own heavy work): then the last good answer to the same question (lists never go blank), else «busy» and the phone asks again
             String r = pageAsk("window.remoteCall ? remoteCall(" + org.json.JSONObject.quote(q) + ") : '{}'", 6);
-            if (r == null) { r = RC_CACHE.get(q); if (r == null) r = "{\"busy\":1}"; }
+            if (r == null) { r = RC_CACHE.get(q); if (r == null) r = HomeActivity.alive == null ? "{\"busy\":1,\"off\":1}" : "{\"busy\":1}"; }   // off: the app is not open on the TV
             else if (q.contains("\"playlists\"") || q.contains("\"groups\"") || q.contains("\"channels\"") || q.contains("\"now\"") || q.contains("\"shorts\"")) { if (RC_CACHE.size() > 40) RC_CACHE.clear(); RC_CACHE.put(q, r); }
             reply(s.getOutputStream(), "application/json", r);
         } else if (first.startsWith("POST /recdel")) { Recorder.del(this, body.trim()); pageCall("window.recUi && recUi(1)", false); reply(s.getOutputStream(), "text/plain", "ok");
