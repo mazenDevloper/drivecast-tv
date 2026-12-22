@@ -1028,8 +1028,8 @@ public class PlayerActivity extends Activity {
         listLv.setDivider(null); listLv.setDividerHeight(0); listLv.setSelector(new android.graphics.drawable.ColorDrawable(0));
         listLv.setVerticalScrollBarEnabled(false); listLv.setFocusable(false); listLv.setItemsCanFocus(false); listLv.setCacheColorHint(0);
         listAd = new android.widget.BaseAdapter() {
-            @Override public int getCount() { return level == 0 ? lview.length : level == 1 ? lists.size() : plists.size(); }
-            @Override public Object getItem(int q) { return lview[q]; }
+            @Override public int getCount() { return level == 0 ? lview.length + (lmore > 0 ? 1 : 0) : level == 1 ? lists.size() : plists.size(); }
+            @Override public Object getItem(int q) { return q < lview.length ? lview[q] : -1; }
             @Override public long getItemId(int q) { return q; }
             @Override public View getView(int q, View cv, android.view.ViewGroup parent) {
                 LinearLayout r = cv instanceof LinearLayout ? (LinearLayout) cv : listRow();
@@ -1044,7 +1044,7 @@ public class PlayerActivity extends Activity {
         listPanel.addView(box, new FrameLayout.LayoutParams(-1, -1));
         listLv.setOnItemClickListener((pa, v, pos, id) -> {
             if (level > 0) { lsel = pos; tapKey(KeyEvent.KEYCODE_DPAD_CENTER); return; }
-            if (pos >= lview.length) return;
+            if (pos >= lview.length) { if (lmore > 0) chMore(); return; }
             if (lview[pos] == cur) { listShow(false); return; }
             sel = pos; i = lview[pos]; listShow(false); play(); fill(); showBar(6000);
         });
@@ -1103,6 +1103,9 @@ public class PlayerActivity extends Activity {
     private boolean okDown;
     private final java.util.List<String> lists = new java.util.ArrayList<>();
     private int li = 0;                                   // the list shown
+    // 🪶 Lite (Mi, asked 22 Dec): a group shows 10 channels and the groups 10 at a time, the last row «⬇ مزيد» brings 10 more
+    private static final boolean PAGED = BuildConfig.LITE; private static final String MOREG = "⬇ مزيد — 10 مجموعات أخرى";
+    private int gPage = 1, cPage = 1, cLi = -1, lmore = 0;
     private int[] lview = new int[0];                      // its channels (indexes into urls)
     private boolean letterOn; private int letterAt; private java.util.List<String> letters = new java.util.ArrayList<>();
     private String gOf(int k) { return groups != null && k < groups.length && groups[k] != null ? groups[k] : ""; }
@@ -1123,6 +1126,7 @@ public class PlayerActivity extends Activity {
         for (int k = 0; k < urls.length; k++) { if (!inPl(k)) continue; all++; String g = gOf(k); if (g.isEmpty()) continue; if (!lists.contains(g)) lists.add(g); gCount.merge(g, 1, Integer::sum); }
         gCount.put("الكل", all);
         if (lists.size() == 2) lists.remove(1);   // one group only: «الكل» is it
+        if (PAGED && lists.size() > 10 * gPage + 1) { int left = lists.size() - (10 * gPage + 1); while (lists.size() > 10 * gPage + 1) lists.remove(lists.size() - 1); lists.add(MOREG); gCount.put(MOREG, left); }
         usualNow = usual(); pins = pinned(); favs = favSet();
         boolean any = false; for (int k = 0; k < urls.length && !any; k++) any = usualNow.contains(nOf(k));
         if (any && urls.length > 8) lists.add(1, USUAL);
@@ -1133,6 +1137,7 @@ public class PlayerActivity extends Activity {
     }
     private void listView() {
         java.util.List<Integer> v = new java.util.ArrayList<>();
+        if (li >= lists.size() || MOREG.equals(lists.get(li))) li = 0;
         String g = lists.get(li);
         if (USUAL.equals(g)) { for (String nm : usualNow) for (int k = 0; k < urls.length; k++) if (nm.equals(nOf(k)) && inPl(k)) { v.add(k); break; } }
         else if (FAVL.equals(g)) { for (int k = 0; k < urls.length; k++) if (inPl(k) && favs.contains(nOf(k).trim().toLowerCase(Locale.ROOT))) v.add(k); }
@@ -1149,8 +1154,15 @@ public class PlayerActivity extends Activity {
                 v.clear(); v.addAll(on); v.addAll(off);
             }
         }
+        lmore = 0;
+        if (PAGED && li > 0) {   // a group: 10 at a time (as many tens as reach the channel playing)
+            if (li != cLi) { cLi = li; cPage = 1; }
+            int at = v.indexOf(cur), cap = Math.max(10 * cPage, at < 0 ? 0 : (at / 10 + 1) * 10);
+            if (v.size() > cap) { lmore = v.size() - cap; v = new java.util.ArrayList<>(v.subList(0, cap)); }
+        }
         lview = new int[v.size()]; for (int k = 0; k < lview.length; k++) lview[k] = v.get(k);
     }
+    private void chMore() { int keep = lview.length; cPage = Math.max(cPage, lview.length / 10) + 1; listView(); sel = Math.min(keep, Math.max(0, lview.length - 1)); listFill(); listMark(); }
     private int posOf(int ch) { for (int k = 0; k < lview.length; k++) if (lview[k] == ch) return k; return -1; }
     private LinearLayout listRow() {
         LinearLayout r = new LinearLayout(this); r.setOrientation(LinearLayout.HORIZONTAL); r.setGravity(Gravity.CENTER_VERTICAL);
@@ -1178,7 +1190,13 @@ public class PlayerActivity extends Activity {
             t.setTextColor(q == lsel ? 0xFF111111 : 0xFFFFFFFF); n.setTextColor(q == lsel ? 0xFF555555 : 0x99FFFFFF);
             return;
         }
-        if (q >= lview.length) return;
+        if (q >= lview.length) {   // «⬇ مزيد»
+            TextView n = (TextView) r.getChildAt(0), t = (TextView) r.getChildAt(1);
+            n.setText(String.valueOf(lmore)); t.setText("⬇  مزيد — " + Math.min(10, lmore) + " قنوات أخرى");
+            if (selBg == null) { selBg = new GradientDrawable(); selBg.setColor(0xF2FFFFFF); selBg.setCornerRadius(dp(14)); curBg = new GradientDrawable(); curBg.setColor(0x3334C759); curBg.setCornerRadius(dp(14)); }
+            r.setBackground(q == sel ? selBg.getConstantState().newDrawable() : null); t.setTextColor(q == sel ? 0xFF111111 : 0xFFFFD60A); n.setTextColor(q == sel ? 0xFF555555 : 0x99FFFFFF);
+            return;
+        }
         int k = lview[q]; String key = nOf(k).trim().toLowerCase(Locale.ROOT), fl = fOf(k);
         String on = nowNext(k)[0].replaceFirst("  \\(باقي.*$", "");
         TextView n = (TextView) r.getChildAt(0), t = (TextView) r.getChildAt(1);
@@ -1199,7 +1217,7 @@ public class PlayerActivity extends Activity {
         String pl = pi > 0 && pi < plists.size() ? "📂 " + plists.get(pi) + "  ›  " : "";
         String head = level == 2 ? "📂 القوائم  ·  ◀ رجوع"
                 : level == 1 ? pl + "المجموعات  ·  ▶ القوائم"
-                : pl + (lists.size() > 1 ? lists.get(li) : "📺 القنوات") + "  ·  " + (lview.length == 0 ? 0 : sel + 1) + " من " + lview.length;
+                : pl + (lists.size() > 1 ? lists.get(li) : "📺 القنوات") + "  ·  " + (lview.length == 0 ? 0 : Math.min(sel, lview.length - 1) + 1) + " من " + (lview.length + lmore);
         if (letterOn && !letters.isEmpty()) head = "🔤 الحرف:  " + letters.get(letterAt) + "   ·  ↑↓ غيّر · OK اختر";
         listHead.setText(head);
         h.removeCallbacks(epgFill); if (level == 0) h.postDelayed(epgFill, 90); else epgCol.setVisibility(View.GONE);
@@ -1213,7 +1231,7 @@ public class PlayerActivity extends Activity {
         listOn = on; letterOn = false; okDown = false; lrCode = 0; level = 0;
         if (!on) { h.removeCallbacks(epgFill); epgCol.animate().cancel(); epgCol.setVisibility(View.GONE); }
         if (on) {
-            li = 0; pi = 0;   // OK: every channel of every list (asked 21 Dec) — ▶ the groups, ▶ again the lists
+            li = 0; pi = 0; gPage = 1;   // OK: every channel of every list (asked 21 Dec) — ▶ the groups, ▶ again the lists
             listsBuild(); if (li >= lists.size()) li = 0;
             listView(); if (posOf(Math.max(0, cur)) < 0) { li = 0; listView(); }
             sel = Math.max(0, posOf(Math.max(0, cur)));
@@ -1534,14 +1552,14 @@ public class PlayerActivity extends Activity {
         try {
             if (listOn && level == 0 && okDown && (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER)) {
                 okDown = false;
-                if (sel < lview.length) { if (lview[sel] == cur) listShow(false); else { i = lview[sel]; listShow(false); play(); fill(); showBar(6000); } }   // chosen: the list goes, the bar shows the channel
+                if (sel >= lview.length && lmore > 0) chMore(); else if (sel < lview.length) { if (lview[sel] == cur) listShow(false); else { i = lview[sel]; listShow(false); play(); fill(); showBar(6000); } }   // chosen: the list goes, the bar shows the channel
                 return true;
             }
             if (pOk && (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER)) { pOk = false; if (!listOn && !menuOn && !guideOn) keyRest(code, e, true); return true; }
             if (lrCode != 0 && code == lrCode) {
                 boolean held = lrHeld, right = code == KeyEvent.KEYCODE_DPAD_RIGHT; lrCode = 0; lrHeld = false;
                 if (held) return true;
-                if (listOn) { if (level == 0 && !right && lists.size() > 1) { li = (li - 1 + lists.size()) % lists.size(); listView(); sel = Math.max(0, posOf(cur)); listFill(); listMark(); } }
+                if (listOn) { if (level == 0 && !right && lists.size() > 1) { li = (li - 1 + lists.size()) % lists.size(); if (MOREG.equals(lists.get(li))) li = (li - 1 + lists.size()) % lists.size(); listView(); sel = Math.max(0, posOf(cur)); listFill(); listMark(); } }
                 else if (!guideOn && !menuOn && tsRecOn(nOf(i).trim().toLowerCase(Locale.ROOT)) && tsWind(right)) { }   // a channel chosen for recording: ◀ ▶ are its winding first, even while the next-programmes box shows
                 else if (!guideOn && nextBox != null && nextBox.getVisibility() == View.VISIBLE) {
                     nextAt = Math.max(0, nextShown + (right ? 1 : -1)); nextUrl = "\u0000"; nextFill(); cd.removeCallbacks(nextBack); cd.postDelayed(nextBack, 8000);
@@ -1553,7 +1571,7 @@ public class PlayerActivity extends Activity {
         return super.onKeyUp(code, e);
     }
     private boolean listKey(int code, KeyEvent e) {
-        int n = lview.length;
+        int n = lview.length + (lmore > 0 ? 1 : 0);
         if (letterOn) {
             switch (code) {
                 case KeyEvent.KEYCODE_DPAD_UP: letterAt = (letterAt - 1 + letters.size()) % letters.size(); letterJump(); return true;
@@ -1576,6 +1594,7 @@ public class PlayerActivity extends Activity {
                 case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
                     if (e.getRepeatCount() > 0) return true;
                     if (level == 2) { pi = lsel; li = 0; listsBuild(); level = 1; lsel = 0; listFill(); listMark(); return true; }   // a playlist: its groups
+                    if (MOREG.equals(lists.get(Math.min(lsel, lists.size() - 1)))) { int keep = lsel; gPage++; listsBuild(); lsel = Math.min(keep, lists.size() - 1); listFill(); listMark(); return true; }   // «⬇ مزيد»: 10 more groups
                     li = Math.min(lsel, lists.size() - 1); level = 0; listView();                                        // a group: its channels
                     sel = Math.max(0, posOf(cur)); listFill(); listMark(); return true;
                 case KeyEvent.KEYCODE_BACK: case KeyEvent.KEYCODE_ESCAPE:
@@ -1597,14 +1616,14 @@ public class PlayerActivity extends Activity {
                 java.util.TreeSet<String> ls = new java.util.TreeSet<>();
                 for (int k : lview) ls.add(first(nOf(k)));
                 letters = new java.util.ArrayList<>(ls); if (letters.isEmpty()) return true;
-                String now = sel < n ? first(nOf(lview[sel])) : letters.get(0);
+                String now = sel < lview.length ? first(nOf(lview[sel])) : letters.get(0);
                 letterAt = Math.max(0, letters.indexOf(now)); letterOn = true; listMark(); return true;
             }
             case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
                 // a short OK plays (on release); held: ⭐ in the favourites (or out of them) — one list with the home page and DriveCast
                 if (e.getRepeatCount() == 0) { okDown = true; return true; }
                 if (okDown && (e.getRepeatCount() >= 6 || e.isLongPress())) {
-                    okDown = false; boolean on = favToggle(lview[sel]); int keep = sel; listFill(); sel = keep; listMark();
+                    okDown = false; if (sel >= lview.length) return true; boolean on = favToggle(lview[sel]); int keep = sel; listFill(); sel = keep; listMark();
                     listHead.setText(on ? "⭐ أُضيفت إلى المفضّلة" : "أُزيلت من المفضّلة");
                 }
                 return true;
