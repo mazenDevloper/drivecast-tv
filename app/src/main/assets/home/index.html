@@ -579,6 +579,11 @@ html.gtv .gico svg{width:34px;height:34px}html.gtv .gico:focus{background:#e8eae
 .gm .gt img{display:block;width:56px;height:56px;object-fit:contain;margin:0 auto 4px}.gm .gt>b{font-size:var(--t3);flex:none}
 .gm .gc{font-size:var(--t1);color:#8ab4f8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gm.live .gc{color:#f28b82}
 .gempty{padding:var(--s2) var(--s1);color:#9aa0a6;font-size:var(--t1)}
+/* 📂 a group's card always says its name (round with no name, a group without a logo was an empty circle — 22 Dec) */
+#gtv .gcard.ggrp{width:236px;height:150px;border-radius:22px;background:#1d1a24;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 12px;box-sizing:border-box;text-align:center}
+#gtv .gcard.ggrp>img{flex:0 1 66px;min-height:0;height:66px;width:auto;max-width:150px;object-fit:contain;padding:0;order:0}
+#gtv .gcard.ggrp>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;position:static;background:none;padding:0;order:1;max-width:100%;white-space:normal;overflow:hidden;font-size:22px;line-height:1.25;font-weight:600;color:#fff;unicode-bidi:plaintext}
+#gtv .gcard.ggrp>em{position:static;order:2;background:none;padding:0;font-size:17px;line-height:1.2;color:#c4c7c5}
 .ggrp>img{padding:30px 60px 52px}.ggrp>span{font-size:var(--t2);font-weight:600}.ggrp>em{position:absolute;top:10px;inset-inline-start:12px;font-style:normal;font-size:var(--t1);color:#c4c7c5;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:999px}
 .gupd{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:var(--s1)}.gupd b{font-size:var(--t2)}.gupd small{font-size:var(--t1);color:#9aa0a6}.gupd svg{width:56px;height:56px}html.lite .fullonly{display:none!important}
 #s-radio .card{width:520px}
