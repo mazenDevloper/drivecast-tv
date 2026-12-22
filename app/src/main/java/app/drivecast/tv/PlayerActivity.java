@@ -671,7 +671,8 @@ public class PlayerActivity extends Activity {
             @Override public void onRenderedFirstFrame() { if (ENGINE && !"off".equals(pmode)) { sent = null; pSend(PlayerActivity.this, pcur(), null); } }   // the engine may fall back with a new stream: the mode written again after its first picture
             @Override public void onPlaybackStateChanged(int s) {
                 if (s == Player.STATE_READY && replayAt != 0) h.postDelayed(PlayerActivity.this::replayTry, 1500);
-                if (s == Player.STATE_READY && listNext) { listNext = false; h.postDelayed(() -> { if (!listOn && !menuOn) listShow(true); }, 400); }   // 📂 a group card   // ⏪ «شاهد الهدف»
+                if (s == Player.STATE_READY && listNext) { listNext = false; h.postDelayed(() -> { if (listOn || menuOn) return; listShow(true);
+                    String pn = plNext; plNext = null; int at = pn == null ? -1 : plists.indexOf(pn); if (at > 0) { pi = at; li = 0; gPage = 1; listsBuild(); level = 1; lsel = Math.min(1, lists.size() - 1); listFill(); listMark(); } }, 400); }   // 📂 a group card   // ⏪ «شاهد الهدف»
                 if (s == Player.STATE_READY) { srcKeep(); playedOnce = true; net.removeCallbacks(stall); net.postDelayed(() -> errors = 0, 20000); if (errors > 0 || retryNote) { retryNote = false; setNote(null); if (bar.getAlpha() > 0.01f && player.getPlayWhenReady()) showBar(2500); } fill(); h.removeCallbacks(warmNext); h.postDelayed(warmNext, 3000); }
                 if (s == Player.STATE_BUFFERING) { net.removeCallbacks(stall); net.postDelayed(stall, playedOnce ? 12000 : 6000); }   // a source that never played: 6 s, then the next
                 if (s == Player.STATE_ENDED) retry();   // a live stream that "ends" has dropped
@@ -1108,6 +1109,8 @@ public class PlayerActivity extends Activity {
     private int gPage = 1, cPage = 1, cLi = -1, lmore = 0;
     // 📚 every group of every list (name → channels), from the home; the ones not sent with the channel are listed too and filled when opened
     static volatile Map<String, Integer> GX = new java.util.LinkedHashMap<>();
+    static volatile Map<String, Map<String, Integer>> GXP = new java.util.LinkedHashMap<>();   // the same, list by list («القوائم»)
+    static volatile String plNext;   // the list whose groups the panel opens on (its card on the home)
     private final java.util.Set<String> gxAsked = new java.util.HashSet<>();
     private void gxAsk(String g) {
         Integer full = GX.get(g); if (full == null || gxAsked.contains(g)) return;
@@ -1146,12 +1149,14 @@ public class PlayerActivity extends Activity {
     private void listsBuild() {
         plists.clear(); plists.add("كل القوائم"); pCount.clear();
         for (int k = 0; k < urls.length; k++) { String p = plOf(k); if (p.isEmpty()) continue; if (!plists.contains(p)) plists.add(p); pCount.merge(p, 1, Integer::sum); }
-        pCount.put("كل القوائم", urls.length);
+        int gxAll = 0; for (Map.Entry<String, Map<String, Integer>> e : GXP.entrySet()) { int c = 0; for (int x : e.getValue().values()) c += x; gxAll += c; if (!plists.contains(e.getKey())) plists.add(e.getKey()); pCount.merge(e.getKey(), c, Math::max); }
+        pCount.put("كل القوائم", Math.max(urls.length, gxAll));
         if (pi >= plists.size()) pi = 0;
         lists.clear(); lists.add("الكل"); gCount.clear(); int all = 0;
         for (int k = 0; k < urls.length; k++) { if (!inPl(k)) continue; all++; String g = gOf(k); if (g.isEmpty()) continue; if (!lists.contains(g)) lists.add(g); gCount.merge(g, 1, Integer::sum); }
         gCount.put("الكل", all);
-        if (pi == 0) for (Map.Entry<String, Integer> e : GX.entrySet()) { if (!gCount.containsKey(e.getKey())) lists.add(e.getKey()); gCount.merge(e.getKey(), e.getValue(), Math::max); }
+        Map<String, Integer> gx = pi == 0 ? GX : GXP.get(plists.get(pi));
+        if (gx != null) for (Map.Entry<String, Integer> e : gx.entrySet()) { if (!gCount.containsKey(e.getKey())) lists.add(e.getKey()); gCount.merge(e.getKey(), e.getValue(), Math::max); }
         if (lists.size() == 2) lists.remove(1);   // one group only: «الكل» is it
         if (PAGED && lists.size() > 10 * gPage + 1) { int left = lists.size() - (10 * gPage + 1); while (lists.size() > 10 * gPage + 1) lists.remove(lists.size() - 1); lists.add(MOREG); gCount.put(MOREG, left); }
         usualNow = usual(); pins = pinned(); favs = favSet();
@@ -1620,7 +1625,7 @@ public class PlayerActivity extends Activity {
                     level = 2; lsel = pi; listFill(); listMark(); return true;
                 case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
                     if (e.getRepeatCount() > 0) return true;
-                    if (level == 2) { pi = lsel; li = 0; listsBuild(); level = 1; lsel = 0; listFill(); listMark(); return true; }   // a playlist: its groups
+                    if (level == 2) { pi = lsel; li = 0; gPage = 1; listsBuild(); level = 1; lsel = 0; listFill(); listMark(); return true; }   // a playlist: its groups
                     if (MOREG.equals(lists.get(Math.min(lsel, lists.size() - 1)))) { int keep = lsel; gPage++; listsBuild(); lsel = Math.min(keep, lists.size() - 1); listFill(); listMark(); return true; }   // «⬇ مزيد»: 10 more groups
                     li = Math.min(lsel, lists.size() - 1); level = 0; listView();                                        // a group: its channels
                     sel = Math.max(0, posOf(cur)); listFill(); listMark(); return true;

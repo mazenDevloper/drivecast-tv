@@ -630,36 +630,46 @@ public class HomeActivity extends Activity {
         /** 📚 the whole M3U list kept on the device (M3uStore), read again once a day: cb(its groups, a line each) — `file` is the list's own address when `url` is a page of lists */
         @JavascriptInterface public void m3uBuild(String url, String file, String cb) {
             new Thread(() -> {
-                java.io.File d = M3uStore.dir(getCacheDir(), url); String g = "";
-                try {
-                    synchronized (M3uStore.class) {
-                        if (System.currentTimeMillis() - M3uStore.at(d) > 86_400_000L) {
-                            String u = file; java.net.HttpURLConnection c = null;
+                java.io.File d = M3uStore.dir(getCacheDir(), url); String err = "";
+                synchronized (M3uStore.class) {
+                    // three tries: a list that did not answer once must not be lost for the day
+                    for (int go = 0; go < 3 && System.currentTimeMillis() - M3uStore.at(d) > 86_400_000L; go++) {
+                        if (go > 0) try { Thread.sleep(3000L * go); } catch (InterruptedException e) { break; }
+                        java.net.HttpURLConnection c = null;
+                        try {
+                            String u = file; int code = 0;
                             for (int hop = 0; hop < 6; hop++) {
                                 c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection(); c.setInstanceFollowRedirects(false);
                                 c.setConnectTimeout(12000); c.setReadTimeout(45000); Iptv.apply(c, u);
-                                int code = c.getResponseCode(); if (code < 300 || code >= 400) break;
+                                code = c.getResponseCode(); if (code < 300 || code >= 400) break;
                                 String to = c.getHeaderField("Location"); c.disconnect(); if (to == null) break; u = new java.net.URL(new java.net.URL(u), to).toString();
                             }
+                            if (code != 200) throw new java.io.IOException("HTTP " + code);
                             java.io.InputStream in = new java.io.BufferedInputStream(c.getInputStream()); in.mark(2); int b0 = in.read(), b1 = in.read(); in.reset();
                             if (b0 == 0x1f && b1 == 0x8b) in = new java.util.zip.GZIPInputStream(in);
-                            try { M3uStore.build(in, d); } finally { c.disconnect(); }
-                        }
+                            if (M3uStore.build(in, d) == 0) { err = "empty"; break; }
+                            err = "";
+                            break;
+                        } catch (Throwable t) { err = t instanceof java.net.SocketTimeoutException ? "timeout" : t instanceof java.net.UnknownHostException ? "host" : t instanceof java.io.IOException && String.valueOf(t.getMessage()).startsWith("HTTP ") ? t.getMessage() : t.getClass().getSimpleName(); }
+                        finally { if (c != null) c.disconnect(); }
                     }
-                } catch (Throwable t) { Crash.note(HomeActivity.this, "m3u store: " + t); }
-                g = M3uStore.groups(d);   // (a failed read: the groups kept from before)
-                final String js = cb + "(" + JSONObject.quote(g) + ")";
+                }
+                String g = M3uStore.groups(d);   // (a failed read: the groups kept from before)
+                final String js = cb + "(" + JSONObject.quote(g) + "," + JSONObject.quote(err) + ")";
                 runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
             }, "m3u-store").start();
         }
         /** one group of a kept list as M3U text ("" = every group) */
         @JavascriptInterface public String m3uGroup(String url, String name) { return M3uStore.group(M3uStore.dir(getCacheDir(), url), name == null || name.isEmpty() ? null : name); }
-        /** every group of every list for the player's «المجموعات»: {name: count}; its channels are asked for when it is opened (grpGive) */
+        /** every group of every list for the player's «المجموعات» and «القوائم»: [[name, count, [[list, count]…]]…]; its channels are asked for when it is opened (grpGive) */
         @JavascriptInterface public void grpIndex(String json) {
-            java.util.Map<String, Integer> m = new java.util.LinkedHashMap<>();
-            try { JSONArray a = new JSONArray(json); for (int k = 0; k < a.length(); k++) m.put(a.getJSONArray(k).getString(0), a.getJSONArray(k).getInt(1)); } catch (Exception ignored) { }
-            PlayerActivity.GX = m;
+            java.util.Map<String, Integer> m = new java.util.LinkedHashMap<>(); java.util.Map<String, java.util.Map<String, Integer>> p = new java.util.LinkedHashMap<>();
+            try { JSONArray a = new JSONArray(json); for (int k = 0; k < a.length(); k++) { JSONArray g = a.getJSONArray(k); m.put(g.getString(0), g.getInt(1));
+                JSONArray l = g.optJSONArray(2); for (int q = 0; l != null && q < l.length(); q++) { String pl = l.getJSONArray(q).getString(0); if (!p.containsKey(pl)) p.put(pl, new java.util.LinkedHashMap<>()); p.get(pl).merge(g.getString(0), l.getJSONArray(q).getInt(1), Integer::sum); } } } catch (Exception ignored) { }
+            PlayerActivity.GX = m; PlayerActivity.GXP = p;
         }
+        /** 📂 a list's card on the home: the next player opens its panel on that list's groups */
+        @JavascriptInterface public void plNext(String name) { PlayerActivity.plNext = name; PlayerActivity.listNext = true; }
 
         /** ⭐ the favourite channels, shared with DriveCast: saved in its IPTV favourites (that one cloud list only), cb(true|false) */
         @JavascriptInterface

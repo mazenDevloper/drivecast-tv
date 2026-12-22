@@ -26,6 +26,7 @@ final class M3uStore {
     private static final Pattern GROUP = Pattern.compile("group-title=\"([^\"]*)\""), LOGO = Pattern.compile("tvg-logo=\"([^\"]*)\"");
     private static final Pattern VOD = Pattern.compile("\\.(mp4|mkv|avi|mov|m4v|wmv|flv)(\\?|$)|/(movie|movies|series|vod)/", Pattern.CASE_INSENSITIVE);
     private static final Pattern SPORTN = Pattern.compile("sport|رياضي|رياضة|رياضه", Pattern.CASE_INSENSITIVE);
+    static int BIG = 8_000_000;
     private static final int MAX = 60_000;       // live channels kept
 
     private static final class G { final ByteArrayOutputStream b = new ByteArrayOutputStream(); int n; String logo = ""; }
@@ -82,6 +83,16 @@ final class M3uStore {
     /** one group as M3U text; null: every group (the sport copies left out) */
     static String group(File dir, String name) {
         try (RandomAccessFile f = new RandomAccessFile(new File(dir, "data"), "r")) {
+            if (name == null && f.length() > BIG) {   // too much for the page at once (the Mi's memory): the first 60 of each group — a group opened is read whole
+                StringBuilder o = new StringBuilder("#EXTM3U\n");
+                for (String l : text(new File(dir, "index")).split("\n")) {
+                    String[] p = l.split("\t", 5); if (p.length < 5 || p[4].equals(SPORT)) continue;
+                    byte[] b = new byte[Math.min(Integer.parseInt(p[1]), 60_000)]; f.seek(Long.parseLong(p[0])); f.readFully(b);
+                    String[] ls = new String(b, "UTF-8").split("\n"); int n = 0, end = b.length == Integer.parseInt(p[1]) ? ls.length : ls.length - 1;
+                    StringBuilder one = new StringBuilder(); for (int k = 0; k < end && n < 60; k++) { one.append(ls[k]).append('\n'); if (!ls[k].startsWith("#")) { o.append(one); one.setLength(0); n++; } }
+                }
+                return o.toString();
+            }
             long at = 0; int len = name == null ? (int) f.length() : -1;
             for (String l : text(new File(dir, "index")).split("\n")) {
                 String[] p = l.split("\t", 5); if (p.length < 5) continue;
