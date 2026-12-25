@@ -659,6 +659,10 @@ public class HomeActivity extends Activity {
                 runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
             }, "m3u-store").start();
         }
+        /** 🔎 channels by name in every group of a kept list, off the page's thread: cb(M3U text) */
+        @JavascriptInterface public void m3uFind(String url, String re, int max, String cb) {
+            new Thread(() -> { final String js = cb + "(" + JSONObject.quote(M3uStore.find(M3uStore.dir(getCacheDir(), url), re, max)) + ")"; runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); }); }, "m3u-find").start();
+        }
         /** one group of a kept list as M3U text ("" = every group) */
         @JavascriptInterface public String m3uGroup(String url, String name) { return M3uStore.group(M3uStore.dir(getCacheDir(), url), name == null || name.isEmpty() ? null : name); }
         /** every group of every list for the player's «المجموعات» and «القوائم»: [[name, count, [[list, count]…]]…]; its channels are asked for when it is opened (grpGive) */

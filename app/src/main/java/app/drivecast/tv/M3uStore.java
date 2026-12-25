@@ -103,5 +103,19 @@ final class M3uStore {
             byte[] b = new byte[len]; f.seek(at); f.readFully(b); return "#EXTM3U\n" + new String(b, "UTF-8");
         } catch (Exception e) { return ""; }
     }
+    /** 🔎 the channels of a kept list whose NAME has the pattern, in every group, as M3U text (the first `max`) */
+    static String find(File dir, String re, int max) {
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(new File(dir, "data")), "UTF-8"), 1 << 16)) {
+            Pattern p = Pattern.compile(re, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE); int left = 0, n = 0;
+            for (String l : text(new File(dir, "index")).split("\n")) { String[] q = l.split("\t", 5); if (q.length == 5 && !q[4].equals(SPORT)) left += Integer.parseInt(q[2]); }
+            StringBuilder o = new StringBuilder("#EXTM3U\n"), one = new StringBuilder(); boolean hit = false; String l;
+            while (left > 0 && n < max && (l = r.readLine()) != null) {
+                one.append(l).append('\n');
+                if (l.startsWith("#EXTINF")) hit = p.matcher(l.substring(l.lastIndexOf(',') + 1)).find();
+                else if (!l.startsWith("#")) { left--; if (hit) { o.append(one); n++; } one.setLength(0); hit = false; }
+            }
+            return o.toString();
+        } catch (Exception e) { return ""; }
+    }
     private M3uStore() { }
 }

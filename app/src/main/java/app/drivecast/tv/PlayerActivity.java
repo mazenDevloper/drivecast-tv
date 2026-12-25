@@ -672,6 +672,7 @@ public class PlayerActivity extends Activity {
             @Override public void onPlaybackStateChanged(int s) {
                 if (s == Player.STATE_READY && replayAt != 0) h.postDelayed(PlayerActivity.this::replayTry, 1500);
                 if (s == Player.STATE_READY && listNext) { listNext = false; h.postDelayed(() -> { if (listOn || menuOn) return; listShow(true);
+                    if (PAGED && plNext == null) { zapList(); int gi = zg == null ? -1 : lists.indexOf(zg); if (gi > 0) { li = gi; listView(); sel = Math.max(0, posOf(cur)); listFill(); listMark(); } }   // a group's card: the panel on that group
                     String pn = plNext; plNext = null; int at = pn == null ? -1 : plists.indexOf(pn); if (at > 0) { pi = at; li = 0; gPage = 1; listsBuild(); level = 1; lsel = Math.min(1, lists.size() - 1); listFill(); listMark(); } }, 400); }   // 📂 a group card   // ⏪ «شاهد الهدف»
                 if (s == Player.STATE_READY) { srcKeep(); playedOnce = true; net.removeCallbacks(stall); net.postDelayed(() -> errors = 0, 20000); if (errors > 0 || retryNote) { retryNote = false; setNote(null); if (bar.getAlpha() > 0.01f && player.getPlayWhenReady()) showBar(2500); } fill(); h.removeCallbacks(warmNext); h.postDelayed(warmNext, 3000); }
                 if (s == Player.STATE_BUFFERING) { net.removeCallbacks(stall); net.postDelayed(stall, playedOnce ? 12000 : 6000); }   // a source that never played: 6 s, then the next
@@ -1047,7 +1048,7 @@ public class PlayerActivity extends Activity {
             if (level > 0) { lsel = pos; tapKey(KeyEvent.KEYCODE_DPAD_CENTER); return; }
             if (pos >= lview.length) { if (lmore > 0) chMore(); return; }
             if (lview[pos] == cur) { listShow(false); return; }
-            sel = pos; i = lview[pos]; listShow(false); play(); fill(); showBar(6000);
+            sel = pos; zapPick(lview[pos]); i = lview[pos]; listShow(false); play(); fill(); showBar(6000);
         });
         root.addView(listPanel, new FrameLayout.LayoutParams((int) dp(400), -1, Gravity.RIGHT));
         listPanel.setVisibility(View.GONE);
@@ -1167,17 +1168,37 @@ public class PlayerActivity extends Activity {
         boolean hi = false; for (int k = 0; k < urls.length && !hi; k++) hi = rateOf(k) >= 8_000_000L;
         if (hi) lists.add(1, HIGH);
     }
-    private void listView() {
+    // 🔁 (Lite, asked 25 Dec) ▲▼ stay inside the list chosen: the group picked in the panel, else the one the channel was opened from
+    // (the home's row, a group's card); null = every channel. «الكل» chosen: every channel again, unless the pick is of the same group
+    private String zg, zp; private boolean zgSet;
+    private java.util.List<Integer> zapList() {
+        if (!PAGED) return null;
+        if (!zgSet) { zgSet = true; String g = gOf(i); zg = g.isEmpty() || g.contains(" × ") || g.contains("مثبّتة") ? null : g; zp = null; }   // (a match: its carriers, then the other matches', as before)
+        if (zg == null) return null;
+        int keep = pi, at = zp == null ? 0 : plists.indexOf(zp); pi = Math.max(0, at);
+        try { java.util.List<Integer> v = viewOf(zg, false); return v.size() > 1 && v.contains(i) ? v : null; } finally { pi = keep; }
+    }
+    private int nextOf(int d) {
+        java.util.List<Integer> v = zapList(); int n = urls.length;
+        if (v == null) return ((i + d) % n + n) % n;
+        int m = v.size(); return v.get(((v.indexOf(i) + d) % m + m) % m);
+    }
+    private void zapPick(int k) {   // a channel chosen in the panel: its list is the one ▲▼ go through
+        String g = li < lists.size() ? lists.get(li) : "الكل";
+        if (li > 0) { zg = g; zp = pi > 0 && pi < plists.size() ? plists.get(pi) : null; }
+        else if (zapList() == null || !gOf(k).equals(zg)) { zg = null; zp = null; }
+        zgSet = true;
+    }
+    private static boolean whole(String g) { return g.contains("رياضة عربية") || g.contains("🏠"); }   // shown whole, no «مزيد» (asked 25 Dec)
+    private java.util.List<Integer> viewOf(String g, boolean everything) {
         java.util.List<Integer> v = new java.util.ArrayList<>();
-        if (li >= lists.size() || MOREG.equals(lists.get(li))) li = 0;
-        String g = lists.get(li);
         if (USUAL.equals(g)) { for (String nm : usualNow) for (int k = 0; k < urls.length; k++) if (nm.equals(nOf(k)) && inPl(k)) { v.add(k); break; } }
         else if (FAVL.equals(g)) { for (int k = 0; k < urls.length; k++) if (inPl(k) && favs.contains(nOf(k).trim().toLowerCase(Locale.ROOT))) v.add(k); }
         else if (HIGH.equals(g)) { for (int k = 0; k < urls.length; k++) if (inPl(k) && rateOf(k) >= 8_000_000L) v.add(k); v.sort((a, b) -> Long.compare(rateOf(b), rateOf(a))); }
         else {
-            for (int k = 0; k < urls.length; k++) if (inPl(k) && (li == 0 || g.equals(gOf(k)))) v.add(k);
+            for (int k = 0; k < urls.length; k++) if (inPl(k) && (everything || g.equals(gOf(k)))) v.add(k);
             // 📅 in each group the channels with a guide come first (their own order kept on both sides)
-            if (li > 0 && !"🏠 الرئيسية".equals(g)) {   // a group (not «الكل», not the home's own order)
+            if (!everything && !"🏠 الرئيسية".equals(g)) {   // a group (not «الكل», not the home's own order)
                 java.util.List<Integer> on = new java.util.ArrayList<>(), off = new java.util.ArrayList<>();
                 long now = System.currentTimeMillis() / 1000;
                 for (int k : v) { org.json.JSONArray a = EPG.get(key0(k)); boolean has = false;
@@ -1186,8 +1207,13 @@ public class PlayerActivity extends Activity {
                 v.clear(); v.addAll(on); v.addAll(off);
             }
         }
+        return v;
+    }
+    private void listView() {
+        if (li >= lists.size() || MOREG.equals(lists.get(li))) li = 0;
+        String g = lists.get(li); java.util.List<Integer> v = viewOf(g, li == 0);
         lmore = 0; if (li > 0) gxAsk(g);
-        if (PAGED && li > 0) {   // a group: 10 at a time (as many tens as reach the channel playing)
+        if (PAGED && li > 0 && !whole(g)) {   // a group: 10 at a time (as many tens as reach the channel playing)
             if (li != cLi) { cLi = li; cPage = 1; }
             int at = v.indexOf(cur), cap = Math.max(10 * cPage, at < 0 ? 0 : (at / 10 + 1) * 10);
             if (v.size() > cap) { lmore = v.size() - cap; v = new java.util.ArrayList<>(v.subList(0, cap)); }
@@ -1584,7 +1610,7 @@ public class PlayerActivity extends Activity {
         try {
             if (listOn && level == 0 && okDown && (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER)) {
                 okDown = false;
-                if (sel >= lview.length && lmore > 0) chMore(); else if (sel < lview.length) { if (lview[sel] == cur) listShow(false); else { i = lview[sel]; listShow(false); play(); fill(); showBar(6000); } }   // chosen: the list goes, the bar shows the channel
+                if (sel >= lview.length && lmore > 0) chMore(); else if (sel < lview.length) { zapPick(lview[sel]); if (lview[sel] == cur) listShow(false); else { i = lview[sel]; listShow(false); play(); fill(); showBar(6000); } }   // chosen: the list goes, the bar shows the channel
                 return true;
             }
             if (pOk && (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER)) { pOk = false; if (!listOn && !menuOn && !guideOn) keyRest(code, e, true); return true; }
@@ -2287,8 +2313,8 @@ public class PlayerActivity extends Activity {
         if (listOn && listKey(code, e)) return true;
         if (guideOn && guideKey(code, e)) return true;
         if (menuOn && menuKey(code, e)) return true;
-        if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_CHANNEL_UP) { i = (i + 1) % urls.length; play(); return true; }
-        if (code == KeyEvent.KEYCODE_DPAD_DOWN || code == KeyEvent.KEYCODE_CHANNEL_DOWN) { i = (i - 1 + urls.length) % urls.length; play(); return true; }
+        if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_CHANNEL_UP) { i = nextOf(1); play(); return true; }
+        if (code == KeyEvent.KEYCODE_DPAD_DOWN || code == KeyEvent.KEYCODE_CHANNEL_DOWN) { i = nextOf(-1); play(); return true; }
         if (code >= KeyEvent.KEYCODE_0 && code <= KeyEvent.KEYCODE_9) {
             digits += (code - KeyEvent.KEYCODE_0);
             if (dig != null) { dig.setText(digits + "_"); dig.setVisibility(View.VISIBLE); dig.bringToFront(); }
@@ -2332,10 +2358,10 @@ public class PlayerActivity extends Activity {
             case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: case KeyEvent.KEYCODE_SPACE: playPause(null); return true;
             case KeyEvent.KEYCODE_MEDIA_PLAY: playPause(true); return true;
             case KeyEvent.KEYCODE_MEDIA_PAUSE: playPause(false); return true;
-            case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD: if (wind) wind(30000); else { i = (i + 1) % urls.length; play(); } return true;
-            case KeyEvent.KEYCODE_MEDIA_REWIND: if (wind) wind(-30000); else { i = (i - 1 + urls.length) % urls.length; play(); } return true;
-            case KeyEvent.KEYCODE_MEDIA_NEXT: i = (i + 1) % urls.length; play(); return true;
-            case KeyEvent.KEYCODE_MEDIA_PREVIOUS: i = (i - 1 + urls.length) % urls.length; play(); return true;
+            case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD: if (wind) wind(30000); else { i = nextOf(1); play(); } return true;
+            case KeyEvent.KEYCODE_MEDIA_REWIND: if (wind) wind(-30000); else { i = nextOf(-1); play(); } return true;
+            case KeyEvent.KEYCODE_MEDIA_NEXT: i = nextOf(1); play(); return true;
+            case KeyEvent.KEYCODE_MEDIA_PREVIOUS: i = nextOf(-1); play(); return true;
             case KeyEvent.KEYCODE_LAST_CHANNEL: recall(); return true;
             case KeyEvent.KEYCODE_POUND: recall(); return true;   // # : the channel before
             case KeyEvent.KEYCODE_STAR: {   // * : the last goal's channel, for 3 minutes (the card itself goes after 20 s)
@@ -2369,7 +2395,7 @@ public class PlayerActivity extends Activity {
     private final Runnable warmNext = () -> {
         if (player == null || urls.length < 2) return;
         java.util.LinkedHashSet<Integer> ks = new java.util.LinkedHashSet<>();
-        ks.add((i + 1) % urls.length); ks.add((i - 1 + urls.length) % urls.length); if (prevI >= 0 && prevI < urls.length) ks.add(prevI);
+        ks.add(nextOf(1)); ks.add(nextOf(-1)); if (prevI >= 0 && prevI < urls.length) ks.add(prevI);
         ks.remove(i);
         String host = hostOf(urls[i]); boolean xt = xtream(urls[i]);
         for (int k : ks) {
