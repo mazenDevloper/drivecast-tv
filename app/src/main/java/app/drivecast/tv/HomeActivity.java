@@ -114,7 +114,20 @@ public class HomeActivity extends Activity {
         if (android.os.Build.VERSION.SDK_INT >= 23) s.setOffscreenPreRaster(true);
         if (android.os.Build.VERSION.SDK_INT >= 26) { web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true); s.setSafeBrowsingEnabled(false); }   // 🎞️ important in front; given up while hidden (the player first)
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        if (IMGS == null) IMGS = new ImgStore(new java.io.File(getFilesDir(), "img"));
         web.setWebViewClient(new WebViewClient() {
+            // 🖼 Mi: a picture seen once comes from the device (ImgStore); one not here yet is loaded the usual way, and saved behind
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, android.webkit.WebResourceRequest r) {
+                if (!BuildConfig.LITE || r.isForMainFrame() || !"GET".equals(r.getMethod())) return null;
+                try {
+                    String u = r.getUrl().toString(), ac = r.getRequestHeaders() == null ? null : r.getRequestHeaders().get("Accept");
+                    if (!u.startsWith("http") || ac == null || !ac.startsWith("image/")) return null;
+                    java.io.File f = IMGS.get(u); if (f == null) { IMGS.want(u); return null; }
+                    String m = f.length() == 0 ? null : ImgStore.mimeOf(f); java.util.Map<String, String> h = new java.util.HashMap<>(); h.put("Cache-Control", "max-age=31536000"); h.put("Access-Control-Allow-Origin", "*");
+                    if (m == null) return new android.webkit.WebResourceResponse("text/plain", "utf-8", 404, "Not Found", h, new java.io.ByteArrayInputStream(new byte[0]));
+                    return new android.webkit.WebResourceResponse(m, null, 200, "OK", h, new java.io.BufferedInputStream(new java.io.FileInputStream(f)));
+                } catch (Throwable t) { return null; }
+            }
             @Override public void onPageFinished(WebView v, String u) { new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> coverOff(), 5000); }
             @Override
             public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail d) {
@@ -149,6 +162,7 @@ public class HomeActivity extends Activity {
     // 🖼 no «loading» screen on Home: the system sometimes takes the page's memory back (a 2 GB box) and the page starts again — meanwhile
     // the last picture of the home covers it (taken a few seconds after the home settles), so Home looks instant; it fades once the
     // page has drawn its rows (TV.ready). No picture yet (just installed): Google TV-like empty cards
+    private static ImgStore IMGS;
     static java.io.File snapFile(android.content.Context c) { return new java.io.File(c.getCacheDir(), "home-cover.jpg"); }
     private void coverOff() {
         final android.view.View sp = splash; if (sp == null) return; splash = null;
