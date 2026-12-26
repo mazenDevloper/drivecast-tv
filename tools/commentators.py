@@ -1,65 +1,79 @@
 #!/usr/bin/env python3
-"""🎙 Who commentates today's matches, and on which channel (asked 26 Dec): btolat.com's page of the day, read every 4 hours by the Guide workflow.
-   → {"t": made (s), "d": "yyyy-mm-dd" (Cairo), "m": [[home, away, channel, commentator]…]}   (only the matches that name one)
-The page puts them in its text, in order: logo (alt «لوجو X»), X, the state and time or score, logo, Y, channel, commentator. Read by that order, not by
-the page's classes, so a new look of the page does not break it.   Run: python3 tools/commentators.py out/comm.json"""
-import json, re, sys, time, urllib.request
+"""🎙 Who commentates today's and tomorrow's matches, and on which channel (asked 26 Dec): kooora.com's daily «جدول مباريات اليوم … القنوات الناقلة
+والمعلقين» (out the afternoon before; its robots.txt leaves every page open), read every 4 hours by the Guide workflow.
+   → {"t": made (s), "d": "yyyy-mm-dd" (Muscat), "m": [[home, away, channel, commentator]…]}   (only the matches that name one)
+Found in the site's «القنوات الناقلة» section, else in its news sitemap; read from its tables by their column heads (المباراة · القنوات · التعليق), not by the
+page's classes.   Run: python3 tools/commentators.py out/comm.json"""
+import json, re, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 
-URL = 'https://www.btolat.com/match-score'
-CH = re.compile(r'sport|bein|\bon\b|\btv\b|\bhd\b|\bssc\b|max|alkass|رياضي|سبورت|قناة|تلفزيون|الكأس|الكاس|ثمانية|شاهد|السادسة|الأولى|سريانية|أون|بي ?إ?ن', re.I)
-TIME = re.compile(r'\d{1,2}\s*:\s*\d{2}|^\s*\d{1,2}\s*(-\s*\d{1,2})?\s*$|انتهت|لم تبدأ|تأجلت|استراحة|الشوط|جارية|مباشر')
-NOT = re.compile(r'الدوري|دوري|كأس|كاس|بطول|أخبار|اخبار|فيديو|ترتيب|مواعيد|مباريات|الكل|انتهت|لم تبدأ|جارية|المزيد|تفاصيل|ودية|تصفيات|سوبر|\d')
-NAME = re.compile(r'^[\u0621-\u064a\u0640\u064b-\u0652]+( [\u0621-\u064a\u0640\u064b-\u0652]+){1,4}$')
+SITE = 'https://www.kooora.com'
+FROM = [SITE + '/' + urllib.parse.quote('القنوات-الناقلة') + '/1g5ur1rolvxsy10zop276pqcmi', SITE + '/sitemap/google-news.xml']
+MONTHS = ['يناير', 'فبراير', 'مارس', 'ابريل', 'مايو', 'يونيو', 'يوليو', 'اغسطس', 'سبتمبر', 'اكتوبر', 'نوفمبر', 'ديسمبر']
 
 
-class P(HTMLParser):
-    def __init__(s): super().__init__(convert_charrefs=True); s.t = []; s.skip = 0
-    def handle_starttag(s, tag, at):
-        if tag in ('script', 'style'): s.skip += 1
-        if tag == 'img':
-            alt = (dict(at).get('alt') or '').strip()
-            if alt.startswith('لوجو'): s.t.append(('L', re.sub(r'\s+', ' ', alt[4:]).strip()))
-    def handle_endtag(s, tag):
-        if tag in ('script', 'style') and s.skip: s.skip -= 1
+def get(u):
+    r = urllib.request.Request(u, headers={'User-Agent': 'DriveCastTV-guide/1.0 (+https://github.com/mazenDevloper/drivecast-tv)', 'Accept-Language': 'ar'})
+    return urllib.request.urlopen(r, timeout=30).read().decode('utf-8', 'replace')
+
+
+def fold(s): return re.sub(r'[\u064b-\u0655\u0640]', '', s).replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
+
+
+def links(text, day):
+    """the day's schedule among a page's links"""
+    want = re.compile(rf'(?<!\d)0?{day.day}-{MONTHS[day.month - 1]}-{day.year}'); out = []
+    for u in re.findall(r'(?:https?://(?:www\.)?kooora\.com)?/[^\s"\'<>\\]+?/blt[0-9a-f]{12,}', text):
+        p = fold(urllib.parse.unquote(u))
+        if 'جدول-مباريات' in p and want.search(p):
+            path = urllib.parse.quote(urllib.parse.unquote(re.sub(r'^https?://[^/]+', '', u)))
+            if SITE + path not in out: out.append(SITE + path)
+    return out
+
+
+class T(HTMLParser):
+    def __init__(s): super().__init__(convert_charrefs=True); s.tables = []; s.row = None; s.cell = None
+    def handle_starttag(s, t, a):
+        if t == 'table': s.tables.append([])
+        elif t == 'tr' and s.tables: s.row = []; s.tables[-1].append(s.row)
+        elif t in ('td', 'th') and s.row is not None: s.cell = []
+    def handle_endtag(s, t):
+        if t in ('td', 'th') and s.cell is not None: s.row.append(re.sub(r'\s+', ' ', ' '.join(s.cell)).strip()); s.cell = None
+        elif t == 'tr': s.row = None
     def handle_data(s, d):
-        d = re.sub(r'\s+', ' ', d).strip()
-        if d and not s.skip: s.t.append(('T', d))
-
-
-def split(texts):
-    """the texts after the away side's name → (channel, commentator)"""
-    ch = who = ''
-    for x in texts[:4]:
-        if not ch:
-            if not CH.search(x): return '', ''
-            m = re.match(r'^(.*?(?:sports?|max|hd|premium|xtra|tv|الرياضية|سبورت|السادسة|ماكس)(?:\s*\d+)?(?:\s*(?:max|hd|4k))?)\s+([\u0621-\u064a]+(?: [\u0621-\u064a]+){1,3})$', x, re.I)
-            if m and not CH.search(m.group(2)) and not NOT.search(m.group(2)): return m.group(1).strip(), m.group(2)   # both in one piece
-            ch = x; continue
-        if NAME.match(x) and not CH.search(x) and not NOT.search(x): who = x
-        break
-    return ch, who
+        if s.cell is not None: s.cell.append(d)
 
 
 def parse(html):
-    p = P(); p.feed(html); t = p.t; out = []; k = 0
-    logos = [i for i, x in enumerate(t) if x[0] == 'L']
-    while k < len(logos) - 1:
-        a, b = logos[k], logos[k + 1]; mid = [x[1] for x in t[a + 1:b]]
-        if not any(TIME.search(x) for x in mid) or t[a][1] == t[b][1]: k += 1; continue
-        end = logos[k + 2] if k + 2 < len(logos) else min(len(t), b + 12)
-        rest = [x[1] for x in t[b + 1:end]]
-        if rest and (rest[0] == t[b][1] or t[b][1] in rest[0] or rest[0] in t[b][1]): rest = rest[1:]
-        ch, who = split(rest)
-        if ch and who: out.append([t[a][1], t[b][1], ch, who])
-        k += 2
+    p = T(); p.feed(html); out = []
+    for t in p.tables:
+        rows = [r for r in t if r]
+        if len(rows) < 2: continue
+        h = [fold(x) for x in rows[0]]; col = lambda *w: next((i for i, x in enumerate(h) if any(y in x for y in w)), None)
+        m, c, w = col('المبارا'), col('القن', 'الناقل'), col('تعليق', 'المعلق')
+        if m is None or w is None: continue
+        for r in rows[1:]:
+            if len(r) <= max(m, w): continue
+            ab = [x.strip() for x in re.split(r'\s+(?:-|–|—|×|x|X|ضد|vs\.?)\s+', r[m]) if x.strip()]; who = re.sub(r'^(?:المعلق|بتعليق|تعليق)\s*:?\s*', '', r[w]).strip()
+            if len(ab) == 2 and re.search(r'[\u0621-\u064a]{2,}', who) and not re.search(r'يحدد|يعلن|غير|لم ', who): out.append([ab[0], ab[1], r[c] if c is not None and c < len(r) else '', who])
     return out
 
 
 if __name__ == '__main__':
-    html = urllib.request.urlopen(urllib.request.Request(URL, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126 Safari/537.36', 'Accept-Language': 'ar'}), timeout=30).read().decode('utf-8', 'replace')
-    rows = parse(html)
-    assert rows, 'no commentator read (the page changed, or no match today)'
-    json.dump({'t': int(time.time()), 'd': datetime.now(timezone(timedelta(hours=2))).strftime('%Y-%m-%d'), 'm': rows}, open(sys.argv[1], 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    print(len(rows), 'matches:', rows[:3])
+    now = datetime.now(timezone(timedelta(hours=4))); rows, seen, pages = [], set(), {}
+    for day in (now, now + timedelta(days=1)):
+        for src in FROM:
+            if src not in pages:
+                try: pages[src] = get(src)
+                except Exception as e: print('::warning::', src, e); pages[src] = ''
+            u = links(pages[src], day)
+            if not u: continue
+            for x in parse(get(u[0])):
+                k = (x[0], x[1], x[2])
+                if k not in seen: seen.add(k); rows.append(x)
+            print(day.date(), urllib.parse.unquote(u[0])[-90:]); break
+        else: print(day.date(), 'no schedule yet')
+    assert rows, 'no commentator read'
+    json.dump({'t': int(time.time()), 'd': now.strftime('%Y-%m-%d'), 'm': rows}, open(sys.argv[1], 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print(len(rows), 'matches with a commentator:', rows[:4])
