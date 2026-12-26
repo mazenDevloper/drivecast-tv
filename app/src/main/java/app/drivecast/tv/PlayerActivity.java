@@ -160,10 +160,11 @@ public class PlayerActivity extends Activity {
     }
     // ⚽ with a channel in front the home page sleeps (its timers wait while it is hidden), so the corner froze on the minute and
     // the score it had when the channel opened: the player asks the page for fresh scores itself every 20 s, and moves the minute
+    private int ringN;
     private final Handler sk = new Handler(Looper.getMainLooper());
     private final Runnable scoresKick = new Runnable() { public void run() {
-        try { HomeActivity a = HomeActivity.alive; if (a != null && a.web != null) a.web.evaluateJavascript("window.remindLoop && remindLoop()", null); } catch (Throwable ignored) { }
-        scoresFill();
+        try { HomeActivity a = HomeActivity.alive; if (a != null && a.web != null) a.web.evaluateJavascript("window.remindLoop && remindLoop()" + (inRing() && ++ringN % 3 == 0 ? ";try{matchAlerts()}catch(e){}" : ""), null); } catch (Throwable ignored) { }
+        scoresFill(); if (inRing()) ringBar();
         sk.postDelayed(this, 20_000);
     } };
     private void logoInto(ImageView v, String u, String name) {
@@ -624,6 +625,7 @@ public class PlayerActivity extends Activity {
         if (in.getBooleanExtra("big", false) && PEND != null) { in.putExtras(PEND); PEND = null; }   // the list handed over in memory
         urls = in.getStringArrayExtra("urls"); names = in.getStringArrayExtra("names");
         logos = in.getStringArrayExtra("logos"); groups = in.getStringArrayExtra("groups"); ccs = in.getStringArrayExtra("ccs"); pls = in.getStringArrayExtra("pls"); tms = in.getStringArrayExtra("tms");
+        ring = in.getIntExtra("ring", 0); mts_ = in.getStringArrayExtra("mt"); mks = in.getStringArrayExtra("mk"); cms = in.getStringArrayExtra("cm");
         i = in.getIntExtra("i", 0); starts = in.getLongArrayExtra("starts"); vods = in.getIntArrayExtra("vods");
         if (urls == null || urls.length == 0) { finish(); return; }
 
@@ -1178,7 +1180,22 @@ public class PlayerActivity extends Activity {
         int keep = pi, at = zp == null ? 0 : plists.indexOf(zp); pi = Math.max(0, at);
         try { java.util.List<Integer> v = viewOf(zg, false); return v.size() > 1 && v.contains(i) ? v : null; } finally { pi = keep; }
     }
+    // ⚽ «المباريات المباشرة»: the first `ring` channels are the matches on now, one each — ▲▼ go round them and nothing else; a channel picked in the lists leaves it
+    private int ring; private String[] mts_, mks, cms;
+    private boolean inRing() { return ring > 0 && i < ring && mts_ != null && i < mts_.length && mts_[i] != null && !mts_[i].isEmpty(); }
+    /** the match playing, with its score as the page last said it */
+    private String ringTitle() {
+        String k = mks != null && i < mks.length ? mks[i] : "";
+        try { org.json.JSONArray a = new org.json.JSONArray(MATCHES == null ? "[]" : MATCHES); for (int q = 0; q < a.length(); q++) { org.json.JSONObject m = a.optJSONObject(q); if (m != null && k.equals(m.optString("k"))) return m.optString("t"); } } catch (Throwable ignored) { }
+        return mts_[i];
+    }
+    private void ringBar() {
+        if (!inRing()) return; name.setText("⚽  " + ringTitle());
+        String who = cms != null && i < cms.length && cms[i] != null ? cms[i] : "";
+        group.setText(nOf(i) + (who.isEmpty() ? "" : "  ·  🎙 " + who) + (ring > 1 ? "  ·  مباراة " + (i + 1) + " من " + ring + "  ▲▼" : ""));
+    }
     private int nextOf(int d) {
+        if (inRing() && ring > 1) return ((i + d) % ring + ring) % ring;
         java.util.List<Integer> v = zapList(); int n = urls.length;
         if (v == null) return ((i + d) % n + n) % n;
         int m = v.size(); return v.get(((v.indexOf(i) + d) % m + m) % m);
@@ -2100,6 +2117,7 @@ public class PlayerActivity extends Activity {
         name.setText((fl.isEmpty() ? "" : fl + "  ") + (names != null && i < names.length ? names[i] : ""));
         String g = groups != null && i < groups.length ? groups[i] : "";
         group.setText((g == null || g.isEmpty() ? "" : g + " · ") + (i + 1) + " من " + urls.length);
+        ringBar();
         setNote(null);
         loadLogo(logos != null && i < logos.length ? logos[i] : null);
         fill();

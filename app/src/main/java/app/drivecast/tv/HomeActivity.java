@@ -421,16 +421,16 @@ public class HomeActivity extends Activity {
     /** the player for a list of channels [{url,name,logo,group,cc,ua,ref,org,epg,alts}] — from the page, or from the player itself
      *  (a match's channels: the player opens them without the home page, which Android may have put away) */
     static Intent playerIntent(android.content.Context ctx, JSONArray a, int index) throws org.json.JSONException {
-        int n = a.length(); String[] us = new String[n], ns = new String[n], ls = new String[n], gs = new String[n], cs = new String[n], ps = new String[n], tm = new String[n];
+        int n = a.length(); String[] us = new String[n], ns = new String[n], ls = new String[n], gs = new String[n], cs = new String[n], ps = new String[n], tm = new String[n], mt = new String[n], mk = new String[n], cm = new String[n];
         java.util.Map<String, JSONArray> epg = new HashMap<>(); java.util.Map<String, String[]> alts = new HashMap<>();
-        for (int k = 0; k < n; k++) { JSONObject c = a.getJSONObject(k); us[k] = c.optString("url"); ns[k] = c.optString("name"); ls[k] = c.optString("logo"); gs[k] = c.optString("group"); ps[k] = c.optString("pl"); cs[k] = c.optString("cc"); tm[k] = c.optString("tm");
+        for (int k = 0; k < n; k++) { JSONObject c = a.getJSONObject(k); us[k] = c.optString("url"); ns[k] = c.optString("name"); ls[k] = c.optString("logo"); gs[k] = c.optString("group"); ps[k] = c.optString("pl"); cs[k] = c.optString("cc"); tm[k] = c.optString("tm"); mt[k] = c.optString("mt"); mk[k] = c.optString("mk"); cm[k] = c.optString("cm");
             if (!c.optString("ua").isEmpty() || !c.optString("ref").isEmpty() || !c.optString("org").isEmpty()) Iptv.HDR.put(us[k], new String[]{c.optString("ua"), c.optString("ref"), c.optString("org")});
             JSONArray e = c.optJSONArray("epg"); if (e != null && e.length() > 0) epg.put(us[k], e);
             JSONArray al = c.optJSONArray("alts"); if (al != null && al.length() > 0) { String[] x = new String[al.length()]; for (int q = 0; q < x.length; q++) x[q] = al.optString(q); alts.put(us[k], x); } }
         PlayerActivity.EPG = epg; PlayerActivity.ALTS = alts;
         boolean auto = n > 0 && a.getJSONObject(0).optInt("auto") == 1;
         long[] st = new long[n]; int[] vd = new int[n]; for (int k = 0; k < n; k++) { st[k] = a.getJSONObject(k).optLong("st", 0); vd[k] = a.getJSONObject(k).optInt("vod", 0); }   // 🎞️ an episode resumes where it stopped
-        return PlayerActivity.big(ctx, new Intent().putExtra("starts", st).putExtra("vods", vd).putExtra("auto", auto).putExtra("urls", us).putExtra("names", ns).putExtra("logos", ls).putExtra("groups", gs).putExtra("pls", ps).putExtra("ccs", cs).putExtra("tms", tm).putExtra("i", index));
+        return PlayerActivity.big(ctx, new Intent().putExtra("starts", st).putExtra("vods", vd).putExtra("auto", auto).putExtra("urls", us).putExtra("names", ns).putExtra("logos", ls).putExtra("groups", gs).putExtra("pls", ps).putExtra("ccs", cs).putExtra("tms", tm).putExtra("ring", n > 0 ? a.getJSONObject(0).optInt("ring", 0) : 0).putExtra("mt", mt).putExtra("mk", mk).putExtra("cm", cm).putExtra("i", index));
     }
 
     class Bridge {
@@ -708,6 +708,8 @@ public class HomeActivity extends Activity {
         }
 
         /** the daily channel scan: starts it when the last one is over a day old (or force), true if it started */
+        /** 🔗 a match's links looked at once as it starts (page: kickCheck): cb({url: 1|0}); not kept with the daily scan */
+        @JavascriptInterface public void kick(String urlsJson, String cb) { Scan.kick(urlsJson, r -> runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window." + cb + "&&" + cb + "(" + r + ")", null); })); }
         @JavascriptInterface
         public boolean scanStart(String urlsJson, boolean force) { return Scan.start(HomeActivity.this, urlsJson, force); }
 

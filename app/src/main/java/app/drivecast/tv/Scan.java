@@ -88,6 +88,20 @@ public class Scan {
         return true;
     }
 
+    interface Done { void go(String json); }
+    /** a few links looked at now, one after the other per server (0.5 s apart), 3 servers together; the server of the channel playing is left alone */
+    static void kick(String urlsJson, Done cb) {
+        final java.util.Map<String, List<String>> by = new java.util.LinkedHashMap<>(); final JSONObject res = new JSONObject();
+        String now = PlayerActivity.nowUrl(), busy = now == null ? "" : hostOf(now);
+        try { JSONArray a = new JSONArray(urlsJson); for (int k = 0; k < a.length() && k < 40; k++) { String u = a.optString(k), h = hostOf(u); if (!u.startsWith("http") || h.equals(busy)) continue; List<String> l = by.get(h); if (l == null) by.put(h, l = new ArrayList<>()); l.add(u); } } catch (Exception ignored) { }
+        new Thread(() -> {
+            ExecutorService pool = Executors.newFixedThreadPool(3);
+            for (final List<String> l : by.values()) pool.execute(() -> { for (String u : l) { boolean ok = false; try { ok = works(u); } catch (Throwable ignored) { } synchronized (res) { try { res.put(u, ok ? 1 : 0); } catch (Exception ignored) { } } try { Thread.sleep(500); } catch (InterruptedException e) { return; } } });
+            pool.shutdown(); try { pool.awaitTermination(80, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) { }
+            pool.shutdownNow(); String r; synchronized (res) { r = res.toString(); } cb.go(r);
+        }, "kick").start();
+    }
+
     private static String hostOf(String u) { try { String h = new URL(u).getHost(); return h == null ? "" : h.toLowerCase(java.util.Locale.ROOT); } catch (Exception e) { return ""; } }
 
     /** {t: last full scan (ms), running, done, total, r: {url: 1|0}} */
