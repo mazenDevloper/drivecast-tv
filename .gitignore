@@ -8,3 +8,5 @@ _site/
 app/src/lite/assets/
 desktop/node_modules/
 desktop/dist/
+vendor/
+_site/

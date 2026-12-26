@@ -11,7 +11,7 @@
     const pk = document.createElement('div'); pk.setAttribute('dir', 'rtl');
     pk.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:grid;place-content:center;gap:18px;background:#0a0e13;color:#f4f1ea;font:600 22px system-ui,"SF Arabic",Tahoma,sans-serif;text-align:center';
     const b = 'display:block;min-width:min(86vw,420px);padding:22px 26px;border:1px solid rgba(255,255,255,.16);border-radius:22px;background:rgba(255,255,255,.07);color:inherit;font:inherit;cursor:pointer';
-    pk.innerHTML = `<div style="font-size:28px">DriveCast TV — أي نسخة؟</div><button style="${b}" data-q="lite=1&gtv=0">📺 Lite الكلاسيكي</button><button style="${b}" data-q="lite=0">🏠 النسخة الكاملة</button><button style="${b}" data-q="lite=1&gtv=1">🟦 Lite بشكل Google TV</button>`;
+    pk.innerHTML = `<div style="font-size:28px">DriveCast TV — أي نسخة؟</div><button style="${b}" data-q="lite=1&gtv=0">📺 Lite الكلاسيكي</button><button style="${b}" data-q="lite=0">🏠 النسخة الكاملة</button><button style="${b}" data-q="lite=1&gtv=1">🟦 Lite بشكل Google TV</button><a style="${b};text-decoration:none;box-sizing:border-box" href="w/">☁️ الويب الخفيف: قوائمك و Stremio في السحابة</a>`;
     pk.onclick = e => { const q = e.target.closest('button')?.dataset.q; if (q) go(Object.fromEntries(new URLSearchParams(q))); };
     document.documentElement.appendChild(pk); return;
   }

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """DriveCast TV on the web (GitHub Pages): the TV's own pages, wired to the TV box through DriveCast's hub.
    _site/            the home page (assets/home) — its script runs after web.js has the TV's answers
+   _site/w/          the light web version (web/app): its own player, Stremio and M3U, kept in the cloud
    _site/remote/     the phone remote (assets/phone) — its requests go to the TV through the hub
 Run: python3 web/build.py   (the Web workflow does it on every push)"""
 import pathlib, re, shutil
@@ -40,7 +41,16 @@ p = p.replace('<head>', '<head>\n<link rel="manifest" href="manifest.json">\n<me
 (site / 'remote').mkdir()
 (site / 'tv').mkdir(); shutil.copy(root / 'web/tv.html', site / 'tv/index.html')   # one link for every screen: pick one, its own remote opens
 (site / 'remote/index.html').write_text(p, encoding='utf-8')
+# ☁️ the light web version (web/app → /w/): on its own, its lists and addons in the cloud; its two playing libraries come from npm (vendor/, the workflow)
+w = site / 'w'; shutil.copytree(root / 'web/app', w); shutil.copy(root / 'app/src/main/assets/home/qr.js', w / 'qr.js')
+for a, c in (('hls.js/dist/hls.min.js', 'hls.min.js'), ('mpegts.js/dist/mpegts.js', 'mpegts.min.js')):
+    v = root / 'vendor/node_modules' / a
+    assert v.exists() or not __import__('os').environ.get('CI'), a
+    if v.exists(): shutil.copy(v, w / c)
+wi = (w / 'index.html').read_text(encoding='utf-8').replace('<script src="app.js"></script>', f'<script>VER="{ver}"</script><script src="app.js?v={ver}"></script>'); (w / 'index.html').write_text(wi, encoding='utf-8')
 import json
+(w / 'manifest.json').write_text(json.dumps({'name': 'DriveCast ويب', 'short_name': 'DriveCast', 'start_url': './', 'scope': './', 'display': 'standalone', 'dir': 'rtl', 'lang': 'ar', 'background_color': '#0b0d12', 'theme_color': '#0b0d12',
+  'icons': [{'src': 'icon.png', 'sizes': '512x512', 'type': 'image/png'}]}, ensure_ascii=False), encoding='utf-8')
 (site / 'remote/manifest.json').write_text(json.dumps({'name': 'ريموت DriveCast TV', 'short_name': 'الريموت', 'start_url': './', 'scope': './', 'display': 'standalone', 'dir': 'rtl', 'lang': 'ar',
   'background_color': '#0b0f0d', 'theme_color': '#0b0f0d', 'icons': [{'src': 'icon.png', 'sizes': '512x512', 'type': 'image/png'}]}, ensure_ascii=False), encoding='utf-8')
 # the alerts: a push only wakes this worker, which fetches the latest alerts from DriveCast's server and shows them
@@ -56,6 +66,6 @@ self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil
 """, encoding='utf-8')
 icon = root / 'app/src/main/res/mipmap-xxxhdpi/ic_launcher.png'
 for cand in [icon, *sorted((root / 'app/src/main/res').glob('**/ic_launcher*.png'), key=lambda x: -x.stat().st_size), *sorted((root / 'app/src/main/res').glob('**/banner*.png'))]:
-    if cand.exists(): shutil.copy(cand, site / 'remote/icon.png'); break
+    if cand.exists(): shutil.copy(cand, site / 'remote/icon.png'); shutil.copy(cand, w / 'icon.png'); break
 (site / '.nojekyll').write_text('')
 print('site:', sum(1 for _ in site.rglob('*')), 'files')

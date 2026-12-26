@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: npm i --prefix vendor --no-save --silent hls.js@1.5.15 mpegts.js@1.7.3   # the light web version's players
       - run: python3 web/build.py
       - name: The release's APKs for the remote's update (same site, so the phone can fetch them)
         env: { GH_TOKEN: '${{ github.token }}' }
