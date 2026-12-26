@@ -1,0 +1,60 @@
+12-26 19:31:28.292  3207  3207 E pp.drivecast.t: Not starting debugger since process cannot load the jdwp agent.
+12-26 19:31:33.591  2450  2450 E chromium: [2450:2450:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-26 19:31:33.591  2450  2450 E chromium: [2450:2450:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-26 19:31:33.760  2450  2450 E chromium: [2450:2450:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = 9408ae89-3249-46f1-91a6-a1218d85fa18 - 
+12-26 19:31:33.760  2450  2525 E chromium: [2450:2525:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: FATAL EXCEPTION: main
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: Process: com.google.android.tvlauncher, PID: 3406
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: java.lang.RuntimeException: Unable to create application com.google.android.tvlauncher.application.TvLauncherApplication: java.lang.IllegalArgumentException: No such service ComponentInfo{com.google.android.tvlauncher/com.google.android.tvlauncher.util.DailyCheckInService}
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6717)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at android.app.ActivityThread.access$1300(ActivityThread.java:237)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1913)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:223)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: Caused by: java.lang.IllegalArgumentException: No such service ComponentInfo{com.google.android.tvlauncher/com.google.android.tvlauncher.util.DailyCheckInService}
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:2378)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at android.os.Parcel.createException(Parcel.java:2358)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:2341)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:2283)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at android.app.job.IJobScheduler$Stub$Proxy.schedule(IJobScheduler.java:308)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at android.app.JobSchedulerImpl.schedule(JobSchedulerImpl.java:47)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at com.google.android.tvlauncher.application.TvLauncherApplication.onCreate(PG:97)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1192)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6712)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	... 8 more
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: Caused by: android.os.RemoteException: Remote stack trace:
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at com.android.server.job.JobSchedulerService$JobSchedulerStub.enforceValidJobRequest(JobSchedulerService.java:2565)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at com.android.server.job.JobSchedulerService$JobSchedulerStub.schedule(JobSchedulerService.java:2627)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at android.app.job.IJobScheduler$Stub.onTransact(IJobScheduler.java:153)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at android.os.Binder.execTransactInternal(Binder.java:1154)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 	at android.os.Binder.execTransact(Binder.java:1123)
+12-26 19:31:38.319  3406  3406 E AndroidRuntime: 
+12-26 19:32:09.567  2450  2450 E chromium: [2450:2450:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-26 19:32:09.567  2450  2450 E chromium: [2450:2450:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-26 19:32:09.620  2450  2450 E chromium: [2450:2450:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = 8e65eac0-d031-4f8a-bdbd-1edf8c275aa8 - 
+12-26 19:32:09.620  2450  2525 E chromium: [2450:2525:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+12-26 19:32:21.636  2450  2450 E chromium: [2450:2450:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-26 19:32:21.636  2450  2450 E chromium: [2450:2450:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-26 19:32:21.705  2450  2450 E chromium: [2450:2450:ERROR:ccs_transport_https.cc(1846)] Received response code 403 for message_id = 38c93911-206e-43c7-aa77-09702e17ec5e - 
+12-26 19:32:26.336  1176  4756 E chromium: [FTL:1176:4756:ERROR:action_processor.cc(537)] Module "feedback" tried to
+12-26 19:32:26.336  1176  4756 E chromium: shadow action_path "feedback.UPLOAD_CRASH_REPORT", but it is already registered
+12-26 19:32:26.336  1176  4756 E chromium: by "android_feedback"
+12-26 19:32:27.080  1176  4756 E chromium: [FTL:1176:4756:ERROR:action_processor.cc(537)] Module "feedback" tried to
+12-26 19:32:27.080  1176  4756 E chromium: shadow action_path "feedback.UPLOAD_CRASH_REPORT", but it is already registered
+12-26 19:32:27.080  1176  4756 E chromium: by "android_feedback"
+12-26 19:32:33.875  4824  4887 E Finsky  : [325] ItemStore: getItems RPC failed for item app.drivecast.tv
+12-26 19:33:04.220  2450  2450 E chromium: [2450:2450:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-26 19:33:04.220  2450  2450 E chromium: [2450:2450:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-26 19:33:04.266  2450  2450 E chromium: [2450:2450:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = 3d7737ff-b003-4a4b-adef-bd4de2090723 - 
+12-26 19:33:04.266  2450  2525 E chromium: [2450:2525:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+12-26 19:34:15.159  2450  2450 E chromium: [2450:2450:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-26 19:34:15.159  2450  2450 E chromium: [2450:2450:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-26 19:34:15.205  2450  2450 E chromium: [2450:2450:ERROR:ccs_transport_https.cc(1846)] Received response code 403 for message_id = 10201f03-a233-4109-b461-87e39a99d66e - 
+12-26 19:35:08.182  2450  2450 E chromium: [2450:2450:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+12-26 19:35:08.182  2450  2450 E chromium: [2450:2450:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+12-26 19:35:08.232  2450  2450 E chromium: [2450:2450:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = b0dcd294-eaf6-4d25-95f9-dce743b7d3ee - 
+12-26 19:35:08.232  2450  2525 E chromium: [2450:2525:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
