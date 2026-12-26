@@ -14,16 +14,6 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function AR(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
   var tsT; function toast(t, ms) { var e = q('#ts'); e.textContent = t; e.style.display = 'block'; clearTimeout(tsT); tsT = setTimeout(function () { e.style.display = 'none'; }, ms || 2600); }
-  function sha(s) {   // sha-256, hex (no crypto.subtle on the oldest TVs)
-    var K = [], H = [], n = 2, i, j, w = [], b = unescape(encodeURIComponent(s)), l = b.length * 8, p = function (n) { for (var f = 2; f * f <= n; f++) if (n % f === 0) return 0; return 1; }, fr = function (x) { return ((x - Math.floor(x)) * 4294967296) | 0; };
-    while (K.length < 64) { if (p(n)) { if (H.length < 8) H.push(fr(Math.pow(n, .5))); K.push(fr(Math.pow(n, 1 / 3))); } n++; }
-    b += '\x80'; while (b.length % 64 !== 56) b += '\x00'; for (i = 0; i < b.length; i++) w[i >> 2] |= b.charCodeAt(i) << (24 - (i % 4) * 8); w.push(Math.floor(l / 4294967296)); w.push(l | 0);
-    var r = function (x, n) { return (x >>> n) | (x << (32 - n)); };
-    for (j = 0; j < w.length; j += 16) { var m = w.slice(j, j + 16), h = H.slice(); for (i = 0; i < 64; i++) { if (i > 15) { var a = m[i - 15], c = m[i - 2]; m[i] = (m[i - 16] + (r(a, 7) ^ r(a, 18) ^ (a >>> 3)) + m[i - 7] + (r(c, 17) ^ r(c, 19) ^ (c >>> 10))) | 0; }
-      var t1 = (h[7] + (r(h[4], 6) ^ r(h[4], 11) ^ r(h[4], 25)) + ((h[4] & h[5]) ^ (~h[4] & h[6])) + K[i] + m[i]) | 0, t2 = ((r(h[0], 2) ^ r(h[0], 13) ^ r(h[0], 22)) + ((h[0] & h[1]) ^ (h[0] & h[2]) ^ (h[1] & h[2]))) | 0; h = [(t1 + t2) | 0, h[0], h[1], h[2], (h[3] + t1) | 0, h[4], h[5], h[6]]; }
-      for (i = 0; i < 8; i++) H[i] = (H[i] + h[i]) | 0; }
-    return H.map(function (x) { return ('0000000' + (x >>> 0).toString(16)).slice(-8); }).join('');
-  }
   /** a request: cb(error, text) */
   function http(m, u, body, cb, ms) { var x = new XMLHttpRequest(), done = 0, end = function (e, t) { if (!done) { done = 1; cb(e, t, x.status); } }; try { x.open(m, u, true); } catch (e) { return end('url'); } x.timeout = ms || 25000;
     x.onload = function () { x.status >= 200 && x.status < 300 ? end(null, x.responseText) : end('HTTP ' + x.status, x.responseText); }; x.onerror = function () { end('net'); }; x.ontimeout = function () { end('time'); }; try { x.send(body || null); } catch (e) { end('net'); } return x; }
@@ -44,24 +34,21 @@
   function kput(k, v) { idb(function (d) { if (d) try { var s = d.transaction('t', 'readwrite').objectStore('t'); v == null ? s['delete'](k) : s.put(v, k); } catch (e) {} }); }
 
   // ---- the space
-  var S = null, DOC = blank(), IX = {}, NOTE = {};   // IX: list id → its groups [[name, kind, count]]
+  var DOC = blank(), IX = {}, NOTE = {};   // IX: list id → its groups [[name, kind, count]]
   function blank() { return { v: 1, lists: [], sx: [], fav: [], cont: [] }; }
-  function space(code) { code = String(code).replace(/\D/g, ''); var id = 'dctv-w' + sha('dcw:' + code).slice(0, 20); return { code: code, id: id, key: sha(id + ':' + code) }; }
+  // one public space for everybody (asked 26 Dec), the same as the full version's (web/cloud.js): no code to type
+  var S = { id: 'dctv-wpublic1', key: 'ef3c8ac8819b1dc4e8df57b9db4da4d365bed4637f70c4196dd598383b05650f' };
   function op(o, cb) { o.tv = S.id; o.key = S.key; http('POST', HUB + '/hub/op', JSON.stringify(o), function (e, t) { var r = J(t); cb(r && r.ok ? r : null, r ? r.error : e); }); }
   var at = 0;
   function pull(cb) { op({ op: 'dctv-get' }, function (r, er) { if (!r) return cb && cb(false, er); var d = r.data ? J(r.data) : null; if (r.at !== at || !at) { at = r.at; if (d) take(d); } cb && cb(true, null, !!d); }); }
-  function take(d) { var b = blank(); for (var k in b) if (!d[k]) d[k] = b[k]; DOC = d; ls.s('doc', JSON.stringify(DOC)); lists(); redraw(); }
+  function take(d) { var b = blank(); for (var k in b) if (!d[k]) d[k] = b[k]; d.cont = J(ls.g('cont')) || []; DOC = d; ls.s('pdoc', JSON.stringify(DOC)); lists(); redraw(); }   // (the places reached in films are this browser's own)
   // a change: made here at once, then on the newest copy of the cloud (another browser may have added meanwhile)
   var mq = [], mb = 0;
-  function change(fn, cb) { fn(DOC); ls.s('doc', JSON.stringify(DOC)); mq.push([fn, cb]); if (!mb) flush(); }
+  function change(fn, cb) { fn(DOC); ls.s('pdoc', JSON.stringify(DOC)); mq.push([fn, cb]); if (!mb) flush(); }
   function flush() { if (!mq.length) return; mb = 1; var l = mq; mq = []; op({ op: 'dctv-get' }, function (r) { var d = r && r.data ? J(r.data) : r ? blank() : null; if (!d) { mb = 0; mq = l.concat(mq); setTimeout(function () { if (!mb) flush(); }, 8000); return; }
-    var b = blank(); for (var k in b) if (!d[k]) d[k] = b[k]; l.forEach(function (x) { x[0](d); }); op({ op: 'dctv-put', data: JSON.stringify(d) }, function (p) { mb = 0; if (p) { at = p.at; DOC = d; ls.s('doc', JSON.stringify(d)); } l.forEach(function (x) { if (x[1]) x[1](!!p); }); if (mq.length) flush(); }); }); }
-  // another browser changed the space: told at once by the hub's socket (and asked every 5 minutes where there is no socket)
-  var ME = ls.g('me') || 'dcw-' + Math.random().toString(36).slice(2, 10); ls.s('me', ME);
-  function sock() { var w; try { w = new WebSocket(HUB.replace(/^http/, 'ws') + '/hub/ws?id=' + ME + '&name=' + encodeURIComponent('DriveCast ويب') + '&kind=web&app=dcw'); } catch (e) { return; }
-    w.onmessage = function (e) { var d = J(e.data); if (!d) return; if (d.type === 'dctv-changed' && S && d.tv === S.id && d.at !== at) pull(); if (d.type === 'msg' && d.msg && d.msg.type === 'dcw-join' && !S && /^\d{10}$/.test(d.msg.code || '')) enter(d.msg.code); };
-    var p = setInterval(function () { try { w.send('{"op":"ping"}'); } catch (e) {} }, 45000); w.onclose = function () { clearInterval(p); setTimeout(sock, 6000); }; }
-  setInterval(function () { if (S && !D.hidden && !P.on) pull(); }, 300000);
+    var b = blank(); for (var k in b) if (!d[k]) d[k] = b[k]; l.forEach(function (x) { x[0](d); }); d.cont = []; op({ op: 'dctv-put', data: JSON.stringify(d) }, function (p) { mb = 0; if (p) { at = p.at; d.cont = J(ls.g('cont')) || []; DOC = d; ls.s('pdoc', JSON.stringify(d)); } l.forEach(function (x) { if (x[1]) x[1](!!p); }); if (mq.length) flush(); }); }); }
+  // another browser changed the space: asked every 20 s while the page is looked at (no socket: the hub's is for the owner's own devices)
+  setInterval(function () { if (S && !D.hidden && !P.on) pull(); }, 20000);
 
   /** the lists of the space: from this device at once, from the cloud when newer */
   function lists() {
@@ -81,14 +68,14 @@
     say('أجيب القائمة… قد تأخذ دقيقة لو كبيرة'); text(u, function (e, t) { if (t && /^\s*\{/.test(t) && J(t) && J(t).catalogs) return addSx(u, say); if (e || !t) return say('السيرفر ما رد' + (e && e.indexOf('HTTP') === 0 ? ' (' + e + ')' : '') + '. جرّب ترفع القائمة كملف من جهازك'); addText(u, t, '', say); });
   }
   function addSx(u, say) { say('أقرأ الإضافة…'); json(u, function (m) { if (!m || !m.id || !m.name) return say('هالرابط مو إضافة Stremio، أو الإضافة ما ردت'); var b = u.replace(/\/manifest\.json.*$/i, ''), x = { u: b, n: m.name, logo: m.logo || '', d: String(m.description || '').slice(0, 120) };
-    change(function (d) { d.sx = d.sx.filter(function (y) { return y.u !== b; }).concat([x]); }, function (ok) { say(ok ? '✓ «' + m.name + '» انضافت لكل متصفحاتك' : 'انضافت هنا، وتوصل للسحابة لما يرجع الاتصال'); }); MAN[b] = m; redraw(); }); }
+    change(function (d) { d.sx = d.sx.filter(function (y) { return y.u !== b; }).concat([x]); }, function (ok) { say(ok ? '✓ «' + m.name + '» انضافت لكل من يفتح الموقع' : 'انضافت هنا، وتوصل للسحابة لما يرجع الاتصال'); }); MAN[b] = m; redraw(); }); }
   function addText(u, t, name, say, id) {
     job('compact', [t, 4900000], function (r, x) { if (!r) return say('ما قدرت أقرأ القائمة' + (x ? ' (' + x + ')' : ''));
       if (r.hls) { change(function (d) { d.fav.unshift({ k: 'l', n: name || u.split('/').slice(-2)[0] || 'قناة', u: u, i: '' }); }, function () { say('✓ هذا رابط قناة وحدة، حطيتها في المفضلة'); redraw(); }); return; }
-      if (!r.total) return say('الملف ما فيه قنوات'); if (!id && DOC.lists.length >= 8) return say('المساحة فيها ٨ قوائم، احذف وحدة أول');
+      if (!r.total) return say('الملف ما فيه قنوات'); if (!id && DOC.lists.length >= 8) return say('النسخة العامة فيها ٨ قوائم، احذف وحدة أول');
       say('أحفظها في السحابة…'); id = id || 'l' + Date.now().toString(36); var put = function () { http('POST', HUB + '/hub/m3u?tv=' + S.id + '&key=' + S.key + '&name=' + id, r.t, function (e, b) { b = J(b); if (!b || !b.ok) return say(b && b.error === 'full' ? 'السحابة ممتلئة: ٨ قوائم كحد أقصى' : 'ما انحفظت في السحابة، جرّب مرة ثانية');
           var o = { id: id, sid: b.id, u: u, n: name || nameOf(u), c: r.c, at: Date.now() }; kput('l:' + id, { at: o.at, t: r.t }); NOTE[id] = o.at; idx(id, r.t);
-          change(function (d) { var was = d.lists.filter(function (y) { return y.id === id; })[0]; if (was) { was.sid = o.sid; was.c = o.c; was.at = o.at; } else d.lists.push(o); }, function (ok) { say(ok ? '✓ ' + cnt(r.c) + '، ظهرت في كل متصفحاتك' : 'محفوظة هنا وتوصل للسحابة لما يرجع الاتصال'); }); if (TAB === 'add') form(); }, 120000); };
+          change(function (d) { var was = d.lists.filter(function (y) { return y.id === id; })[0]; if (was) { was.sid = o.sid; was.c = o.c; was.at = o.at; } else d.lists.push(o); }, function (ok) { say(ok ? '✓ ' + cnt(r.c) + '، ظهرت لكل من يفتح الموقع' : 'محفوظة هنا وتوصل للسحابة لما يرجع الاتصال'); }); if (TAB === 'add') form(); }, 120000); };
       at ? put() : op({ op: 'dctv-put', data: JSON.stringify(DOC) }, function (p) { if (p) at = p.at; put(); }); }); }
   function nameOf(u) { var m = /^https?:\/\/([^\/:]+)/.exec(u); return m ? m[1].replace(/^www\./, '') : 'قائمتي'; }
   function cnt(c) { var a = []; if (c.l) a.push(AR(c.l) + ' قناة'); if (c.m) a.push(AR(c.m) + ' فيلم'); if (c.s) a.push(AR(c.s) + ' مسلسل'); return a.join(' · '); }
@@ -125,12 +112,12 @@
   function cw(o) { return Math.round((o.po ? (PH ? 7 : 9.4) : PH ? 9 : 12) * U); } function ch(o) { return Math.round((o.po ? (PH ? 11.6 : 15.4) : PH ? 6 : 7.4) * U); }
   var GAP = .9;
   var pool = { row: [], c: [], po: [] }, LIVE = {};   // LIVE: row index → { el, trk, h2, cs: { i: card } }
-  function redraw() { clearTimeout(redraw.t); redraw.t = setTimeout(function () { if (TAB === 'add') return; var foc = R[Y] && R[Y].id, was = {}; R.forEach(function (o, i) { was[o.id] = [o, X[i] || 0]; }); var n = rows(TAB); X = []; n.forEach(function (o, i) { var w = was[o.id]; if (w) { X[i] = w[1]; if (!o.l && w[0].l && w[0].n === o.n && !o.h) o.l = w[0].l; } if (o.id === foc) Y = i; }); R = n; if (Y >= R.length) Y = Math.max(0, R.length - 1); if (!R.length && ZONE === 'rows') ZONE = 'tabs'; clear(); lay(); show(); }, 60); }
+  function redraw() { clearTimeout(redraw.t); redraw.t = setTimeout(function () { if (TAB === 'add') return; var foc = R[Y] && R[Y].id, was = {}; R.forEach(function (o, i) { was[o.id] = [o, X[i] || 0]; }); var n = rows(TAB); X = []; n.forEach(function (o, i) { var w = was[o.id]; if (w) { X[i] = w[1]; if (!o.l && w[0].l && w[0].n === o.n && !o.h) o.l = w[0].l; } if (o.id === foc && ZONE !== 'tabs') Y = i; }); R = n; if (Y >= R.length) Y = Math.max(0, R.length - 1); if (!R.length && ZONE === 'rows') ZONE = 'tabs'; clear(); lay(); show(); }, 60); }
   function clear() { for (var i in LIVE) freeRow(i); }
   function freeRow(i) { var r = LIVE[i]; for (var k in r.cs) { pool[r.po].push(r.cs[k]); r.cs[k].parentNode.removeChild(r.cs[k]); } r.el.parentNode.removeChild(r.el); r.cs = {}; pool.row.push(r); delete LIVE[i]; }
   function lay() { var y = .4 * U; R.forEach(function (o) { o.y = y; o.w = o.w || 0; y += 2.5 * U + ch(o) + 1.5 * U; }); PGH = y + 2 * U; q('#page').style.height = PGH + 'px'; var s = q('#say'); if (s) s.parentNode.removeChild(s); if (!R.length) say0(); }
   var PGH = 0;
-  function say0() { var d = D.createElement('div'); d.id = 'say'; d.className = 'say'; var no = !DOC.lists.length && !DOC.sx.length; d.innerHTML = TAB === 'find' ? (FIND.q ? 'ما لقيت «' + esc(FIND.q) + '»' : '') : no ? 'المساحة فاضية. أضف قائمة m3u أو إضافة Stremio من «الإضافات»، وتظهر هنا وفي كل متصفح دخل بنفس الرمز.' : loading() ? 'أحمّل قوائمك…' : TAB === 'vod' ? 'قوائمك ما فيها أفلام أو مسلسلات. أضف إضافة Stremio فيها أفلام من «الإضافات».' : 'ما فيه شي هنا بعد.'; q('#page').appendChild(d); }
+  function say0() { var d = D.createElement('div'); d.id = 'say'; d.className = 'say'; var no = !DOC.lists.length && !DOC.sx.length; d.innerHTML = TAB === 'find' ? (FIND.q ? 'ما لقيت «' + esc(FIND.q) + '»' : '') : no ? 'ما فيه إضافات بعد. أضف قائمة m3u أو إضافة Stremio من «الإضافات»، وتظهر هنا ولكل من يفتح الموقع.' : loading() ? 'أحمّل قوائمك…' : TAB === 'vod' ? 'قوائمك ما فيها أفلام أو مسلسلات. أضف إضافة Stremio فيها أفلام من «الإضافات».' : 'ما فيه شي هنا بعد.'; q('#page').appendChild(d); }
   function loading() { return DOC.lists.some(function (l) { return !IX[l.id]; }) || DOC.sx.some(function (a) { return !MAN[a.u]; }); }
   function xf(el, s) { el.style.webkitTransform = s; el.style.transform = s; }
   function show() {   // the rows near the screen, and in each the cards near it
@@ -191,9 +178,9 @@
   // ---- the additions' page
   var FI = 0, SAY = '';
   function form() {
-    var h = '<section><h2>أضف رابط</h2><p>الصق رابط قائمة m3u أو رابط إضافة Stremio (ينتهي بـ manifest.json). يظهر في كل متصفح داخل بنفس الرمز.</p><input class="in" id="nu" dir="ltr" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…"><div><button class="b hi" data-a="add">أضف</button><button class="b" data-a="file">ارفع ملف m3u</button><input type="file" id="nf" accept=".m3u,.m3u8,.txt,audio/x-mpegurl" style="display:none"></div><p id="say1">' + esc(SAY) + '</p></section>';
+    var h = '<section><h2>أضف رابط</h2><p>الصق رابط قائمة m3u أو رابط إضافة Stremio (ينتهي بـ manifest.json). يظهر لكل من يفتح الموقع.</p><p>النسخة عامة: أي أحد يفتحها يقدر يستخدم الرابط اللي تضيفه، ولو فيه اشتراكك ينحسب عليك.</p><input class="in" id="nu" dir="ltr" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…"><div><button class="b hi" data-a="add">أضف</button><button class="b" data-a="file">ارفع ملف m3u</button><input type="file" id="nf" accept=".m3u,.m3u8,.txt,audio/x-mpegurl" style="display:none"></div><p id="say1">' + esc(SAY) + '</p></section>';
     h += '<section><h2>القوائم والإضافات</h2>' + (DOC.lists.length + DOC.sx.length ? '' : '<p>ما فيه شي بعد.</p>') + DOC.lists.map(function (l, i) { return '<div class="src"><div><b>' + esc(l.n) + '</b><small>قائمة · ' + (cnt(l.c || {}) || '…') + ' · تحدّثت ' + new Date(l.at).toLocaleDateString('ar') + '</small></div>' + (/^http/.test(l.u) ? '<button class="b" data-a="re' + i + '">حدّث</button>' : '') + '<button class="b" data-a="dl' + i + '">احذف</button></div>'; }).join('') + DOC.sx.map(function (a, i) { return '<div class="src"><div><b>' + esc(a.n) + '</b><small>إضافة Stremio' + (a.d ? ' · ' + esc(a.d) : '') + '</small></div><button class="b" data-a="dx' + i + '">احذف</button></div>'; }).join('') + '</section>';
-    h += '<section><h2>افتحها على شاشة ثانية</h2><p>افتح نفس الموقع هناك واكتب هالرمز مرة وحدة، أو وجّه كاميرا هالجوال على المربّع اللي يطلع في التلفزيون. لا تعطي الرمز إلا لأهل بيتك: فيه قوائمك.</p><span id="code">' + S.code.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3') + '</span><div><button class="b" data-a="copy">انسخ رابط الدخول</button><button class="b" data-a="out">اخرج من هالجهاز</button></div></section>';
+    h += '<section><h2>النسخة الكاملة</h2><p>نفس الإضافات بشكل موقع DriveCast TV الكامل، للأجهزة والمتصفحات الحديثة.</p><div><button class="b" data-a="big">افتحها</button></div></section>';
     var v = q('#nu') ? q('#nu').value : ''; q('#form').innerHTML = h; q('#nu').value = v; FI = Math.min(FI, fo().length - 1); if (ZONE === 'form') fmark();
     q('#nf').onchange = function (e) { var f = e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { addText('ملف: ' + f.name, r.result, f.name.replace(/\.\w+$/, ''), say1); }; r.readAsText(f); };
     q('#nu').onkeydown = function (e) { if (e.keyCode === 13) { act('add'); this.blur(); } };
@@ -203,11 +190,10 @@
   function fmark() { var l = fo(); l.forEach(function (e, i) { e.className = e.className.replace(/ on\b/, '') + (i === FI && ZONE === 'form' ? ' on' : ''); }); var e = l[FI]; if (e && ZONE === 'form' && e.scrollIntoView) { var f = q('#form'), y = e.offsetTop; f.scrollTop = Math.max(0, y - VH * .4); } }
   function act(a) {
     if (a === 'add') return addLink(q('#nu').value, say1); if (a === 'file') return q('#nf').click();
-    if (a === 'copy') { var u = location.href.split('#')[0] + '#c=' + S.code, t = D.createElement('textarea'); t.value = u; B.appendChild(t); t.select(); try { D.execCommand('copy'); toast('انتسخ. أرسله لنفسك أو لأهل بيتك فقط'); } catch (e) { toast(u, 9000); } B.removeChild(t); return; }
-    if (a === 'out') { if (!act.sure) { act.sure = 1; setTimeout(function () { act.sure = 0; }, 4000); return toast('اضغط مرة ثانية للخروج. قوائمك تبقى في السحابة، واحفظ الرمز قبل'); } ls.s('code', null); ls.s('doc', null); DOC.lists.forEach(function (l) { kput('l:' + l.id, null); }); return location.replace(location.pathname + location.search); }
+    if (a === 'big') return void (location.href = '../?full=1');
     var i = +a.slice(2), k = a.slice(0, 2);
     if (k === 're') { var l = DOC.lists[i]; say1('أحدّث «' + l.n + '»…'); return text(l.u, function (e, t) { e || !t ? say1('السيرفر ما رد، القائمة القديمة باقية') : addText(l.u, t, l.n, say1, l.id); }); }
-    if (act.del !== a) { act.del = a; setTimeout(function () { act.del = ''; }, 4000); return toast('اضغط «احذف» مرة ثانية للتأكيد. ينحذف من كل المتصفحات'); }
+    if (act.del !== a) { act.del = a; setTimeout(function () { act.del = ''; }, 4000); return toast('اضغط «احذف» مرة ثانية للتأكيد. ينحذف عند الكل'); }
     if (k === 'dl') { var d = DOC.lists[i]; http('POST', HUB + '/hub/m3u?tv=' + S.id + '&key=' + S.key + '&del=' + d.sid, ' ', function () {}); change(function (x) { x.lists = x.lists.filter(function (y) { return y.id !== d.id; }); }); lists(); }
     if (k === 'dx') { var s = DOC.sx[i]; change(function (x) { x.sx = x.sx.filter(function (y) { return y.u !== s.u; }); }); }
     act.del = ''; SAY = 'انحذف'; form();
@@ -272,7 +258,7 @@
   var lt = 0, ls0 = 0; setInterval(function () { if (!P.on || V.paused || !P.cur || P.x && P.x.yt) { ls0 = 0; return; } if (V.currentTime !== lt) { lt = V.currentTime; ls0 = 0; if (OS) bar(); if (!P.live) saveAt(); return; } if (V.readyState > 2 && !V.ended) q('#ld').style.display = 'none'; else q('#ld').style.display = 'block'; if (++ls0 >= 10 && !V.ended) { ls0 = 0; if (!P.good) return; if (P.tries++ < 2) { if (!P.live) P.seek = V.currentTime; P.w.unshift(P.cur); } P.next(); } }, 1000);
   V.addEventListener('ended', function () { if (P.live) { P.w.unshift(P.cur); return setTimeout(P.next, 800); } saveAt(1); if (P.i + 1 < P.l.length) { P.i++; P.start(); } else back(); });
   var svT = 0; function saveAt(done) { var x = P.x; if (!x || P.live || !(V.duration > 60)) return; if (!done && Date.now() - svT < 60000) return; svT = Date.now(); put1(x, V.currentTime, V.duration, done); }
-  function put1(x, p, d, done) { if (p < 20 && !done) return; if (p > d * .94) done = 1; var nx = done && P.l && P.l[P.i + 1], k = x.sr || x.n, o = { k: 'e', n: x.n, i: x.i || '', p: Math.round(p), d: Math.round(d), at: Date.now() }; if (x.u && !x.sx) o.u = x.u; if (x.sx) o.sx = x.sx; if (x.sr) o.sr = x.sr; if (nx) { o.n = nx.n; o.u = nx.u; o.p = 0; o.d = 0; } change(function (c) { c.cont = c.cont.filter(function (y) { return (y.sr || y.n) !== k; }); if (!done || nx) c.cont.unshift(o); c.cont = c.cont.slice(0, 30); }); }
+  function put1(x, p, d, done) { if (p < 20 && !done) return; if (p > d * .94) done = 1; var nx = done && P.l && P.l[P.i + 1], k = x.sr || x.n, o = { k: 'e', n: x.n, i: x.i || '', p: Math.round(p), d: Math.round(d), at: Date.now() }; if (x.u && !x.sx) o.u = x.u; if (x.sx) o.sx = x.sx; if (x.sr) o.sr = x.sr; if (nx) { o.n = nx.n; o.u = nx.u; o.p = 0; o.d = 0; } (function (c) { c.cont = c.cont.filter(function (y) { return (y.sr || y.n) !== k; }); if (!done || nx) c.cont.unshift(o); c.cont = c.cont.slice(0, 30); ls.s('cont', JSON.stringify(c.cont)); })(DOC); }
   P.exit = function () { if (!P.on) return; svT = 0; saveAt(); P.tok++; P.on = false; P.hot = 0; P.stop(); P.good = null; clearTimeout(P.zt); q('#pl').style.display = 'none'; ZONE = P.z; if (D.fullscreenElement && D.exitFullscreen) D.exitFullscreen(); if (TAB === 'home') redraw(); };
   P.zap = function (d) { if (P.l.length < 2) return osd(); P.prev = P.i; P.i = (P.i + d + P.l.length) % P.l.length; P.good = null; P.start(); };
   P.wind = function (s) { if (P.live || !V.duration) return osd(); var t = Math.max(0, Math.min(V.duration - 3, (P.wt != null ? P.wt : V.currentTime) + s)); P.wt = t; osd(); bar(t); clearTimeout(P.wd); P.wd = setTimeout(function () { V.currentTime = P.wt; P.wt = null; }, 350); };   // (the arrows add up, then one jump)
@@ -293,7 +279,6 @@
   var CODES = { 461: 27, 10009: 27, 166: 27, 8: 27, 415: 'pl', 19: 'pa', 10252: 'pp', 179: 'pp', 413: 27, 417: 'ff', 412: 'rw', 427: 'up', 428: 'dn', 33: 'up', 34: 'dn' };
   D.addEventListener('keydown', function (e) {
     var k = e.keyCode, c = CODES[k] || k, inp = D.activeElement && D.activeElement.tagName === 'INPUT'; if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (q('#go').style.display === 'block') return goKey(e, c, inp);
     if (inp && (k === 8 || k === 37 || k === 39 || k === 32)) return; if (c === 27 && inp) { D.activeElement.blur(); e.preventDefault(); return; }
     HOLD = Date.now() - KEYT < 180 ? HOLD + 1 : 0; KEYT = Date.now(); if (HOLD > 0 && HOLD < 2 && !e.repeat) HOLD = 0; HOLDKEY = true; if (typeof c === 'string' || [27, 13, 37, 38, 39, 40].indexOf(c) >= 0) e.preventDefault(); else if (k === 32 && P.on) { e.preventDefault(); return P.pp(); } else return;
     if (c === 27) return back();
@@ -311,24 +296,8 @@
   q('#page').addEventListener('contextmenu', function (e) { var c = e.target; while (c && c !== this && !c.sp) c = c.parentNode; if (c && c.sp && c.__x) { e.preventDefault(); fav(c.__x); } });
   W.addEventListener('resize', function () { if (W.innerWidth === VW && PH) { VH = W.innerHeight; return; } size(); clear(); lay(); setTop(TOP, 1); show(); });
 
-  // ---- the first time: the space's code, a new space, or (on a TV) a square for the phone's camera
-  function go() {
-    var g = q('#go'); g.innerHTML = '<div id="qr"></div><h1>DriveCast ويب</h1><p>قوائمك وإضافات Stremio في مكان واحد، تضيفها مرة من أي متصفح وتظهر في كل شاشاتك.</p>' + (TV ? '<p>وجّه كاميرا جوالك على المربّع، وتدخل هالشاشة لحالها. رقمها: <b>' + ME.slice(-4).toUpperCase() + '</b></p>' : '') + '<div><button class="b hi" data-g="new">ابدأ مساحة جديدة</button></div><p style="margin-top:1.6rem">عندك مساحة؟ اكتب رمزها (١٠ أرقام، تلقاه في صفحة «الإضافات»):</p><input class="in" id="gc" dir="ltr" inputmode="numeric" maxlength="14" placeholder="000 000 0000"><div><button class="b" data-g="in">ادخل</button></div><p id="gs"></p>'; g.style.display = 'block';
-    if (TV) lib('qr.js', 'qrcode', function (Q) { if (!Q) return; var c = Q(0, 'M'); c.addData(location.href.split('#')[0].split('?')[0] + '#join=' + ME); c.make(); q('#qr').innerHTML = c.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }); else q('#qr').style.display = 'none';
-    g.onclick = function (e) { var a = e.target.getAttribute('data-g'); if (a === 'new') fresh(); if (a === 'in') tryIn(q('#gc').value); }; GI = 0; gmark();
-  }
-  var GI = 0; function gmark() { [].forEach.call(D.querySelectorAll('#go .b,#go .in'), function (e, i) { e.className = e.className.replace(/ on\b/, '') + (i === GI && (TV || HOLDKEY) ? ' on' : ''); }); }
-  function goKey(e, c, inp) { var l = D.querySelectorAll('#go .b,#go .in'); HOLDKEY = true; if (c === 38 || c === 40) { e.preventDefault(); if (inp) D.activeElement.blur(); GI = Math.max(0, Math.min(l.length - 1, GI + (c === 40 ? 1 : -1))); gmark(); } else if (c === 13) { e.preventDefault(); if (l[GI].tagName === 'INPUT') { if (inp) { D.activeElement.blur(); tryIn(l[GI].value); } else l[GI].focus(); } else l[GI].click(); } }
-  function rnd() { var a = [], i, s = ''; try { a = new Uint32Array(10); (W.crypto || W.msCrypto).getRandomValues(a); } catch (e) { for (i = 0; i < 10; i++) a[i] = Math.floor(Math.random() * 1e9); } for (i = 0; i < 10; i++) s += a[i] % 10; return s; }
-  function fresh(cb) { var c = rnd(); S = space(c); var d = blank(); op({ op: 'dctv-put', data: JSON.stringify(d) }, function (r) { if (!r) { S = null; q('#gs').textContent = 'السحابة ما ردت. تأكد من الإنترنت وجرّب مرة ثانية'; return; } at = r.at; enter(c); open('add'); cb && cb(); }); }
-  function tryIn(v) { v = String(v).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/\D/g, ''); var s = q('#gs'); if (v.length !== 10) return s.textContent = 'الرمز ١٠ أرقام'; s.textContent = 'أدخل…'; S = space(v); at = 0; pull(function (ok, er, has) { if (!ok || !has) { S = null; s.textContent = ok ? 'ما فيه مساحة بهالرمز. راجع الأرقام' : 'السحابة ما ردت، جرّب مرة ثانية'; return; } enter(v); }); }
-  function enter(code) { S = space(code); ls.s('code', code); q('#go').style.display = 'none'; open('home'); pull(function (ok) { if (!ok) toast('أعرض آخر نسخة محفوظة، السحابة ما ردت'); }); if (enter.cb) { enter.cb(); enter.cb = null; } }
-  /** this phone was pointed at a TV's square: the code goes to that screen, once its owner says so */
-  function join(id) { sheet('توصيل شاشة', 'الشاشة رقم ' + id.slice(-4).toUpperCase() + ' تطلب الدخول لمساحتك. تأكد إن نفس الرقم ظاهر في التلفزيون.', [{ t: 'نعم، وصّلها' }, { t: 'لا' }], function (i) { back(); if (i) return; http('POST', HUB + '/hub/op', JSON.stringify({ op: 'send', to: id, msg: { type: 'dcw-join', code: S.code } }), function (e, t) { var r = J(t); toast(r && r.ok ? '✓ دخلت الشاشة' : 'الشاشة ما ردت. خلّ الصفحة مفتوحة فيها وجرّب', 4000); }); }, 0); }
-
   function clock() { var d = new Date(), h = d.getHours() % 12 || 12, m = d.getMinutes(); q('#clk').textContent = h + ':' + (m < 10 ? '0' : '') + m; } clock(); setInterval(clock, 20000);
-  size(); var hc = /#c=(\d{10})/.exec(location.hash), hj = /#join=(dcw-[a-z0-9]+)/.exec(location.hash); if (hc || hj) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-  var code = hc ? hc[1] : ls.g('code'); if (hj) enter.cb = function () { setTimeout(function () { join(hj[1]); }, 300); };
-  if (code) { S = space(code); if (!hc) { var kd = J(ls.g('doc')); if (kd) { DOC = kd; lists(); } } enter(code); } else go();
-  sock(); W.DCW = { P: P, st: function () { return { tab: TAB, y: Y, x: X[Y] || 0, rows: R.length, zone: ZONE, nodes: D.getElementsByTagName('*').length, doc: DOC, ix: IX }; }, ways: ways, sha: sha };
+  size(); var kd = J(ls.g('pdoc')); if (kd) { DOC = kd; DOC.cont = J(ls.g('cont')) || []; lists(); }
+  var h0 = location.hash.slice(1); open(/^(ch|vod|find|add)$/.test(h0) ? h0 : 'home'); pull(function (ok) { if (!ok) toast('أعرض آخر نسخة محفوظة، السحابة ما ردت'); });
+  W.DCW = { P: P, st: function () { return { tab: TAB, y: Y, x: X[Y] || 0, rows: R.length, zone: ZONE, nodes: D.getElementsByTagName('*').length, doc: DOC, ix: IX }; }, ways: ways };
 })();

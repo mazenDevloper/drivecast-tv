@@ -3,7 +3,7 @@
 // the TV, and changes made on the TV show here at once. Playing (a channel, a surah, YouTube, an app) happens on the TV —
 // or, with «هنا», in this browser.
 (async function () {
-  const L = window.DCTV, ls = L.ls;
+  const L = window.DCTV, ls = L.ls, C = L.C || null;   // C: the cloud version (/w/, cloud.js) — this same page with no TV
   const $ = s => document.querySelector(s);
   // 🧭 every open without an edition in the link: pick one of the three (the link then carries it, so a reload keeps it)
   if (!/[?&]lite=/.test(location.search)) {
@@ -11,9 +11,12 @@
     const pk = document.createElement('div'); pk.setAttribute('dir', 'rtl');
     pk.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:grid;place-content:center;gap:18px;background:#0a0e13;color:#f4f1ea;font:600 22px system-ui,"SF Arabic",Tahoma,sans-serif;text-align:center';
     const b = 'display:block;min-width:min(86vw,420px);padding:22px 26px;border:1px solid rgba(255,255,255,.16);border-radius:22px;background:rgba(255,255,255,.07);color:inherit;font:inherit;cursor:pointer';
-    pk.innerHTML = `<div style="font-size:28px">DriveCast TV — أي نسخة؟</div><button style="${b}" data-q="lite=1&gtv=0">📺 Lite الكلاسيكي</button><button style="${b}" data-q="lite=0">🏠 النسخة الكاملة</button><button style="${b}" data-q="lite=1&gtv=1">🟦 Lite بشكل Google TV</button><a style="${b};text-decoration:none;box-sizing:border-box" href="w/">☁️ الويب الخفيف: قوائمك و Stremio في السحابة</a>`;
+    pk.innerHTML = `<div style="font-size:28px">DriveCast TV — أي نسخة؟</div><button style="${b}" data-q="lite=1&gtv=0">📺 Lite الكلاسيكي</button><button style="${b}" data-q="lite=0">🏠 النسخة الكاملة</button><button style="${b}" data-q="lite=1&gtv=1">🟦 Lite بشكل Google TV</button>${C ? `<a style="${b};text-decoration:none;box-sizing:border-box" href="lite/">⚡ الخفيفة (للتلفزيونات القديمة)</a>` : `<a style="${b};text-decoration:none;box-sizing:border-box" href="w/">☁️ النسخة السحابية (بدون تلفزيون)</a>`}`;
     pk.onclick = e => { const q = e.target.closest('button')?.dataset.q; if (q) go(Object.fromEntries(new URLSearchParams(q))); };
-    document.documentElement.appendChild(pk); return;
+    // a remote's or a keyboard's arrows
+    addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const l = [...pk.querySelectorAll('button,a')], i = l.indexOf(document.activeElement); l[Math.max(0, Math.min(l.length - 1, i + d))].focus(); });
+    pk.addEventListener('focusin', e => { for (const x of pk.querySelectorAll('button,a')) x.style.outline = x === e.target ? '3px solid #3ddc97' : 'none'; });
+    document.documentElement.appendChild(pk); pk.querySelector('button').focus(); return;
   }
 
   // the page is drawn for a 1920×1080 screen: scaled to the window
@@ -43,14 +46,17 @@
     <a id="wRemote" href="remote/" style="${pill};text-decoration:none">🎮 الريموت</a>
     <button id="wPin" style="${pill}" title="رمز التلفزيون">🔑</button>
     <label style="${pill}" title="خط ثمانية للعناوين — اختر ملف الخط من جهازك">🅰️ الخط<input type="file" id="wFont" accept=".ttf,.otf,.woff,.woff2" hidden></label>`;
+  if (C) bar.innerHTML = `<button id="wAdd" style="${pill};background:#3ddc97;color:#06281b">➕ أضف رابط</button><a href="lite/#vod" style="${pill};text-decoration:none">🎬 أفلام ومسلسلات</a>
+    <label style="${pill}" title="خط ثمانية للعناوين — اختر ملف الخط من جهازك">🅰️ الخط<input type="file" id="wFont" accept=".ttf,.otf,.woff,.woff2" hidden></label>`;
   document.documentElement.appendChild(bar);
   bar.querySelector('#wFont').onchange = e => {
     const f = e.target.files[0]; if (!f) return;
     const title = /serif|display/i.test(f.name);   // Thmanyah Serif Display → the titles; Thmanyah Sans → the text
     const r = new FileReader(); r.onload = () => { if (title) { S.titleFont = r.result; fontPut(r.result, 'tfont'); } else { S.font = r.result; fontPut(r.result); } window.loadFont && loadFont(); toast(title ? '🅰️ صار خط العناوين (ss01)' : '🅰️ صار خط النصوص'); }; r.readAsDataURL(f);
   };
-  let MODE = ls.get('dctv-mode') || (L.paired() ? 'tv' : 'here'), CLOUD = false;
+  let MODE = C ? 'here' : ls.get('dctv-mode') || (L.paired() ? 'tv' : 'here'), CLOUD = false;
   const paint = () => {
+    if (C) return;
     const live = L.open && L.tv && L.okd;
     bar.querySelector('#wState').textContent = !L.paired() ? '💻 بدون تلفزيون' : live ? '🟢 ' + (L.tvName || 'التلفزيون') : L.open ? (CLOUD ? '☁️ من السحابة · التلفزيون مطفّي' : '⚪ التلفزيون مو متصل') : '⚪ يتصل…';
     bar.querySelector('#wPin').textContent = L.paired() && !L.bad ? '🔗' : '🔗 اربط بالتلفزيون';
@@ -59,11 +65,13 @@
     bar.querySelector('#wHere').style.background = MODE === 'here' ? '#3ddc97' : 'transparent';
     bar.querySelector('#wHere').style.color = MODE === 'here' ? '#06281b' : 'inherit';
   };
+  if (!C) {
   bar.querySelector('#wTv').onclick = () => { MODE = 'tv'; ls.set('dctv-mode', MODE); paint(); };
   bar.querySelector('#wHere').onclick = () => { MODE = 'here'; ls.set('dctv-mode', MODE); paint(); };
   bar.querySelector('#wPin').onclick = async () => {
     await L.pair();   // goes to the TV and comes back paired (or was cancelled)
   };
+  }
   L.on('state', paint); paint();
 
   const toast = t => {
@@ -75,7 +83,7 @@
   // ---- what the TV knows, in one answer (kept for the next visit, so the page shows even when the TV is off)
   const cover = document.createElement('div');
   cover.style.cssText = 'position:fixed;inset:0;z-index:2147481000;display:grid;place-items:center;background:#0a0e13;color:#cfd8d2;font:600 20px system-ui,"SF Arabic",Tahoma,sans-serif';
-  cover.textContent = 'DriveCast TV · يتصل بالتلفزيون…';
+  cover.textContent = C ? 'DriveCast TV · يفتح…' : 'DriveCast TV · يتصل بالتلفزيون…';
   document.documentElement.appendChild(cover);
   let S = null;
   try { S = JSON.parse(ls.get('dctv-snap') || 'null'); } catch (e) {}
@@ -96,6 +104,9 @@
     if (c) { S = Object.assign(S || {}, { board: c.board, phrase: c.phrase, prefs: JSON.stringify(c.prefs || {}), prayers: c.prayers || (S && S.prayers), apps: c.apps || (S && S.apps) }); CLOUD = true; toast('☁️ التلفزيون مطفّي — تشتغل من السحابة، وتعديلاتك توصله لما يشتغل'); }
     else if (S && L.paired()) toast('التلفزيون مو متصل — أعرض آخر نسخة');
   }
+  // ☁️ the lists and the addons come from the public space; the rest of the settings are this browser's
+  const cloudPrefs = () => { let p = {}; try { p = JSON.parse((S && S.prefs) || '{}') || {}; } catch (e) {} p.m3u = C.m3u(); p.sxadd = C.sx(); delete p.favs; S = Object.assign(S || {}, { prefs: JSON.stringify(p) }); };
+  if (C) { await C.start(); cloudPrefs(); }
   S = Object.assign({ apps: '[]', prayers: '', prefs: '{}', board: '', phrase: '', font: '', mouse: '{}', canOverlay: false }, S || {});
   // 🅰️ Thmanyah on the web too: the TV's font kept in this browser (IndexedDB — too big for the snapshot), or one picked here
   if (S.font) fontPut(S.font); else S.font = await fontGet();
@@ -129,7 +140,7 @@
   // with the TV off, a change goes to the cloud copy (the TV takes it when it is back)
   let putT = 0;
   const cloudSave = () => {
-    keep();
+    keep(); if (C) return;
     if (L.tv && L.okd || !L.paired()) return;   // the TV saves its own; not paired: this browser only   // the TV is on: it saves its own copy
     clearTimeout(putT);
     putT = setTimeout(() => {
@@ -152,56 +163,92 @@
     document.documentElement.appendChild(player);
     return player;
   }
-  function closePlayer() { if (!player) return; if (player.mvOff) player.mvOff(); const v = player.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } if (player.hls) player.hls.destroy(); player.remove(); player = null; }
-  const hlsReady = () => window.Hls ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.15/hls.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-  async function playHere(urls, names, i) {
-    const p = overlay('<video controls autoplay playsinline style="width:100%;height:100%;background:#000"></video>');
-    p.urls = urls; p.names = names; p.i = i;
-    // a browser refuses http streams on this https page, and streams that carry no CORS header: those come through DriveCast's
-    // server (studio…/tv). Tried straight first (lighter), then through the server, before saying it did not work.
-    const VIA = x => 'https://studio.c-p.workers.dev/tv?u=' + encodeURIComponent(x);
-    let go = async () => {
-      const u = p.urls[p.i], v = p.querySelector('video'), my = p.n = (p.n || 0) + 1;
-      p.querySelector('#wName').textContent = (p.i + 1) + ' · ' + (p.names[p.i] || '');
-      if (p.hls) { p.hls.destroy(); p.hls = null; }
-      const blocked = !DESK && location.protocol === 'https:' && u.startsWith('http:');   // the Windows app has no such wall
-      const fail = () => { if (my === p.n) toast('القناة ما اشتغلت — يمكن بثها واقف الحين، جرّب غيرها'); };
-      const start = async (src, last) => {
-        if (my !== p.n) return;
-        if (p.hls) { p.hls.destroy(); p.hls = null; }
-        const next = () => last ? fail() : start(VIA(u), true);
-        v.onerror = next;
-        const isHls = /\.m3u8?(\?|$)/i.test(u) || !/\.(mp4|webm|mp3|aac|ts|mpd)(\?|$)/i.test(u);
-        if (isHls && !v.canPlayType('application/vnd.apple.mpegurl')) {
-          try {
-            await hlsReady(); if (my !== p.n) return;
-            // 🎞️ smooth and sharp: a deep buffer, a live point further back, the top quality first; down only on a weak line
-            // (the TV's setting «pq» = max: the top quality always)
-            const pqMax = (prefs().pq || 'smart') === 'max';
-            const h = p.hls = new Hls({ manifestLoadingTimeOut: 12000, fragLoadingTimeOut: 20000, maxBufferLength: 45, maxMaxBufferLength: 90, backBufferLength: 20,
-              liveSyncDurationCount: 5, liveMaxLatencyDurationCount: 12, abrEwmaDefaultEstimate: 25e6, abrBandWidthFactor: 0.85, abrBandWidthUpFactor: 0.75, capLevelToPlayerSize: false, startFragPrefetch: true });
-            h.on(Hls.Events.MANIFEST_PARSED, () => { const top = h.levels.length - 1; if (top < 0) return; h.startLevel = top; if (pqMax) { h.autoLevelCapping = -1; h.currentLevel = top; } });
-            h.loadSource(src); h.attachMedia(v);
-            h.on(Hls.Events.ERROR, (e, d) => { if (!d.fatal || p.hls !== h) return; if (d.type === Hls.ErrorTypes.MEDIA_ERROR && !h.rec) { h.rec = 1; return h.recoverMediaError(); } h.destroy(); p.hls = null; next(); });
-          } catch (e) { v.src = src; }
-        } else v.src = src;
-        v.play().catch(() => {});
-      };
-      start(blocked ? VIA(u) : u, blocked);
+  function closePlayer() { if (!player) return; if (player.save) player.save(); clearInterval(player.iv); clearTimeout(player.zt); player.n = -1; document.documentElement.classList.remove('wplay'); bar.style.visibility = ''; if (player.zap && window.onTvPlaying) window.onTvPlaying(false); if (player.mvOff) player.mvOff(); if (player.drop) player.drop(); const v = player.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } if (player.hls) player.hls.destroy(); player.remove(); player = null; }
+  const lib = (g, src) => window[g] ? Promise.resolve() : new Promise((ok, no) => { const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = no; document.head.appendChild(t); });
+  const hlsReady = () => lib('Hls', C ? 'hls.min.js' : 'https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.15/hls.min.js'), tsReady = () => lib('mpegts', C ? 'mpegts.min.js' : 'w/mpegts.min.js');
+  const TVB = /TV|Tizen|Web0S|webOS|VIDAA|BRAVIA|AFT[A-Z]/i.test(navigator.userAgent);
+  // a browser refuses http streams on this https page, and streams that carry no CORS header: those come through DriveCast's
+  // server (studio…/tv). Tried straight first (lighter), then through the server, before saying it did not work.
+  const VIA = x => 'https://studio.c-p.workers.dev/tv?u=' + encodeURIComponent(x);
+  /** the ways to play a link, the lightest first: [h hls | t mpeg-ts | f a file, the link] */
+  const ways = u => {
+    const out = [], k = /\.m3u8?(\?|$)|output=m3u8|format=m3u8/i.test(u) ? 'h' : /\.(mp4|m4v|webm|mov|mp3|aac|m4a|mkv|avi)(\?|$)/i.test(u) ? 'f' : /\.(ts|flv)(\?|$)/i.test(u) ? 't' : '?';
+    const add = (k, u) => { if (DESK || !(location.protocol === 'https:' && /^http:/i.test(u))) out.push([k, u]); if (!DESK) out.push([k, VIA(u)]); };
+    if (k === '?') { add('h', u); add('t', u); } else add(k, u);
+    if (k === 'h' && /\/live\/[^/]+\/[^/]+\/\d+\.m3u8/.test(u)) add('t', u.replace(/\.m3u8/, '.ts'));
+    return out;
+  };
+  /** items (optional): what the page sends the TV's player — other sources, the match of a live-matches ring, a film's or an episode's place */
+  async function playHere(urls, names, i, items) {
+    const p = overlay('<video autoplay playsinline style="width:100%;height:100%;background:#000"></video>'), it = () => (p.items && p.items[p.i]) || {}, v = p.querySelector('video');
+    p.urls = urls; p.names = names; p.i = i; p.items = items; document.documentElement.classList.add('wplay'); window.onTvPlaying && window.onTvPlaying(true); bar.style.visibility = 'hidden';
+    const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]), mm = t => { t = Math.floor(t || 0); const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, x = String(t % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
+    const vod = () => !!it().vod || /\.(mp4|m4v|webm|mov|mkv|avi)(\?|$)/i.test(p.urls[p.i]), ring = items && items[i] && items[i].ring ? items.map((x, k) => x.mk ? k : -1).filter(k => k >= 0) : null;
+    const spin = document.createElement('div'); spin.style.cssText = 'position:absolute;top:50%;left:50%;width:58px;height:58px;margin:-29px;border:5px solid #ffffff30;border-top-color:#3ddc97;border-radius:50%'; try { spin.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { duration: 1000, iterations: Infinity }); } catch (e) {} p.appendChild(spin);
+    const wait = on => { spin.style.display = on ? '' : 'none'; };
+    p.drop = () => { clearTimeout(p.wd); if (p.hls) { try { p.hls.destroy(); } catch (e) {} p.hls = null; } if (p.ts) { try { p.ts.destroy(); } catch (e) {} p.ts = null; } const f = p.querySelector('iframe'); if (f) f.remove(); v.onerror = null; try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} };
+    // the film's or the episode's place: the page keeps it, as it does for the TV's player (milliseconds)
+    p.save = () => { if (vod() && v.duration > 60 && isFinite(v.duration) && window.vodPos) try { window.vodPos(p.urls[p.i], Math.round(v.currentTime * 1000), Math.round(v.duration * 1000)); } catch (e) {} };
+    const attempt = () => {
+      const w = p.q.shift(), my = p.n, mine = () => my === p.n && player === p;
+      if (!w) {   // every link of it failed: the same channel in the other lists, once
+        if (!p.asked && !vod()) { p.asked = 1; let a = []; try { a = (window.altsFor ? window.altsFor(p.names[p.i], p.urls[p.i]) : []).filter(u => /^https?:/.test(u) && !p.seen.has(u)).slice(0, 6); } catch (e) {} if (a.length) { a.forEach(u => { p.seen.add(u); p.q.push(...ways(u).map(x => [...x, u])); }); return attempt(); } }
+        p.drop(); wait(false); return toast(vod() ? 'ما اشتغل في هالمتصفح. جرّب حلقة أو مصدر ثاني' : 'القناة ما اشتغلت من هالمتصفح. جرّب ▲▼ قناة ثانية');
+      }
+      p.drop(); p.cur = w; wait(true); let gone = 0; const bad = () => { if (!mine() || gone) return; gone = 1; attempt(); };
+      p.wd = setTimeout(() => { if (mine() && !(v.currentTime > 0 && v.readyState > 2)) bad(); }, 14000);
+      const run = () => { if (p.seek) { const s = p.seek; v.addEventListener('loadedmetadata', () => { if (!mine()) return; p.seek = 0; try { v.currentTime = s; } catch (e) {} }, { once: true }); } const q = v.play(); if (q && q.catch) q.catch(e => { if (e && e.name === 'NotAllowedError' && mine()) { wait(false); toast('اضغط على الشاشة للتشغيل'); } }); };
+      const file = () => { v.onerror = bad; v.src = w[1]; run(); };
+      if (w[0] === 'f') return file();
+      if (w[0] === 't') return tsReady().then(() => { if (!mine()) return; if (!mpegts.isSupported()) return bad(); const t = p.ts = mpegts.createPlayer({ type: /\.flv/i.test(w[1]) ? 'flv' : 'mpegts', isLive: !vod(), url: w[1] }, { enableWorker: true, liveBufferLatencyChasing: false, autoCleanupSourceBuffer: true, autoCleanupMaxBackwardDuration: 20, autoCleanupMinBackwardDuration: 8 }); t.on(mpegts.Events.ERROR, bad); t.attachMediaElement(v); t.load(); run(); }, bad);
+      if (v.canPlayType('application/vnd.apple.mpegurl') && (TVB || !(window.MediaSource || window.ManagedMediaSource) || /^((?!chrome|android).)*safari/i.test(navigator.userAgent))) return file();
+      hlsReady().then(() => {
+        if (!mine()) return; if (!Hls.isSupported()) return file();
+        // 🎞️ smooth and sharp: a deep buffer, a live point further back, the top quality first; down only on a weak line
+        // (the TV's setting «pq» = max: the top quality always). A TV's browser: a small buffer, no picture larger than the screen
+        const pqMax = !TVB && (prefs().pq || 'smart') === 'max', h = p.hls = new Hls({ manifestLoadingTimeOut: 12000, manifestLoadingMaxRetry: 1, fragLoadingTimeOut: 20000, maxBufferLength: TVB ? 24 : 45, maxMaxBufferLength: TVB ? 40 : 90, maxBufferSize: (TVB ? 24 : 60) * 1e6, backBufferLength: TVB ? 4 : 20,
+          liveSyncDurationCount: 5, liveMaxLatencyDurationCount: 14, abrEwmaDefaultEstimate: TVB ? 6e6 : 25e6, abrBandWidthFactor: 0.85, abrBandWidthUpFactor: 0.75, capLevelToPlayerSize: TVB, startFragPrefetch: true });
+        let rec = 0;
+        h.on(Hls.Events.MANIFEST_PARSED, () => { const top = h.levels.length - 1; if (top < 0 || TVB) return; h.startLevel = top; if (pqMax) { h.autoLevelCapping = -1; h.currentLevel = top; } });
+        h.on(Hls.Events.ERROR, (e, d) => { if (!d.fatal || p.hls !== h) return; if (d.type === 'mediaError' && rec < 2) { rec++; return h.recoverMediaError(); } if (d.type === 'networkError' && v.currentTime > 5 && rec < 4) { rec++; return void setTimeout(() => { if (p.hls === h) h.startLoad(); }, 1200 * rec); } bad(); });
+        h.loadSource(w[1]); h.attachMedia(v); run();
+      }, file);
     };
+    const go = () => {
+      const u = p.urls[p.i]; p.n = (p.n || 0) + 1; p.asked = 0; p.good = 0; p.tries = 0; p.seek = (it().st || 0) / 1000; p.drop(); wait(true); p.showBar();
+      const id = (/(?:youtu\.be\/|[?&]v=|\/live\/|\/embed\/)([\w-]{11})/.exec(/youtu/.test(u) ? u : '') || [])[1]; if (id) { wait(false); const f = document.createElement('iframe'); f.allow = 'autoplay; fullscreen; encrypted-media'; f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0'; f.src = `https://www.youtube.com/embed/${id}?autoplay=1`; p.insertBefore(f, spin); return; }
+      p.seen = new Set([u, ...(it().alts || [])]); p.q = [...p.seen].flatMap(x => ways(x).map(y => [...y, x]));
+      clearTimeout(p.zt); p.zt = setTimeout(attempt, p.hot ? 260 : 0); p.hot = 1;   // zapping: a link is opened once the arrow rests
+    };
+    v.addEventListener('playing', () => { wait(false); clearTimeout(p.wd); if (!p.good && p.cur) { p.good = 1; p.tries = 0; const u = p.cur[2]; if (!vod() && u !== p.urls[p.i]) { p.urls[p.i] = u; try { window.srcWorked && window.srcWorked(p.names[p.i], u); } catch (e) {} } } p.info(); });
+    v.addEventListener('ended', () => { if (!vod()) { p.q.unshift(p.cur); return void setTimeout(attempt, 800); } p.save(); if (p.i + 1 < p.urls.length) { p.i++; go(); } else closePlayer(); });
+    // a picture that stands still for 10 s: the same link again (at the live point), twice, then the next way or source
+    let lt = 0, still = 0, sv = 0; p.iv = setInterval(() => { if (v.paused || !p.good || p.mv) { still = 0; return; } if (v.currentTime !== lt) { lt = v.currentTime; still = 0; if (vod()) { p.info(); if (++sv % 30 === 0) p.save(); } return; } if (v.readyState < 3) wait(true); if (++still >= 10 && !v.ended) { still = 0; if (p.tries++ < 2) { if (vod()) p.seek = v.currentTime; p.q.unshift(p.cur); } attempt(); } }, 1000);
+    // the bar: the name, the match or the programme now, the place in a film, and the channels near this one
     const cb = document.createElement('div'); cb.dir = 'rtl';
-    cb.style.cssText = 'position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;overflow-x:auto;padding:18px 22px 26px;background:linear-gradient(transparent,rgba(0,0,0,.85));transition:opacity .3s;scrollbar-width:none';
-    cb.innerHTML = p.names.map((n, k) => `<button data-i="${k}" style="flex:none;border:2px solid transparent;border-radius:14px;padding:12px 18px;background:rgba(255,255,255,.1);color:#fff;font:600 17px system-ui,'SF Arabic',Tahoma;cursor:pointer">${k + 1} · ${String(n || '').replace(/[<&]/g, '')}</button>`).join('');
-    cb.onclick = e => { const b = e.target.closest('button'); if (b) { p.i = +b.dataset.i; go(); } };
-    p.appendChild(cb);
-    let hideT = 0; p.showBar = () => {
-      cb.style.opacity = 1; cb.style.pointerEvents = 'auto';
-      for (const b of cb.children) { const on = +b.dataset.i === p.i; b.style.background = on ? '#3ddc97' : 'rgba(255,255,255,.1)'; b.style.color = on ? '#06281b' : '#fff'; if (on) b.scrollIntoView({ inline: 'center', block: 'nearest' }); }
-      clearTimeout(hideT); hideT = setTimeout(() => { cb.style.opacity = 0; cb.style.pointerEvents = 'none'; }, 4000);
+    cb.style.cssText = 'position:absolute;left:0;right:0;bottom:0;padding:60px 26px 26px;background:linear-gradient(transparent,rgba(0,0,0,.88));transition:opacity .25s;color:#fff;font:600 clamp(16px,1.35vw,40px) system-ui,"SF Arabic",Tahoma,sans-serif';
+    cb.innerHTML = `<div data-t style="font-size:1.4em;font-weight:700"></div><div data-s style="opacity:.78;margin-top:6px;min-height:1.4em"></div><div data-k dir="ltr" style="display:none;height:26px;margin-top:8px;cursor:pointer;position:relative"><i style="position:absolute;left:0;right:0;top:10px;height:6px;border-radius:6px;background:#ffffff38"></i><i data-w style="position:absolute;left:0;top:10px;height:6px;border-radius:6px;background:#3ddc97"></i></div>
+      <div data-l style="display:flex;gap:10px;overflow-x:auto;margin-top:14px;scrollbar-width:none"></div>`;
+    const el = k => cb.querySelector(`[data-${k}]`), pl = () => ring || p.urls.map((_, k) => k);
+    p.info = () => { const x = it(), now = Date.now() / 1000, e = (x.epg || []).find(r => r[0] <= now && r[1] > now), d = v.duration, f = vod() && d > 0 && isFinite(d);
+      el('t').textContent = x.mt ? `${x.mt} · ${p.names[p.i]}` : p.names[p.i] || ''; const r = ring && ring.length > 1 ? `مباراة ${AR(ring.indexOf(p.i) + 1)} من ${AR(ring.length)}` : '';
+      el('s').textContent = f ? `${mm(p.wt ?? v.currentTime)} / ${mm(d)}` : [x.cm ? '🎙 ' + x.cm : '', e ? e[2] : '', r, v.videoHeight ? v.videoHeight + 'p' : ''].filter(Boolean).join('  ·  ');
+      el('k').style.display = f ? '' : 'none'; if (f) el('w').style.width = 100 * (p.wt ?? v.currentTime) / d + '%'; };
+    el('k').onclick = e => { const r = el('k').getBoundingClientRect(); v.currentTime = v.duration * (e.clientX - r.left) / r.width; p.showBar(); };
+    el('l').onclick = e => { const b = e.target.closest('button'); if (b) { p.save(); p.i = +b.dataset.i; go(); } };
+    let hideT = 0, drawn = -1; p.showBar = () => {
+      cb.style.opacity = 1; cb.style.pointerEvents = 'auto'; p.querySelector('#wName').textContent = ''; p.info();
+      if (drawn !== p.i) { drawn = p.i; const L0 = pl(), at = L0.indexOf(p.i), near = L0.slice(Math.max(0, at - 12), at + 13);   // (a list may hold thousands: the ones near this one)
+        el('l').innerHTML = near.length < 2 ? '' : near.map(k => `<button data-i="${k}" style="flex:none;border:0;border-radius:14px;padding:12px 18px;background:${k === p.i ? '#3ddc97' : 'rgba(255,255,255,.12)'};color:${k === p.i ? '#06281b' : '#fff'};font:600 .9em system-ui,'SF Arabic',Tahoma;cursor:pointer">${String((p.items && p.items[k] && p.items[k].mt) || p.names[k] || '').replace(/[<&]/g, '')}</button>`).join('');
+        const on = el('l').querySelector(`[data-i="${p.i}"]`); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+      clearTimeout(hideT); hideT = setTimeout(() => { if (v.paused && p.good) return; cb.style.opacity = 0; cb.style.pointerEvents = 'none'; }, 4500);
     };
-    p.addEventListener('mousemove', p.showBar);
-    p.zap = d => { p.i = (p.i + d + p.urls.length) % p.urls.length; go(); };
-    const go0 = go; go = async () => { p.showBar(); return go0(); };
+    p.insertBefore(cb, p.querySelector('#wClose'));
+    p.addEventListener('mousemove', p.showBar); p.addEventListener('touchstart', p.showBar, { passive: true });
+    v.onclick = () => { if (v.paused) v.play().catch(() => {}); else if (matchMedia('(hover:hover)').matches) v.pause(); p.showBar(); };
+    p.zap = d => { const l = pl(); if (l.length < 2) return p.showBar(); p.save(); p.i = l[(l.indexOf(p.i) + d + l.length) % l.length]; go(); };
+    p.wind = s => { if (!vod() || !v.duration) return p.showBar(); p.wt = Math.max(0, Math.min(v.duration - 3, (p.wt ?? v.currentTime) + s)); p.showBar(); clearTimeout(p.wtT); p.wtT = setTimeout(() => { v.currentTime = p.wt; p.wt = null; }, 350); };   // (the arrows add up, then one jump)
+    p.vod = vod; p.go = go;
     // ⊞ two or four channels at once (asked 15 Dec; the computer's screen and processor are big enough): the list's next ones, each
     // in its own tile; one tile is heard (a click moves the sound), a double click opens that one alone. G or the ⊞ button: 1 → 2 → 4
     const mvPlay = async (v, u) => {
@@ -220,9 +267,9 @@
     };
     p.mvOff = () => { if (!p.mv) return; for (const v of p.mv.querySelectorAll('video')) { if (v.hls) v.hls.destroy(); v.pause(); v.removeAttribute('src'); v.load(); } p.mv.remove(); p.mv = null; };
     p.grid = n => {
-      p.mvOff(); const main = p.querySelector('video');
-      if (n < 2 || p.urls.length < 2) { main.style.display = ''; if (main.paused) go(); return; }
-      main.pause(); if (p.hls) { p.hls.destroy(); p.hls = null; } main.style.display = 'none';
+      p.mvOff(); const main = v;
+      if (n < 2 || p.urls.length < 2) { main.style.display = ''; go(); return; }
+      p.n++; p.drop(); wait(false); main.style.display = 'none';
       n = Math.min(n, p.urls.length);
       const g = p.mv = document.createElement('div');
       g.style.cssText = `position:absolute;inset:0;display:grid;gap:4px;background:#000;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(${n > 2 ? 2 : 1},1fr)`;
@@ -242,16 +289,21 @@
     const gb = document.createElement('button'); gb.textContent = '⊞'; gb.title = 'شاشتين / أربع شاشات (G)';
     gb.style.cssText = 'position:absolute;top:16px;left:70px;border:0;border-radius:999px;padding:10px 16px;background:rgba(255,255,255,.14);color:#fff;font:600 16px system-ui;cursor:pointer;z-index:3';
     gb.onclick = () => { p.gridN = p.gridN === 1 ? 2 : p.gridN === 2 ? 4 : 1; p.grid(p.gridN); };
-    p.appendChild(gb); p.gridB = gb;
+    if (!TVB && urls.length > 1 && !vod()) { p.appendChild(gb); p.gridB = gb; }
     go();
   }
   function playYt(id) { overlay(`<iframe src="https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1" allow="autoplay; fullscreen; encrypted-media" allowfullscreen style="width:100%;height:100%;border:0"></iframe>`); }
   addEventListener('keydown', e => {
     if (!player) return;
     // ⌨️ the computer's keys: ↑↓ channels, M sound, F full screen, Space pause, 1–9 the list's channel, G 1 → 2 → 4 at once
-    const v = player.querySelector('video'), k = e.key.toLowerCase();
-    if (e.key === 'Escape') { if (document.fullscreenElement) return; closePlayer(); }
-    else if (player.zap && !player.mv && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) player.zap(e.key === 'ArrowUp' ? 1 : -1);
+    const v = player.querySelector('video'), k = String(e.key || '').toLowerCase(), wd = { ArrowRight: 10, ArrowLeft: -10, MediaFastForward: 30, MediaRewind: -30 }[e.key];
+    if (player.vod && player.vod() && !player.mv && wd) player.wind(wd * (e.repeat ? 2 : 1));
+    else if (player.zap && player.vod() && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) player.showBar();
+    else if (e.key === 'Enter' && v && player.zap && !player.mv) { if (player.vod() || v.paused) { if (v.paused) v.play().catch(() => {}); else v.pause(); } player.showBar(); }
+    else if (e.key === 'MediaPlayPause' && v) { if (v.paused) v.play(); else v.pause(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (player.showBar) player.showBar(); }
+    else if (e.key === 'Escape' || e.key === 'GoBack' || e.key === 'BrowserBack' || e.key === 'Backspace') { if (document.fullscreenElement) return; closePlayer(); }
+    else if (player.zap && !player.mv && (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ChannelUp' || e.key === 'ChannelDown')) player.zap(/Up$/.test(e.key) ? 1 : -1);
     else if (k === 'm' && v) { if (player.mv) for (const x of player.mv.querySelectorAll('video')) x.muted = true; else v.muted = !v.muted; toast(v.muted ? '🔇' : '🔊'); }
     else if (k === 'f') { if (document.fullscreenElement) document.exitFullscreen(); else player.requestFullscreen().catch(() => {}); }
     else if (e.key === ' ' && v && !player.mv) { if (v.paused) v.play(); else v.pause(); }
@@ -263,6 +315,7 @@
 
   // a page from the Internet: straight from here when the site allows it, else fetched by the TV
   async function getAny(url) {
+    if (C) return C.text(url);
     try {
       const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
       const r = await fetch(url, { signal: c.signal }); clearTimeout(t);
@@ -348,12 +401,12 @@
     youtube: id => onTv() ? send('youtube', [id], '📺 يشتغل على التلفزيون') : playYt(id),
     link: url => onTv() ? send('link', [url], '📺 على التلفزيون') : open(url, '_blank'),
     channel: id => onTv() ? send('channel', [id], '📺 على التلفزيون') : open('https://www.youtube.com/channel/' + id, '_blank'),
-    watchFull: (j, i) => { const a = JSON.parse(j); return onTv() ? send('watchFull', [j, i], '📺 يشتغل على التلفزيون') : playHere(a.map(x => x.url), a.map(x => x.name), i); },
+    watchFull: (j, i) => { const a = JSON.parse(j); return onTv() ? send('watchFull', [j, i], '📺 يشتغل على التلفزيون') : playHere(a.map(x => x.url), a.map(x => x.name), i, a); },
     watch: (u, n, i) => onTv() ? send('watch', [u, n, i], '📺 يشتغل على التلفزيون') : playHere(JSON.parse(u), JSON.parse(n), i),
     external: url => open(url, '_blank'),
     prayers: () => S.prayers || '',
     setCity: (a, b, c, d) => send('setCity', [a, b, c, d]).then(() => setTimeout(async () => { try { S.prayers = await L.call('prayers'); window.loadPrayers && loadPrayers(); } catch (e) {} }, 1500)),
-    phoneUrl: () => new URL('remote/', location.href).href,
+    phoneUrl: () => C ? location.href.split(/[?#]/)[0] : new URL('remote/', location.href).href,
     canOverlay: () => !!S.canOverlay,
     settings: () => send('settings', [], '📺 فتحت إعدادات التلفزيون'),
     board: () => S.board || '',
@@ -363,7 +416,7 @@
     titleFont: () => S.titleFont || '',
     fetch: (url, cb) => { getAny(url).then(t => { const f = window[cb]; if (f) f(t); }); },
     prefs: () => S.prefs || '{}',
-    setPref: (k, v) => { const p = prefs(); p[k] = v; S.prefs = JSON.stringify(p); if (L.tv && L.okd) send('setPref', [k, String(v)]); else cloudSave(); },
+    setPref: (k, v) => { const p = prefs(), was = p[k]; if (C && (k === 'm3u' || k === 'sxadd')) C.prefs(k, was, v); p[k] = v; S.prefs = JSON.stringify(p); if (L.tv && L.okd) send('setPref', [k, String(v)]); else cloudSave(); },
     mouse: () => S.mouse || '{}',
     mouseOn: () => { send('mouseOn', [], 'يشغّل الماوس على التلفزيون'); return true; },
     accessSettings: () => send('accessSettings', [], '📺 فتحت تسهيل الوصول'),
@@ -375,6 +428,13 @@
     scanStart: (j, force) => scanStart(j, force),
     scanState: () => JSON.stringify({ t: SCN.t, running: SCN.running, done: SCN.done, total: SCN.total, r: SCN.r }),
   };
+
+  if (C) Object.assign(window.TV, C.lists, {
+    saveFavs: (j, cb) => { C.saveFavs(j).then(ok => window[cb] && window[cb](ok)); },
+    settings: () => toast('هذي نسخة الويب، ما فيها إعدادات تلفزيون'), accessSettings: () => {}, mouseOn: () => false, tryAdhan: () => {}, setCity: () => {},
+    webInfo: () => JSON.stringify({ pin: '', online: true, url: location.href.split(/[?#]/)[0] }), webNewPin: () => '',
+    open: pkg => { if (/youtube/i.test(pkg)) open('https://www.youtube.com', '_blank'); else toast('التطبيقات تنفتح من التلفزيون، وهذي نسخة الويب'); return true; },
+  });
 
   // ---- the TV changed something: show it here too
   L.on('ev', async what => {
@@ -399,4 +459,65 @@
     const s = document.createElement('script'); s.textContent = old.textContent; document.body.appendChild(s);
   }
   cover.remove();
+  if (C) cloudPage();
+
+  // ---- ☁️ the cloud version's own: what another browser added comes in, the add sheet, a TV browser's Back key
+  function cloudPage() {
+    const pg = f => { try { f(); } catch (e) { console.error(e); } };
+    const names = () => pg(() => { for (const l of C.doc.lists) M3UNAME[C.listUrl(l)] = l.n; });
+    names(); pg(() => { m3uJoin = () => 0; m3uUpload = f => f && addFile(f); });   // (a list only opened to look at never joins the public ones by itself)
+    pg(() => setPref('news', NEWS));   // (what is new in the TV's app says nothing to this page's visitors)
+    C.say = t => toast(t);
+    C.on = w => { cloudPrefs(); keep(); names(); pg(loadSet); pg(m3uUi); sheet.draw && sheet.draw();
+      if (w.lists) pg(() => { listsAt = 0; loadLists(); }); else if (w.fav) pg(() => pullFavs());
+      if (w.off && w.off.length) pg(() => { GSXR = GSXR.map(r => ({ ...r, l: r.l.filter(c => !(c.sx && w.off.includes(c.sx.base))) })).filter(r => r.l.length); });
+      if (w.sx) pg(() => { gsxAt = 0; gsxLoad(); if (GTVH) { GTVSIG = ''; gtvUi(); } else sxFbUi(); }); };
+    pg(() => { const n = document.createElement('div'); n.className = 'empty'; n.style.cssText = 'width:100%;margin:6px'; n.textContent = WARN; document.querySelector('#s-m3u').before(n); });
+    bar.querySelector('#wAdd').onclick = sheet;
+    // the bar steps aside while a remote or a keyboard moves on the page, and comes back with the mouse or a touch
+    const show = on => { bar.style.opacity = on ? 1 : 0; bar.style.pointerEvents = on ? 'auto' : 'none'; }; bar.style.transition = 'opacity .2s';
+    addEventListener('keydown', e => { if (/^Arrow|Enter/.test(e.key) && !SHT) show(false); }, true); for (const k of ['pointermove', 'pointerdown', 'touchstart']) addEventListener(k, () => show(true), { passive: true });
+    // Back: webOS 461, Tizen 10009; on an Android TV browser it is the browser's own, so one step is kept in its history while something is open
+    const esc = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    addEventListener('keydown', e => { if (e.keyCode === 461 || e.keyCode === 10009) { e.preventDefault(); e.stopImmediatePropagation(); if (SHT) SHT.close(); else if (player) closePlayer(); else esc(); } }, true);
+    const root = () => !player && !SHT && document.querySelector('#p-home').classList.contains('on') && !document.querySelector('#panel.on,#serV.on,#ytp.on');
+    history.pushState({ w: 1 }, ''); addEventListener('popstate', () => { if (root()) return history.back(); if (SHT) SHT.close(); else if (player) closePlayer(); else esc(); history.pushState({ w: 1 }, ''); });
+  }
+  const WARN = 'النسخة عامة: أي أحد يفتح الموقع يقدر يستخدم الرابط اللي تضيفه هنا، ولو فيه اشتراكك ينحسب عليك.';
+  function addFile(f) { const r = new FileReader(); say('أحفظ «' + f.name + '»…'); r.onload = () => C.addFile(f.name, r.result).then(done, e => say(C.why(e))); r.readAsText(f); }
+  let SHT = null, SAY = '';
+  function say(t) { SAY = t; const e = SHT && SHT.querySelector('[data-say]'); if (e) e.textContent = t; else toast(t); }
+  function done(r) { const c = r.l && r.l.c, n = c ? [[c.l, 'قناة'], [c.m, 'فيلم'], [c.s, 'مسلسل']].filter(x => x[0]).map(x => x.join(' ')).join(' · ') : ''; say(!r.sent && !r.one ? 'محفوظ هنا، والسحابة ما ردت. جرّب مرة ثانية' : r.one ? '✓ هذا رابط قناة وحدة، حطيتها في المفضلة' : `✓ «${(r.x || r.l).n}» انضافت${n ? ' (' + n + ')' : ''}، وتظهر لكل من يفتح الموقع`); const i = SHT && SHT.querySelector('input[type=url]'); if (i) i.value = ''; }
+  function sheet() {
+    if (SHT) return; const h = x => String(x || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), b = 'min-height:48px;padding:0 20px;border:3px solid transparent;border-radius:999px;font:inherit;cursor:pointer;color:inherit;background:rgba(255,255,255,.1)';
+    const o = SHT = document.createElement('div'); o.setAttribute('dir', 'rtl'); o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(4,8,12,.8);font:500 17px/1.6 system-ui,"SF Arabic",Tahoma,sans-serif;color:#f4f1ea';
+    o.innerHTML = `<style>.wsh button:focus,.wsh input:focus{outline:0;border-color:#3ddc97!important}</style><div class="wsh" style="width:min(94vw,640px);max-height:90vh;overflow:auto;background:#141b22;border-radius:26px;padding:26px;box-sizing:border-box">
+      <div style="font-size:23px;font-weight:700">أضف رابط</div><p style="margin:6px 0 14px;opacity:.8">قائمة m3u، أو إضافة Stremio (رابطها ينتهي بـ manifest.json).</p>
+      <input type="url" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…" style="width:100%;box-sizing:border-box;height:54px;border-radius:16px;border:3px solid #2c3640;background:#0b1116;color:#fff;font:inherit;padding:0 16px">
+      <p style="margin:10px 0;opacity:.8;font-size:15px">${WARN}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px"><button data-a="add" style="${b};background:#3ddc97;color:#06281b;font-weight:700">أضف</button><button data-a="file" style="${b}">ارفع ملف m3u</button>${C.old() ? `<button data-a="old" style="${b}">انقل إضافاتي من المساحة السابقة</button>` : ''}<button data-a="x" style="${b}">إغلاق</button></div>
+      <input type="file" accept=".m3u,.m3u8,.txt" hidden><p data-say style="min-height:1.6em;margin:12px 0"></p><div data-list></div></div>`;
+    const inp = o.querySelector('input[type=url]'), file = o.querySelector('input[type=file]'), list = o.querySelector('[data-list]');
+    inp.dataset.typing = '1'; inp._opening = 1;   // (the page locks its own fields for a TV's remote: this one writes at once)
+    sheet.draw = () => { if (SHT !== o) return; const row = (n, s, a) => `<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #ffffff14"><div style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h(n)}</b><small style="opacity:.65">${s}</small></div>${a}</div>`, bt = (a, t) => `<button data-a="${a}" style="${b}">${t}</button>`;
+      list.innerHTML = C.doc.lists.map((l, i) => row(l.n, 'قائمة' + (l.c && l.c.l ? ' · ' + l.c.l + ' قناة' : ''), (/^http/i.test(l.u) ? bt('re' + i, 'حدّث') : '') + bt('dl' + i, 'احذف'))).join('') + C.doc.sx.map((a, i) => row(a.n, 'إضافة Stremio', bt('dx' + i, 'احذف'))).join(''); };
+    o.close = () => { o.remove(); SHT = null; sheet.draw = null; SAY = ''; };
+    file.onchange = () => { const f = file.files[0]; file.value = ''; if (f) addFile(f); };
+    let sure = '';
+    const act = a => {
+      if (a === 'x') return o.close(); if (a === 'file') return file.click();
+      if (a === 'add') { const u = inp.value.trim(); say('أقرأ الرابط… القائمة الكبيرة تأخذ دقيقة'); return C.add(u).then(done, e => say(e.message === 'link' ? 'الرابط ناقص. لازم يبدأ بـ http' : e.message === 'sx' ? 'هالرابط مو إضافة Stremio، أو الإضافة ما ردت' : C.why(e))); }
+      if (sure !== a && !/^re/.test(a)) { sure = a; setTimeout(() => { sure = ''; }, 5000); return say(a === 'old' ? 'قوائمك السابقة تصير عامة لكل من يفتح الموقع. اضغط مرة ثانية للتأكيد' : 'ينحذف عند الكل. اضغط «احذف» مرة ثانية للتأكيد'); } sure = '';
+      if (a === 'old') return C.moveOld(say); const i = +a.slice(2), l = C.doc.lists[i];
+      if (a.startsWith('re')) { say('أحدّث «' + l.n + '»…'); return C.redo(l).then(done, e => say(C.why(e) + '. القائمة القديمة باقية')); }
+      say('انحذف'); return a.startsWith('dl') ? C.delList(l) : C.delSx(C.doc.sx[i]);
+    };
+    o.onclick = e => { if (e.target === o) return o.close(); const x = e.target.closest('[data-a]'); if (x) act(x.dataset.a); };
+    // the page's own keys rest while the sheet is open; the arrows go from one button to the next
+    o.addEventListener('keydown', e => { const it = [...o.querySelectorAll('input[type=url],button')], i = it.indexOf(document.activeElement), typing = document.activeElement === inp; e.stopPropagation();
+      if (e.key === 'Escape' || e.key === 'GoBack') { e.preventDefault(); return o.close(); } if (typing && e.key === 'Enter') { e.preventDefault(); return act('add'); }
+      const d = { ArrowDown: 1, ArrowUp: -1, ArrowLeft: typing ? 0 : 1, ArrowRight: typing ? 0 : -1 }[e.key]; if (d) { e.preventDefault(); const n = it[Math.max(0, Math.min(it.length - 1, i + d))]; n.focus(); n.scrollIntoView({ block: 'nearest' }); } });
+    for (const k of ['keyup', 'keypress']) o.addEventListener(k, e => e.stopPropagation());
+    document.documentElement.appendChild(o); sheet.draw(); if (SAY) say(SAY); inp.focus();
+  }
 })();

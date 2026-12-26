@@ -69,7 +69,7 @@
       while (i < z && r.length < 8) { e = o.t.indexOf('\n', i); if (e < 0 || e > z) e = z; var tb = o.t.indexOf('\t', i), n = o.t.slice(i, tb); if (Math.abs(n.length - name.length) < 14 && norm(n) === k) { var u = item(o, o.t.slice(i, e))[2]; if (u !== not && r.indexOf(u) < 0) r.push(u); } i = e + 1; } } }
     return r;
   }
-  var F = { compact: compact, index: index, group: group, find: find, same: same, drop: function (id) { delete L[id]; return 1; } };
+  var F = { groups: function (id) { return L[id] ? L[id].g : []; }, compact: compact, index: index, group: group, find: find, same: same, drop: function (id) { delete L[id]; return 1; } };
   if (typeof document === 'undefined') root.onmessage = function (e) { var d = e.data, r, x; try { r = F[d.f].apply(null, d.a); } catch (er) { x = String(er && er.message || er); } root.postMessage({ i: d.i, r: r, x: x }); };
   else root.DCW_F = F;
 })(this);

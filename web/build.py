@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """DriveCast TV on the web (GitHub Pages): the TV's own pages, wired to the TV box through DriveCast's hub.
    _site/            the home page (assets/home) — its script runs after web.js has the TV's answers
-   _site/w/          the light web version (web/app): its own player, Stremio and M3U, kept in the cloud
+   _site/w/          the same page in the cloud, with no TV (cloud.js): one public space for its M3U lists and Stremio addons
+   _site/w/lite/     the light version for old TV browsers (web/app), the same space
    _site/remote/     the phone remote (assets/phone) — its requests go to the TV through the hub
 Run: python3 web/build.py   (the Web workflow does it on every push)"""
 import pathlib, re, shutil
@@ -41,16 +42,28 @@ p = p.replace('<head>', '<head>\n<link rel="manifest" href="manifest.json">\n<me
 (site / 'remote').mkdir()
 (site / 'tv').mkdir(); shutil.copy(root / 'web/tv.html', site / 'tv/index.html')   # one link for every screen: pick one, its own remote opens
 (site / 'remote/index.html').write_text(p, encoding='utf-8')
-# ☁️ the light web version (web/app → /w/): on its own, its lists and addons in the cloud; its two playing libraries come from npm (vendor/, the workflow)
-w = site / 'w'; shutil.copytree(root / 'web/app', w); shutil.copy(root / 'app/src/main/assets/home/qr.js', w / 'qr.js')
+# ☁️ the cloud version (/w/): the same page and files, cloud.js in the hub's place; an old browser goes to the light one (/w/lite/, web/app).
+# The two playing libraries come from npm (vendor/, the workflow)
+w = site / 'w'; w.mkdir()
+for d in (root / 'app/src/main/assets/home', root / 'app/src/full/assets/home'): shutil.copytree(d, w, dirs_exist_ok=True)
+shutil.copytree(site / 'fonts', w / 'fonts')
+for f in ('cloud.js', 'web.js'): shutil.copy(root / 'web' / f, w / f)
+shutil.copy(root / 'web/app/w.js', w / 'w.js'); (w / 'version.txt').write_text(ver)
+OLD = """<script>(function(){try{new Function("a?.b??c");if(!Element.prototype.replaceChildren||!window.CSS||!CSS.supports("inset:0")||!CSS.supports("selector(:is(a))"))throw 0}catch(e){if(!/[?&]full=1/.test(location.search))location.replace("lite/"+location.hash)}})()</script>"""
+wh = h.replace(f'<script src="hub.js?v={ver}"></script>', f'{OLD}<script>DCV="{ver}"</script><script src="w.js?v={ver}"></script><script src="cloud.js?v={ver}"></script>', 1).replace('DriveCast TV · ويب</title>', 'DriveCast TV · السحابية</title>', 1)
+wh = wh.replace('<head>', '<head>\n<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes">', 1)
+wh, n = re.subn(r"const SXHINT = '[^']*';", "const SXHINT = '🎬 أضف رابط إضافة Stremio (…/manifest.json) من زر «➕ أضف رابط» تحت';", wh); assert n == 1
+assert 'cloud.js' in wh; (w / 'index.html').write_text(wh, encoding='utf-8')
+wl = w / 'lite'; shutil.copytree(root / 'web/app', wl)
 for a, c in (('hls.js/dist/hls.min.js', 'hls.min.js'), ('mpegts.js/dist/mpegts.js', 'mpegts.min.js')):
     v = root / 'vendor/node_modules' / a
     assert v.exists() or not __import__('os').environ.get('CI'), a
-    if v.exists(): shutil.copy(v, w / c)
-wi = (w / 'index.html').read_text(encoding='utf-8').replace('<script src="app.js"></script>', f'<script>VER="{ver}"</script><script src="app.js?v={ver}"></script>'); (w / 'index.html').write_text(wi, encoding='utf-8')
+    if v.exists(): shutil.copy(v, w / c); shutil.copy(v, wl / c)
+wi = (wl / 'index.html').read_text(encoding='utf-8').replace('<script src="app.js"></script>', f'<script>VER="{ver}"</script><script src="app.js?v={ver}"></script>'); (wl / 'index.html').write_text(wi, encoding='utf-8')
 import json
-(w / 'manifest.json').write_text(json.dumps({'name': 'DriveCast ويب', 'short_name': 'DriveCast', 'start_url': './', 'scope': './', 'display': 'standalone', 'dir': 'rtl', 'lang': 'ar', 'background_color': '#0b0d12', 'theme_color': '#0b0d12',
-  'icons': [{'src': 'icon.png', 'sizes': '512x512', 'type': 'image/png'}]}, ensure_ascii=False), encoding='utf-8')
+for d, n in ((w, 'DriveCast TV'), (wl, 'DriveCast الخفيف')):
+    (d / 'manifest.json').write_text(json.dumps({'name': n, 'short_name': 'DriveCast', 'start_url': './', 'scope': './', 'display': 'standalone', 'dir': 'rtl', 'lang': 'ar', 'background_color': '#0b0d12', 'theme_color': '#0b0d12',
+      'icons': [{'src': 'icon.png', 'sizes': '512x512', 'type': 'image/png'}]}, ensure_ascii=False), encoding='utf-8')
 (site / 'remote/manifest.json').write_text(json.dumps({'name': 'ريموت DriveCast TV', 'short_name': 'الريموت', 'start_url': './', 'scope': './', 'display': 'standalone', 'dir': 'rtl', 'lang': 'ar',
   'background_color': '#0b0f0d', 'theme_color': '#0b0f0d', 'icons': [{'src': 'icon.png', 'sizes': '512x512', 'type': 'image/png'}]}, ensure_ascii=False), encoding='utf-8')
 # the alerts: a push only wakes this worker, which fetches the latest alerts from DriveCast's server and shows them
@@ -66,6 +79,6 @@ self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil
 """, encoding='utf-8')
 icon = root / 'app/src/main/res/mipmap-xxxhdpi/ic_launcher.png'
 for cand in [icon, *sorted((root / 'app/src/main/res').glob('**/ic_launcher*.png'), key=lambda x: -x.stat().st_size), *sorted((root / 'app/src/main/res').glob('**/banner*.png'))]:
-    if cand.exists(): shutil.copy(cand, site / 'remote/icon.png'); shutil.copy(cand, w / 'icon.png'); break
+    if cand.exists(): shutil.copy(cand, site / 'remote/icon.png'); shutil.copy(cand, w / 'icon.png'); shutil.copy(cand, wl / 'icon.png'); break
 (site / '.nojekyll').write_text('')
 print('site:', sum(1 for _ in site.rglob('*')), 'files')
