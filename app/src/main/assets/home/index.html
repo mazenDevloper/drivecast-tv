@@ -1155,9 +1155,9 @@ const HOMERE = 'oman|عُ?مان|b[ea] ?in|بي ?[اإ]ن|\\bad[ _.-]?sport|abu 
 let HOMEC = []; try { HOMEC = JSON.parse(localStorage.getItem('homech') || '[]') || []; setTimeout(() => iptvHdrSend(HOMEC), 0); } catch (e) { swallow(e); }
 const storeFind = (re, max) => Promise.all(m3uOrd().map(u => new Promise(res => { if (!TV.m3uFind) return res([]); const n = '__cb' + (++cbN), t = setTimeout(() => { window[n] = () => { delete window[n]; }; res([]); }, 20e3);
   window[n] = x => { clearTimeout(t); delete window[n]; try { res(parseM3u(m3uHls(u, x || '')).map(c => ({ ...c, pl: plName(u), og: c.group, group: '📂 قائمتي', mine: 1 })).filter(c => !chGone(c))); } catch (e) { swallow(e); res([]); } }; TV.m3uFind(u, re, max, n); }))).then(a => a.flat());
-function homeBuild(found) {
+async function homeBuild(found) {
   const by = new Map(), seen = new Set(), fav = new Set([...(MYFAV || []), ...IFAV].map(c => c.url));
-  for (const c of [...(MYFAV || []), ...IFAV, ...(GFSP || []), ...found, ...ILIST.filter(x => x.mine)]) { if (!c || !/^https?:/.test(c.url || '') || seen.has(c.url) || chGone(c)) continue; seen.add(c.url); const k = hk(c.name); if (k) { if (!by.has(k)) by.set(k, []); by.get(k).push(c); } }
+  await eachP([...(MYFAV || []), ...IFAV, ...(GFSP || []), ...found, ...ILIST.filter(x => x.mine)], c => { if (!c || !/^https?:/.test(c.url || '') || seen.has(c.url) || chGone(c)) return; seen.add(c.url); const k = hk(c.name); if (k) { if (!by.has(k)) by.set(k, []); by.get(k).push(c); } });
   const sc = c => (isOk(c) ? 30 : SCAN[c.url] === 0 ? -40 : 0) + (BEST[chKey(c.name)] === c.url ? 20 : 0) + (fav.has(c.url) ? 10 : 0) - (/backup/i.test(c.name) ? 8 : 0) + (/4k|uhd/i.test(c.name) ? 1 : /hd/i.test(c.name) ? 3 : /\bsd\b/i.test(c.name) ? 0 : 2);
   const out = [], used = new Set();
   const put = (k, hr) => { const l = by.get(k); if (!l || used.has(k)) return false; used.add(k); const s = l.slice().sort((a, b) => sc(b) - sc(a)), c = s[0], ck = chKey(c.name);
@@ -1166,12 +1166,12 @@ function homeBuild(found) {
   for (const k of HOMES) put(k, 0) || (/\d/.test(k) ? / 1$/.test(k) && put(k.replace(/ 1$/, ''), 0) : put(k + ' 1', 0));   // «AD Sports» with no number is the first
   const num = k => +(/(\d+)/.exec(k) || [])[1] || (/^mbc /.test(k) ? 99 : 0);
   for (const t of HOMEMID) [...by.keys()].filter(k => !used.has(k) && t(k)).sort((a, b) => num(a) - num(b) || a.localeCompare(b)).slice(0, 12).forEach(k => put(k, 1));
-  const br = new Map(), rest = []; for (const c of GFSP || []) { const k = hk(c.name); if (!k || used.has(k) || rest.includes(k) || arabSport(c) !== 1) continue; rest.push(k); const b = k.replace(/ ?\d+/g, ''); if (!br.has(b)) br.set(b, br.size); }
+  const br = new Map(), rest = []; await eachP(GFSP || [], c => { const k = hk(c.name); if (!k || used.has(k) || rest.includes(k) || arabSport(c) !== 1) return; rest.push(k); const b = k.replace(/ ?\d+/g, ''); if (!br.has(b)) br.set(b, br.size); });
   const bo = k => br.get(k.replace(/ ?\d+/g, '')); rest.sort((a, b) => bo(a) - bo(b) || num(a) - num(b)).forEach(k => put(k, 2));
   return out;
 }
 async function homeFind() {
-  if (!GTVH) return; const l = homeBuild(await storeFind(HOMERE, 1500)); if (!l.length) return;
+  if (!GTVH) return; const l = await homeBuild(await storeFind(HOMERE, 1500)); if (!l.length) return;
   const had = new Set(HOMES.concat(HOMES.map(k => k + ' 1'))); if (HOMEC.length && !l.some(c => had.has(hk(c.name))) && HOMEC.some(c => had.has(hk(c.name)))) return;   // a list that did not answer today: the kept ones stay
   HOMEC = l; try { localStorage.setItem('homech', JSON.stringify(l.slice(0, 150))); } catch (e) { swallow(e); } iptvHdrSend(l); gtvSoon();
 }
@@ -1351,10 +1351,12 @@ function couchRows() {
     setRow($('#s-vod'), VODL.slice(0, Math.min(60, capN('vod'))).map((c, k) => `<button class="vcard f" data-vod="${k}"><div class="po" ${c.logo ? `style="background-image:url('${esc(cardImg(c.logo, 240, 360))}')"` : ''}>${c.logo ? '' : '🎬'}</div><b>${esc(c.name)}</b><small>${esc(c.group || '')}</small></button>`).join('') + moreCard('vod', Math.min(60, VODL.length) - capN('vod'))); }
 }
 // the films: ordered by their group, the newest year first, then the name
+const COLL = new Intl.Collator('ar');
 function vodSet(l) {
-  const yr = c => +((/\b(19|20)\d\d\b/.exec(c.name) || [0])[0]) || 0, seen = new Set();
-  VODL = l.filter(c => c && /^https?:/.test(c.url) && !/\/series\//i.test(c.url) && !seen.has(c.url) && seen.add(c.url))
-    .sort((a, b) => String(a.group || '').localeCompare(String(b.group || ''), 'ar') || yr(b) - yr(a) || a.name.localeCompare(b.name, 'ar')).slice(0, 400);
+  const yr = c => +((/\b(19|20)\d\d\b/.exec(c.name) || [0])[0]) || 0, seen = new Set(), by = new Map(), out = [];
+  for (const c of l) { if (!c || !/^https?:/.test(c.url) || /\/series\//i.test(c.url) || seen.has(c.url)) continue; seen.add(c.url); const g = String(c.group || ''); if (!by.has(g)) by.set(g, []); by.get(g).push(c); }
+  for (const g of [...by.keys()].sort(COLL.compare)) { if (out.length >= 400) break; out.push(...by.get(g).map(c => [yr(c), c]).sort((a, b) => b[0] - a[0] || COLL.compare(a[1].name, b[1].name)).map(x => x[1])); }   // (only the groups that show are sorted)
+  VODL = out.slice(0, 400);
   couchRows();
 }
 // 🎬 ملخصات beIN (the sports mode): beIN SPORTS' own YouTube channel — its latest summaries, the newest first, played in the
@@ -2364,21 +2366,34 @@ function hdrPairs(s, h) { for (const p of String(s || '').split('&')) { const i 
 // 🎬 an IPTV list's films and series (Xtream «/movie/», «/series/», .mp4 / .mkv, groups VOD / SERIES / أفلام / مسلسلات)
 const isVod = c => /\.(mp4|mkv|avi|mov|m4v|wmv|flv)(\?|$)|\/(movie|movies|series|vod)\//i.test(c.url || '') || /(^|[^a-z])(vod|series|movies?|films?|cinema|netflix|box ?office|tv ?shows?)([^a-z]|$)|أفلام|افلام|فيلم|مسلسل|سينما|مدبلج/i.test(c.group || '');
 const M3URE = {};   // the attributes' patterns made once (not three new ones per line of a 30 000-line list)
-function parseM3u(t) {
+// 🧘 long work in small bites (26 Dec): 7 ms at a time, and none of it while the arrows are being pressed — the remote is never kept waiting by what goes on behind.
+// (a list of 9000 channels froze the page 0.7 – 1.5 s on a TV-like processor, at the start and every half hour)
+let PACET = 0; const PACEC = new MessageChannel(), PACEQ = []; PACEC.port1.onmessage = () => { const f = PACEQ.shift(); if (f) f(); };
+const due = () => performance.now() - PACET > 7;
+const pace = async () => { await new Promise(r => { PACEQ.push(r); PACEC.port2.postMessage(0); });
+  for (let n = 0; n < 3 && !document.hidden && Date.now() - LASTKEY < 70; n++) await new Promise(r => setTimeout(r, 25)); PACET = performance.now(); };   // (a press has its frame to itself; the work goes on right after, so the lists are not kept waiting either)
+const eachP = async (l, f) => { for (let i = 0; i < l.length; i++) { f(l[i], i); if ((i & 7) === 7 && due()) await pace(); } };
+// a long loop written once (a generator): run whole when the answer is needed now, or in bites between the frames when made ahead
+const runG = g => { let r; while (!(r = g.next()).done); return r.value; }, runP = async g => { let r; while (!(r = g.next()).done) if (due()) await pace(); return r.value; };
+const calm = async () => { for (let n = 0; n < 60 && !document.hidden && Date.now() - LASTKEY < 1500; n++) await new Promise(r => setTimeout(r, 100)); PACET = performance.now(); };   // before a step that can't be cut: the arrows at rest (6 s at most)
+function m3uP() {
   const out = []; let meta = null, hdr = {};
-  for (const raw of String(t || '').split(/\r?\n/)) {
-    const l = raw.trim(); if (!l) continue;
-    if (/^#EXTVLCOPT:/i.test(l)) { const m = l.slice(11).match(/^([\w-]+)=(.*)$/); if (m && HDRKEY[m[1].toLowerCase()]) hdr[HDRKEY[m[1].toLowerCase()]] = m[2].trim(); continue; }
-    if (/^#EXTHTTP:/i.test(l)) { try { const o = JSON.parse(l.slice(9)); for (const k in o) { const x = HDRKEY[k.toLowerCase()]; if (x) hdr[x] = String(o[k]); } } catch (e) { swallow(e); } continue; }
-    if (/^#KODIPROP:.*stream_headers=/i.test(l)) { hdrPairs(l.split(/stream_headers=/i)[1], hdr); continue; }
+  return { out, line(raw) {
+    const l = raw.trim(); if (!l) return;
+    if (/^#EXTVLCOPT:/i.test(l)) { const m = l.slice(11).match(/^([\w-]+)=(.*)$/); if (m && HDRKEY[m[1].toLowerCase()]) hdr[HDRKEY[m[1].toLowerCase()]] = m[2].trim(); return; }
+    if (/^#EXTHTTP:/i.test(l)) { try { const o = JSON.parse(l.slice(9)); for (const k in o) { const x = HDRKEY[k.toLowerCase()]; if (x) hdr[x] = String(o[k]); } } catch (e) { swallow(e); } return; }
+    if (/^#KODIPROP:.*stream_headers=/i.test(l)) { hdrPairs(l.split(/stream_headers=/i)[1], hdr); return; }
     if (l.startsWith('#EXTINF')) { const a = k => (l.match(M3URE[k] || (M3URE[k] = new RegExp(k + '="([^"]*)"'))) || [])[1] || ''; meta = { name: l.slice(l.lastIndexOf(',') + 1).trim(), logo: a('tvg-logo'), group: a('group-title') || 'أخرى', id: a('tvg-id').split('@')[0], cc: ((a('tvg-country').match(/^[a-z]{2}$/i) || [])[0] || (a('tvg-id').match(/\.([a-z]{2})(@|$)/i) || [])[1] || '').toLowerCase() }; }
     else if (!l.startsWith('#') && meta) {
       let url = l; const h = { ...hdr }; const p = url.indexOf('|'); if (p > 0) { hdrPairs(url.slice(p + 1), h); url = url.slice(0, p); }
       out.push(h.ua || h.ref || h.org ? { ...meta, url, ...h } : { ...meta, url }); meta = null; hdr = {};
     }
-  }
-  return out;
+  } };
 }
+function parseM3u(t) { const p = m3uP(); for (const raw of String(t || '').split(/\r?\n/)) p.line(raw); return p.out; }
+async function linesP(t, f) { t = String(t || ''); for (let a = 0, n = 0; a < t.length; n++) { let b = t.indexOf('\n', a); if (b < 0) b = t.length; f(t.slice(a, b)); a = b + 1; if ((n & 15) === 15 && due()) await pace(); } }
+async function parseM3uA(t) { const p = m3uP(); await linesP(t, p.line); return p.out; }
+async function hashP(t) { t = String(t || ''); let h = t.length | 0; for (let a = 0; a < t.length; a += 65536) { const e = Math.min(t.length, a + 65536); for (let i = a; i < e; i++) h = (h * 31 + t.charCodeAt(i)) | 0; if (due()) await pace(); } return h; }
 // ⭐ the favourite channels: ONE list with DriveCast — its IPTV favourites in the cloud. A star on the TV shows in DriveCast and the
 // other way round (DriveCast's server says when the list changed). A copy stays on the TV (settings «favs») for days with no Internet.
 // By name: the link is looked up again in the fresh lists when played.
@@ -2464,10 +2479,11 @@ function togglePin(c) {
   pinUi();
 }
 function pinUi() {
-  const raw = pinRaw(), pools = [DYNCH, GSP, MYFAV, typeof allChannels === 'function' ? allChannels() : []];
+  const raw = pinRaw(), pools = [() => DYNCH, () => GSP, () => MYFAV, () => typeof allChannels === 'function' ? allChannels() : []];   // (the whole list only for a pin the others lack)
   const stale = p => p && (p.dyn || /^dyn:/.test(p.url || ''));   // an old «رياضية متجددة» pin: the same channel from the M3U lists now (its own name there: «thamanyah 1 hd»…)
   let allc = null;
-  PINS = raw.map(p => { if (stale(p)) { try { allc = allc || (typeof allChannels === 'function' ? allChannels() : []); const m = bestFor(p.name, allc) || looseFor(p.name, allc); if (m) return m; } catch (e) { swallow(e); } return null; } return p; }).filter(Boolean).map(p => { for (const l of pools) { const x = (l || []).find(y => favKey(y) === favKey(p) && !/^dyn:/.test(y.url) || favKey(y) === favKey(p) && y.dyn); if (x) return x; } return p; });
+  const np = raw.map(p => { if (stale(p)) { try { allc = allc || (typeof allChannels === 'function' ? allChannels() : []); const m = bestFor(p.name, allc) || looseFor(p.name, allc); if (m) return m; } catch (e) { swallow(e); } return null; } return p; }).filter(Boolean).map(p => { for (const lf of pools) { const l = lf(); const x = (l || []).find(y => favKey(y) === favKey(p) && !/^dyn:/.test(y.url) || favKey(y) === favKey(p) && y.dyn); if (x) return x; } return p; });
+  if (np.length !== PINS.length || np.some((c, i) => c !== PINS[i])) PINS = np;   // ⚡ the same pins keep the same list: the matches' channels worked out for it stay (they were redone after every redraw of the row)
   const w = $('#pinwrap'); if (w) w.hidden = !PINS.length;
   const box = $('#s-pin'); if (box) { box.innerHTML = PINS.map((c, i) => ichHtml(c, i, 'pin')).join(''); box.querySelectorAll('[data-ilist="pin"]').forEach(b => { const c = PINS[+b.dataset.i]; if (c && (c.st === 'ok' || GSP.includes(c))) b.classList.add('ok'); }); }
 }
@@ -2590,7 +2606,7 @@ function m3uDel(u) {
   if (/\/hub\/m3u\?.*&id=/.test(u)) fetch(u.replace(/&id=([^&]+)/, '&del=$1'), { method: 'POST' }).catch(() => {});   // a cloud list: gone from the cloud too
   setPref('m3u', m3uList().filter(x => x !== u).join('\n')); delete M3UN[u]; m3uUi(); listsAt = 0; loadLists();
 }
-window.onM3u = () => { loadSet(); M3UE = {}; M3UN = {}; m3uUi(); listsAt = 0; loadLists(); };
+window.onM3u = () => { loadSet(); LISTSIG = ''; M3UE = {}; M3UN = {}; m3uUi(); listsAt = 0; loadLists(); };
 // 📅 the guide, to browse: the channels you use (pinned, most watched, favourites, the ones that work) that have a guide,
 // the next six hours of each in a row, each programme as wide as it lasts. ⏰ reminders: a minute before, an alert
 // (over a playing channel too) — OK plays that channel.
@@ -2865,7 +2881,11 @@ let LOGOS = null, LOGOI = null, logosAt = 0; const LOGOC = new Map();
 async function loadLogos() {
   if (Date.now() - logosAt < 12 * 3600e3 && LOGOS) return; logosAt = Date.now();
   const d = await getJ('https://raw.githubusercontent.com/mazenDevloper/drivecast-tv/epg/logos.json');
-  if (d && typeof d === 'object') { LOGOS = d; LOGOI = null; LOGOC.clear(); try { liveRefresh(true); } catch (e) { swallow(e); } } else logosAt = 0;
+  if (d && typeof d === 'object') { LOGOS = d; LOGOI = null; LOGOC.clear(); await warmLogo(); LOGOC.clear(); try { liveRefresh(true); } catch (e) { swallow(e); } } else logosAt = 0;
+}
+async function warmLogo() {
+  if (!LOGOS || LOGOI) return; const L = LOGOS, M = new Map();
+  await eachP(Object.entries(L), ([n, u]) => { const k = channelKey(n); if (k && !M.has(k)) M.set(k, u); }); if (LOGOS === L) LOGOI = M;
 }
 function logoOf(c) {
   if (!c) return '';
@@ -2907,7 +2927,8 @@ const REL_RE = /quran|قرآن|القرآن|sunnah|السنة|iqraa|اقرأ|إ�
 const KIDS_RE = /spacetoon|سبيستون|cartoon|kids|أطفال|baraem|براعم|jeem|جيم|mbc ?3|majid|ماجد|toyor|طيور|nick|disney|cn arabia|karameesh|كراميش/i;
 const OM_RE = /\boman\b|عمان|عُمان|majan|مجان/i;
 let HUB = null, HUBK = '';
-function allChannels() {
+const allChannels = () => runG(hubGen());
+function* hubGen() {
   const ytAll = Object.values(YTLALL || {}).flat();
   const key = [ILIST.length, GSP.length, B5LIST.length, K4.length, PINS.length, MOST.length, (MYFAV || []).length, (SPORTS?.list || []).length, ytAll.length, DYNCH.filter(c => c.st === 'ok').length].join('|');
   if (HUB && key === HUBK) return HUB;
@@ -2922,15 +2943,16 @@ function allChannels() {
   };
   PINS.forEach(c => add(c, 'pin'));
   DYNCH.forEach(c => (c.st === 'ok' || c.st === 'yt') && add(c, 'spar'));   // those playing from YouTube too (beIN SPORTS News)
-  ILIST.forEach(c => add(c, c.mine && 'mine'));
+  { const l = ILIST; for (let i = 0; i < l.length; i++) { add(l[i], l[i].mine && 'mine'); if ((i & 7) === 7) yield; } }
   (MYFAV || []).forEach(c => add(c, 'fav')); IFAV.forEach(c => add(c, 'fav'));
   MOST.forEach(c => add(c, 'most'));
   B5LIST.forEach(c => add(c, 'b5'));
   GSP.forEach(c => add(c));
   K4.forEach(c => add(c, 'k4'));
-  (SPORTS?.list || []).forEach(c => add(c));
+  { const l = SPORTS?.list || []; for (let i = 0; i < l.length; i++) { add(l[i]); if ((i & 7) === 7) yield; } }
   ytAll.forEach(v => add({ name: v.title, url: 'https://www.youtube.com/watch?v=' + v.id, logo: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`, group: v.league }, 'yt'));
-  for (const h of out) {   // the kind by its name
+  let hn = 0; for (const h of out) {   // the kind by its name
+    if ((++hn & 7) === 7) yield;
     if (h.cats.has('yt')) continue;
     const n = h.name + ' ' + (h.group || ''), ar = isArabChannel(h.name), sp = SPORTY_RE.test(n) || h.dyn;
     if (OM_RE.test(n) || ccOf(h) === 'om') h.cats.add('om');
@@ -3211,7 +3233,9 @@ async function loadGarden(force) {
 }
 // the flag of a channel's country: from its list's country code, else its Arabic group's
 const LISTCC = { 'عُمان': 'om', 'الإمارات': 'ae', 'السعودية': 'sa', 'قطر': 'qa', 'الكويت': 'kw', 'البحرين': 'bh', 'العراق': 'iq', 'مصر': 'eg', 'الأردن': 'jo', 'لبنان': 'lb', 'سوريا': 'sy', 'فلسطين': 'ps', 'اليمن': 'ye', 'المغرب': 'ma', 'الجزائر': 'dz', 'تونس': 'tn', 'ليبيا': 'ly', 'السودان': 'sd' };
-const ccOf = c => (c && (c.cc || LISTCC[c.group] || (/الكأس|بي إن|al ?kass|bein/i.test(c.name) ? 'qa' : /دبي|أبوظبي|dubai|abu ?dhabi|sharjah|الشارقة/i.test(c.name) ? 'ae' : /ثمانية|إم بي سي|thmanyah|ksa sport|السعودية/i.test(c.name) ? 'sa' : /عُمان|عمان|oman/i.test(c.name) ? 'om' : ''))) || '';
+const CCM = new Map();   // ⚡ once per name and group (every match looked at every channel with these patterns)
+const ccOf = c => { if (!c) return ''; if (c.cc) return c.cc; const k = c.name + '\t' + (c.group || ''); let v = CCM.get(k); if (v === undefined) { if (CCM.size > 30000) CCM.clear(); CCM.set(k, v = ccOf0(c)); } return v; };
+const ccOf0 = c => (c && (LISTCC[c.group] || (/الكأس|بي إن|al ?kass|bein/i.test(c.name) ? 'qa' : /دبي|أبوظبي|dubai|abu ?dhabi|sharjah|الشارقة/i.test(c.name) ? 'ae' : /ثمانية|إم بي سي|thmanyah|ksa sport|السعودية/i.test(c.name) ? 'sa' : /عُمان|عمان|oman/i.test(c.name) ? 'om' : ''))) || '';
 const flagOf = c => { const cc = ccOf(c); return /^[a-z]{2}$/i.test(cc) ? String.fromCodePoint(...[...cc.toUpperCase()].map(x => 0x1F1A5 + x.charCodeAt(0))) : ''; };
 // 📅 the programme guide: Free-TV's own guide sources, made small on GitHub every 4 hours (tools/epg.py → branch «epg»)
 const EPGURL = 'https://raw.githubusercontent.com/mazenDevloper/drivecast-tv/epg/epg.json';
@@ -3220,7 +3244,8 @@ let EPG = {}, EPGN = null, epgAt = 0;
 function epgTrim() { try { const keep = new Set([...(MYFAV || []), ...IFAV, ...gtvFav(), ...gtvGroups().flatMap(g => g.chs)].map(epgId).filter(Boolean)); EPG = Object.fromEntries(Object.entries(EPG).filter(([k]) => keep.has(k))); NIDX = null; NID.clear(); } catch (e) { swallow(e); } }
 async function loadEpg() {
   if (Date.now() - epgAt < 2 * 3600e3) return; epgAt = Date.now();
-  const d = await getJ(EPGURL); if (d && d.c) { EPG = d.c; EPGN = d.n || null; NIDX = null; NID.clear(); if (GTVH) epgTrim(); riseCheck(); RISE.clear(); liveRefresh(); plogoPreload(); if ($('#p-iptv').classList.contains('on')) keepFocus(() => { iptvUi(); epgUi(); }); } else epgAt = 0;
+  const tx = await getText(EPGURL); await calm(); let d = null; try { d = tx ? JSON.parse(tx) : null; } catch (e) { swallow(e); } if (d && d.c) { EPG = d.c; EPGN = d.n || null; NIDX = null; NID.clear(); await pace(); await warmEpg(); if (GTVH) { const l = [...gtvFav()]; await pace(); l.push(...gtvGroups().flatMap(g => g.chs || [])); await eachP(l, c => epgId(c)); }
+    for (const f of [() => GTVH && epgTrim(), riseCheck, () => RISE.clear(), liveRefresh, plogoPreload]) { await pace(); try { f(); } catch (e) { swallow(e); } } await pace(); if ($('#p-iptv').classList.contains('on')) keepFocus(() => { iptvUi(); epgUi(); }); } else epgAt = 0;
 }
 // 🏟️ the sports guide: which channel carries which match, read from the guides of ~50 countries' sports channels (beIN MENA —
 // TOD's channels and Al Kass —, Abu Dhabi / Dubai, Sky / TNT UK, Sport TV PT…; tools/sports_epg.py → branch «epg» every 4 hours)
@@ -3264,7 +3289,8 @@ function epgId(c) {
   NID.set(c.name, id); return id;
 }
 // ✏️ the guide linked by hand (the pencil on a channel): { channel key: guide id | '-' }
-const epgMap = () => { try { return JSON.parse(localStorage.epgmap || '{}'); } catch (e) { return {}; } };
+let EMR = null, EMV = {};   // (read once per change: it was parsed again for every channel)
+const epgMap = () => { let r = ''; try { r = localStorage.epgmap || ''; } catch (e) { return {}; } if (r !== EMR) { EMR = r; try { EMV = JSON.parse(r || '{}') || {}; } catch (e) { EMV = {}; } } return EMV; };
 function epgMapSet(c, id) { const m = epgMap(); if (id == null) delete m[chKey(c.name)]; else m[chKey(c.name)] = id; try { localStorage.epgmap = JSON.stringify(m); } catch (e) { swallow(e); } NID.clear(); }
 // the guide's country from its id (MBC1.ae, OmanTV.om, x.AE1.…, x.BEIN1.… = Qatar's beIN MENA)
 const epgCc = id => /^x\.BEIN/i.test(id) ? 'qa' : (/^x\.([A-Z]{2})\d/.exec(id) || /\.([a-z]{2})$/.exec(id) || [])[1]?.toLowerCase() || '';
@@ -3333,11 +3359,13 @@ window.chDelN = () => CHDEL().size;
 const chKey = n => String(n || '').replace(/\s*[\(\[][^\)\]]*[\)\]]/g, '').replace(/[ⓈⒼⓎ]/g, '').replace(/\bhd\b/i, '').replace(/\s+/g, ' ').trim().toLowerCase();
 let ALT = new Map();
 // 🔎 the nearest by name AND number: «beIN Sports 2» ≈ «BEIN_SPORT_2_HD» ≈ «بي ان سبورت 2» (the letters without sport(s)/hd/4k/spaces, plus the digits)
-const nearKey = n => { const t = chKey(n).replace(/عم[ّ]?ان\s*مباشر/g, 'oman mubashir').replace(/\b(1080|720|576|480)\s*[pi]?\b|\bgeo([- ]?blocked)?\b/g, ' ').replace(/\bmubashir\b/g, ' ').replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 1632).replace(/بي\s*ان\s*سبورت[سز]?|بين\s*سبورت[سز]?/g, 'bein').replace(/[_\-.|]+/g, ' ').replace(/\b(sports?|channel|tv|fhd|uhd|4k|sd|hevc|hd|مباشر)\b/g, ' ').replace(/\s+/g, ' ').trim(), m = t.match(/\d+/); return t.replace(/\d+/g, '').replace(/\s+/g, '') + '#' + (m ? m[0] : ''); };
+// (26 Dec) one name, one channel: the words «sports», «tv», «live» are part of it. They were dropped here, so Oman Sports, Oman TV and Oman Mubasher were
+// «the same», and one stood in for the other for good. hk() keeps them, and drops only what is never a difference («beIN Sports 2» = «bein 2», HD, 4K)
+const nearKey = n => { const k = hk(String(n || '').replace(/\bgeo([- ]?blocked)?\b/ig, ' ')); return k && !/\d/.test(k) ? (/\bsports?\b|bein|رياض/.test(k) ? k + '#1' : k) : k.replace(/ (\d+)$/, '#$1'); };   // (a sports name with no number is its first channel; «Dubai TV» is not «Dubai One»)
 let NEARA = null, NEARB = -1, NEARX = new Map();
 function nearIdx() {
   if (NEARA === ALT && NEARB === STARL.length) return NEARX; NEARA = ALT; NEARB = STARL.length; NEARX = new Map();
-  const put = (n, u) => { if (!/^https?:/.test(u) || /youtu/.test(u)) return; const k = nearKey(n); if (k.length < 4) return; const a = NEARX.get(k) || []; if (a.length < 30) { a.push([n, u]); NEARX.set(k, a); } };
+  const put = (n, u) => { if (!/^https?:/.test(u) || /youtu/.test(u)) return; const k = nearKey(n); if (k.length < 5) return; const a = NEARX.get(k) || []; if (a.length < 30) { a.push([n, u]); NEARX.set(k, a); } };
   for (const [k, us] of ALT) us.slice(0, 6).forEach(u => put(k, u));
   STARL.forEach(c => put(c.name, c.url));   // the user's other m3u lists too
   return NEARX;
@@ -3357,6 +3385,8 @@ function altsOf(c) {
 }
 /** for the player, when a channel fails and the list sent no other sources for it: same name elsewhere, then nearest by name and number */
 // 💾 (asked 21 Dec) a channel's source that played after a failed one: kept for it — the home's groups, the favourites and the lists use it from now on
+// the sources kept under the old rule for the names it mixed up are forgotten once (they are learnt again)
+try { if (localStorage.bestv !== '2') { for (const k of Object.keys(BEST)) { const q = hk(k); if (/\b(sport|live|news)\b/.test(q) || !/\d/.test(q)) delete BEST[k]; } localStorage.setItem('best', JSON.stringify(BEST)); localStorage.removeItem('homech'); HOMEC = []; localStorage.bestv = '2'; } } catch (e) { swallow(e); }
 window.srcWorked = (n, u) => { const k = chKey(n); if (!k || !/^https?:/.test(u || '')) return; BEST[k] = u; try { localStorage.setItem('best', JSON.stringify(BEST)); } catch (e) { swallow(e); }
   [ILIST, IFAV, MYFAV || [], STARL].forEach(l => l.forEach(c => { if (c && chKey(c.name) === k) c.url = u; })); GTVGC = null; GTVSIG = ''; };
 // 🔄 (asked 22 Dec) the player's «بدّل المصدر»: every source in the lists whose name has all the words (the quality words aside), nearest name first
@@ -3379,9 +3409,9 @@ async function bakLoad() {
   if (!GTVH || Date.now() - BAKAT < 864e5) return; BAKAT = Date.now();
   const add = (n, url) => { const k = chKey(n); if (!ALT.has(k)) ALT.set(k, []); const a = ALT.get(k); if (!a.includes(url)) a.push(url); };
   const idx = u => { try { return JSON.parse(localStorage.getItem('m3ui:' + u) || '[]'); } catch (e) { return []; } };
-  if (GTVMAIN) idx(GTVMAIN).forEach(([n, url]) => add(n, url));   // the main list's every channel
+  if (GTVMAIN) await eachP(idx(GTVMAIN), ([n, url]) => add(n, url));   // the main list's every channel
   for (const u of m3uList().filter(u => u !== GTVMAIN)) { let t = ''; try { t = await dayList(u); } catch (e) { swallow(e); } if (!t) continue;
-    idx(u).forEach(([n, url]) => add(n, url)); parseM3u(t).forEach(c => add(c.name, c.url)); break; }
+    await eachP(idx(u), ([n, url]) => add(n, url)); await eachP(await parseM3uA(t), c => add(c.name, c.url)); break; }
   NEARA = null;
 }
 // 🪶 Mi: a list read once a day and kept small (the 11 MB lists never fitted the device's store, so they were read again at every start).
@@ -3418,7 +3448,7 @@ async function fullAll() {
       let t = '', ln = 0; try { t = await storeOf(u); } catch (e) { swallow(e); }
       for (const l of t.split('\n')) { const [n, logo, ...r] = l.split('\t'), name = r.join('\t'); if (!name || name === '\u0001sport') continue;
         const g = by.get(name) || { t: name, n: 0, logo: '', src: [] }; g.n += +n; ln += +n; (g.pn = g.pn || []).push([plName(u), +n]); g.logo = g.logo || logo; g.src.push(u); by.set(name, g); }
-      if (t) parseM3u(m3uHls(u, TV.m3uGroup(u, '\u0001sport')) || '').forEach(c => { const a = arabSport(c), k = chKey(c.name); if (!a || chGone(c)) return; if (seen.has(k)) { if (!ALT.has(k)) ALT.set(k, []); const l = ALT.get(k); if (!l.includes(c.url)) l.push(c.url); return; } seen.add(k); sp[a - 1].push({ ...c, pl: plName(u), og: MIARS, group: '📂 قائمتي', mine: 1 }); });
+      if (t) await eachP(await parseM3uA(m3uHls(u, TV.m3uGroup(u, '\u0001sport')) || ''), c => { const a = arabSport(c), k = chKey(c.name); if (!a || chGone(c)) return; if (seen.has(k)) { if (!ALT.has(k)) ALT.set(k, []); const l = ALT.get(k); if (!l.includes(c.url)) l.push(c.url); return; } seen.add(k); sp[a - 1].push({ ...c, pl: plName(u), og: MIARS, group: '📂 قائمتي', mine: 1 }); });
       GL.push({ u, n: ln, e: ln ? '' : M3UE[u] || 'none' }); M3UN[u] = ln; GLISTS = GL.slice(); m3uUi();
       const o = grpOrder([...by.keys()]); GFULL = [...o.pick, ...o.more].map(k => by.get(k)); GFSP = [...sp[0], ...sp[1]];
       if (GFSP.length) GFULL.unshift({ t: MIARS, n: GFSP.length, logo: (GFSP.find(c => c.logo) || {}).logo || '', src: [] });
@@ -3430,18 +3460,18 @@ async function fullAll() {
     await homeFind();
   } finally { fullAll.busy = 0; if (fullAll.again) { fullAll.again = 0; setTimeout(fullAll, 500); } }   // (a list added meanwhile)
 }
-function m3uTrim(t) {
-  const blocks = []; let cur = [];
-  for (const l of String(t || '').split(/\r?\n/)) { if (!l.trim()) continue; cur.push(l); if (!l.trim().startsWith('#')) { blocks.push(cur.join('\n')); cur = []; } }
+async function m3uTrim(t, ix) {   // ix: every live channel's [name, link] is put in it
+  let cur = [];
   const byG = new Map(), arsG = new Map(), arsSeen = new Set(), brand = new Map(), brandB = [];
-  for (const b of blocks) { const c = parseM3u(b)[0]; if (!c || !/^https?:/.test(c.url) || isVod(c)) continue;
+  await linesP(t, l => { l = l.replace(/\r$/, ''); if (!l.trim()) return; cur.push(l); if (l.trim().startsWith('#')) return; const b = cur.join('\n'); cur = [];
+    const c = parseM3u(b)[0]; if (!c || !/^https?:/.test(c.url) || isVod(c)) return; if (ix) ix.push([c.name, c.url]);
     if (!byG.has(c.group)) byG.set(c.group, []); byG.get(c.group).push(b);
     const nm = c.name || '';
     if (arabSport(c) && !arsSeen.has(chKey(nm))) {
       arsSeen.add(chKey(nm)); if (!arsG.has(c.group)) arsG.set(c.group, []);
       arsG.get(c.group).push(b.replace(/group-title="[^"]*"/, 'group-title="' + MIARS + '"').replace(/^(#EXTINF[^,\n]*?)(,)/m, (m0, a, z) => /group-title=/.test(a) ? m0 : a + ' group-title="' + MIARS + '"' + z)); }
     const br = GTVGRP.findIndex(([, re]) => re.test(nm)); if (br >= 0 && (brand.get(br) || 0) < 10) { brand.set(br, (brand.get(br) || 0) + 1); brandB.push(b); }
-  }
+  });
   // the Arab sports group: a channel from each group in turn (not 60 from the first one), 60 at most
   const ars = [], aq = [...arsG.values()]; for (let k = 0; ars.length < 60 && aq.some(q => k < q.length); k++) for (const q of aq) if (k < q.length && ars.length < 60) ars.push(q[k]);
   // (asked 22 Dec, evening) EVERY live group of the list, none left out: «دوري», Oman, MBC, Emirates, Kuwait, sports one of each in turn
@@ -3458,48 +3488,77 @@ async function dayList(u) {
   if (!dayList.swept) { dayList.swept = 1; try { Object.keys(localStorage).filter(k => /^(m3ud[1-6]2?|m3us1):/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { swallow(e); } }   // the older trims' room back
   const k = 'm3ud7:' + u; try { const o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && Date.now() - o.at < 864e5) return o.t; } catch (e) { swallow(e); }
   // the whole list through the app's store (its live channels only, films left out); an older app: the plain download (12 MB at most)
-  const raw = TV.m3uBuild ? ((await storeOf(u)) ? TV.m3uGroup(u, '') : '') : await getText1((await m3uResolve(u)) || u), t = m3uTrim(m3uHls(u, raw || ''));
+  const whole = TV.m3uBuild ? await storeOf(u) : 0; if (whole) await calm();
+  const raw = TV.m3uBuild ? (whole ? TV.m3uGroup(u, '') : '') : await getText1((await m3uResolve(u)) || u), ix = [], t = await m3uTrim(m3uHls(u, raw || ''), ix);
   if (raw) { const v = JSON.stringify({ at: Date.now(), t }); try { localStorage.setItem(k, v); } catch (e) {   // no room: the names' indexes give way to the list itself
     try { Object.keys(localStorage).filter(x => x.startsWith('m3ui:')).forEach(x => localStorage.removeItem(x)); localStorage.setItem(k, v); } catch (e2) { swallow(e2); } } }
   // 🔎 every channel's name and link too (not shown): the other sources of a channel outside the 12 groups (Sharjah, Kuwait…) are found in it
-  if (raw) try { localStorage.setItem('m3ui:' + u, JSON.stringify(parseM3u(m3uHls(u, raw)).filter(c => /^https?:/.test(c.url) && !isVod(c)).map(c => [c.name, c.url]))); } catch (e) { swallow(e); }   // an answer with no channels is kept too (passed over for the day); no answer is asked again
+  if (raw) try { localStorage.setItem('m3ui:' + u, JSON.stringify(ix)); } catch (e) { swallow(e); }   // an answer with no channels is kept too (passed over for the day); no answer is asked again
   return t;
 }
 const LISTS = [['languages/ara', ''], ['countries/om', 'عُمان'], ['countries/ae', 'الإمارات'], ['countries/sa', 'السعودية'], ['countries/qa', 'قطر'], ['countries/kw', 'الكويت']];
 let listsAt = 0, LIVE = [];
-async function loadLists() {
-  if (Date.now() - listsAt < (GTVH ? 864e5 : 30 * 60000)) return; listsAt = Date.now();
+// 💾 the last good text of each list kept on the TV: a list that does not answer shows the one from before, never an empty page (26 Dec)
+const LDB = () => LDB.p || (LDB.p = new Promise(res => { try { const q = indexedDB.open('dclists', 1); q.onupgradeneeded = () => q.result.createObjectStore('t'); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch (e) { res(null); } }));
+const ldbGet = async k => { const d = await LDB(); if (!d) return null; return new Promise(res => { try { const q = d.transaction('t').objectStore('t').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch (e) { res(null); } }); };
+const ldbSet = async (k, v) => { const d = await LDB(); if (d) try { d.transaction('t', 'readwrite').objectStore('t').put(v, k); } catch (e) { swallow(e); } };
+let listsRun = null, LISTSIG = '';
+function loadLists() {
+  if (Date.now() - listsAt < (GTVH ? 864e5 : 30 * 60000)) return listsRun || Promise.resolve(); listsAt = Date.now();
+  const run = (listsRun || Promise.resolve()).catch(() => {}).then(loadLists0).finally(() => { if (listsRun === run) listsRun = null; }); return (listsRun = run);
+}
+async function loadLists0() {
   await pullFavs();
   const F = GTVH ? await firstList() : null, mineU = GTVH ? (F[0] ? [F[0]] : []) : m3uList();   // 🪶 Mi: the first list that has channels (the others: bakLoad)
-  const [ftv, mineT, ...texts] = await Promise.all([GTVH ? '' : getText(FREETV), Promise.all(mineU.map(async u => GTVH ? F[1] : m3uHls(u, await m3uText(u, await m3uResolve(u))))), ...(GTVH ? [] : LISTS).map(l => getText('https://iptv-org.github.io/iptv/' + l[0] + '.m3u'))]);
-  const seen = new Set(), names = new Set(); ILIST = []; ALT = new Map(); BAKAT = 0;
-  const alt = c => { const k = chKey(c.name); if (!ALT.has(k)) ALT.set(k, []); const a = ALT.get(k); if (!a.includes(c.url) && !/^yt-live:|youtu/.test(c.url)) a.push(c.url); };
+  const FTVU = GTVH ? [] : [FREETV, ...LISTS.map(l => 'https://iptv-org.github.io/iptv/' + l[0] + '.m3u')];
+  const [mineT, got] = await Promise.all([Promise.all(mineU.map(async u => GTVH ? F[1] : m3uHls(u, await m3uText(u, await m3uResolve(u))))), Promise.all(FTVU.map(u => getText(u)))]);
+  let miss = 0;
+  if (!GTVH) { const all = [...mineU, ...FTVU], tx = [...mineT, ...got];
+    for (let k = 0; k < all.length; k++) { if (tx[k] && /#EXTINF/.test(tx[k])) { const h = await hashP(tx[k]); if (loadLists0['h' + all[k]] !== h) { loadLists0['h' + all[k]] = h; await ldbSet(all[k], tx[k]); } }
+      else { miss++; tx[k] = (await ldbGet(all[k])) || ''; } }
+    for (let k = 0; k < all.length; k++) if (k < mineU.length) mineT[k] = tx[k]; else got[k - mineU.length] = tx[k]; }
+  if (miss && (loadLists0.n = (loadLists0.n || 0) + 1) <= 10) { clearTimeout(loadLists0.t); loadLists0.t = setTimeout(() => { listsAt = 0; loadLists(); }, 3 * 60e3); } else if (!miss) loadLists0.n = 0;   // (asked again in 3 minutes, not in half an hour)
+  // nothing new since the last time: nothing is built again
+  const hs = []; for (const t of [...mineT, ...got]) hs.push(await hashP(t)); const sig = JSON.stringify([mineU, hs, MGRP(), m3uStar(), [...CHDEL()].length]);
+  if (sig === LISTSIG && ILIST.length && Object.keys(M3UN).length) { LISTSOK = Date.now(); return; }
+  const [ftv, ...texts] = GTVH ? [''] : got;
+  const seen = new Set(), names = new Set(), AL = new Map(); let IL = [], SL = [];   // built aside, a bite at a time; the lists on the screen stay until these are whole
+  const alt = c => { const k = chKey(c.name); if (!AL.has(k)) AL.set(k, []); const a = AL.get(k); if (!a.includes(c.url) && !/^yt-live:|youtu/.test(c.url)) a.push(c.url); };
   // Free-TV/IPTV: the first source. Its marks (Ⓢ SD, Ⓖ geo-blocked, Ⓨ YouTube) off the names; Arab countries first, in Arabic
-  const free = parseM3u(ftv).map(c => {
+  const free = (await parseM3uA(ftv)).map(c => {
     const yt = /youtube\.com|youtu\.be/.test(c.url), m = yt && !/watch\?v=|youtu\.be\//.test(c.url) && /youtube\.com\/(.+?)(?:\/live)?\/?$/.exec(c.url);
     return { ...c, name: c.name.replace(/\s*[ⓈⒼⓎ]+/g, '').trim(), group: FTV_AR[c.group] || c.group, ar: FTV_AR[c.group] ? Object.keys(FTV_AR).indexOf(c.group) : 99, url: m ? 'yt-live:' + m[1] : c.url };
   }).sort((a, b) => a.ar - b.ar);
   const cl = mineU.find(u => /\/hub\/m3u\?.*&id=/.test(u));
   if (cl) getJ(cl.replace(/&id=[^&]+/, '&list=1')).then(d => { for (const it of (d && d.lists) || []) for (const u of mineU) if (u.endsWith('&id=' + it.id)) M3UNAME[u] = it.name; m3uUi(); }).catch(() => {});
-  STARL = []; const MG = MGRP();
-  try { vodSet(mineT.flatMap((t, k) => parseM3u(t).filter(isVod).map(c => ({ ...c, pl: plName(mineU[k]) })))); } catch (e) { swallow(e); }
-  try { serSet(mineT.flatMap((t, k) => /الحلقة|الحلقه|حلقة|حلقه|\bS\d{1,2} ?E\d|episode|\/series\//i.test(t) ? parseM3u(t).map(c => ({ ...c, pl: plName(mineU[k]) })) : [])); } catch (e) { swallow(e); }
-  mineT.forEach((t, k) => { const l = parseM3u(t).filter(c => !isVod(c)).map(c => ({ ...c, pl: plName(mineU[k]) })), gs = MG[mineU[k]];
-    if (gs && gs.length) STARL = STARL.concat(l.filter(c => /^https?:/.test(c.url) && gs.includes(c.group)).map(c => ({ ...c, mine: 1, star: 1 })));
-    else if (mineU[k] === m3uStar()) STARL = STARL.concat(l.filter(c => /^https?:/.test(c.url)).map(c => ({ ...c, og: c.group, group: '📂 قائمتي', mine: 1, star: 1 }))); M3UN[mineU[k]] = l.length; if (/\/hub\/m3u\?/.test(mineU[k]) && !M3UNAME[mineU[k]]) M3UNAME[mineU[k]] = 'قائمة ' + AR(k + 1); l.forEach(c => { const sk = GTVH ? c.url + '\n' + c.group : c.url; if (!/^https?:/.test(c.url) || seen.has(sk)) return; seen.add(sk); seen.add(c.url); alt(c); ILIST.push({ ...c, og: c.group, group: '📂 قائمتي', mine: 1 }); }); });
-  m3uUi();
-  free.forEach(c => { if (seen.has(c.url)) return; seen.add(c.url); alt(c); if (names.has(chKey(c.name))) return; names.add(chKey(c.name)); ILIST.push(c); });
-  const lead = () => [...ILIST, ...IFAV].forEach(c => { const b = BEST[chKey(c.name)]; if (b && b !== c.url && (GTVH || (ALT.get(chKey(c.name)) || []).includes(b))) c.url = b; });   // (Mi: its backup list is read later, so a kept source is not checked against it)
+  const MG = MGRP(), vod = [], ser = []; let serAny = false;
+  for (let k = 0; k < mineT.length; k++) {
+    const u = mineU[k], pl = plName(u), all = await parseM3uA(mineT[k]), l = [], isSer = /الحلقة|الحلقه|حلقة|حلقه|\bS\d{1,2} ?E\d|episode|\/series\//i.test(mineT[k]);
+    await eachP(all, c => { c.pl = pl; if (isVod(c)) vod.push(c); else l.push(c); }); if (isSer) { serAny = true; for (const c of all) ser.push(c); }
+    const gs = MG[u], star = u === m3uStar();
+    if (gs && gs.length) l.forEach(c => { if (/^https?:/.test(c.url) && gs.includes(c.group)) SL.push({ ...c, mine: 1, star: 1 }); });
+    else if (star) l.forEach(c => { if (/^https?:/.test(c.url)) SL.push({ ...c, og: c.group, group: '📂 قائمتي', mine: 1, star: 1 }); });
+    M3UN[u] = l.length; if (/\/hub\/m3u\?/.test(u) && !M3UNAME[u]) M3UNAME[u] = 'قائمة ' + AR(k + 1);
+    await eachP(l, c => { const sk = GTVH ? c.url + '\n' + c.group : c.url; if (!/^https?:/.test(c.url) || seen.has(sk)) return; seen.add(sk); seen.add(c.url); alt(c); IL.push({ ...c, og: c.group, group: '📂 قائمتي', mine: 1 }); });
+  }
+  await eachP(free, c => { if (seen.has(c.url)) return; seen.add(c.url); alt(c); if (names.has(chKey(c.name))) return; names.add(chKey(c.name)); IL.push(c); });
   // the other lists: a channel Free-TV lacks is added; one it has becomes another source for it, tried when the first fails
-  texts.forEach((t, k) => parseM3u(t).forEach(c => { if (seen.has(c.url)) return; seen.add(c.url); alt(c); if (names.has(chKey(c.name))) return; names.add(chKey(c.name)); ILIST.push(LISTS[k][1] ? { ...c, group: LISTS[k][1], arl: 1 } : { ...c, arl: 1 }); }));
-  if (LITE) ILIST = ILIST.filter(c => (GTVH && c.mine) || liteOk(c));   // Mi: the user's own list whole (its groups were emptied of names not Arab)
-  if (CHDEL().size) { ILIST = ILIST.filter(c => !chGone(c)); STARL = STARL.filter(c => !chGone(c)); }   // 🗑 the ones the user deleted
+  for (let k = 0; k < texts.length; k++) await eachP(await parseM3uA(texts[k]), c => { if (seen.has(c.url)) return; seen.add(c.url); alt(c); if (names.has(chKey(c.name))) return; names.add(chKey(c.name)); IL.push(LISTS[k][1] ? { ...c, group: LISTS[k][1], arl: 1 } : { ...c, arl: 1 }); });
+  const gone = CHDEL().size, keep = []; await eachP(IL, c => { if (LITE && !((GTVH && c.mine) || liteOk(c))) return; if (gone && chGone(c)) return;   // Mi: the user's own list whole (its groups were emptied of names not Arab); 🗑 the ones the user deleted out
+    const b = BEST[chKey(c.name)]; if (b && b !== c.url && (GTVH || (AL.get(chKey(c.name)) || []).includes(b))) c.url = b; isArabChannel(c.name || ''); chToks(c.name); keep.push(c); });   // (the names read once here, so the matches find their channels at once after)
+  if (gone) SL = SL.filter(c => !chGone(c));
   // ▶️ the leagues' own YouTube channels, always listed (OK opens whatever they stream live then)
-  ILIST.push(...YTLG.map(([name, h]) => ({ name: name + ' · YouTube', url: 'yt-live:' + h, logo: '', group: '▶️ دوريات على يوتيوب', pl: 'يوتيوب' })));
-  LISTSOK = Date.now(); MIDX = null; LIDX = null; if (GTVH) { setTimeout(bakLoad, 60e3); setTimeout(fullAll, 1500); }
+  keep.push(...YTLG.map(([name, h]) => ({ name: name + ' · YouTube', url: 'yt-live:' + h, logo: '', group: '▶️ دوريات على يوتيوب', pl: 'يوتيوب' })));
+  ILIST = keep; ALT = AL; STARL = SL; BAKAT = 0; MIDX = null; LIDX = null; LISTSIG = sig;
+  IFAV.forEach(c => { const b = BEST[chKey(c.name)]; if (b && b !== c.url && (GTVH || (ALT.get(chKey(c.name)) || []).includes(b))) c.url = b; });
+  LISTSOK = Date.now(); if (GTVH) { setTimeout(bakLoad, 60e3); setTimeout(fullAll, 1500); }
   iptvHdrSend(ILIST);
-  lead(); liveUi(); setTimeout(homeScan, 20000); iptvUi(); mostUi(); epgUi(); scanMaybe(); loadDyn(); loadGarden(); loadEpg(); loadSpg(); loadK4(); loadLogos();
-  setTimeout(() => { if (!$('#p-iptv').classList.contains('on') && !busyKeys()) { window.__iAt = Date.now(); loadIptv(); } }, 12000);   // ⚡ the channels page drawn ahead, hidden: the first visit is instant
+  if (serAny || SER.length) try { await serSet(ser); } catch (e) { swallow(e); }
+  // each part of the page in its own turn
+  try { await warmIdx(); await warmEpg(); } catch (e) { swallow(e); }
+  for (const f of [liveUi, warmLinks, () => vodSet(vod), m3uUi, () => { if ($('#p-iptv').classList.contains('on')) iptvUi(); else HUBK = ''; }, mostUi, epgUi, scanMaybe, loadDyn, loadGarden, loadEpg, loadSpg, loadK4, loadLogos]) { await pace(); try { const r = f(); if (f === warmLinks) await r; } catch (e) { swallow(e); } }
+  setTimeout(homeScan, 20000);
+  setTimeout(() => calm().then(() => { if (!$('#p-iptv').classList.contains('on')) { window.__iAt = Date.now(); loadIptv(); } }), 6000);   // ⚡ the channels page drawn ahead, hidden: the first visit is instant
   setTimeout(() => { try { loadYtLive().then(() => { if ($('#p-iptv').classList.contains('on')) iptvUi(); }); } catch (e) { swallow(e); } }, 15000);
 }
 // the home shelf: Al Quran Al Kareem (Makkah, live from the Haram), Oman TV, Oman TV Live, Al Jazeera, MBC, Oman Sport — from the Arabic lists first, DriveCast's favourites when a list
@@ -3907,9 +3966,9 @@ function big5Ui() {
   chunkList($('#s-b5f'), B5F.slice(0, 150), (c, i) => ichHtml({ ...c, name: c.name.replace(/ \[[^\]]*\]/g, '') + (c.cc ? ' · ' + c.cc.toUpperCase() : '') }, i, 'b5f'), `<div class="empty">${SPORTS ? 'ما فيه قنوات أجنبية مفتوحة لها الحين' : 'أجلب القنوات الأجنبية…'}</div>`);
 }
 async function loadIptv() {
-  pinUi(); favUi(); big5Ui(); loadSports().then(() => loadDyn()); loadYtLive(); dynUi();
+  pinUi(); favUi(); await pace(); big5Ui(); loadSports().then(() => loadDyn()); loadYtLive(); await pace(); dynUi();
   chunkList($('#s-ifav'), IFAV, (c, i) => ichHtml(c, i, 'fav'), '<div class="empty">لا مفضّلة — أضفها من DriveCast</div>');
-  iptvUi(); await loadLists(); big5Ui();
+  await pace(); await runP(hubGen()); await eachP(allChannels(), c => { epgId(c); chKey(c.name); }); await pace(); iptvUi(); await loadLists(); await pace(); big5Ui();
   chunkList($('#s-ifav'), IFAV, (c, i) => ichHtml(c, i, 'fav'), '<div class="empty">لا مفضّلة — أضفها من DriveCast</div>');
 }
 
@@ -4626,12 +4685,23 @@ function midx(pools) {
   const k = [pools.length, ILIST.length, STARL.length, DYNCH.length, GSP.length, PINS.length, (M3UV.all || []).length].join(':');
   if (MIDX && k === MIDXK) return MIDX;
   MIDX = new Map(); MIDXK = k;
-  for (const c of pools) {
-    if (!c || !c.name) continue;
-    for (const nm of c.en ? [c.name, c.en] : [c.name]) { const key = wkey(nm); if (!key) continue; let a = MIDX.get(key); if (!a) MIDX.set(key, a = []); if (!a.includes(c)) a.push(c); }
-  }
+  for (const c of pools) midxAdd(MIDX, c);
   return MIDX;
 }
+function midxAdd(M, c) {
+  if (!c || !c.name) return;
+  for (const nm of c.en ? [c.name, c.en] : [c.name]) { const key = wkey(nm); if (!key) continue; let a = M.get(key); if (!a) M.set(key, a = []); if (!a.includes(c)) a.push(c); }
+}
+// 🧘 the matches' two indexes and their links made ready in small bites after the lists change (the first row of matches used to build them in one go: 0.8 s)
+async function warmIdx() {
+  const pools = MPOOLS(), key = () => [pools.length, ILIST.length, STARL.length, DYNCH.length, GSP.length, PINS.length, (M3UV.all || []).length].join(':'), k = key(), M = new Map(), L = { list: [], byUrl: new Map() };
+  await eachP(pools, c => midxAdd(M, c)); await eachP(pools, c => lidxAdd(L, c));
+  if (key() === k) { MIDX = M; MIDXK = k; LIDX = L; LIDXK = k + ':' + pools.length; }
+  await pace(); rPool(); await eachP(RPOOL, c => { nameParts(c.name); ccOf(c); }); await warmLogo();
+  await runP(locGen());
+}
+async function warmLinks() { for (const m of new Set([...(MLIST || []), ...(DAYM || [])])) { if (due()) await pace(); try { matchLinks(m); } catch (e) { swallow(e); } } }
+async function warmEpg() { if (!EPG) return; const e = EPG; for (const l of [LIVE, ILIST.slice()]) await eachP(l, c => { if (EPG === e) try { epgId(c); } catch (er) { swallow(er); } }); }
 function bestFor(want, pools) {
   let best = null, bs = 0;
   for (const c of midx(pools).get(wkey(want)) || []) {   // only the channels with the same words (sameChannel needs them anyway)
@@ -4658,14 +4728,15 @@ function looseIdx(pools) {
   const k = MIDXK + ':' + pools.length;
   if (LIDX && k === LIDXK) return LIDX;
   LIDXK = k; LIDX = { list: [], byUrl: new Map() };
-  for (const c of pools) {
-    if (!c || !c.name || !/^https?:/.test(c.url || '') || /geo-blocked/i.test(c.name)) continue;
-    LIDX.byUrl.set(c.url, c);
-    const ws = vkey(looseStrip(c.name)).split(' ').filter(w => w && !LOOSEW.has(w));
-    if (!ws.length) continue;
-    LIDX.list.push({ c, w: new Set(ws.filter(w => !isNum(w))), n: ws.filter(isNum).sort().join(','), cc: chToks(c.name).cc || ccOf(c) || '' });
-  }
+  for (const c of pools) lidxAdd(LIDX, c);
   return LIDX;
+}
+function lidxAdd(L, c) {
+    if (!c || !c.name || !/^https?:/.test(c.url || '') || /geo-blocked/i.test(c.name)) return;
+    L.byUrl.set(c.url, c);
+    const ws = vkey(looseStrip(c.name)).split(' ').filter(w => w && !LOOSEW.has(w));
+    if (!ws.length) return;
+    L.list.push({ c, w: new Set(ws.filter(w => !isNum(w))), n: ws.filter(isNum).sort().join(','), cc: chToks(c.name).cc || ccOf(c) || '' });
 }
 function looseFor(want, pools) {
   const t = chToks(want), wcc = t.cc && !ARABCC.has(t.cc) ? t.cc : '';
@@ -4874,12 +4945,21 @@ function epgCarrier(m) {
   }
   return null;
 }
+// ⚡ the lists' sports channels by country, once per list (each match looked through the whole list)
+let LOCI = null;
+function* locGen() {
+  const l = ILIST, n = l.length, by = new Map();
+  for (let i = 0; i < n; i++) { const c = l[i]; if ((i & 7) === 7) yield; const cc = ccOf(c); if (!cc || !SPORTY.test(c.name + ' ' + (c.group || ''))) continue; let a = by.get(cc); if (!a) by.set(cc, a = []); a.push(c); }
+  if (ILIST === l && l.length === n) LOCI = { l, n, by }; return by;
+}
+const locIdx = () => { if (!LOCI || LOCI.l !== ILIST || LOCI.n !== ILIST.length) runG(locGen()); return LOCI.by; };
 function localChannels(m) {
   const cs = matchCountries(m); if (!cs.length) return [];
   const seen = new Set(), out = [];
   const take = (c, w) => { const k = favKey(c); if (seen.has(k) || /geo-blocked/i.test(c.name) || NEWSCH.test(c.name)) return; seen.add(k); out.push({ c, w: w + (c.st === 'ok' || (typeof isOk === 'function' && isOk(c)) ? 50 : 0) - cs.indexOf(ccOf(c)) }); };
   for (const c of GSP) if (cs.includes(c.cc || ccOf(c))) take(c, 100);                                    // checked sports channels
-  for (const c of [...PINS, ...MYFAV, ...IFAV, ...ILIST]) if (cs.includes(ccOf(c)) && SPORTY.test(c.name + ' ' + (c.group || ''))) take(c, 40);
+  for (const c of [...PINS, ...MYFAV, ...IFAV]) if (cs.includes(ccOf(c)) && SPORTY.test(c.name + ' ' + (c.group || ''))) take(c, 40);
+  const li = locIdx(); for (const cc of new Set(cs)) for (const c of li.get(cc) || []) take(c, 40);
   return out.sort((a, b) => b.w - a.w).slice(0, 12).map(x => x.c);
 }
 const ccName = cc => { try { return new Intl.DisplayNames(['ar'], { type: 'region' }).of(cc.toUpperCase()); } catch (e) { return cc.toUpperCase(); } };
@@ -5685,7 +5765,7 @@ function setAct(a) {
   if (a === 'upd-go') { if (TV.updAuto) { settings(false); return updAuto999(true); } updGo(); return; }   // ⬆️ the same background install as 999
   if (/^sim-/.test(a)) { simAct(a).then(() => { if ($('#panel').classList.contains('on')) { const all = [...document.querySelectorAll('#sbody .f')], at = all.indexOf(document.activeElement); setsBody(); (document.querySelectorAll('#sbody .f')[at] || $('#sbody .f'))?.focus(); } }); return; }
   if (/^(adhan|iqama|stop)$/.test(a)) return TV.tryAdhan && TV.tryAdhan(a);
-  if (a === 'reload') { listsAt = 0; return loadLists(); }
+  if (a === 'reload') { LISTSIG = ''; listsAt = 0; return loadLists(); }
   if (a === 'clean') return smartClean();
   if (a === 'mouse-on') { TV.mouseOn && TV.mouseOn(); return setTimeout(() => { if ($('#panel').classList.contains('on')) setsBody(); }, 1500); }
   if (a === 'access') return TV.accessSettings && TV.accessSettings();
@@ -6923,13 +7003,13 @@ function epOf(c) {
 }
 let SER = [], SERIDX = new Map(), SERV = null, SERW = {};
 try { SERW = JSON.parse(S('serw', '{}')) || {}; } catch (e) { swallow(e); }
-function serSet(l) {
-  const M = new Map(), seen = new Set(); SERIDX = new Map();
-  l.forEach((c, k) => { if (!c || !/^https?:/.test(c.url) || seen.has(c.url)) return; seen.add(c.url); const x = epOf(c); if (!x || !x.key) return;
+async function serSet(l) {
+  const M = new Map(), seen = new Set(), IX = new Map();   // (built aside, then shown whole)
+  await eachP(l, (c, k) => { if (!c || !/^https?:/.test(c.url) || seen.has(c.url)) return; seen.add(c.url); const x = epOf(c); if (!x || !x.key) return;
     let r = M.get(x.key); if (!r) M.set(x.key, r = { key: x.key, title: x.title, logo: '', eps: [], first: k, last: k });
     if (!r.logo && c.logo) r.logo = c.logo; r.last = k; r.eps.push({ s: x.s, e: x.e, c }); });
-  SER = [...M.values()]; for (const r of SER) { const u = new Set(); r.eps = r.eps.filter(x => { const q = x.s + ':' + x.e; return !u.has(q) && u.add(q); }).sort((a, b) => a.s - b.s || a.e - b.e); for (const x of r.eps) SERIDX.set(x.c.url, { r, x }); }
-  SER.sort((a, b) => a.first - b.first); serUi();
+  const SR = [...M.values()]; await eachP(SR, r => { const u = new Set(); r.eps = r.eps.filter(x => { const q = x.s + ':' + x.e; return !u.has(q) && u.add(q); }).sort((a, b) => a.s - b.s || a.e - b.e); for (const x of r.eps) IX.set(x.c.url, { r, x }); });
+  SR.sort((a, b) => a.first - b.first); SER = SR; SERIDX = IX; await pace(); try { mbcGuide(); } catch (e) { swallow(e); } await pace(); serUi();
 }
 const ini = t => [...String(t).replace(/^ال/, '')][0] || '';
 const serDone = (w, q) => !!(w && w.done && w.done[q]);
@@ -7044,10 +7124,11 @@ function shLogo(r) { if (!SHC) return ''; if (r.shl !== undefined && r.shlOf ===
 let MBCG = null, MBCGAT = 0;
 function mbcGuide() {
   if (MBCG && Date.now() - MBCGAT < 10 * 60e3) return MBCG;
+  if (mbcGuide.no && mbcGuide.no.e === EPG && mbcGuide.no.l === ILIST && Date.now() - mbcGuide.no.t < 60e3) return mbcGuide.no.o;   // ⚡ nothing in the guide yet: said once, not looked for again for every series
   const out = new Map(), pools = MPOOLS();
   for (const re of MBCCH) { const c = pools.find(x => x && re.test(x.name) && (EPG[epgId(x)] || []).length); if (!c) continue;
     for (const r of EPG[epgId(c)] || []) { const n = shNorm(r[2]); if (n.length < 3) continue; const o = out.get(n); if (!o || (!o.img && r[3])) out.set(n, { t: r[2], img: r[3] || (o && o.img) || '', c }); } }
-  if (out.size) { MBCG = out; MBCGAT = Date.now(); }
+  if (out.size) { MBCG = out; MBCGAT = Date.now(); } else mbcGuide.no = { e: EPG, l: ILIST, t: Date.now(), o: out };
   return out;
 }
 /** a series of the lists that one of the MBC channels shows: the whole name, else one name inside the other (4+ letters) */
