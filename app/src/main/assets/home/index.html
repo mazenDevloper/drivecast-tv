@@ -5694,6 +5694,7 @@ function allSections() {
         : [{ i: '🌍 الريموت من أي مكان (ZeroTier)', t: 'ثبّت تطبيق ZeroTier One على التلفزيون وادخل شبكتك' }]),
       { k: 'web', l: 'التحكم من الويب', o: ON, d: 'on' },
       { a: '', o: [['newpin', '🔒 فكّ ربط كل المتصفحات']] },
+      ...(!(window.DCTV && DCTV.cloud) && SXADD().length ? [{ i: '☁️ نسخة الويب العامة', t: SXWEB || 'تنسخ لها إضافات Stremio الموجودة هنا (' + AR(SXADD().length) + '). تصير عامة لكل من يفتحها' }, { a: '', o: [['sxweb', '☁️ انسخ إضافات Stremio للويب']] }] : []),
     ]; })()],
     ['⏱', 'محاكاة الوقت', [
       { i: SIM ? '⏱ الشاشة الآن على' : 'الوقت', t: SIM ? simNow().toLocaleString('ar', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' · ' + (() => { try { return simNow().toLocaleDateString('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long' }); } catch (e) { return ''; } })() + (SIM.speed > 1 ? ' · أسرع ×' + AR(SIM.speed) : '') : 'الحقيقي — اختر من تحت لتجرّب يوماً ووقتاً' },
@@ -5824,6 +5825,7 @@ function setAct(a) {
   if (a === 'mouse-on') { TV.mouseOn && TV.mouseOn(); return setTimeout(() => { if ($('#panel').classList.contains('on')) setsBody(); }, 1500); }
   if (a === 'access') return TV.accessSettings && TV.accessSettings();
   if (a === 'system') return TV.settings();
+  if (a === 'sxweb') return sxToWeb();
   if (a === 'newpin') { TV.webNewPin && TV.webNewPin(); return setsBody(); }
   if (a === 'reload-all') return location.reload();
 }
@@ -6436,6 +6438,19 @@ const SXROWS = [{ t: '⚽ Football', cat: SXFB }, { t: '🔴 Live Now', cat: /li
 // the last rows kept, so the day's matches show Stremio's pictures and links as soon as the home opens (then read again)
 let GSXR = (() => { try { return JSON.parse(localStorage.gsxr || '[]').map(r => ({ ...r, l: (r.l || []).filter(c => !/nuvio/i.test((c.sx && c.sx.base) || '')) })).filter(r => r.l.length); } catch (e) { return []; } })(), gsxAt = 0;
 // 🎬 the addons, kept apart: they stood only in the last 8 links opened, so opening some M3U lists pushed the addon out and Football was never asked for again (25 Dec)
+// ☁️ (asked 27 Dec) this TV's Stremio addons copied to the public web version (/w/, web/cloud.js: the same public space and key), only when its button is pressed, twice
+let SXWEB = '', sxwT = 0;
+async function sxToWeb() {
+  const say = t => { SXWEB = t; toast(t, 5000); setsBody(); }, X = { tv: 'dctv-wpublic1', key: 'ef3c8ac8819b1dc4e8df57b9db4da4d365bed4637f70c4196dd598383b05650f' };
+  if (Date.now() - sxwT > 8000) { sxwT = Date.now(); return say('تصير عامة لكل من يفتح نسخة الويب. اضغط مرة ثانية للتأكيد'); } sxwT = 0; say('أنسخها…');
+  const op = async o => { const r = await (await fetch('https://studio.c-p.workers.dev/hub/op', { method: 'POST', body: JSON.stringify({ ...X, ...o }) })).json(); if (!r || !r.ok) throw new Error('cloud'); return r; };
+  try {
+    const add = await Promise.all(SXADD().map(async u => { const b = u.replace(/\/manifest\.json.*$/i, ''); let m = null; try { m = JSON.parse(await getText(u)); } catch (e) { swallow(e); } return { u: b, n: (m && m.name) || b.replace(/^https?:\/\//, '').split('/')[0], logo: (m && m.logo) || '', d: String((m && m.description) || '').slice(0, 120) }; }));
+    const g = await op({ op: 'dctv-get' }), d = (g.data && JSON.parse(g.data)) || { v: 1, lists: [], fav: [], cont: [] }, had = d.sx || [], nw = add.filter(a => !had.some(x => x.u === a.u));
+    d.sx = [...had, ...nw]; d.gone = (d.gone || []).filter(x => !nw.some(a => a.u === x)); if (nw.length) await op({ op: 'dctv-put', data: JSON.stringify(d) });
+    say(nw.length ? '✓ انضافت: ' + nw.map(a => a.n).join('، ') : 'كلها موجودة في نسخة الويب من قبل');
+  } catch (e) { say('السحابة ما ردت، جرّب مرة ثانية'); }
+}
 const SXADD = () => [...new Set([...String(S('sxadd', '')).split(/\s+/), ...m3uvRecent(), ...GSXR.flatMap(r => r.l.map(c => c.sx && c.sx.base ? c.sx.base + '/manifest.json' : ''))])].filter(x => /^https?:.*\/manifest\.json(\?|$)/i.test(x) && !/nuvio/i.test(x));
 function gsxLoad() {
   if (Date.now() - gsxAt < 3600e3) return; const us = SXADD(); if (!us.length) return; gsxAt = Date.now(); if (S('sxadd', '') !== us.join(' ')) setPref('sxadd', us.join(' '));   // 🚫 Nuvio Sport not on the home (asked 15 Dec: its Live Now is channels, Sporty's is the events)

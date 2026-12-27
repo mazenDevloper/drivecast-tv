@@ -473,7 +473,7 @@
       if (w.off && w.off.length) pg(() => { GSXR = GSXR.map(r => ({ ...r, l: r.l.filter(c => !(c.sx && w.off.includes(c.sx.base))) })).filter(r => r.l.length); });
       if (w.sx) pg(() => { gsxAt = 0; gsxLoad(); if (GTVH) { GTVSIG = ''; gtvUi(); } else sxFbUi(); }); };
     pg(() => { const n = document.createElement('div'); n.className = 'empty'; n.style.cssText = 'width:100%;margin:6px'; n.textContent = WARN; document.querySelector('#s-m3u').before(n); });
-    bar.querySelector('#wAdd').onclick = sheet;
+    bar.querySelector('#wAdd').onclick = sheet; if (C.paired) setTimeout(sheet, 600);   // (back from the TV: what it holds is shown)
     // the bar steps aside while a remote or a keyboard moves on the page, and comes back with the mouse or a touch
     const show = on => { bar.style.opacity = on ? 1 : 0; bar.style.pointerEvents = on ? 'auto' : 'none'; }; bar.style.transition = 'opacity .2s';
     addEventListener('keydown', e => { if (/^Arrow|Enter/.test(e.key) && !SHT) show(false); }, true); for (const k of ['pointermove', 'pointerdown', 'touchstart']) addEventListener(k, () => show(true), { passive: true });
@@ -496,15 +496,23 @@
       <input type="url" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…" style="width:100%;box-sizing:border-box;height:54px;border-radius:16px;border:3px solid #2c3640;background:#0b1116;color:#fff;font:inherit;padding:0 16px">
       <p style="margin:10px 0;opacity:.8;font-size:15px">${WARN}</p>
       <div style="display:flex;flex-wrap:wrap;gap:10px"><button data-a="add" style="${b};background:#3ddc97;color:#06281b;font-weight:700">أضف</button><button data-a="file" style="${b}">ارفع ملف m3u</button>${C.old() ? `<button data-a="old" style="${b}">انقل إضافاتي من المساحة السابقة</button>` : ''}<button data-a="x" style="${b}">إغلاق</button></div>
-      <input type="file" accept=".m3u,.m3u8,.txt" hidden><p data-say style="min-height:1.6em;margin:12px 0"></p><div data-list></div></div>`;
+      <input type="file" accept=".m3u,.m3u8,.txt" hidden><p data-say style="min-height:1.6em;margin:12px 0"></p><div data-before></div><div data-list></div></div>`;
     const inp = o.querySelector('input[type=url]'), file = o.querySelector('input[type=file]'), list = o.querySelector('[data-list]');
     inp.dataset.typing = '1'; inp._opening = 1;   // (the page locks its own fields for a TV's remote: this one writes at once)
     sheet.draw = () => { if (SHT !== o) return; const row = (n, s, a) => `<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #ffffff14"><div style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h(n)}</b><small style="opacity:.65">${s}</small></div>${a}</div>`, bt = (a, t) => `<button data-a="${a}" style="${b}">${t}</button>`;
       list.innerHTML = C.doc.lists.map((l, i) => row(l.n, 'قائمة' + (l.c && l.c.l ? ' · ' + l.c.l + ' قناة' : ''), (/^http/i.test(l.u) ? bt('re' + i, 'حدّث') : '') + bt('dl' + i, 'احذف'))).join('') + C.doc.sx.map((a, i) => row(a.n, 'إضافة Stremio', bt('dx' + i, 'احذف'))).join(''); };
     o.close = () => { o.remove(); SHT = null; sheet.draw = null; SAY = ''; };
     file.onchange = () => { const f = file.files[0]; file.value = ''; if (f) addFile(f); };
+    // 📥 the Stremio addons added before (this browser, its TV, the old space): one button, with their names said first
+    const bef = o.querySelector('[data-before]'), host = u => (/^https?:\/\/([^/]+)/.exec(u) || [])[1] || u; let B = { l: [], tv: '' };
+    const look = () => C.before().then(r => { if (SHT !== o) return; B = r; bef.innerHTML = `<div style="border-top:1px solid #ffffff14;padding:14px 0">` + (r.l.length
+      ? `<b>لقيت ${r.l.length} من إضافات Stremio السابقة</b><small dir="ltr" style="display:block;opacity:.65;margin:4px 0 10px;text-align:right">${r.l.map(u => h(host(u))).join(' · ')}</small><button data-a="bring" style="${b};background:#3ddc97;color:#06281b;font-weight:700">📥 اجلبها</button>`
+      : `<b>إضافات Stremio السابقة</b><small style="display:block;opacity:.75;margin:4px 0 10px">${r.tv === 'ok' ? 'ما فيه إضافات غير الموجودة هنا.' : r.tv === 'net' ? 'سحابة التلفزيون ما ردت. جرّب بعد شوي.' : 'ما لقيتها في هذا المتصفح. لو كانت على التلفزيون: اكتب عنوانه في الخانة فوق (مثل 192.168.1.20) وأنت على واي فاي البيت، واضغط الزر.'}</small>${r.tv === 'ok' ? '' : r.tv === 'net' ? `<button data-a="look" style="${b}">جرّب مرة ثانية</button>` : `<button data-a="ftv" style="${b}">📺 اجلبها من التلفزيون</button>`}`) + '</div>'; }).catch(() => {});
     let sure = '';
     const act = a => {
+      if (a === 'look') return look();
+      if (a === 'ftv') { const ip = inp.value.trim().replace(/^https?:\/\//, '').replace(/[/:].*$/, ''); if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) { inp.focus(); return say('اكتب عنوان التلفزيون في الخانة فوق. تلقاه في التلفزيون: الإعدادات ← الويب'); } location.href = `http://${ip}:8080/pair?back=${encodeURIComponent(location.href.split('#')[0])}`; return; }
+      if (a === 'bring') { if (sure !== a) { sure = a; setTimeout(() => { sure = ''; }, 6000); return say('تصير عامة لكل من يفتح الموقع. اضغط «اجلبها» مرة ثانية للتأكيد'); } sure = ''; return C.bring(B.l, say).then(r => { say((r.ok.length ? '✓ انضافت: ' + r.ok.join('، ') : '') + (r.bad.length ? (r.ok.length ? ' · ' : '') + 'ما ردت: ' + r.bad.join('، ') : '')); look(); }); }
       if (a === 'x') return o.close(); if (a === 'file') return file.click();
       if (a === 'add') { const u = inp.value.trim(); say('أقرأ الرابط… القائمة الكبيرة تأخذ دقيقة'); return C.add(u).then(done, e => say(e.message === 'link' ? 'الرابط ناقص. لازم يبدأ بـ http' : e.message === 'sx' ? 'هالرابط مو إضافة Stremio، أو الإضافة ما ردت' : C.why(e))); }
       if (sure !== a && !/^re/.test(a)) { sure = a; setTimeout(() => { sure = ''; }, 5000); return say(a === 'old' ? 'قوائمك السابقة تصير عامة لكل من يفتح الموقع. اضغط مرة ثانية للتأكيد' : 'ينحذف عند الكل. اضغط «احذف» مرة ثانية للتأكيد'); } sure = '';
@@ -518,6 +526,6 @@
       if (e.key === 'Escape' || e.key === 'GoBack') { e.preventDefault(); return o.close(); } if (typing && e.key === 'Enter') { e.preventDefault(); return act('add'); }
       const d = { ArrowDown: 1, ArrowUp: -1, ArrowLeft: typing ? 0 : 1, ArrowRight: typing ? 0 : -1 }[e.key]; if (d) { e.preventDefault(); const n = it[Math.max(0, Math.min(it.length - 1, i + d))]; n.focus(); n.scrollIntoView({ block: 'nearest' }); } });
     for (const k of ['keyup', 'keypress']) o.addEventListener(k, e => e.stopPropagation());
-    document.documentElement.appendChild(o); sheet.draw(); if (SAY) say(SAY); inp.focus();
+    document.documentElement.appendChild(o); sheet.draw(); look(); if (SAY) say(SAY); if (!TVB) inp.focus(); else o.querySelector('button').focus();
   }
 })();

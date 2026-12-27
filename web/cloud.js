@@ -134,9 +134,24 @@
 
   // ---- a space of its own made with the first light version (a code): its additions can be moved here, only when asked
   C.old = () => { try { const c = LS0.getItem('dcw-code'); return /^\d{10}$/.test(c || '') ? c : ''; } catch (e) { return ''; } };
+  const hex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
+  const other = async (tv, key) => { const r = J(await (await fetch0(HUB + '/hub/op', { method: 'POST', body: JSON.stringify({ op: 'dctv-get', tv, key }) })).text()); if (!r || !r.ok) throw new Error((r && r.error) || 'cloud'); return J(r.data || 'null') || {}; };
+  // 📥 (asked 27 Dec) the Stremio addons added before: in this browser on the site's front page, on the TV this browser is paired with (its copy in
+  // the cloud: the TV may be off) and in the space with a code. Looked for when the sheet opens; they join the public space only when its button is pressed
+  const raw = k => { try { return LS0.getItem(k); } catch (e) { return null; } };
+  { const m = /#pair=(dctv-[a-z0-9]+)\.(\d{6})/.exec(location.hash); if (m) { try { LS0.setItem('dctv-tv', m[1]); LS0.setItem('dctv-pin', m[2]); } catch (e) {} C.paired = 1; history.replaceState(null, '', location.pathname + location.search); } }
+  C.before = async () => {
+    const l = [], add = x => { for (const u of [].concat(x || [])) if (/^https?:\/\/\S+\/manifest\.json/i.test(u || '')) l.push(baseOf(u)); }, out = { l: [], tv: '' };
+    add(J(raw('m3uvRecent'))); for (const g of J(raw('gsxr')) || []) for (const c of g.l || []) if (c.sx && c.sx.base) add(c.sx.base + '/manifest.json');
+    const snap = J(raw('dctv-snap')) || {}; add(String((J(snap.prefs) || {}).sxadd || '').split(/\s+/));
+    const tv = raw('dctv-tv'), pin = raw('dctv-pin'); if (tv && pin) try { const p = (await other(tv, await hex(tv + ':' + pin))).prefs || {}; add(String((typeof p === 'string' ? J(p) || {} : p).sxadd || '').split(/\s+/)); out.tv = 'ok'; } catch (e) { out.tv = e.message === 'key' ? 'key' : 'net'; }
+    const code = C.old(); if (code) try { const id = 'dctv-w' + (await hex('dcw:' + code)).slice(0, 20); for (const a of (await other(id, await hex(id + ':' + code))).sx || []) add(a.u + '/manifest.json'); } catch (e) {}
+    out.l = [...new Set(l)].filter(b => !C.doc.sx.some(s => s.u === b)); return out;
+  };
+  C.bring = async (l, say) => { const ok = [], bad = []; for (const b of l) { say('أجلب ' + (ok.length + bad.length + 1) + ' من ' + l.length + '…'); try { const r = await C.addSx(b + '/manifest.json'); (r.sent ? ok : bad).push(r.x.n); } catch (e) { bad.push((/^https?:\/\/([^/]+)/.exec(b) || [])[1] || b); } } return { ok, bad }; };
   C.moveOld = async say => {
-    const code = C.old(), hex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
-    try { const tv = 'dctv-w' + (await hex('dcw:' + code)).slice(0, 20), key = await hex(tv + ':' + code), r = J(await (await fetch0(HUB + '/hub/op', { method: 'POST', body: JSON.stringify({ op: 'dctv-get', tv, key }) })).text()), d = full(J((r && r.data) || '{}') || {}); let n = 0, bad = 0;
+    const code = C.old();
+    try { const tv = 'dctv-w' + (await hex('dcw:' + code)).slice(0, 20), key = await hex(tv + ':' + code), d = full(await other(tv, key)); let n = 0, bad = 0;
       for (const l of d.lists) { say('أنقل «' + l.n + '»…'); if (C.doc.lists.some(x => x.u === l.u)) continue; try { const t = await get(`${HUB}/hub/m3u?tv=${tv}&key=${key}&id=${l.sid}`, 90000); DCW_F.index('mv', t); const all = whole('mv', false); DCW_F.drop('mv'); await putText(l.u, all, l.n); n++; } catch (e) { bad++; } }
       for (const a of d.sx) if (!C.doc.sx.some(x => x.u === a.u)) { await C.change(q => { q.sx = [...q.sx.filter(y => y.u !== a.u), a]; }); n++; }
       if (!bad) LS0.removeItem('dcw-code'); say(bad ? `انتقل ${n}، و${bad} ما انتقلت. جرّب مرة ثانية` : n ? `✓ انتقلت ${n} إضافة` : 'ما فيه شي ينتقل'); } catch (e) { say('السحابة ما ردت، جرّب مرة ثانية'); }
