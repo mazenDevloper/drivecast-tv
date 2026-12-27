@@ -57,7 +57,7 @@ def parse(html):
             if len(r) <= m: continue
             ab = [x.strip() for x in re.split(r'\s+(?:-|–|—|×|x|X|ضد|vs\.?)\s+', r[m]) if x.strip()]; who = re.sub(r'^(?:المعلق|بتعليق|تعليق)\s*:?\s*', '', r[w] if w is not None and w < len(r) else '').strip(); ch = r[c].strip() if c is not None and c < len(r) else ''
             if not re.search(r'[\u0621-\u064a]{2,}', who) or re.search(r'يحدد|يعلن|غير|لم ', who): who = ''
-            if not re.search(r'[\u0621-\u064aA-Za-z]{3,}', ch) or re.search(r'يحدد|يعلن|غير|لا (?:توجد|يوجد)|لم ', ch): ch = ''
+            if not re.search(r'[\u0621-\u064aA-Za-z]{2,}', ch) or re.search(r'يحدد|يعلن|غير|لا (?:توجد|يوجد)|لم ', ch): ch = ''
             if len(ab) == 2 and (who or ch): out.append([ab[0], ab[1], ch, who])   # (a channel alone is kept too: it carries the match)
     return out
 
