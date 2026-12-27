@@ -1156,9 +1156,6 @@ const hk = n => { n = String(n || ''); let k = HKC.get(n); if (k !== undefined) 
 const HOMES = ['oman sport', 'oman live', 'bein 1', 'bein 2', 'bein 3', 'starz', 'alkass 5', 'alkass 6', 'ad sport 1', 'ad sport 2', 'dubai sport 1', 'thmanyah 1', 'thmanyah 2', 'alwan 1', 'alwan 2'];
 const STARZ = /^starz ?play|^starz (sport )?\d/;
 try { if (GTVH && localStorage.homeord !== '27') { localStorage.homeord = '27'; setTimeout(() => setPref('gordm', 'off'), 0); } } catch (e) { swallow(e); }   // (an order made by hand before gives way to this one, once)
-// ⚽ the leagues in his order: 0 Omani, 1 English, 2 Italian, 3 Spanish, 4 Qatari, 5 Emirati, 6 Saudi, 7 the others (lower divisions, youth and women's too)
-const LGORD = [/عمان|(^|[^a-z])oman/i, /[إا]نجليز|england|english|^premier league/i, /[إا]يطالي|italy|^serie a$|coppa italia/i, /[إا]سباني|spain|la ?liga|copa del rey/i, /قطر|qatar/i, /[إا]مارات|أدنوك|رئيس الدولة|\buae\b|adnoc/i, /سعودي|روشن|خادم الحرمين|saudi/i];
-const lgRank = m => { const n = String((m && m.league && m.league.name) || '').replace(/عُ/g, 'ع'); if (LGORD[0].test(n)) return 0; if (/الدرجة|تحت|شباب|سيدات|women|championship|u-?2\d|segunda|serie b/i.test(n)) return 7; const k = LGORD.findIndex(x => x.test(n)); return k < 0 ? 7 : k; };
 const HOMEMID = [k => /^on( time)? sport/.test(k), k => /(^| )stc( |$)/.test(k), k => /^mbc( |$)/.test(k) && !/shahid/.test(k) && k.split(' ').length <= 3, k => /^(mbc )?shahid( mbc)?( sport)?( \d+)?$/.test(k)];
 const HOMERE = 'starz|ستارز|dubai|دبي|thm?a?n[ae]?y|ثماني|oman|عُ?مان|b[ea] ?in|بي ?[اإ]ن|\\bad[ _.-]?sport|abu ?dhabi|[أا]بو ?ظبي|kass|الك[أا]س|alwan|[أا]لوان|\\bon[ _.-]?(time[ _.-]?)?sport|[أا]ون|stc|mbc|[إا]م ?بي ?سي|shahid|شاهد';
 let HOMEC = []; try { HOMEC = JSON.parse(localStorage.getItem('homech') || '[]') || []; setTimeout(() => iptvHdrSend(HOMEC), 0); } catch (e) { swallow(e); }
@@ -1321,6 +1318,8 @@ const LTPL = [[/البرتغال|portug/i, 'tp-pt'], [/كأس إيطاليا|cop
   [/الإسباني|laliga|la liga/i, 'tp-es'], [/أبطال أوروبا|champions league/i, 'tp-ucl'], [/الألماني|bundesliga/i, 'tp-de'], [/الفرنسي|ligue 1/i, 'tp-fr'],
   [/أبطال آسيا|afc champions/i, 'tp-acl']];   // (the Omani league: the usual league card, as the others — asked 21 Dec)
 const lTpl = n => (LTPL.find(([r]) => r.test(n || '')) || [])[1];
+// 🇴🇲 the Omani league («العُماني» with its damma too; «Romania» is not Oman)
+const isOmL = m => /عُ?مان|(^|[^a-z])oman/i.test((m && m.league && m.league.name) || '');
 /** today's match cards (the day's matches and Stremio's Football in one row): T6's «مباريات اليوم» and Mi's alike */
 function dayCards() {
   // 🧹 a finished match, or 2h15 past its kick-off, leaves the row (asked 13 Dec)
@@ -1328,7 +1327,6 @@ function dayCards() {
   ROWL = MTAB === 'all' ? MLIST : DAYM;
   const keep = m => m.status === 'live' || (m.status !== 'finished' && Date.now() / 1000 - m.timestamp < 8100);
   let ms = ROWL.map((m, i) => [m, 'd' + i]).filter(([m]) => keep(m)).slice(0, GTVH ? 60 : 14);
-  if (GTVH) ms.sort((a, b) => lgRank(a[0]) - lgRank(b[0]));
   let rest = sxRest(0, ROWL), tom = false;
   if (!ms.length && !rest.length) {   // today is over: tomorrow's, under «مباريات بكرة»
     tom = true; if (Date.now() - (TOMM.at || 0) > 3 * 60e3) loadTom();
@@ -1337,16 +1335,18 @@ function dayCards() {
   // ⚽ one look for every card (asked 14 Dec): a picture (Stremio's, else the two logos on the league's own colour), the time /
   // minute top left, the league's logo top right, the Arabic names at the bottom, the score bottom left; live first, then by time
   const cards = ms.map(([m, i]) => { const live = m.status === 'live', g0 = matchLinks(m).find(x => x.c) || {}, go = g0.c, mn = mMin(m),
-      sxc = sxFor(m), img = sxc && !/عمان|العماني|oman/i.test(m.league?.name || '') ? sxc.bg || sxc.logo : '',   /* 🎬 Stremio's picture whatever channel plays (since the Arab carriers come first it was never shown — 25 Dec) */ lg = String(m.league?.id || m.league?.name || ''), hue = [...lg].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 0) % 360,
+      sxc = sxFor(m), img = sxc && !isOmL(m) ? sxc.bg || sxc.logo : '',   /* 🎬 Stremio's picture whatever channel plays (since the Arab carriers come first it was never shown — 25 Dec) */ lg = String(m.league?.id || m.league?.name || ''), hue = [...lg].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 0) % 360,
       logo = t => t?.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '';
-    return { live, lr: lgRank(m), om: /عمان|العماني|oman/i.test(m.league?.name || '') ? 1 : 0, mine: m.mine ? 1 : 0, t: m.timestamp || 0, html: `<button class="gcard f ${live ? 'live' : ''}" data-dm="${i}">${img ? `<img src="${esc(cardImg(img))}" alt="" loading="lazy" ${imgFb(img)}>`
+    return { live, om: isOmL(m) ? 1 : 0, mine: m.mine ? 1 : 0, t: m.timestamp || 0, html: `<button class="gcard f ${live ? 'live' : ''}" data-dm="${i}">${img ? `<img src="${esc(cardImg(img))}" alt="" loading="lazy" ${imgFb(img)}>`
       : `<div class="mpic ${lTpl(m.league?.name) || ''}" style="${lTpl(m.league?.name) ? '' : `--a:${LPAL[Math.abs(hue) % LPAL.length][0]};--b:${LPAL[Math.abs(hue) % LPAL.length][1]}`}">${logo(m.home)}${m.league?.logo ? `<img class="ml" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>'}${logo(m.away)}</div>`}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hmC(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}${GTVH ? '' : (n => n ? `<i class="sxm">🎙 ${esc(n)}</i>` : '')(commOf(m, gtvName(m)))}${(cn => { if (GTVH) return `<div class="sxb"><b>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</b>${cn ? `<i>${lgImg(cn, (m.chl || {})[cn] || '')}<u>${esc(chEn(cn))}</u>${kDot(m)}</i>` : ''}${cmTag(m, cn)}</div>`; if (!cn) return ''; const lg = logoOf({ name: cn }) || (ILIST.find(x => chKey(x.name) === chKey(cn)) || {}).logo; return `<i class="sxc">${lg ? `<img src="${esc(smallLogo(lg))}" alt="" onerror="this.remove()">` : ''}${esc(chEn(cn))}${kDot(m)}</i>`; })(g0.hand && go ? go.name : gtvName(m))}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
     .concat(rest.map(([c, i]) => ({ live: sxLive(c), t: sxT(c) || 0, html: GTVH ? sxCard(c, i).replace('<span>', `<div class="sxb"><b>${esc(c.name)}</b><i><u>Stremio</u></i></div><span>`) : sxCard(c, i) })));   // shortcut: Stremio-only matches keep their English names (no Arabic source for them)
   const srt = cards.slice().sort((a, b) => (b.mine || 0) - (a.mine || 0) || a.t - b.t), L2 = srt.filter(c => c.live).slice(0, 2), cmS = [...L2, ...srt.filter(c => !L2.includes(c))];   // 🔴 two live cards first, then your teams by time, then the rest by time (asked 20 Dec)
   if (!GTVH) return { tom, cmS };
-  // 🇴🇲 Mi (asked 27 Dec): by the league, in his order (LGORD); inside a league what is on now, then your teams, then by time. The live Events of Stremio lead «the others»
-  const lv = []; if (srt.filter(c => c.live).length < 2) GSXR.forEach((r, ri) => /event/i.test(r.t) && r.l.forEach((c, i) => lv.length < 2 && sxLive(c) && lv.push({ live: 1, t: 0, html: sxCard(c, ri + ':' + i) })));
-  const lr = c => c.lr == null ? 7 : c.lr; return { tom, cmS: [...lv, ...srt].sort((a, b) => lr(a) - lr(b) || (b.live ? 1 : 0) - (a.live ? 1 : 0) || (b.mine || 0) - (a.mine || 0) || a.t - b.t) };
+  // 🇴🇲 Mi (asked 21 Dec, and again 27 Dec: the leagues' order is for the channels only): the Omani league, then your teams, then two on now — the live matches,
+  // topped up from the live Events — then the rest by time
+  const om = srt.filter(c => c.om), mi = srt.filter(c => c.mine && !c.om), lv = srt.filter(c => c.live && !c.om && !c.mine).slice(0, 2);
+  if (lv.length < 2) GSXR.forEach((r, ri) => /event/i.test(r.t) && r.l.forEach((c, i) => lv.length < 2 && sxLive(c) && lv.push({ live: 1, html: sxCard(c, ri + ':' + i) })));
+  return { tom, cmS: [...om, ...mi, ...lv, ...srt.filter(c => !om.includes(c) && !mi.includes(c) && !lv.includes(c))] };
 }
 // 🎙 (asked 26 Dec) the match's commentator, from the day's page (tools/commentators.py → branch «epg», comm.json): [home, away, channel, commentator]
 let COMM = null, commAt = 0;
@@ -1366,7 +1366,7 @@ setTimeout(loadComm, 9000); setInterval(loadComm, 10 * 60e3);
 // ⚽ (asked 26 Dec) «المباريات المباشرة», the first card of the row: OK plays the first live match, ▲▼ then go from a live match to the next (its own carriers
 // stay behind it as spare sources), the bar says the match, its score and who commentates
 function liveList() { const seen = new Set(), l = []; for (const m of [...(ROWL || []), ...(MLIST || [])]) { if (!m || !liveNow(m)) continue; const k = mKey(m); if (seen.has(k)) continue; seen.add(k); if (matchLinks(m).some(x => x.c && !x.sx && /^https?:/.test(x.c.url || '')) || (GTVH && gtvName(m))) l.push(m); }
-  const om = m => /عمان|العماني|oman/i.test(m.league?.name || '') ? 1 : 0; return l.sort((a, b) => (GTVH ? lgRank(a) - lgRank(b) : 0) || (b.mine ? 1 : 0) - (a.mine ? 1 : 0) || om(b) - om(a) || (a.timestamp || 0) - (b.timestamp || 0)); }
+  const om = m => isOmL(m) ? 1 : 0; return l.sort((a, b) => (GTVH ? om(b) - om(a) : 0) || (b.mine ? 1 : 0) - (a.mine ? 1 : 0) || om(b) - om(a) || (a.timestamp || 0) - (b.timestamp || 0)); }
 function liveCard1() { const n = liveList().length; if (!n) return '';
   return `<button class="gcard gupd f livem" data-act="livem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg><b>المباريات المباشرة</b><small>${n === 1 ? 'مباراة وحدة الآن' : n === 2 ? 'مباراتين الآن · ▲▼ بينهم' : AR(n) + (n > 10 ? ' مباراة' : ' مباريات') + ' الآن · ▲▼ بينها'}</small></button>`; }
 async function livePlay() {
@@ -6600,10 +6600,18 @@ function moveGtv(dir) {
   if (dir === 'up') { const t = $('.tab.on'); if (t) { t.focus({ preventScroll: true }); $('#homeScroll').scrollTop = 0; } }
   return true;
 }
+/** ⚡ Mi: in the channels' long list the next card is known by its number (the line's length up or down, one beside): nothing is measured */
+function moveList(dir) {
+  const c = document.activeElement, box = c && c.dataset && c.dataset.i != null && c.parentElement; if (!box || box.id !== 's-ilist' || !box._items || CTX || REORD || $('#panel').classList.contains('on') || $('#ytp').classList.contains('on')) return false;
+  const i = +c.dataset.i, n = Math.max(1, getComputedStyle(box).gridTemplateColumns.split(' ').length), k = dir === 'down' ? i + n : dir === 'up' ? i - n : dir === 'left' ? (i % n === n - 1 ? -1 : i + 1) : (i % n ? i - 1 : -1);
+  const el = k >= 0 && box.querySelector(`:scope>[data-i="${Math.min(k, box._items.length - 1)}"]`); if (!el || el === c) return false;   // (the first line, the edges: as everywhere else)
+  el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center', behavior: 'auto' }); return true;
+}
 function move(dir, full) {
   if (MOVING) return moveStep(dir);
   if (document.body.classList.contains('ambient')) { if (dir === 'down') ambient(false); return; }
   if (GTVH && moveGtv(dir)) return;
+  if (GTVH && moveList(dir)) return;
   const scope = $('#ctx').classList.contains('on') ? $('#ctx') : $('#ytp').classList.contains('on') ? $('#ytp') : $('#bedit').classList.contains('on') ? $('#bedit') : $('#panel').classList.contains('on') ? $('#panel') : document;
   const cur = document.activeElement, pg = scope === document && document.querySelector('.page.on');
   const inP = pg && cur && cur.closest && cur.closest('#iPanes'), pane = inP && document.querySelector('#iPanes>.ipane.on');
