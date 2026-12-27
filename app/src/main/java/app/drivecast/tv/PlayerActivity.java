@@ -675,7 +675,7 @@ public class PlayerActivity extends Activity {
                 if (s == Player.STATE_READY && replayAt != 0) h.postDelayed(PlayerActivity.this::replayTry, 1500);
                 if (s == Player.STATE_READY && listNext) { listNext = false; h.postDelayed(() -> { if (listOn || menuOn) return; listShow(true);
                     if (PAGED && plNext == null) { zapList(); int gi = zg == null ? -1 : lists.indexOf(zg); if (gi > 0) { li = gi; listView(); sel = Math.max(0, posOf(cur)); listFill(); listMark(); } }   // a group's card: the panel on that group
-                    String pn = plNext; plNext = null; int at = pn == null ? -1 : plists.indexOf(pn); if (at > 0) { pi = at; li = 0; gPage = 1; listsBuild(); level = 1; lsel = Math.min(1, lists.size() - 1); listFill(); listMark(); } }, 400); }   // 📂 a group card   // ⏪ «شاهد الهدف»
+                    String pn = plNext; plNext = null; int at = pn == null ? -1 : plists.indexOf(pn); if (at > 0) { pi = at; li = 0; listsBuild(); level = 1; lsel = Math.min(1, lists.size() - 1); listFill(); listMark(); } }, 400); }   // 📂 a group card   // ⏪ «شاهد الهدف»
                 if (s == Player.STATE_READY) { srcKeep(); playedOnce = true; net.removeCallbacks(stall); net.postDelayed(() -> errors = 0, 20000); if (errors > 0 || retryNote) { retryNote = false; setNote(null); if (bar.getAlpha() > 0.01f && player.getPlayWhenReady()) showBar(2500); } fill(); h.removeCallbacks(warmNext); h.postDelayed(warmNext, 3000); }
                 if (s == Player.STATE_BUFFERING) { net.removeCallbacks(stall); net.postDelayed(stall, playedOnce ? 12000 : 6000); }   // a source that never played: 6 s, then the next
                 if (s == Player.STATE_ENDED) retry();   // a live stream that "ends" has dropped
@@ -1032,7 +1032,7 @@ public class PlayerActivity extends Activity {
         listLv.setDivider(null); listLv.setDividerHeight(0); listLv.setSelector(new android.graphics.drawable.ColorDrawable(0));
         listLv.setVerticalScrollBarEnabled(false); listLv.setFocusable(false); listLv.setItemsCanFocus(false); listLv.setCacheColorHint(0);
         listAd = new android.widget.BaseAdapter() {
-            @Override public int getCount() { return level == 0 ? lview.length + (lmore > 0 ? 1 : 0) : level == 1 ? lists.size() : plists.size(); }
+            @Override public int getCount() { return level == 0 ? lview.length : level == 1 ? lists.size() : plists.size(); }
             @Override public Object getItem(int q) { return q < lview.length ? lview[q] : -1; }
             @Override public long getItemId(int q) { return q; }
             @Override public View getView(int q, View cv, android.view.ViewGroup parent) {
@@ -1048,7 +1048,7 @@ public class PlayerActivity extends Activity {
         listPanel.addView(box, new FrameLayout.LayoutParams(-1, -1));
         listLv.setOnItemClickListener((pa, v, pos, id) -> {
             if (level > 0) { lsel = pos; tapKey(KeyEvent.KEYCODE_DPAD_CENTER); return; }
-            if (pos >= lview.length) { if (lmore > 0) chMore(); return; }
+            if (pos >= lview.length) return;
             if (lview[pos] == cur) { listShow(false); return; }
             sel = pos; zapPick(lview[pos]); i = lview[pos]; listShow(false); play(); fill(); showBar(6000);
         });
@@ -1107,35 +1107,51 @@ public class PlayerActivity extends Activity {
     private boolean okDown;
     private final java.util.List<String> lists = new java.util.ArrayList<>();
     private int li = 0;                                   // the list shown
-    // 🪶 Lite (Mi, asked 22 Dec): a group shows 10 channels and the groups 10 at a time, the last row «⬇ مزيد» brings 10 more
-    private static final boolean PAGED = BuildConfig.LITE; private static final String MOREG = "⬇ مزيد — 10 مجموعات أخرى";
-    private int gPage = 1, cPage = 1, cLi = -1, lmore = 0;
+    private static final boolean PAGED = BuildConfig.LITE;   // (Lite: ▲▼ stay inside the list chosen — zapList; the lists themselves are whole, asked 27 Dec)
     // 📚 every group of every list (name → channels), from the home; the ones not sent with the channel are listed too and filled when opened
     static volatile Map<String, Integer> GX = new java.util.LinkedHashMap<>();
     static volatile Map<String, Map<String, Integer>> GXP = new java.util.LinkedHashMap<>();   // the same, list by list («القوائم»)
     static volatile String plNext;   // the list whose groups the panel opens on (its card on the home)
     private final java.util.Set<String> gxAsked = new java.util.HashSet<>();
-    private void gxAsk(String g) {
-        Integer full = GX.get(g); if (full == null || gxAsked.contains(g)) return;
+    private void gxAsk(String g) { gxAsk(g, null); }
+    private void gxAsk(String g, Runnable then) {
+        Integer full = GX.get(g); if (full == null || gxAsked.contains(g)) { if (then != null) h.post(then); return; }
         int have = 0; for (int k = 0; k < urls.length; k++) if (g.equals(gOf(k))) have++;
-        if (have >= full) return;
-        HomeActivity ha = HomeActivity.alive; if (ha == null || ha.web == null) return;
+        HomeActivity ha = HomeActivity.alive; if (have >= full || ha == null || ha.web == null) { if (then != null) h.post(then); return; }
         gxAsked.add(g);
-        ha.web.evaluateJavascript("window.grpGive?grpGive(" + org.json.JSONObject.quote(g) + "):'[]'", v -> {
-            if (isFinishing()) return;
-            try {
-                Object o = new org.json.JSONTokener(v).nextValue(); org.json.JSONArray a = new org.json.JSONArray(String.valueOf(o));
-                if (a.length() == 0) { gxAsked.remove(g); return; }
-                java.util.Set<String> had = new java.util.HashSet<>(); for (int k = 0; k < urls.length; k++) if (g.equals(gOf(k))) had.add(key0(k));
-                java.util.List<org.json.JSONObject> add = new java.util.ArrayList<>();
-                for (int q = 0; q < a.length(); q++) { org.json.JSONObject c = a.getJSONObject(q); if (had.add(c.optString("url"))) add.add(c); }
-                int n = urls.length, m = n + add.size(); String[] us = java.util.Arrays.copyOf(urls, m), ns = grow(names, n, m), ls = grow(logos, n, m), gs = grow(groups, n, m), cs = grow(ccs, n, m), ps = grow(pls, n, m);
-                for (int q = 0; q < add.size(); q++) { org.json.JSONObject c = add.get(q); int k = n + q; us[k] = c.optString("url"); ns[k] = c.optString("name"); ls[k] = c.optString("logo"); gs[k] = g; cs[k] = c.optString("cc"); ps[k] = c.optString("pl");
-                    if (!c.optString("ua").isEmpty() || !c.optString("ref").isEmpty() || !c.optString("org").isEmpty()) Iptv.HDR.put(us[k], new String[]{c.optString("ua"), c.optString("ref"), c.optString("org")}); }
-                names = ns; logos = ls; groups = gs; ccs = cs; pls = ps; urls = us;
-                if (listOn && level == 0 && li < lists.size() && g.equals(lists.get(li))) { int keep = sel; listView(); sel = Math.max(0, Math.min(keep, lview.length - 1)); listFill(); listMark(); }
-            } catch (Throwable t) { gxAsked.remove(g); Crash.note(this, "group: " + t); }
-        });
+        // read off the screen's thread: a group may hold thousands, and the picture and the arrows must not wait for it
+        ha.web.evaluateJavascript("window.grpGive?grpGive(" + org.json.JSONObject.quote(g) + "):'[]'", v -> new Thread(() -> {
+            org.json.JSONArray a = null; String[][] c5 = null;
+            try { a = new org.json.JSONArray(String.valueOf(new org.json.JSONTokener(v).nextValue()));
+                c5 = new String[a.length()][]; for (int q = 0; q < c5.length; q++) { org.json.JSONObject c = a.getJSONObject(q); c5[q] = new String[]{ c.optString("url"), c.optString("name"), c.optString("logo"), c.optString("cc"), c.optString("pl"), c.optString("ua"), c.optString("ref"), c.optString("org") }; }
+            } catch (Throwable t) { Crash.note(this, "group: " + t); }
+            final org.json.JSONArray A = a; final String[][] C = c5;
+            h.post(() -> { if (isFinishing()) return;
+                try { if (C == null || C.length == 0) { if (then == null) gxAsked.remove(g); } else gxAdd(g, A, C, then != null); } catch (Throwable t) { Crash.note(this, "group: " + t); }
+                if (then != null) then.run(); });
+        }, "group").start());
+    }
+    private void gxAdd(String g, org.json.JSONArray a, String[][] c5, boolean quiet) {
+        java.util.Set<String> had = new java.util.HashSet<>(); for (int k = 0; k < urls.length; k++) if (g.equals(gOf(k))) had.add(key0(k));
+        java.util.List<String[]> add = new java.util.ArrayList<>();
+        for (int q = 0; q < c5.length; q++) { if (!had.add(c5[q][0])) continue; add.add(c5[q]); org.json.JSONObject o = a.optJSONObject(q); org.json.JSONArray e = o == null ? null : o.optJSONArray("epg"); if (e != null && e.length() > 0 && !EPG.containsKey(c5[q][0])) EPG.put(c5[q][0], e); }
+        int n = urls.length, m = n + add.size(); String[] us = java.util.Arrays.copyOf(urls, m), ns = grow(names, n, m), ls = grow(logos, n, m), gs = grow(groups, n, m), cs = grow(ccs, n, m), ps = grow(pls, n, m);
+        for (int q = 0; q < add.size(); q++) { String[] c = add.get(q); int k = n + q; us[k] = c[0]; ns[k] = c[1]; ls[k] = c[2]; gs[k] = g; cs[k] = c[3]; ps[k] = c[4];
+            if (!c[5].isEmpty() || !c[6].isEmpty() || !c[7].isEmpty()) Iptv.HDR.put(us[k], new String[]{c[5], c[6], c[7]}); }
+        names = ns; logos = ls; groups = gs; ccs = cs; pls = ps; urls = us;
+        if (listOn && level == 0 && li < lists.size() && (g.equals(lists.get(li)) || (li == 0 && !quiet))) listGrown();
+    }
+    /** the list shown got more channels: the same row stays chosen */
+    private void listGrown() { int ch = sel < lview.length ? lview[sel] : -1, keep = sel; listView(); int at = ch < 0 ? -1 : posOf(ch); sel = at >= 0 ? at : Math.max(0, Math.min(keep, lview.length - 1)); listMark(); }
+    // 📚 «الكل» goes to the last channel of the last list (asked 27 Dec): once the panel is opened, the groups come from the store one after another
+    private boolean allOn;
+    private void gxAll() {
+        if (allOn || GX.isEmpty()) return; allOn = true; final java.util.Iterator<String> it = new java.util.ArrayList<>(GX.keySet()).iterator(); final int[] n = { 0 };
+        final Runnable[] go = new Runnable[1];
+        go[0] = () -> { if (isFinishing()) return; if (!it.hasNext() || urls.length > 30000) { if (listOn && level == 0 && li == 0) listGrown(); return; }
+            if (++n[0] % 8 == 0 && listOn && level == 0 && li == 0) listGrown();
+            gxAsk(it.next(), () -> h.postDelayed(go[0], 30)); };
+        h.postDelayed(go[0], 200);
     }
     private static String[] grow(String[] a, int n, int m) { String[] r = new String[m]; for (int k = 0; k < m; k++) r[k] = k < n && a != null && k < a.length && a[k] != null ? a[k] : ""; return r; }
     private int[] lview = new int[0];                      // its channels (indexes into urls)
@@ -1161,7 +1177,6 @@ public class PlayerActivity extends Activity {
         Map<String, Integer> gx = pi == 0 ? GX : GXP.get(plists.get(pi));
         if (gx != null) for (Map.Entry<String, Integer> e : gx.entrySet()) { if (!gCount.containsKey(e.getKey())) lists.add(e.getKey()); gCount.merge(e.getKey(), e.getValue(), Math::max); }
         if (lists.size() == 2) lists.remove(1);   // one group only: «الكل» is it
-        if (PAGED && lists.size() > 10 * gPage + 1) { int left = lists.size() - (10 * gPage + 1); while (lists.size() > 10 * gPage + 1) lists.remove(lists.size() - 1); lists.add(MOREG); gCount.put(MOREG, left); }
         usualNow = usual(); pins = pinned(); favs = favSet();
         boolean any = false; for (int k = 0; k < urls.length && !any; k++) any = usualNow.contains(nOf(k));
         if (any && urls.length > 8) lists.add(1, USUAL);
@@ -1206,7 +1221,6 @@ public class PlayerActivity extends Activity {
         else if (zapList() == null || !gOf(k).equals(zg)) { zg = null; zp = null; }
         zgSet = true;
     }
-    private static boolean whole(String g) { return g.contains("رياضة عربية") || g.contains("🏠"); }   // shown whole, no «مزيد» (asked 25 Dec)
     private java.util.List<Integer> viewOf(String g, boolean everything) {
         java.util.List<Integer> v = new java.util.ArrayList<>();
         if (USUAL.equals(g)) { for (String nm : usualNow) for (int k = 0; k < urls.length; k++) if (nm.equals(nOf(k)) && inPl(k)) { v.add(k); break; } }
@@ -1227,17 +1241,11 @@ public class PlayerActivity extends Activity {
         return v;
     }
     private void listView() {
-        if (li >= lists.size() || MOREG.equals(lists.get(li))) li = 0;
+        if (li >= lists.size()) li = 0;
         String g = lists.get(li); java.util.List<Integer> v = viewOf(g, li == 0);
-        lmore = 0; if (li > 0) gxAsk(g);
-        if (PAGED && li > 0 && !whole(g)) {   // a group: 10 at a time (as many tens as reach the channel playing)
-            if (li != cLi) { cLi = li; cPage = 1; }
-            int at = v.indexOf(cur), cap = Math.max(10 * cPage, at < 0 ? 0 : (at / 10 + 1) * 10);
-            if (v.size() > cap) { lmore = v.size() - cap; v = new java.util.ArrayList<>(v.subList(0, cap)); }
-        }
+        if (li > 0) gxAsk(g);
         lview = new int[v.size()]; for (int k = 0; k < lview.length; k++) lview[k] = v.get(k);
     }
-    private void chMore() { int keep = lview.length; cPage = Math.max(cPage, lview.length / 10) + 1; listView(); sel = Math.min(keep, Math.max(0, lview.length - 1)); listFill(); listMark(); }
     private int posOf(int ch) { for (int k = 0; k < lview.length; k++) if (lview[k] == ch) return k; return -1; }
     private LinearLayout listRow() {
         LinearLayout r = new LinearLayout(this); r.setOrientation(LinearLayout.HORIZONTAL); r.setGravity(Gravity.CENTER_VERTICAL);
@@ -1265,13 +1273,7 @@ public class PlayerActivity extends Activity {
             t.setTextColor(q == lsel ? 0xFF111111 : 0xFFFFFFFF); n.setTextColor(q == lsel ? 0xFF555555 : 0x99FFFFFF);
             return;
         }
-        if (q >= lview.length) {   // «⬇ مزيد»
-            TextView n = (TextView) r.getChildAt(0), t = (TextView) r.getChildAt(1);
-            n.setText(String.valueOf(lmore)); t.setText("⬇  مزيد — " + Math.min(10, lmore) + " قنوات أخرى");
-            if (selBg == null) { selBg = new GradientDrawable(); selBg.setColor(0xF2FFFFFF); selBg.setCornerRadius(dp(14)); curBg = new GradientDrawable(); curBg.setColor(0x3334C759); curBg.setCornerRadius(dp(14)); }
-            r.setBackground(q == sel ? selBg.getConstantState().newDrawable() : null); t.setTextColor(q == sel ? 0xFF111111 : 0xFFFFD60A); n.setTextColor(q == sel ? 0xFF555555 : 0x99FFFFFF);
-            return;
-        }
+        if (q >= lview.length) return;
         int k = lview[q]; String key = nOf(k).trim().toLowerCase(Locale.ROOT), fl = fOf(k);
         String on = nowNext(k)[0].replaceFirst("  \\(باقي.*$", "");
         TextView n = (TextView) r.getChildAt(0), t = (TextView) r.getChildAt(1);
@@ -1292,7 +1294,7 @@ public class PlayerActivity extends Activity {
         String pl = pi > 0 && pi < plists.size() ? "📂 " + plists.get(pi) + "  ›  " : "";
         String head = level == 2 ? "📂 القوائم  ·  ◀ رجوع"
                 : level == 1 ? pl + "المجموعات  ·  ▶ القوائم"
-                : pl + (lists.size() > 1 ? lists.get(li) : "📺 القنوات") + "  ·  " + (lview.length == 0 ? 0 : Math.min(sel, lview.length - 1) + 1) + " من " + (lview.length + lmore);
+                : pl + (lists.size() > 1 ? lists.get(li) : "📺 القنوات") + "  ·  " + (lview.length == 0 ? 0 : Math.min(sel, lview.length - 1) + 1) + " من " + lview.length;
         if (letterOn && !letters.isEmpty()) head = "🔤 الحرف:  " + letters.get(letterAt) + "   ·  ↑↓ غيّر · OK اختر";
         listHead.setText(head);
         h.removeCallbacks(epgFill); if (level == 0) h.postDelayed(epgFill, 90); else epgCol.setVisibility(View.GONE);
@@ -1306,11 +1308,11 @@ public class PlayerActivity extends Activity {
         listOn = on; letterOn = false; okDown = false; lrCode = 0; level = 0;
         if (!on) { h.removeCallbacks(epgFill); epgCol.animate().cancel(); epgCol.setVisibility(View.GONE); }
         if (on) {
-            li = 0; pi = 0; gPage = 1;   // OK: every channel of every list (asked 21 Dec) — ▶ the groups, ▶ again the lists
+            li = 0; pi = 0;   // OK: every channel of every list (asked 21 Dec) — ▶ the groups, ▶ again the lists
             listsBuild(); if (li >= lists.size()) li = 0;
             listView(); if (posOf(Math.max(0, cur)) < 0) { li = 0; listView(); }
             sel = Math.max(0, posOf(Math.max(0, cur)));
-            listFill(); HomeActivity.quiet(listPanel); listPanel.setVisibility(View.VISIBLE); listPanel.setAlpha(0f); listPanel.setTranslationX(dp(40)); listPanel.animate().alpha(1f).translationX(0).setDuration(140); listMark();
+            listFill(); HomeActivity.quiet(listPanel); listPanel.setVisibility(View.VISIBLE); listPanel.setAlpha(0f); listPanel.setTranslationX(dp(40)); listPanel.animate().alpha(1f).translationX(0).setDuration(140); listMark(); gxAll();
         }
         else { h.removeCallbacks(listHide); listPanel.animate().alpha(0f).translationX(dp(60)).setDuration(200).withEndAction(() -> { if (!listOn) listPanel.setVisibility(View.GONE); }); }
     }
@@ -1627,14 +1629,14 @@ public class PlayerActivity extends Activity {
         try {
             if (listOn && level == 0 && okDown && (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER)) {
                 okDown = false;
-                if (sel >= lview.length && lmore > 0) chMore(); else if (sel < lview.length) { zapPick(lview[sel]); if (lview[sel] == cur) listShow(false); else { i = lview[sel]; listShow(false); play(); fill(); showBar(6000); } }   // chosen: the list goes, the bar shows the channel
+                if (sel < lview.length) { zapPick(lview[sel]); if (lview[sel] == cur) listShow(false); else { i = lview[sel]; listShow(false); play(); fill(); showBar(6000); } }   // chosen: the list goes, the bar shows the channel
                 return true;
             }
             if (pOk && (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER)) { pOk = false; if (!listOn && !menuOn && !guideOn) keyRest(code, e, true); return true; }
             if (lrCode != 0 && code == lrCode) {
                 boolean held = lrHeld, right = code == KeyEvent.KEYCODE_DPAD_RIGHT; lrCode = 0; lrHeld = false;
                 if (held) return true;
-                if (listOn) { if (level == 0 && !right && lists.size() > 1) { li = (li - 1 + lists.size()) % lists.size(); if (MOREG.equals(lists.get(li))) li = (li - 1 + lists.size()) % lists.size(); listView(); sel = Math.max(0, posOf(cur)); listFill(); listMark(); } }
+                if (listOn) { if (level == 0 && !right && lists.size() > 1) { li = (li - 1 + lists.size()) % lists.size(); listView(); sel = Math.max(0, posOf(cur)); listFill(); listMark(); } }
                 else if (!guideOn && !menuOn && tsRecOn(nOf(i).trim().toLowerCase(Locale.ROOT)) && tsWind(right)) { }   // a channel chosen for recording: ◀ ▶ are its winding first, even while the next-programmes box shows
                 else if (!guideOn && nextBox != null && nextBox.getVisibility() == View.VISIBLE) {
                     nextAt = Math.max(0, nextShown + (right ? 1 : -1)); nextUrl = "\u0000"; nextFill(); cd.removeCallbacks(nextBack); cd.postDelayed(nextBack, 8000);
@@ -1646,7 +1648,7 @@ public class PlayerActivity extends Activity {
         return super.onKeyUp(code, e);
     }
     private boolean listKey(int code, KeyEvent e) {
-        int n = lview.length + (lmore > 0 ? 1 : 0);
+        int n = lview.length;
         if (letterOn) {
             switch (code) {
                 case KeyEvent.KEYCODE_DPAD_UP: letterAt = (letterAt - 1 + letters.size()) % letters.size(); letterJump(); return true;
@@ -1668,8 +1670,7 @@ public class PlayerActivity extends Activity {
                     level = 2; lsel = pi; listFill(); listMark(); return true;
                 case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
                     if (e.getRepeatCount() > 0) return true;
-                    if (level == 2) { pi = lsel; li = 0; gPage = 1; listsBuild(); level = 1; lsel = 0; listFill(); listMark(); return true; }   // a playlist: its groups
-                    if (MOREG.equals(lists.get(Math.min(lsel, lists.size() - 1)))) { int keep = lsel; gPage++; listsBuild(); lsel = Math.min(keep, lists.size() - 1); listFill(); listMark(); return true; }   // «⬇ مزيد»: 10 more groups
+                    if (level == 2) { pi = lsel; li = 0; listsBuild(); level = 1; lsel = 0; listFill(); listMark(); return true; }   // a playlist: its groups
                     li = Math.min(lsel, lists.size() - 1); level = 0; listView();                                        // a group: its channels
                     sel = Math.max(0, posOf(cur)); listFill(); listMark(); return true;
                 case KeyEvent.KEYCODE_BACK: case KeyEvent.KEYCODE_ESCAPE:

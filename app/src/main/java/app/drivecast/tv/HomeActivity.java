@@ -641,13 +641,13 @@ public class HomeActivity extends Activity {
             }, "fetch").start();
         }
 
-        /** 📚 the whole M3U list kept on the device (M3uStore), read again once a day: cb(its groups, a line each) — `file` is the list's own address when `url` is a page of lists */
+        /** 📚 the whole M3U list kept on the device (M3uStore), read from its server when nothing is kept or it was marked due (m3uStale): cb(its groups, a line each) — `file` is the list's own address when `url` is a page of lists */
         @JavascriptInterface public void m3uBuild(String url, String file, String cb) {
             new Thread(() -> {
                 java.io.File d = M3uStore.dir(getCacheDir(), url); String err = "";
                 synchronized (M3uStore.class) {
                     // three tries: a list that did not answer once must not be lost for the day
-                    for (int go = 0; go < 3 && System.currentTimeMillis() - M3uStore.at(d) > 86_400_000L; go++) {
+                    for (int go = 0; go < 3 && M3uStore.at(d) <= M3uStore.DUE; go++) {
                         if (go > 0) try { Thread.sleep(3000L * go); } catch (InterruptedException e) { break; }
                         java.net.HttpURLConnection c = null;
                         try {
@@ -667,12 +667,17 @@ public class HomeActivity extends Activity {
                         } catch (Throwable t) { err = t instanceof java.net.SocketTimeoutException ? "timeout" : t instanceof java.net.UnknownHostException ? "host" : t instanceof java.io.IOException && String.valueOf(t.getMessage()).startsWith("HTTP ") ? t.getMessage() : t.getClass().getSimpleName(); }
                         finally { if (c != null) c.disconnect(); }
                     }
+                    if (!err.isEmpty()) M3uStore.tried(d);
                 }
                 String g = M3uStore.groups(d);   // (a failed read: the groups kept from before)
                 final String js = cb + "(" + JSONObject.quote(g) + "," + JSONObject.quote(err) + ")";
                 runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
             }, "m3u-store").start();
         }
+        /** 🔄 the list is to be asked of its server at the next m3uBuild; what is kept stays until a whole new one has come */
+        @JavascriptInterface public void m3uStale(String url) { M3uStore.stale(M3uStore.dir(getCacheDir(), url)); }
+        /** what is kept of a list, as one number ("" = nothing) */
+        @JavascriptInterface public String m3uSig(String url) { long s = M3uStore.sig(M3uStore.dir(getCacheDir(), url)); return s == 0 ? "" : String.valueOf(s); }
         /** 🔎 channels by name in every group of a kept list, off the page's thread: cb(M3U text) */
         @JavascriptInterface public void m3uFind(String url, String re, int max, String cb) {
             new Thread(() -> { final String js = cb + "(" + JSONObject.quote(M3uStore.find(M3uStore.dir(getCacheDir(), url), re, max)) + ")"; runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); }); }, "m3u-find").start();

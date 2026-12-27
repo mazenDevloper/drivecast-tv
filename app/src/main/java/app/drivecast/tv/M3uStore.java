@@ -63,7 +63,7 @@ final class M3uStore {
         try (FileOutputStream o = new FileOutputStream(idx)) { o.write(ix.toString().getBytes("UTF-8")); }
         File i0 = new File(dir, "index"), d0 = new File(dir, "data"); i0.delete(); d0.delete();
         if (!data.renameTo(d0) || !idx.renameTo(i0)) throw new IOException("store");
-        if (cut != null) i0.setLastModified(1000);   // half a list: shown, and asked again at the next start
+        if (cut != null) i0.setLastModified(DUE);   // half a list: shown, and asked again at the next start
         return all;
     }
     private static long put(BufferedOutputStream o, StringBuilder ix, String name, G g, long at) throws IOException {
@@ -71,6 +71,15 @@ final class M3uStore {
         ix.append(at).append('\t').append(len).append('\t').append(g.n).append('\t').append(g.logo.replaceAll("[\\t\\n]", "")).append('\t').append(name.replaceAll("[\\t\\n]", " ")).append('\n');
         return at + len;
     }
+    /** what a kept list holds, as one number (0: nothing kept) — the same number after a new read: nothing changed */
+    static long sig(File dir) {
+        java.util.zip.CRC32 c = new java.util.zip.CRC32(); File d = new File(dir, "data"); if (!d.exists() || !new File(dir, "index").exists()) return 0;
+        try (FileInputStream in = new FileInputStream(d)) { byte[] b = new byte[1 << 16]; int r; while ((r = in.read(b)) > 0) c.update(b, 0, r); } catch (IOException e) { return 0; } return c.getValue() + 1;
+    }
+    // the index's date says what to do with it: DUE = ask the list's server again; TRIED = the server did not answer, the kept one serves until the next round
+    static final long DUE = 1000, TRIED = 5000;
+    static void stale(File dir) { File i = new File(dir, "index"); if (i.exists()) i.setLastModified(DUE); }
+    static void tried(File dir) { File i = new File(dir, "index"); if (i.exists() && i.lastModified() <= DUE) i.setLastModified(TRIED); }
     static long at(File dir) { return new File(dir, "index").lastModified(); }
     private static String text(File f) throws IOException {
         byte[] b = new byte[(int) f.length()]; try (FileInputStream in = new FileInputStream(f)) { int n = 0, r; while (n < b.length && (r = in.read(b, n, b.length - n)) > 0) n += r; } return new String(b, "UTF-8");

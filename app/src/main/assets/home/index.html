@@ -532,7 +532,7 @@ body.ambient .phrase.on{display:block}
 .gico,#gtv{display:none}
 html.gtv body,html.gtv .screen{background:linear-gradient(180deg,#18121d 0%,#0e0b13 55%,#09090e 100%)!important}
 html.gtv #gtv{display:flex;flex-direction:column;gap:var(--s2);order:-1;padding-top:40px;padding-inline-start:41px}
-html.gtv #homeScroll>:not(#gtv){display:none!important}html.gtv .tab[data-page="iptv"]{display:none!important}
+html.gtv #homeScroll>:not(#gtv){display:none!important}
 html.gtv #mSwitch,html.gtv .top .wx,html.gtv .top .sal,html.gtv .top #date,html.gtv .top .line,html.gtv #cScene{display:none!important}
 html.gtv .top .clock{order:-1;display:flex;align-items:center;gap:var(--s1)}html.gtv .top .clock #time{font-size:34px;font-weight:400;color:#c8c8c8}
 html.gtv .top .clock::before{content:'DriveCast  |';font-size:34px;font-weight:400;color:#c8c8c8;white-space:pre}
@@ -1114,7 +1114,8 @@ function gtvFav() {
   if (!ar.length) ar = pool.length ? [pool[0]] : ILIST.filter(gtvArab).slice(0, 12);
   if (!ar.length && ILIST.length) ar = [ILIST[0]];
   const off = GHIDE(), ord = GORD(), every = [...pool, ...ILIST, ...(M3UV.all || [])];
-  const mine = ord.map(k => every.find(c => c && favKey(c) === k)).filter(c => c && !off.has(favKey(c)));
+  if (gtvFav.l !== ILIST || gtvFav.n !== every.length || gtvFav.o !== ord.join()) { gtvFav.l = ILIST; gtvFav.n = every.length; gtvFav.o = ord.join(); const w = new Set(ord); gtvFav.m = new Map(); if (w.size) for (const c of every) if (c) { const k = favKey(c); if (w.has(k) && !gtvFav.m.has(k)) gtvFav.m.set(k, c); } }
+  const mine = ord.map(k => gtvFav.m.get(k)).filter(c => c && !off.has(favKey(c)));
   const old = [...mine, ...ar.filter(c => !ord.includes(favKey(c)) && !off.has(favKey(c)))].slice(0, 24);
   if (!GTVH || !HOMEC.length) return old;
   // the fixed order; the ones you put on the home yourself stand before the rest of the Arab sports. Moved by hand (long OK, move): your order leads
@@ -1228,7 +1229,12 @@ const gtvSoon = () => { clearTimeout(gtvSoon.t); if (busyKeys()) gtvSoon.t = set
 let LGM = {}; try { LGM = JSON.parse(localStorage.getItem('lgmap') || '{}') || {}; } catch (e) { swallow(e); }
 const LGBAD = new Set(); let LGIX = null, LGIXK = '';
 const lgSave = () => { clearTimeout(lgSave.t); lgSave.t = setTimeout(() => { try { const k = Object.keys(LGM); if (k.length > 900) k.slice(0, 300).forEach(x => delete LGM[x]); localStorage.setItem('lgmap', JSON.stringify(LGM)); } catch (e) { swallow(e); } }, 2000); };
-function lgIdx() { const l = [HOMEC, GFSP || [], ILIST], k = l.map(x => x.length).join(); if (LGIX && LGIXK === k) return LGIX; LGIXK = k; LGIX = new Map(); for (const a of l) for (const c of a) if (c && c.logo && c.name && !LGBAD.has(c.logo)) { const q = hk(c.name); if (q && !LGIX.has(q)) LGIX.set(q, c.logo); } return LGIX; }
+// (thousands of names: made in bites between the presses; until it is ready the one from before answers, then the home is drawn again)
+function* lgGen(l) { const m = new Map(); let n = 0; for (const a of l) for (const c of a) { if (c && c.logo && c.name && !LGBAD.has(c.logo)) { const q = hk(c.name); if (q && !m.has(q)) m.set(q, c.logo); } if ((++n & 7) === 7) yield; } return m; }
+function lgIdx() { const l = [HOMEC, GFSP || [], ILIST], k = l.map(x => x.length).join(); if (LGIX && LGIXK === k) return LGIX;
+  if (l[2].length < 1500) { LGIXK = k; return (LGIX = runG(lgGen(l))); }
+  if (lgIdx.k !== k) { lgIdx.k = k; runP(lgGen(l)).then(m => { if (lgIdx.k !== k) return; lgIdx.k = ''; LGIX = m; LGIXK = k; GTVSIG = ''; gtvSoon(); }).catch(swallow); }
+  return LGIX || new Map(); }
 function chLogo(name, own) {
   const k = hk(name); if (!k) return own || ''; if (LGM[k]) return LGM[k];
   const ok = u => u && !LGBAD.has(u) ? u : '', ix = lgIdx(), base = k.replace(/ \d+$/, '');
@@ -1270,7 +1276,7 @@ function gtvUi() {
   GTVF = gtvFav(); GTVG = GTVDEV() ? gtvGroups() : [];
   // 📺 (asked 21 Dec) a card names its carrier from the match's own channel names only (as the T6 shows them): no search of the lists for a source
   // at every redraw — the source is looked for when OK is pressed (gtvCarrier)
-  const DC = dayCards(), mtH = liveCard1() + DC.cmS.slice(0, capN('gm')).map(c => c.html).join('') + (moreCard('gm', DC.cmS.length - capN('gm')) || (DC.cmS.length ? '' : '<div class="gempty">ما فيه مباريات اليوم</div>'));   // ⚽ as on the T6 (asked 21 Dec)
+  const DC = dayCards(), mtH = liveCard1() + rowSet($('#g-cm'), 'gm', DC.cmS.length, (a, b) => DC.cmS.slice(a, b).map(c => c.html).join('')) + (DC.cmS.length ? '' : '<div class="gempty">ما فيه مباريات اليوم</div>');   // ⚽ as on the T6 (asked 21 Dec)
   const apps = gtvApps();
   gsxLoad();
   const sig = 'S' + GSXR.map(r => r.t + r.l.length).join() + (GTVDEV() ? 'G' + GTVG.map(g => g.t + (g.n || g.chs.length) + (g.em || '') + g.logo).join() : '') + '|' + GTVF.map(favKey).join() + '|' + apps.map(a => a.pkg).join() + '|' + mtH;
@@ -1279,9 +1285,9 @@ function gtvUi() {
   $('#g-favh').textContent = HOMEC.length ? 'القنوات' : 'قنواتك المفضّلة'; $('#g-grph').hidden = $('#g-grp').hidden = !GTVDEV();
   document.querySelectorAll('#gtv .gdev').forEach(e => { e.hidden = !GTVH; });
   document.querySelectorAll('#gtv .gsx').forEach(e => { e.hidden = !GTVH; });   // shown before any addon too: it says how to add one
-  const sxRow = (r, ri) => `<h3 class="gh">${esc(r.t)}</h3><div class="grow ${/event/i.test(r.t) ? 'gsq' : 'gwide'}${/football/i.test(r.t) ? ' fbrow' : ''}">${r.l.slice(0, capN('sx' + ri)).map((c, i) => sxCard(c, ri + ':' + i)).join('')}${moreCard('sx' + ri, r.l.length - capN('sx' + ri))}</div>`;
+  const sxRow = (r, ri) => `<h3 class="gh">${esc(r.t)}</h3><div class="grow ${/event/i.test(r.t) ? 'gsq' : 'gwide'}${/football/i.test(r.t) ? ' fbrow' : ''}" data-rk="sx${ri}">${rowSet(null, 'sx' + ri, r.l.length, (a, b) => r.l.slice(a, b).map((c, i) => sxCard(c, ri + ':' + (a + i))).join(''))}</div>`;
   const SXR = GSXR.filter(r => !/football/i.test(r.t));   // Football's cards are in today's row
-  if (!$('#g-cm')) $('#g-sx1').innerHTML = '<h3 class="gh" id="g-cmh"></h3><div class="grow gwide" id="g-cm"></div><div id="g-sxh"></div>';
+  if (!$('#g-cm')) $('#g-sx1').innerHTML = '<h3 class="gh" id="g-cmh"></h3><div class="grow gwide" id="g-cm" data-rk="gm"></div><div id="g-sxh"></div>';
   $('#g-cmh').textContent = DC.tom ? 'مباريات بكرة' : 'مباريات اليوم'; morphRow($('#g-cm'), mtH);
   setRow($('#g-sxh'), GSXR.length || SXADD().length ? '' : `<h3 class="gh">Stremio</h3><div class="gempty">${SXHINT}</div>`);   // the first row above the apps
   setRow($('#g-sx'), SXR.map(r => sxRow(r, GSXR.indexOf(r))).join(''));
@@ -1289,8 +1295,8 @@ function gtvUi() {
   if (GTVH && !$('#g-upd').firstChild) $('#g-upd').innerHTML = `<button class="gcard gupd f" data-act="gupd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><b>تحديث التطبيق</b><small>OK: يجيب آخر نسخة ويثبّتها</small></button>` + SCRCARD;
   // 📺 the channels, all of them with no «المزيد»: the row grows by itself as the arrows near its end (homeGrow), so the Mi draws only what is near
   setRow($('#g-fav'), GTVF.slice(0, HOMEN).map(homeCard).join('') || '<div class="gempty">ما فيه قنوات بعد — أضف رابط قائمتك من القنوات</div>');
-  if (GTVDEV()) setRow($('#g-grp'), GTVG.slice(0, capN('gg')).map((g, i) => `<button class="gcard ggrp f" data-ggrp="${i}">${g.logo ? `<img src="${esc(g.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<em>${g.em ? esc(g.em) : (n => n === 1 ? 'قناة' : n === 2 ? 'قناتين' : AR(n) + (n > 10 ? ' قناة' : ' قنوات'))(g.n || g.chs.length)}</em><span>${esc(g.t)}</span></button>`).join('') + moreCard('gg', GTVG.length - capN('gg')) || '<div class="gempty">ما لقيت قنوات ألوان ولا الكاس ولا عمان ولا ثمانية في قوائمك</div>');
-  setRow($('#g-apps'), apps.slice(0, capN('ga')).map(a => `<button class="gapp f ${a.ico || !a.tv ? '' : 'ban'}" data-pkg="${esc(a.pkg)}" aria-label="${esc(a.label)}"><img src="${a.ico || a.art}" alt=""></button>`).join('') + moreCard('ga', apps.length - capN('ga')) || '<div class="gempty">ما فيه تطبيقات</div>');
+  if (GTVDEV()) setRow($('#g-grp'), rowSet($('#g-grp'), 'gg', GTVG.length, (a, b) => GTVG.slice(a, b).map((g, j) => { const i = a + j; return `<button class="gcard ggrp f" data-ggrp="${i}">${g.logo ? `<img src="${esc(g.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<em>${g.em ? esc(g.em) : (n => n === 1 ? 'قناة' : n === 2 ? 'قناتين' : AR(n) + (n > 10 ? ' قناة' : ' قنوات'))(g.n || g.chs.length)}</em><span>${esc(g.t)}</span></button>`; }).join('')) || '<div class="gempty">ما لقيت قنوات ألوان ولا الكاس ولا عمان ولا ثمانية في قوائمك</div>');
+  setRow($('#g-apps'), rowSet($('#g-apps'), 'ga', apps.length, (x, y) => apps.slice(x, y).map(a => `<button class="gapp f ${a.ico || !a.tv ? '' : 'ban'}" data-pkg="${esc(a.pkg)}" aria-label="${esc(a.label)}"><img src="${a.ico || a.art}" alt=""></button>`).join('')) || '<div class="gempty">ما فيه تطبيقات</div>');
   if ((GTVF.length || apps.length) && !gtvUi.ready) { gtvUi.ready = 1; try { TV.ready && TV.ready(); } catch (e) { swallow(e); } }   // 🖼 the cover over the restarting page fades
   if (hsel && !(had.isConnected && document.activeElement === had)) { const n = $('#gtv ' + hsel); if (n) n.focus({ preventScroll: true }); }
   else if (inG && had.dataset.ggrp != null) $(`#gtv [data-ggrp="${had.dataset.ggrp}"]`)?.focus({ preventScroll: true });
@@ -1386,7 +1392,7 @@ async function kickCheck(list) {
   } finally { kickCheck.busy = 0; }
 }
 function couchRows() {
-  if (GTVH) try { gtvUi(); } catch (e) { swallow(e); }
+  if (GTVH) try { if (busyKeys()) gtvSoon(); else gtvUi(); } catch (e) { swallow(e); }   // (never under the arrows: when they rest)
   if (typeof hlUi === 'function') try { hlUi(); } catch (e) { swallow(e); }
   if (!couchOn()) { const sb = $('#shSxfb'); if (sb) sb.hidden = false; return; }
   const mt = $('#shMt'), vd = $('#shVod');
@@ -2411,7 +2417,7 @@ async function loadSubs() {
 }
 
 // ---- IPTV: DriveCast's favourite channels + iptv-org's Arabic list, played full screen (up / down = next channel)
-let ILIST = [], IGROUP = LITE ? 'gen' : 'all', IFAV = [];   // 🪶 lite: «📺 عام عربي ومسلسلات» first
+let ILIST = [], IGROUP = LITE && !GTVH ? 'gen' : 'all', IFAV = [];   // 🪶 lite: «📺 عام عربي ومسلسلات» first
 // 📡 a channel's own headers, as IPTV players read them: #EXTVLCOPT:http-user-agent= / http-referrer= / http-origin=,
 // #EXTHTTP:{"User-Agent": …}, #KODIPROP:…stream_headers=User-Agent=…&Referer=…, and «url|User-Agent=…&Referer=…»
 const HDRKEY = { 'user-agent': 'ua', 'http-user-agent': 'ua', 'referer': 'ref', 'referrer': 'ref', 'http-referrer': 'ref', 'http-referer': 'ref', 'origin': 'org', 'http-origin': 'org' };
@@ -2956,10 +2962,19 @@ function logoOf(c) {
 const cardImg = (u, w = 400, h = 225) => /^https?:/.test(u || '') && !/wsrv\.nl/.test(u) ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${w}&h=${h}&fit=cover&q=75&output=webp` : (u || '');
 const imgFb = u => `data-o="${esc(u)}" onerror="if(this.dataset.o&&this.src!==this.dataset.o){this.src=this.dataset.o;this.dataset.o=''}else this.remove()"`;
 // ⚡ a long row shows its first cards; «المزيد» at its end adds the next ones (fewer nodes, images and paint on the weak boxes)
+// 📺 Mi (asked 27 Dec): no «المزيد» in any row — a row shows what fits and grows by itself as the arrows, the mouse or a finger near its end, to its last card
+const ROWF = {};   // row → { n: how many it has, mk(a, b): those cards }
+const rowSet = (el, k, n, mk) => { if (el) el.dataset.rk = k; ROWF[k] = { n, mk }; return mk(0, capN(k)); };
+function rowGrow(row) {
+  const k = row && row.dataset.rk, f = ROWF[k]; if (!f || REORD) return false; const a = capN(k); if (a >= f.n) return false; ROWCAP[k] = a + 8;
+  const t = document.createElement('template'); t.innerHTML = f.mk(a, a + 8); const l = [...t.content.children]; if (k === 'gm') l.forEach(cardQ); row.append(...l); row.__h = null; return true;
+}
+document.addEventListener('focusin', e => { if (!GTVH) return; const row = e.target.closest && e.target.closest('#gtv [data-rk]'); if (!row) return; let c = e.target, left = 0; while (left < 8 && (c = c.nextElementSibling)) left++;
+  clearTimeout(rowGrow.t); if (left < 3) rowGrow(row); else if (left < 8) rowGrow.t = setTimeout(() => rowGrow(row), 60); });
+document.addEventListener('scroll', e => { const row = GTVH && e.target.dataset && e.target.dataset.rk != null ? e.target : null; if (row && row.scrollWidth - row.clientWidth - Math.abs(row.scrollLeft) < 500) rowGrow(row); }, { capture: true, passive: true });
 const ROWCAP = {}, capN = k => ROWCAP[k] || (GTVH ? GCAP(k) : k === 'gg' ? 10 : 20);   // the groups row: 10 first, «المزيد» for more
-// 🪶 the Google-TV look on the weak boxes (Mi, asked 21 Dec): each row only the cards the screen shows, then one «المزيد» card;
-// the Stremio rows after Football: only their «المزيد» card until asked
-function GCAP(k) { return k === 'gg' ? 10 : k === 'gf' ? 7 : k === 'ga' ? 8 : k === 'gm' ? 6 : k === 'sx0' ? 4 : /^sx\d+$/.test(k) ? 0 : 20; }
+// 🪶 the Google-TV look on the weak boxes (Mi): the cards each row starts with (then rowGrow)
+function GCAP(k) { return k === 'gg' ? 10 : k === 'gf' ? 7 : k === 'ga' ? 8 : k === 'gm' ? 6 : k === 'sx0' ? 4 : /^sx\d+$/.test(k) ? 5 : 20; }
 const moreCard = (k, left) => left > 0 ? `<button class="gcard f gmore" data-act="rowmore" data-row="${k}"><b>المزيد</b><small>${AR(left)} ›</small></button>` : '';
 const smallLogo = u => /^https?:/.test(u || '') ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=240&h=160&fit=inside&output=webp&q=80` : u;
 const logoImg = (c, cls, hide) => { const u = logoOf(c); return u ? `<img${cls ? ` class="${cls}"` : ''} src="${esc(smallLogo(u))}" data-raw="${esc(u)}" data-raw2="${esc(c.logo && c.logo !== u ? c.logo : '')}" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.raw){this.src=this.dataset.raw;this.dataset.raw=''}else if(this.dataset.raw2){this.src=this.dataset.raw2;this.dataset.raw2=''}else ${hide ? "this.style.visibility='hidden'" : 'this.remove()'}">` : ''; };
@@ -3017,7 +3032,7 @@ function* hubGen() {
     else h.cats.add('other');
     const v = SCAN[h.url]; if (v && typeof v === 'object' && v.h >= 2000) h.cats.add('k4');   // the scan found it 4K
   }
-  HUB = LITE ? out.filter(h => h.cats.has('spar') || h.cats.has('om') || (!h.cats.has('yt') && !h.cats.has('spw') && !h.cats.has('other') && liteOk(h))) : out;   // 🪶 lite: Arabic and Arabic sports
+  HUB = LITE ? out.filter(h => (GTVH && h.cats.has('mine')) || h.cats.has('spar') || h.cats.has('om') || (!h.cats.has('yt') && !h.cats.has('spw') && !h.cats.has('other') && liteOk(h))) : out;   // 🪶 lite: Arabic and Arabic sports
   HUBK = key; return HUB;
 }
 const CATRANK = Object.fromEntries(HUBC.map(([k], i) => [k, i]));
@@ -3035,6 +3050,7 @@ function iptvUi() {
   if (IGROUP === 'num' && !NUML.length) IGROUP = 'all';
   if (IGROUP !== 'num' && !HUBC.some(([k]) => k === IGROUP)) IGROUP = 'all';
   const gn = {}; for (const c of ALL) for (const k of c.cats) gn[k] = (gn[k] || 0) + 1;
+  if (IGROUP !== 'num' && IGROUP !== 'all' && ALL.length && !gn[IGROUP]) IGROUP = 'all';
   const groups = [...(NUML.length ? [['num', '🔢 بالأرقام']] : []), ...HUBC.filter(([k]) => k === 'all' || gn[k])]; gn.num = NUML.length;
   const gk = groups.map(([k]) => k + (k === 'all' ? ALL.length : gn[k])).join('|');
   if (gk !== window.__gk) { window.__gk = gk; $('#s-igroups').innerHTML = groups.map(([k, t]) => `<button class="chip f ${k === IGROUP ? 'on' : ''}" data-igroup="${k}">${String(t).replace(/^[\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u200d]+\s*/u, '')}<small>${AR(k === 'all' ? ALL.length : gn[k])}</small></button>`).join(''); }
@@ -3047,7 +3063,7 @@ function iptvUi() {
   // 📅 inside each kind the channels with a guide first, then the working ones (green), then not checked yet
   const hasG = c => { try { const r = EPG && EPG[epgId(c)]; return r && r.length && r[r.length - 1][1] > Date.now() / 1000 ? 0 : 1; } catch (e) { return 1; } };
   if (IGROUP !== 'num') pool = pool.map((c, i) => [IGROUP === 'all' ? catOf(c) : 0, hasG(c), isOk(c) ? 0 : 1, i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || a[3] - b[3]).map(x => x[4]);
-  const shown = pool.slice(0, 300);
+  const shown = GTVH ? pool : pool.slice(0, 300);   // Mi: to the last channel (asked 27 Dec); only the ones near the screen are on the page (chunkList)
   window.__shown = shown;
   chunkList($('#s-ilist'), shown, (c, i) => c.__num ? ichHtml(c, i, 'shown').replace('<button ', `<button data-num="${c.__num}" `) : ichHtml(c, i, 'shown'), `<div class="empty">${FILT.q.trim() ? 'ما لقيت قناة بهذا الاسم' : ALL.length ? 'ما فيه قنوات بهذا الفلتر' : 'جارٍ التحميل…'}</div>`);
 }
@@ -3057,18 +3073,25 @@ function iptvUi() {
 const CHUNKS = new Set();
 function trimHidden() {
   CHUNKS.forEach(box => { if (!box.isConnected) return void CHUNKS.delete(box); const pg = box.closest('.page'); if (!pg || pg.classList.contains('on') || box._n <= box._step) return;
-    box._n = Math.min(box._step, box._items.length); box.innerHTML = box._items.slice(0, box._n).map(box._mk).join(''); });
+    box._from = 0; box._n = Math.min(box._step, box._items.length); box.innerHTML = box._items.slice(0, box._n).map(box._mk).join(''); });
 }
 function chunkList(box, items, mk, empty = '', step = 36) {
   if (!box) return;
-  box._items = items; box._mk = mk; box._n = Math.min(step, items.length); box._step = step;
+  box._items = items; box._mk = mk; box._from = 0; box._n = Math.min(step, items.length); box._step = step;
   CHUNKS.add(box);
   box.innerHTML = items.slice(0, box._n).map(mk).join('') || empty;
   if (!box._chunked) {
     box._chunked = true;
     const more = () => { if (box._n >= box._items.length) return; const from = box._n; box._n = Math.min(box._n + box._step, box._items.length);
-      box.insertAdjacentHTML('beforeend', box._items.slice(from, box._n).map((c, j) => box._mk(c, from + j)).join('')); };
-    box.addEventListener('focusin', e => { const f = e.target.closest('[data-i]'); if (f && +f.dataset.i >= box._n - 8) more(); });
+      box.insertAdjacentHTML('beforeend', box._items.slice(from, box._n).map((c, j) => box._mk(c, from + j)).join('')); if (box._items.length > 600 && box._n - box._from > 360) top(96); };
+    // 🪟 a list of thousands: 360 cards on the page at most — the ones far above leave it (an empty space of their height stays), and come back on the way up
+    const top = k => {   // k > 0: that many leave from above (whole lines whether the list has 3 or 4 in a line); k < 0: they come back
+      let sp = box.querySelector(':scope>.csp'); const kids = [...box.children].filter(x => x !== sp), cols = Math.max(1, getComputedStyle(box).gridTemplateColumns.split(' ').length), rh = kids[cols] ? kids[cols].offsetTop - kids[0].offsetTop : 120, sc = box.closest('.scroll') || box.parentElement;
+      if (k > 0) kids.slice(0, k).forEach(x => x.remove()); else { const a = Math.max(0, box._from + k), t = document.createElement('template'); t.innerHTML = box._items.slice(a, box._from).map((c, j) => box._mk(c, a + j)).join(''); box.insertBefore(t.content, kids[0] || null); k = a - box._from; }
+      box._from += k; if (k < 0 && box._n - box._from > 360) { const l = [...box.children].filter(x => x !== sp), cut = box._n - box._from - 360; l.slice(-cut).forEach(x => x.remove()); box._n -= cut; }
+      if (!box._from) { if (sp) sp.remove(); return; } if (!sp) { sp = document.createElement('i'); sp.className = 'csp'; sp.style.gridColumn = '1/-1'; box.prepend(sp); up.observe(sp); } sp.style.height = Math.max(0, box._from / cols * rh - (parseFloat(getComputedStyle(box).rowGap) || 0)) + 'px'; };
+    const up = new IntersectionObserver(es => es.forEach(x => x.isIntersecting && box._from > 0 && top(-96)), { rootMargin: '300px' });
+    box.addEventListener('focusin', e => { const f = e.target.closest('[data-i]'); if (!f) return; if (+f.dataset.i >= box._n - 8) more(); else if (box._from > 0 && +f.dataset.i < box._from + 9) top(-96); });
     const io = new IntersectionObserver(es => es.forEach(x => x.isIntersecting && more()), { rootMargin: '600px' });
     box._sent = document.createElement('i'); box._sent.style.cssText = 'display:block;width:1px;height:1px'; box.after(box._sent); io.observe(box._sent);
   }
@@ -3293,12 +3316,12 @@ const flagOf = c => { const cc = ccOf(c); return /^[a-z]{2}$/i.test(cc) ? String
 // 📅 the programme guide: Free-TV's own guide sources, made small on GitHub every 4 hours (tools/epg.py → branch «epg»)
 const EPGURL = 'https://raw.githubusercontent.com/mazenDevloper/drivecast-tv/epg/epg.json';
 let EPG = {}, EPGN = null, epgAt = 0;
-// 🪶 Mi (asked 21 Dec): the guide kept only for the favourites and the home's channels
-function epgTrim() { try { const keep = new Set([...(MYFAV || []), ...IFAV, ...gtvFav(), ...gtvGroups().flatMap(g => g.chs)].map(epgId).filter(Boolean)); EPG = Object.fromEntries(Object.entries(EPG).filter(([k]) => keep.has(k))); NIDX = null; NID.clear(); } catch (e) { swallow(e); } }
+
+
 async function loadEpg() {
   if (Date.now() - epgAt < 2 * 3600e3) return; epgAt = Date.now();
   const tx = await getText(EPGURL); await calm(); let d = null; try { d = tx ? JSON.parse(tx) : null; } catch (e) { swallow(e); } if (d && d.c) { EPG = d.c; EPGN = d.n || null; NIDX = null; NID.clear(); await pace(); await warmEpg(); if (GTVH) { const l = [...gtvFav()]; await pace(); l.push(...gtvGroups().flatMap(g => g.chs || [])); await eachP(l, c => epgId(c)); }
-    for (const f of [() => GTVH && epgTrim(), riseCheck, () => RISE.clear(), liveRefresh, plogoPreload]) { await pace(); try { f(); } catch (e) { swallow(e); } } await pace(); if ($('#p-iptv').classList.contains('on')) keepFocus(() => { iptvUi(); epgUi(); }); } else epgAt = 0;
+    for (const f of [riseCheck, () => RISE.clear(), liveRefresh, plogoPreload]) { await pace(); try { f(); } catch (e) { swallow(e); } } await pace(); if ($('#p-iptv').classList.contains('on')) keepFocus(() => { iptvUi(); epgUi(); }); } else epgAt = 0;
 }
 // 🏟️ the sports guide: which channel carries which match, read from the guides of ~50 countries' sports channels (beIN MENA —
 // TOD's channels and Al Kass —, Abu Dhabi / Dubai, Sky / TNT UK, Sport TV PT…; tools/sports_epg.py → branch «epg» every 4 hours)
@@ -3455,22 +3478,17 @@ let BAKAT = 0, GTVMAIN = null;
 // 📂 (23 Dec) a list opened with «open m3u» stood only in «opened lately»: the home, the player and the phone never knew it. On the Mi those join «قوائمي» once,
 // and every list opened later joins it when it opens (✕ in the settings takes it out)
 function m3uJoin(us) { const l = m3uList(), add = us.filter(u => /^https?:\/\/\S{6,}/.test(u) && !/\/manifest\.json(\?|$)/i.test(u) && !l.includes(u)); if (add.length) setPref('m3u', [...l, ...add].join('\n')); return add.length; }
-async function firstList() { if (!localStorage.m3ujoin) { try { m3uJoin(m3uvRecent()); localStorage.m3ujoin = '1'; } catch (e) { swallow(e); } } for (const u of m3uOrd()) { const t = await dayList(u);
+async function firstList() { if (!localStorage.m3ujoin) { try { m3uJoin(m3uvRecent()); localStorage.m3ujoin = '1'; } catch (e) { swallow(e); } } for (const u of m3uOrd()) { const t = await listText(u);
   // the main list did not answer: the next one for now, and the main one asked again every 3 minutes (it was lost for the whole day)
   if (!t && u === m3uMain() && TV.m3uBuild && M3UE[u] !== 'empty' && !firstList.t && (firstList.n = (firstList.n || 0) + 1) <= 20) firstList.t = setTimeout(() => { firstList.t = 0; listsAt = 0; loadLists(); }, 3 * 60e3); if (t) { GTVMAIN = u; return [u, t]; } } GTVMAIN = null; return [null, '']; }
 async function bakLoad() {
   if (!GTVH || Date.now() - BAKAT < 864e5) return; BAKAT = Date.now();
   const add = (n, url) => { const k = chKey(n); if (!ALT.has(k)) ALT.set(k, []); const a = ALT.get(k); if (!a.includes(url)) a.push(url); };
-  const idx = u => { try { return JSON.parse(localStorage.getItem('m3ui:' + u) || '[]'); } catch (e) { return []; } };
-  if (GTVMAIN) await eachP(idx(GTVMAIN), ([n, url]) => add(n, url));   // the main list's every channel
-  for (const u of m3uList().filter(u => u !== GTVMAIN)) { let t = ''; try { t = await dayList(u); } catch (e) { swallow(e); } if (!t) continue;
-    await eachP(idx(u), ([n, url]) => add(n, url)); await eachP(await parseM3uA(t), c => add(c.name, c.url)); break; }
+  // every channel of the other lists, by name (30 000 at most): the sources a channel falls back on
+  let n = 0; for (const u of m3uOrd().filter(u => u !== GTVMAIN)) { if (n > 30000) break; let t = ''; try { t = await listText(u); } catch (e) { swallow(e); } if (t) await eachP(await parseM3uA(t), c => { if (/^https?:/.test(c.url)) { n++; add(c.name, c.url); } }); }
   NEARA = null;
 }
-// 🪶 Mi: a list read once a day and kept small (the 11 MB lists never fitted the device's store, so they were read again at every start).
-// (asked 22 Dec) the groups kept: one «⚽ رياضة عربية» gathered from every group (the Arab channels and Thmanyah with «sport» in the name),
-// then every live group of the list (m3uTrim);
-// up to 40 channels each (the player shows 10, «مزيد» for 10 more), plus 10 of each home brand (ألوان, الكاس, عمان, ثمانية)
+// 📚 Mi (27 Dec): a list is whole again — every live channel of it, from the app's store (M3uStore), read from its own server at each start
 const MIGK = [['lg', /دور[يى]/], ['om', /(^|[^a-z])oman|عمان|عُمان|^\W*om\s*[|:\-]/i], ['mbc', /(^|[^a-z])mbc|ام ?بي ?سي/i], ['ae', /emirates|(^|[^a-z])uae([^a-z]|$)|امارات|إمارات|abu ?dhabi|ابوظبي|أبوظبي|dubai|دبي|sharjah|الشارقة/i], ['kw', /kuwait|الكويت/i]];
 const MIARS = '⚽ رياضة عربية';
 function grpOrder(names) {   // the groups' order: one of each kind in turn, then the others as the list has them
@@ -3485,8 +3503,8 @@ const arabSport = c => { const n = String(c.name || '').replace(/[_.\-|]+/g, ' '
 // a group's channels are read when it is opened
 let GFULL = [], GFSP = null, GLISTS = [], M3UE = {};
 const grpChs = t => { if (t === MIARS) return GFSP || []; const g = GFULL.find(x => x.t === t); if (!g) return []; const seen = new Set();
-  return g.src.flatMap(u => { try { return parseM3u(m3uHls(u, TV.m3uGroup(u, t)) || '').map(c => ({ ...c, pl: plName(u), og: t, group: '📂 قائمتي', mine: 1 })); } catch (e) { swallow(e); return []; } }).filter(c => !seen.has(c.url) && seen.add(c.url) && !chGone(c)).slice(0, 3000); };
-window.grpGive = t => JSON.stringify(grpChs(t).map(c => ({ name: c.name, url: c.url, logo: c.logo || '', cc: ccOf(c), pl: c.pl, ua: c.ua || '', ref: c.ref || '', org: c.org || '' })));
+  return g.src.flatMap(u => { try { return parseM3u(m3uHls(u, TV.m3uGroup(u, t)) || '').map(c => ({ ...c, pl: plName(u), og: t, group: '📂 قائمتي', mine: 1 })); } catch (e) { swallow(e); return []; } }).filter(c => !seen.has(c.url) && seen.add(c.url) && !chGone(c)).slice(0, 20000); };
+window.grpGive = t => JSON.stringify(grpChs(t).map((c, i) => ({ epg: i < 300 && EPG ? epgRows(c).slice(0, 6) : [], name: c.name, url: c.url, logo: c.logo || '', cc: ccOf(c), pl: c.pl, ua: c.ua || '', ref: c.ref || '', org: c.org || '' })));
 const storeOf = async u => { const f = (await m3uResolve(u)) || u; return new Promise(res => { const n = '__cb' + (++cbN); window[n] = (t, e) => { delete window[n]; M3UE[u] = e || ''; res(t || ''); }; TV.m3uBuild(u, f, n); }); };
 // your lists, the main one (⭐, else the first) in front
 const m3uMain = () => { const l = m3uList(), s = m3uStar(); return l.includes(s) ? s : l[0] || ''; };
@@ -3513,42 +3531,25 @@ async function fullAll() {
     await homeFind();
   } finally { fullAll.busy = 0; if (fullAll.again) { fullAll.again = 0; setTimeout(fullAll, 500); } }   // (a list added meanwhile)
 }
-async function m3uTrim(t, ix) {   // ix: every live channel's [name, link] is put in it
-  let cur = [];
-  const byG = new Map(), arsG = new Map(), arsSeen = new Set(), brand = new Map(), brandB = [];
-  await linesP(t, l => { l = l.replace(/\r$/, ''); if (!l.trim()) return; cur.push(l); if (l.trim().startsWith('#')) return; const b = cur.join('\n'); cur = [];
-    const c = parseM3u(b)[0]; if (!c || !/^https?:/.test(c.url) || isVod(c)) return; if (ix) ix.push([c.name, c.url]);
-    if (!byG.has(c.group)) byG.set(c.group, []); byG.get(c.group).push(b);
-    const nm = c.name || '';
-    if (arabSport(c) && !arsSeen.has(chKey(nm))) {
-      arsSeen.add(chKey(nm)); if (!arsG.has(c.group)) arsG.set(c.group, []);
-      arsG.get(c.group).push(b.replace(/group-title="[^"]*"/, 'group-title="' + MIARS + '"').replace(/^(#EXTINF[^,\n]*?)(,)/m, (m0, a, z) => /group-title=/.test(a) ? m0 : a + ' group-title="' + MIARS + '"' + z)); }
-    const br = GTVGRP.findIndex(([, re]) => re.test(nm)); if (br >= 0 && (brand.get(br) || 0) < 10) { brand.set(br, (brand.get(br) || 0) + 1); brandB.push(b); }
-  });
-  // the Arab sports group: a channel from each group in turn (not 60 from the first one), 60 at most
-  const ars = [], aq = [...arsG.values()]; for (let k = 0; ars.length < 60 && aq.some(q => k < q.length); k++) for (const q of aq) if (k < q.length && ars.length < 60) ars.push(q[k]);
-  // (asked 22 Dec, evening) EVERY live group of the list, none left out: «دوري», Oman, MBC, Emirates, Kuwait, sports one of each in turn
-  // (so 3 MBC and 4 beIN groups don't fill the first page), then the others in the list's own order. 40 channels in the first kinds;
-  // the others share what is left of ~1000 channels, 5 each at least (the Mi's memory)
-  const { pick, more, took } = grpOrder([...byG.keys()]), lead = pick.length > 40 ? 20 : 40, used = pick.reduce((n, g) => n + Math.min(lead, byG.get(g).length), 0);
-  const each = Math.max(5, Math.min(20, Math.floor((1000 - used) / (more.length || 1))));   // (the rest of a group is read when it is opened: grpChs)
-  const out = [...ars], inOut = new Set();
-  for (const g of [...pick, ...more]) for (const b of byG.get(g).slice(0, took.has(g) ? lead : each)) { out.push(b); inOut.add(b); }
-  for (const b of brandB) if (!inOut.has(b)) out.push(b);
-  return out.length ? '#EXTM3U\n' + out.join('\n') : '';
+/** a list's live channels as M3U text, group by group from the store (a bite each, so the arrows never wait); past 20 000 channels the rest
+ *  of its groups are read when they are opened (grpChs) */
+async function listText(u) {
+  if (!listText.swept) { listText.swept = 1; try { Object.keys(localStorage).filter(k => /^(m3ud\d*|m3us1|m3ui):/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { swallow(e); } }   // the trimmed copies' room back
+  if (!TV.m3uBuild) { let t = ''; try { t = await getText1((await m3uResolve(u)) || u); } catch (e) { swallow(e); } if (t && /#EXTINF/.test(t)) ldbSet(u, t); else t = (await ldbGet(u)) || ''; return m3uHls(u, t); }   // (no store: the page's own copy when the server is down)
+  const by = new Map(); for (const l of (await storeOf(u)).split('\n')) { const [n, , ...r] = l.split('\t'), g = r.join('\t'); if (g && g !== '\u0001sport') by.set(g, +n); }
+  const o = grpOrder([...by.keys()]), out = []; let n = 0;
+  for (const g of [...o.pick, ...o.more]) { if (n > 20000) break; n += by.get(g); await pace(); try { out.push(TV.m3uGroup(u, g) || ''); } catch (e) { swallow(e); } }
+  return out.length ? m3uHls(u, out.join('\n')) : '';
 }
-async function dayList(u) {
-  if (!dayList.swept) { dayList.swept = 1; try { Object.keys(localStorage).filter(k => /^(m3ud[1-6]2?|m3us1):/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { swallow(e); } }   // the older trims' room back
-  const k = 'm3ud7:' + u; try { const o = JSON.parse(localStorage.getItem(k) || 'null'); if (o && Date.now() - o.at < 864e5) return o.t; } catch (e) { swallow(e); }
-  // the whole list through the app's store (its live channels only, films left out); an older app: the plain download (12 MB at most)
-  const whole = TV.m3uBuild ? await storeOf(u) : 0; if (whole) await calm();
-  const raw = TV.m3uBuild ? (whole ? TV.m3uGroup(u, '') : '') : await getText1((await m3uResolve(u)) || u), ix = [], t = await m3uTrim(m3uHls(u, raw || ''), ix);
-  if (raw) { const v = JSON.stringify({ at: Date.now(), t }); try { localStorage.setItem(k, v); } catch (e) {   // no room: the names' indexes give way to the list itself
-    try { Object.keys(localStorage).filter(x => x.startsWith('m3ui:')).forEach(x => localStorage.removeItem(x)); localStorage.setItem(k, v); } catch (e2) { swallow(e2); } } }
-  // 🔎 every channel's name and link too (not shown): the other sources of a channel outside the 12 groups (Sharjah, Kuwait…) are found in it
-  if (raw) try { localStorage.setItem('m3ui:' + u, JSON.stringify(ix)); } catch (e) { swallow(e); }   // an answer with no channels is kept too (passed over for the day); no answer is asked again
-  return t;
+// 🔄 (asked 27 Dec) the lists asked of their own servers again at each start, then every 3 hours: what is kept shows at once, and is replaced only when the
+// new one has come whole and is different. Never while a channel plays
+async function freshAll(force) {
+  if (!GTVH || !TV.m3uStale || freshAll.busy) return; if (!force && Date.now() - (+localStorage.m3uAt || 0) < 30 * 60e3) return; freshAll.busy = 1; let ch = 0;
+  try { for (const u of m3uOrd()) { while (window.__playing) await new Promise(r => setTimeout(r, 5000)); const a = TV.m3uSig(u); if (!a) continue; TV.m3uStale(u); await storeOf(u); const b = TV.m3uSig(u); if (b && b !== a) ch = 1; }
+    localStorage.m3uAt = Date.now(); if (ch || force) { await calm(); LISTSIG = ''; listsAt = 0; await loadLists(); } } catch (e) { swallow(e); } finally { freshAll.busy = 0; }
+  if (force) toast('✅ القوائم تحدّثت من مصدرها');
 }
+setTimeout(freshAll, 25e3); setInterval(freshAll, 3 * 36e5);
 const LISTS = [['languages/ara', ''], ['countries/om', 'عُمان'], ['countries/ae', 'الإمارات'], ['countries/sa', 'السعودية'], ['countries/qa', 'قطر'], ['countries/kw', 'الكويت']];
 let listsAt = 0, LIVE = [];
 // 💾 the last good text of each list kept on the TV: a list that does not answer shows the one from before, never an empty page (26 Dec)
@@ -3609,7 +3610,7 @@ async function loadLists0() {
   if (serAny || SER.length) try { await serSet(ser); } catch (e) { swallow(e); }
   // each part of the page in its own turn
   try { await warmIdx(); await warmEpg(); } catch (e) { swallow(e); }
-  for (const f of [liveUi, warmLinks, () => vodSet(vod), m3uUi, () => { if ($('#p-iptv').classList.contains('on')) iptvUi(); else HUBK = ''; }, mostUi, epgUi, scanMaybe, loadDyn, loadGarden, loadEpg, loadSpg, loadK4, loadLogos]) { await pace(); try { const r = f(); if (f === warmLinks) await r; } catch (e) { swallow(e); } }
+  for (const f of [() => GTVH || liveUi(), warmLinks, () => vodSet(vod), m3uUi, () => { if ($('#p-iptv').classList.contains('on')) iptvUi(); else HUBK = ''; }, mostUi, epgUi, scanMaybe, loadDyn, loadGarden, loadEpg, loadSpg, loadK4, loadLogos]) { await pace(); try { const r = f(); if (f === warmLinks) await r; } catch (e) { swallow(e); } }
   setTimeout(homeScan, 20000);
   setTimeout(() => calm().then(() => { if (!$('#p-iptv').classList.contains('on')) { window.__iAt = Date.now(); loadIptv(); } }), 6000);   // ⚡ the channels page drawn ahead, hidden: the first visit is instant
   setTimeout(() => { try { loadYtLive().then(() => { if ($('#p-iptv').classList.contains('on')) iptvUi(); }); } catch (e) { swallow(e); } }, 15000);
@@ -4159,7 +4160,8 @@ async function playChannel(list, i) {
   if (list && list[i] && !ILIST.length && !IFAV.length) { listsAt = 0; try { await loadLists(); } catch (e) { swallow(e); } }
   if (list && list[i]) { const uk = x => GTVH && x.mine && x.og ? x.url + '\n' + x.og : x.url;   // Mi: a channel stays in each of its groups
     const c0 = list[i], seen = new Set(list.map(x => fromHome ? x.url : uk(x)));
-    const rest = [...(MYFAV || []), ...IFAV, ...STARL, ...ILIST, ...YTLIVE].filter(x => x && /^https?:/.test(x.url) && !seen.has(uk(x)) && !/geo-blocked|radio|\bFM\b/i.test(x.name) && (seen.add(uk(x)), true));
+    // ⚡ Mi: the thousands of the lists are not handed over at OK (it would wait for them): the player has every group's name (grpIndex) and asks for their channels itself
+    const rest = [...(MYFAV || []), ...IFAV, ...(GTVH && GFULL.length ? (GFSP || []).slice(0, 300) : [...STARL, ...(GTVH ? ILIST.slice(0, 1500) : ILIST)]), ...YTLIVE].filter(x => x && /^https?:/.test(x.url) && !seen.has(uk(x)) && !/geo-blocked|radio|\bFM\b/i.test(x.name) && (seen.add(uk(x)), true));
     list = [...(fromHome ? list.map(x => ({ ...x, og: '', group: '🏠 الرئيسية', pl: x.pl || 'الرئيسية' })) : list), ...rest]; i = list.findIndex(x => x.url === c0.url); }
   const c = list[i]; if (!c) return;
   lastSet({ k: 'ch', name: c.name, url: c.url, logo: c.logo || '', group: c.group || '' });
@@ -5820,6 +5822,7 @@ function setAct(a) {
   if (a === 'upd-go') { if (TV.updAuto) { settings(false); return updAuto999(true); } updGo(); return; }   // ⬆️ the same background install as 999
   if (/^sim-/.test(a)) { simAct(a).then(() => { if ($('#panel').classList.contains('on')) { const all = [...document.querySelectorAll('#sbody .f')], at = all.indexOf(document.activeElement); setsBody(); (document.querySelectorAll('#sbody .f')[at] || $('#sbody .f'))?.focus(); } }); return; }
   if (/^(adhan|iqama|stop)$/.test(a)) return TV.tryAdhan && TV.tryAdhan(a);
+  if (a === 'reload' && GTVH && TV.m3uStale) { toast('🔄 أجلب القوائم من مصدرها…'); return freshAll(true); }
   if (a === 'reload') { LISTSIG = ''; listsAt = 0; return loadLists(); }
   if (a === 'clean') return smartClean();
   if (a === 'mouse-on') { TV.mouseOn && TV.mouseOn(); return setTimeout(() => { if ($('#panel').classList.contains('on')) setsBody(); }, 1500); }
