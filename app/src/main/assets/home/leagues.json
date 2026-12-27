@@ -1,7 +1,7 @@
 {
  "v": 1,
- "updated": "2026-11-30",
- "about": "قواعد الدوريات والناقلين. kind: rights = صاحب الحقوق (يُعرض دائماً) · network = شبكة عربية (احتياط إذا ما فيه عربي) · foreign = قنوات أجنبية احتياط. match: أي بند يطابق يكفي؛ داخل البند كل الحقول لازم تتحقق (slug · name · notName · country · countryOpt). verify=true: لم أتأكد منه.",
+ "updated": "2026-12-27",
+ "about": "قواعد الدوريات والناقلين. kind: rights = صاحب الحقوق (يُعرض دائماً) · network = شبكة عربية (احتياط إذا ما فيه عربي) · foreign = قنوات أجنبية احتياط. match: أي بند يطابق يكفي؛ داخل البند كل الحقول لازم تتحقق (slug · name · notName · country · countryOpt). verify=true: لم أتأكد منه. women=true: بطولة سيدات (القواعد الثانية ما تنطبق عليها).",
  "leagues": [
   {
    "id": "ksa",
@@ -26,6 +26,9 @@
     {
      "country": "saudi",
      "name": "^(pro|professional) league$|king'?s cup|super cup|first division"
+    },
+    {
+     "name": "السعودي|روشن|خادم الحرمين|يلو"
     }
    ],
    "alwaysList": true,
@@ -76,6 +79,9 @@
     {
      "name": "^(german |1\\. ?)?bundesliga$",
      "countryOpt": "german|deutschland"
+    },
+    {
+     "name": "^الدوري ال[أا]لماني(?!.*الدرجة)"
     }
    ],
    "alwaysList": true,
@@ -98,6 +104,9 @@
     {
      "name": "^(italian )?serie a( tim| enilive)?$",
      "countryOpt": "ital"
+    },
+    {
+     "name": "^الدوري ال[إا]يطالي(?!.*الدرجة)"
     }
    ],
    "alwaysList": true,
@@ -124,6 +133,9 @@
     },
     {
      "country": "united arab emirates|^uae$"
+    },
+    {
+     "name": "الإماراتي|الاماراتي|أدنوك|دوري الخليج العربي|كأس رئيس الدولة|كأس مصرف أبوظبي"
     }
    ],
    "alwaysList": true,
@@ -142,6 +154,9 @@
     },
     {
      "country": "^oman$"
+    },
+    {
+     "name": "عمانتل|السلطان قابوس|جندال"
     }
    ],
    "alwaysList": true,
@@ -197,7 +212,7 @@
   {
    "id": "ned",
    "label": "الدوري الهولندي",
-   "kind": "network",
+   "kind": "rights",
    "channels": [
     "Dubai Sports"
    ],
@@ -209,6 +224,9 @@
     },
     {
      "name": "eredivisie"
+    },
+    {
+     "name": "^الدوري الهولندي(?!.*الدرجة)"
     }
    ],
    "country": "nl"
@@ -218,7 +236,10 @@
    "label": "الدوري القطري",
    "kind": "network",
    "channels": [
-    "Alkass"
+    "Alkass 1",
+    "Alkass 2",
+    "Alkass 3",
+    "Alkass 4"
    ],
    "match": [
     {
@@ -227,6 +248,9 @@
     {
      "country": "^qatar$",
      "name": "league|cup"
+    },
+    {
+     "name": "القطري|نجوم قطر|كأس (أمير )?قطر|كأس الأمير"
     }
    ],
    "country": "qa"
@@ -236,6 +260,9 @@
    "label": "الدوري المصري",
    "kind": "network",
    "channels": [
+    "ON Sport",
+    "ON Sport Max",
+    "ON Sport 2",
     "ON Time Sports"
    ],
    "match": [
@@ -250,6 +277,9 @@
     {
      "country": "^egypt$",
      "name": "premier league"
+    },
+    {
+     "name": "المصري|كأس مصر"
     }
    ],
    "country": "eg"
@@ -324,6 +354,10 @@
     },
     {
      "name": "^afc |\\bafc champions|acl elite|asian champions|^caf |\\bcaf champions|\\bcaf confederation cup$"
+    },
+    {
+     "name": "^(الدوري|كأس|درع).*(ال[إا]نجليزي|ال[إا]سباني|الفرنسي|التركي)|كأس (الرابطة|الاتحاد|ملك|فرنسا)|أبطال أوروبا|^الدوري الأوروبي|المؤتمر الأوروبي|أبطال آسيا|أبطال [إا]فريقيا|الكونفدرالية",
+     "notName": "سوبر|سيدات|سعودي|الدرجة|سلة|مصر|تحت"
     }
    ]
   },
@@ -373,7 +407,10 @@
    "id": "usa",
    "label": "الدوري الأمريكي",
    "kind": "foreign",
-   "channels": ["Fox Sports 1", "Apple TV"],
+   "channels": [
+    "Fox Sports 1",
+    "Apple TV"
+   ],
    "match": [
     {
      "slug": [
@@ -587,6 +624,292 @@
    ],
    "season": "2026",
    "note": "يوتيوب Liga FUTVE الرسمي مجاناً؛ IVC Networks مدفوعة وغير حصرية — tuapppara.com"
+  },
+  {
+   "id": "kwt",
+   "label": "الدوري الكويتي وكؤوسه",
+   "kind": "network",
+   "channels": [
+    "KTV Sport",
+    "Kuwait Sport",
+    "KTV Sport Plus"
+   ],
+   "match": [
+    {
+     "name": "الكويتي|kuwait"
+    },
+    {
+     "country": "^kuwait",
+     "name": "league|premier|cup|pro|stars"
+    }
+   ],
+   "country": "kw"
+  },
+  {
+   "id": "bhr",
+   "label": "الدوري البحريني وكؤوسه",
+   "kind": "network",
+   "channels": [
+    "Bahrain Sports 1",
+    "Bahrain Sports",
+    "Bahrain Sports 2"
+   ],
+   "match": [
+    {
+     "name": "البحريني|bahrain"
+    },
+    {
+     "country": "^bahrain",
+     "name": "league|premier|cup|pro|stars"
+    }
+   ],
+   "country": "bh",
+   "verify": true
+  },
+  {
+   "id": "irq",
+   "label": "دوري نجوم العراق وكأس العراق",
+   "kind": "network",
+   "channels": [
+    "Iraqia Sport",
+    "Al Iraqia Sports",
+    "Alrabiaa Sport"
+   ],
+   "match": [
+    {
+     "name": "العراقي|نجوم العراق|كأس العراق|iraq"
+    },
+    {
+     "country": "^iraq",
+     "name": "league|premier|cup|pro|stars"
+    }
+   ],
+   "country": "iq",
+   "verify": true
+  },
+  {
+   "id": "jor",
+   "label": "الدوري الأردني وكؤوسه",
+   "kind": "network",
+   "channels": [
+    "Jordan Sport",
+    "Jordan Sports"
+   ],
+   "match": [
+    {
+     "name": "ال[أا]ردني|jordan"
+    },
+    {
+     "country": "^jordan",
+     "name": "league|premier|cup|pro|stars"
+    }
+   ],
+   "country": "jo",
+   "verify": true
+  },
+  {
+   "id": "mar",
+   "label": "الدوري المغربي وكأس العرش",
+   "kind": "network",
+   "channels": [
+    "Arryadia",
+    "Arriyadia TNT"
+   ],
+   "match": [
+    {
+     "name": "المغربي|كأس العرش|البطولة الاحترافية|botola|morocc"
+    },
+    {
+     "country": "^morocco",
+     "name": "botola|league|pro|cup"
+    }
+   ],
+   "country": "ma"
+  },
+  {
+   "id": "tun",
+   "label": "الدوري التونسي وكأس تونس",
+   "kind": "network",
+   "channels": [
+    "Watania 1",
+    "Watania 2",
+    "Alkass 1"
+   ],
+   "match": [
+    {
+     "name": "التونسي|كأس تونس|tunisia"
+    },
+    {
+     "country": "^tunisia",
+     "name": "ligue|league|cup"
+    }
+   ],
+   "country": "tn"
+  },
+  {
+   "id": "dza",
+   "label": "الدوري الجزائري وكأس الجزائر",
+   "kind": "network",
+   "channels": [
+    "ENTV",
+    "TV6 Algerie",
+    "Programme National"
+   ],
+   "match": [
+    {
+     "name": "الجزائري|كأس الجزائر|algeria"
+    },
+    {
+     "country": "^algeria",
+     "name": "ligue|league|cup"
+    }
+   ],
+   "country": "dz",
+   "verify": true
+  },
+  {
+   "id": "lby",
+   "label": "الدوري الليبي",
+   "kind": "network",
+   "channels": [
+    "Libya Sport",
+    "Libya Al Watania"
+   ],
+   "match": [
+    {
+     "name": "الليبي|libya"
+    },
+    {
+     "country": "^libya",
+     "name": "league|premier|cup|pro|stars"
+    }
+   ],
+   "country": "ly",
+   "verify": true
+  },
+  {
+   "id": "sdn",
+   "label": "الدوري السوداني",
+   "kind": "network",
+   "channels": [
+    "Sudan TV"
+   ],
+   "match": [
+    {
+     "name": "السوداني|sudan"
+    },
+    {
+     "country": "^sudan",
+     "name": "league|premier|cup|pro|stars"
+    }
+   ],
+   "country": "sd",
+   "verify": true
+  },
+  {
+   "id": "pse",
+   "label": "الدوري الفلسطيني",
+   "kind": "network",
+   "channels": [
+    "Palestine Sport",
+    "Palestine TV"
+   ],
+   "match": [
+    {
+     "name": "الفلسطيني|palestin"
+    },
+    {
+     "country": "^palestin",
+     "name": "league|premier|cup|pro|stars"
+    }
+   ],
+   "country": "ps",
+   "verify": true
+  },
+  {
+   "id": "yem",
+   "label": "الدوري اليمني",
+   "kind": "network",
+   "channels": [
+    "Yemen TV"
+   ],
+   "match": [
+    {
+     "name": "اليمني|yemen"
+    },
+    {
+     "country": "^yemen",
+     "name": "league|premier|cup|pro|stars"
+    }
+   ],
+   "country": "ye",
+   "verify": true
+  },
+  {
+   "id": "gulf",
+   "label": "كأس الخليج ودوري أبطال الخليج",
+   "kind": "network",
+   "channels": [
+    "Alkass 1",
+    "Abu Dhabi Sports 1",
+    "KTV Sport",
+    "Oman Sport"
+   ],
+   "match": [
+    {
+     "name": "كأس الخليج(?! العربي للمحترفين)|خليجي ?\\d|أبطال الخليج|الأندية الخليجية|gulf (cup|club)"
+    }
+   ],
+   "verify": true
+  },
+  {
+   "id": "wsl",
+   "label": "الدوري الإنجليزي للسيدات",
+   "kind": "rights",
+   "channels": [
+    "Dubai Sports 1",
+    "Dubai Sports 2",
+    "Dubai Sports 3"
+   ],
+   "match": [
+    {
+     "name": "(إنجليزي|انجليزي|england|english).*(سيدات|نسا|women)|(سيدات|women).*(إنجليز|انجليز|england|english)|super league.*wom|wom.*super league|\\bwsl\\b"
+    }
+   ],
+   "country": "ae",
+   "women": true
+  },
+  {
+   "id": "uwcl",
+   "label": "دوري أبطال أوروبا للسيدات",
+   "kind": "network",
+   "channels": [
+    "beIN SPORTS 1",
+    "beIN SPORTS 2"
+   ],
+   "match": [
+    {
+     "name": "أبطال أوروبا.*(سيدات|نسا)|champions league.*wom|wom.*champions league|uwcl"
+    }
+   ],
+   "country": "qa",
+   "women": true
+  },
+  {
+   "id": "euroleague",
+   "label": "اليوروليغ · كرة السلة",
+   "kind": "rights",
+   "channels": [
+    "Dubai Sports 1",
+    "Dubai Sports 2",
+    "Dubai Sports 3"
+   ],
+   "match": [
+    {
+     "name": "يوروليغ|euroleague"
+    }
+   ],
+   "country": "ae"
   }
  ]
 }

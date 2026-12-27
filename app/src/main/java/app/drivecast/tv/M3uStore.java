@@ -126,5 +126,17 @@ final class M3uStore {
             return o.toString();
         } catch (Exception e) { return ""; }
     }
+    /** 🌍 the world's open channels (iptv-org's whole index): looked in when none of the lists has a channel */
+    static final String OPEN = "https://iptv-org.github.io/iptv/index.m3u";
+    /** 🔎 every kept list searched by name with no page needed (the player's «بدّل المصدر» when Android has closed the home): [name, address] — the open channels last */
+    static java.util.List<String[]> search(File cache, String re, int max) {
+        java.util.List<String[]> o = new java.util.ArrayList<>(); File[] ds = new File(cache, "m3ug").listFiles(); File open = dir(cache, OPEN);
+        java.util.List<File> l = new java.util.ArrayList<>(); if (ds != null) for (File d : ds) if (!d.equals(open)) l.add(d); if (at(open) > 0) l.add(open);
+        for (File d : l) {
+            String nm = null; int n = 0;
+            for (String x : find(d, re, max).split("\n")) { if (x.startsWith("#EXTINF")) nm = x.substring(x.lastIndexOf(',') + 1).trim(); else if (nm != null && x.startsWith("http")) { o.add(new String[] { (d.equals(open) ? "🌍 " : "") + nm, x.trim() }); nm = null; if (++n >= max) break; } }
+        }
+        return o;
+    }
     private M3uStore() { }
 }

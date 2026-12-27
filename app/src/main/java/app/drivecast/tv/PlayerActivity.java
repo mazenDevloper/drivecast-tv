@@ -467,33 +467,61 @@ public class PlayerActivity extends Activity {
         } catch (Throwable e) { return false; }
         return true;
     }
-    /** 🔄 (asked 22 Dec) a source picked by hand: the home searches the m3u lists (the channel's name, or words typed); the one chosen plays and, once it plays, is kept for the channel */
+    /** 🔄 (asked 22 Dec) a source picked by hand: the m3u lists searched by the channel's name, or by words typed; the one chosen plays and, once it plays, is kept for the channel.
+     *  (27 Dec) always there, also when Android has closed the home page behind the player: the lists kept on the device are searched here, then the world's open channels */
     private void srcPick(String q) {
-        HomeActivity ha = HomeActivity.alive; if (ha == null || ha.web == null) return;
-        final int at = i; final String nm = nOf(i);
-        ha.web.evaluateJavascript("window.srcFind?JSON.stringify(srcFind(" + org.json.JSONObject.quote(nm) + "," + org.json.JSONObject.quote(q) + ")):'[]'", v -> {
-            if (isFinishing() || i != at) return;
-            java.util.List<String> lbl = new java.util.ArrayList<>(), us = new java.util.ArrayList<>(); lbl.add("🔎  ابحث باسم آخر…");
+        final HomeActivity ha = HomeActivity.alive; final int at = i; final boolean[] got = { false };
+        setNote("🔎 أدوّر على مصادر «" + q + "»…"); showBar(3000);
+        if (ha == null || ha.web == null) { srcShow(q, at, "[]"); return; }
+        final Runnable late = () -> { if (!got[0]) { got[0] = true; srcShow(q, at, "[]"); } }; h.postDelayed(late, 2500);   // a busy page is not waited for
+        ha.web.evaluateJavascript("window.srcFind?JSON.stringify(srcFind(" + org.json.JSONObject.quote(nOf(i)) + "," + org.json.JSONObject.quote(q) + ")):'[]'", v -> { if (got[0]) return; got[0] = true; h.removeCallbacks(late); srcShow(q, at, v); });
+    }
+    private static final java.util.regex.Pattern Q4K = java.util.regex.Pattern.compile("(?i)(^|[^a-z0-9])(4k|uhd|8k)(?![a-z0-9])");
+    /** the words of a name, all of them, in any order («1» is not in «11»; sport = sports) */
+    private static String srcRe(String q) {
+        StringBuilder b = new StringBuilder();
+        for (String w : q.toLowerCase(Locale.ROOT).replaceAll("(?<![a-z0-9])(fhd|uhd|hd|sd|4k|hevc|1080[pi]?|720p?)(?![a-z0-9])", " ").split("[\\s_\\-.|()\\[\\]:]+")) {
+            if (w.isEmpty()) continue; if (w.equals("sports")) w = "sport"; String e = java.util.regex.Pattern.quote(w);
+            b.append("(?=.*").append(w.matches("\\d+") ? "(?<!\\d)" + e + "(?!\\d)" : e).append(")");
+        }
+        return b.length() == 0 ? java.util.regex.Pattern.quote(q) : "^" + b;
+    }
+    private void srcShow(String q, int at, String v) {
+        final java.io.File cache = getCacheDir(); final boolean k4 = Q4K.matcher(q).find();
+        new Thread(() -> {
+            java.util.LinkedHashMap<String, String> m = new java.util.LinkedHashMap<>(), last = new java.util.LinkedHashMap<>();
             try { Object o = new org.json.JSONTokener(v).nextValue(); org.json.JSONArray ar = new org.json.JSONArray(o instanceof String ? (String) o : "[]");
-                for (int q2 = 0; q2 < ar.length(); q2++) { org.json.JSONArray x = ar.getJSONArray(q2); String u = x.getString(1), host = android.net.Uri.parse(u).getHost();
-                    lbl.add((u.equals(urls[i]) ? "▶  " : "") + x.getString(0) + "   ·  " + (host == null ? "" : host)); us.add(u); } } catch (Exception ignored) { }
-            if (us.isEmpty()) lbl.add("ما لقيت مصدر بهالاسم — جرّب كلمة ثانية");
-            new android.app.AlertDialog.Builder(this).setTitle("مصادر «" + q + "»").setItems(lbl.toArray(new String[0]), (d, w) -> {
-                if (w == 0) { srcAsk(q); return; } if (w - 1 >= us.size()) return;
-                String key = first.containsKey(i) ? first.get(i) : urls[i]; first.put(i, key); urls[i] = us.get(w - 1); errors = 0; kept = null;
-                setNote("المصدر اللي اخترته…"); showBar(3000); open();
-            }).show();
-        });
+                for (int x = 0; x < ar.length(); x++) { org.json.JSONArray e = ar.getJSONArray(x); (!k4 && Q4K.matcher(e.getString(0)).find() ? last : m).put(e.getString(1), e.getString(0)); } } catch (Exception ignored) { }
+            String re = srcRe(q); java.util.List<String[]> l = M3uStore.search(cache, re, 40);
+            java.io.File od = M3uStore.dir(cache, M3uStore.OPEN);
+            if (m.isEmpty() && l.isEmpty() && M3uStore.at(od) == 0) { runOnUiThread(() -> { if (!isFinishing()) { setNote("🌍 مو في قوائمك — أدوّر في كل القنوات المفتوحة…"); showBar(0); } }); HomeActivity.m3uPull(od, M3uStore.OPEN); l = M3uStore.search(cache, re, 40); }
+            for (String[] e : l) if (!m.containsKey(e[1]) && !last.containsKey(e[1])) (!k4 && Q4K.matcher(e[0]).find() ? last : m).put(e[1], e[0]);
+            m.putAll(last);   // the 4K feeds after the channel itself
+            runOnUiThread(() -> {
+                if (isFinishing() || i != at) return; setNote(null); showBar(1500);
+                java.util.List<String> lbl = new java.util.ArrayList<>(), us = new java.util.ArrayList<>(); lbl.add("🔎  ابحث باسم آخر…");
+                for (java.util.Map.Entry<String, String> e : m.entrySet()) { if (us.size() >= 60) break; String u = e.getKey(), host = android.net.Uri.parse(u).getHost(); lbl.add((u.equals(urls[i]) ? "▶  " : "") + e.getValue() + "   ·  " + (host == null ? "" : host)); us.add(u); }
+                if (us.isEmpty()) lbl.add("ما لقيت مصدر بهالاسم — جرّب كلمة ثانية");
+                new android.app.AlertDialog.Builder(this).setTitle("مصادر «" + q + "»").setItems(lbl.toArray(new String[0]), (d, w) -> {
+                    if (w == 0) { srcAsk(q); return; } if (w - 1 >= us.size()) return;
+                    String key = first.containsKey(i) ? first.get(i) : urls[i]; first.put(i, key); urls[i] = us.get(w - 1); errors = 0; kept = null; hand = urls[i];
+                    setNote("المصدر اللي اخترته…"); showBar(3000); open();
+                }).show();
+            });
+        }, "src-find").start();
     }
     private void srcAsk(String q) {
         android.widget.EditText et = new android.widget.EditText(this); et.setSingleLine(true); et.setText(q); et.setSelectAllOnFocus(true);
         new android.app.AlertDialog.Builder(this).setTitle("ابحث في قوائم m3u").setView(et).setPositiveButton("ابحث", (d, w) -> srcPick(et.getText().toString().trim())).setNegativeButton("إلغاء", null).show();
     }
-    private String kept;
+    private String kept, hand;   // hand: the source picked by hand
+    /** what the home page is told once it is back (it was closed while the player was on) */
+    static final java.util.concurrent.ConcurrentLinkedQueue<String> OWED = new java.util.concurrent.ConcurrentLinkedQueue<>();
     /** 💾 a source reached after a switch played: the home keeps it for this channel (its groups, the favourites, the next time) */
     private void srcKeep() {
         if (!first.containsKey(i) || urls[i] == null || urls[i].equals(kept)) return; kept = urls[i];
-        HomeActivity hm = HomeActivity.alive; if (hm != null) hm.run("window.srcWorked && srcWorked(" + org.json.JSONObject.quote(nOf(i)) + "," + org.json.JSONObject.quote(urls[i]) + ")");
+        String js = "window.srcWorked && srcWorked(" + org.json.JSONObject.quote(nOf(i)) + "," + org.json.JSONObject.quote(urls[i]) + "," + urls[i].equals(hand) + ")";
+        HomeActivity hm = HomeActivity.alive; if (hm != null && hm.web != null) hm.run(js); else OWED.add(js);
     }
     private boolean nextSource() {
         String key = first.containsKey(i) ? first.get(i) : urls[i]; String[] a = ALTS.get(key);
@@ -1431,11 +1459,11 @@ public class PlayerActivity extends Activity {
             menuRow("home", onHome(key) ? "🗑  إزالة من الرئيسية" : "🏠  أضف إلى الرئيسية");
             menuRow("rec", tsRecOn(key) ? "⏺  إيقاف تسجيل هذي القناة (آخر 20 دقيقة)" : "⏺  سجّل هذي القناة (آخر 20 دقيقة · ◀ ▶ ترجع وتقدّم)");
             menuRow("mpin", mpinHas(key) ? "⚽  إلغاء تثبيتها للمباريات" : "⚽  ثبّت للمباريات");
+            menuRow("src", "🔄  بدّل مصدر القناة (بحث في كل القوائم)");   // always, and in the first rows (27 Dec: it was gone when the home page had been closed behind a match)
             if (HomeActivity.alive != null) menuRow("reorder", "↔  رتّب قنوات الرئيسية");
             if (mts.length() > 0) menuRow("matches", "⚽  المباريات الآن  (" + mts.length() + ")");
             menuRow("guide", "📅  دليل البرامج");
             if (urls.length > 1) menuRow("list", "📺  قائمة القنوات");
-            if (HomeActivity.alive != null) menuRow("src", "🔄  بدّل مصدر القناة (بحث في قوائم m3u)");
             if (HomeActivity.alive != null) menuRow("cdel", "🗑  احذف هذي القناة من القوائم");
             if (audioGroups().size() > 1) menuRow("audio", "🔊  صوت آخر  (" + audioGroups().size() + ")");
             menuRow("fit", "📐  حجم الصورة: " + FIT_NAMES[fitMode]);

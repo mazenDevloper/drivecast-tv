@@ -128,7 +128,7 @@ public class HomeActivity extends Activity {
                     return new android.webkit.WebResourceResponse(m, null, 200, "OK", h, new java.io.BufferedInputStream(new java.io.FileInputStream(f)));
                 } catch (Throwable t) { return null; }
             }
-            @Override public void onPageFinished(WebView v, String u) { new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> coverOff(), 5000); }
+            @Override public void onPageFinished(WebView v, String u) { for (String js; (js = PlayerActivity.OWED.poll()) != null; ) v.evaluateJavascript(js, null); new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> coverOff(), 5000); }
             @Override
             public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail d) {
                 Crash.note(HomeActivity.this, "page " + (d.didCrash() ? "crashed" : "stopped to free memory"));
@@ -348,6 +348,35 @@ public class HomeActivity extends Activity {
     private final android.os.Handler h2 = new android.os.Handler(android.os.Looper.getMainLooper());
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); h2.removeCallbacks(watch); if (f) h2.postDelayed(watch, 20_000); }
     void run(String js) { if (web != null) web.evaluateJavascript(js, null); }
+    /** a list read from its server into its store when nothing is kept or it is due (the page's m3uBuild, the player's search of sources); what went wrong, "" = nothing */
+    static String m3uPull(java.io.File d, String file) {
+        String err = "";
+        synchronized (M3uStore.class) {
+            // three tries: a list that did not answer once must not be lost for the day
+            for (int go = 0; go < 3 && M3uStore.at(d) <= M3uStore.DUE; go++) {
+                if (go > 0) try { Thread.sleep(3000L * go); } catch (InterruptedException e) { break; }
+                java.net.HttpURLConnection c = null;
+                try {
+                    String u = file; int code = 0;
+                    for (int hop = 0; hop < 6; hop++) {
+                        c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection(); c.setInstanceFollowRedirects(false);
+                        c.setConnectTimeout(12000); c.setReadTimeout(45000); Iptv.apply(c, u);
+                        code = c.getResponseCode(); if (code < 300 || code >= 400) break;
+                        String to = c.getHeaderField("Location"); c.disconnect(); if (to == null) break; u = new java.net.URL(new java.net.URL(u), to).toString();
+                    }
+                    if (code != 200) throw new java.io.IOException("HTTP " + code);
+                    java.io.InputStream in = new java.io.BufferedInputStream(c.getInputStream()); in.mark(2); int b0 = in.read(), b1 = in.read(); in.reset();
+                    if (b0 == 0x1f && b1 == 0x8b) in = new java.util.zip.GZIPInputStream(in);
+                    if (M3uStore.build(in, d) == 0) { err = "empty"; break; }
+                    err = "";
+                    break;
+                } catch (Throwable t) { err = t instanceof java.net.SocketTimeoutException ? "timeout" : t instanceof java.net.UnknownHostException ? "host" : t instanceof java.io.IOException && String.valueOf(t.getMessage()).startsWith("HTTP ") ? t.getMessage() : t.getClass().getSimpleName(); }
+                finally { if (c != null) c.disconnect(); }
+            }
+            if (!err.isEmpty()) M3uStore.tried(d);
+        }
+        return err;
+    }
     /** 🎞️ a channel / an episode plays (or stopped): the page holds its heavy background work meanwhile */
     static void playing(boolean on) { try { HomeActivity a = alive; if (a != null) a.run("window.onTvPlaying && onTvPlaying(" + on + ")"); } catch (Throwable ignored) { } }
 
@@ -644,31 +673,7 @@ public class HomeActivity extends Activity {
         /** 📚 the whole M3U list kept on the device (M3uStore), read from its server when nothing is kept or it was marked due (m3uStale): cb(its groups, a line each) — `file` is the list's own address when `url` is a page of lists */
         @JavascriptInterface public void m3uBuild(String url, String file, String cb) {
             new Thread(() -> {
-                java.io.File d = M3uStore.dir(getCacheDir(), url); String err = "";
-                synchronized (M3uStore.class) {
-                    // three tries: a list that did not answer once must not be lost for the day
-                    for (int go = 0; go < 3 && M3uStore.at(d) <= M3uStore.DUE; go++) {
-                        if (go > 0) try { Thread.sleep(3000L * go); } catch (InterruptedException e) { break; }
-                        java.net.HttpURLConnection c = null;
-                        try {
-                            String u = file; int code = 0;
-                            for (int hop = 0; hop < 6; hop++) {
-                                c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection(); c.setInstanceFollowRedirects(false);
-                                c.setConnectTimeout(12000); c.setReadTimeout(45000); Iptv.apply(c, u);
-                                code = c.getResponseCode(); if (code < 300 || code >= 400) break;
-                                String to = c.getHeaderField("Location"); c.disconnect(); if (to == null) break; u = new java.net.URL(new java.net.URL(u), to).toString();
-                            }
-                            if (code != 200) throw new java.io.IOException("HTTP " + code);
-                            java.io.InputStream in = new java.io.BufferedInputStream(c.getInputStream()); in.mark(2); int b0 = in.read(), b1 = in.read(); in.reset();
-                            if (b0 == 0x1f && b1 == 0x8b) in = new java.util.zip.GZIPInputStream(in);
-                            if (M3uStore.build(in, d) == 0) { err = "empty"; break; }
-                            err = "";
-                            break;
-                        } catch (Throwable t) { err = t instanceof java.net.SocketTimeoutException ? "timeout" : t instanceof java.net.UnknownHostException ? "host" : t instanceof java.io.IOException && String.valueOf(t.getMessage()).startsWith("HTTP ") ? t.getMessage() : t.getClass().getSimpleName(); }
-                        finally { if (c != null) c.disconnect(); }
-                    }
-                    if (!err.isEmpty()) M3uStore.tried(d);
-                }
+                java.io.File d = M3uStore.dir(getCacheDir(), url); String err = m3uPull(d, file);
                 String g = M3uStore.groups(d);   // (a failed read: the groups kept from before)
                 final String js = cb + "(" + JSONObject.quote(g) + "," + JSONObject.quote(err) + ")";
                 runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });

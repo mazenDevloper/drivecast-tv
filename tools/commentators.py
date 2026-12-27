@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """🎙 Who commentates today's and tomorrow's matches, and on which channel (asked 26 Dec): kooora.com's daily «جدول مباريات اليوم … القنوات الناقلة
 والمعلقين» (out the afternoon before; its robots.txt leaves every page open), read every 4 hours by the Guide workflow.
-   → {"t": made (s), "d": "yyyy-mm-dd" (Muscat), "m": [[home, away, channel, commentator]…]}   (only the matches that name one)
+   → {"t": made (s), "d": "yyyy-mm-dd" (Muscat), "m": [[home, away, channel, commentator]…]}   ("" = not named; the channels are the matches' carriers in the app)
 Found in the site's «القنوات الناقلة» section, else in its news sitemap; read from its tables by their column heads (المباراة · القنوات · التعليق), not by the
 page's classes.   Run: python3 tools/commentators.py out/comm.json"""
 import json, re, sys, time, urllib.parse, urllib.request
@@ -52,11 +52,13 @@ def parse(html):
         if len(rows) < 2: continue
         h = [fold(x) for x in rows[0]]; col = lambda *w: next((i for i, x in enumerate(h) if any(y in x for y in w)), None)
         m, c, w = col('المبارا'), col('القن', 'الناقل'), col('تعليق', 'المعلق')
-        if m is None or w is None: continue
+        if m is None or (w is None and c is None): continue
         for r in rows[1:]:
-            if len(r) <= max(m, w): continue
-            ab = [x.strip() for x in re.split(r'\s+(?:-|–|—|×|x|X|ضد|vs\.?)\s+', r[m]) if x.strip()]; who = re.sub(r'^(?:المعلق|بتعليق|تعليق)\s*:?\s*', '', r[w]).strip()
-            if len(ab) == 2 and re.search(r'[\u0621-\u064a]{2,}', who) and not re.search(r'يحدد|يعلن|غير|لم ', who): out.append([ab[0], ab[1], r[c] if c is not None and c < len(r) else '', who])
+            if len(r) <= m: continue
+            ab = [x.strip() for x in re.split(r'\s+(?:-|–|—|×|x|X|ضد|vs\.?)\s+', r[m]) if x.strip()]; who = re.sub(r'^(?:المعلق|بتعليق|تعليق)\s*:?\s*', '', r[w] if w is not None and w < len(r) else '').strip(); ch = r[c].strip() if c is not None and c < len(r) else ''
+            if not re.search(r'[\u0621-\u064a]{2,}', who) or re.search(r'يحدد|يعلن|غير|لم ', who): who = ''
+            if not re.search(r'[\u0621-\u064aA-Za-z]{3,}', ch) or re.search(r'يحدد|يعلن|غير|لا (?:توجد|يوجد)|لم ', ch): ch = ''
+            if len(ab) == 2 and (who or ch): out.append([ab[0], ab[1], ch, who])   # (a channel alone is kept too: it carries the match)
     return out
 
 
@@ -74,6 +76,6 @@ if __name__ == '__main__':
                 if k not in seen: seen.add(k); rows.append(x)
             print(day.date(), urllib.parse.unquote(u[0])[-90:]); break
         else: print(day.date(), 'no schedule yet')
-    assert rows, 'no commentator read'
+    assert any(x[3] for x in rows), 'no commentator read'
     json.dump({'t': int(time.time()), 'd': now.strftime('%Y-%m-%d'), 'm': rows}, open(sys.argv[1], 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    print(len(rows), 'matches with a commentator:', rows[:4])
+    print(len(rows), 'matches,', sum(1 for x in rows if x[3]), 'with a commentator:', rows[:4])
