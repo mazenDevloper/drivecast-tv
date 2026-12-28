@@ -128,6 +128,29 @@ final class M3uStore {
     }
     /** 🌍 the world's open channels (iptv-org's whole index): looked in when none of the lists has a channel */
     static final String OPEN = "https://iptv-org.github.io/iptv/index.m3u";
+    /** 📚 one group's channels read here, no page needed: [address, name, logo, country, list, agent, referrer, origin] */
+    static java.util.List<String[]> channels(File dir, String group, String list) {
+        java.util.List<String[]> o = new java.util.ArrayList<>(); String nm = "", lg = "", ua = "", rf = "", og = "";
+        for (String l : group(dir, group).split("\n")) {
+            l = l.trim(); if (l.isEmpty()) continue;
+            if (l.startsWith("#EXTINF")) { nm = l.substring(l.lastIndexOf(',') + 1).trim(); Matcher m = LOGO.matcher(l); lg = m.find() ? m.group(1) : ""; }
+            else if (l.startsWith("#EXTVLCOPT:")) { int e = l.indexOf('='); String k = e < 0 ? "" : l.substring(11, e).toLowerCase(java.util.Locale.ROOT), v = e < 0 ? "" : l.substring(e + 1).trim(); if (k.equals("http-user-agent")) ua = v; else if (k.startsWith("http-refer")) rf = v; else if (k.equals("http-origin")) og = v; }
+            else if (l.startsWith("http")) { o.add(new String[] { l, nm.isEmpty() ? "قناة" : nm, lg, "", list, ua, rf, og }); nm = lg = ua = rf = og = ""; }
+        }
+        return o;
+    }
+    /** 🏷️ the group each of these channels belongs to in the kept list: by its address, else by its very name (small letters) */
+    static void groupsOf(File dir, java.util.Set<String> urls, java.util.Set<String> names, java.util.Map<String, String> out) {
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(new File(dir, "data")), "UTF-8"), 1 << 16)) {
+            for (String l : text(new File(dir, "index")).split("\n")) {
+                String[] q = l.split("\t", 5); if (q.length < 5) continue; if (q[4].equals(SPORT)) return; int left = Integer.parseInt(q[2]); String x, nm = "";
+                while (left > 0 && (x = r.readLine()) != null) {
+                    if (x.startsWith("#EXTINF")) nm = x.substring(x.lastIndexOf(',') + 1).trim().toLowerCase(java.util.Locale.ROOT);
+                    else if (!x.startsWith("#")) { left--; if (urls.contains(x)) out.putIfAbsent("u" + x, q[4]); if (names.contains(nm)) out.putIfAbsent("n" + nm, q[4]); nm = ""; }
+                }
+            }
+        } catch (Exception ignored) { }
+    }
     /** 🔎 every kept list searched by name with no page needed (the player's «بدّل المصدر» when Android has closed the home): [name, address] — the open channels last */
     static java.util.List<String[]> search(File cache, String re, int max) {
         java.util.List<String[]> o = new java.util.ArrayList<>(); File[] ds = new File(cache, "m3ug").listFiles(); File open = dir(cache, OPEN);
