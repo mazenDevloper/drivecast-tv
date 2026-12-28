@@ -98,7 +98,8 @@ final class Browse extends View {
     private int find(java.util.regex.Pattern re) { for (int q = 1; q < a.lists.size(); q++) if (re.matcher(a.lists.get(q)).find()) return q; return -1; }
 
     // ---------------------------------------------------------------- the remote
-    private final Runnable pick = () -> { if (!on()) return; a.li = gi; a.listView(); a.sel = Math.max(0, a.posOf(a.cur)); topRow = Math.max(0, a.sel - 2); cell = 0; prog.clear(); invalidate(); if (a.li == 0) a.gxAll(); };
+    private final Runnable pick = this::picked;
+    private void picked() { if (!on()) return; a.li = gi; a.listView(); a.sel = Math.max(0, a.posOf(a.cur)); topRow = Math.max(0, a.sel - 2); cell = 0; prog.clear(); invalidate(); if (a.li == 0) a.gxAll(); }
     private void pickNow() { removeCallbacks(pick); if (a.li != gi) pick.run(); }
     private void row(int d) {
         int n = a.lview.length; if (n == 0) return; int k = a.sel + d; a.sel = Math.abs(d) == 1 ? (k + n) % n : Math.max(0, Math.min(n - 1, k)); cell = 0; long now = System.currentTimeMillis() / 1000; t0 = now - now % 1800;
