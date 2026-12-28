@@ -28,7 +28,7 @@ const m3u = (l, h) => '#EXTM3U\n' + l.map((n, i) => `#EXTINF:-1 group-title="G",
     ok(o.fav === '0000111011001', n + ': the clubs ' + o.fav);
     ok(o.a && o.a.i === 0 && o.a.rk === 'c' && o.a.l.length >= 2 && o.a.l[0] === 'beIN SPORTS 1 HD' && o.a.l.every(x => /1/.test(x) && !/4k/i.test(x)) && o.a.all > o.a.n, n + ': one carrier → its own copies ' + JSON.stringify(o.a));
     ok(o.b && o.b.rk === 'c' && o.b.l.join() === (q ? 'beIN SPORTS 3 HD,Alkass One HD,Alkass Two HD' : 'beIN SPORTS 3 HD,Alkass One HD'), n + ': the carriers ' + JSON.stringify(o.b));
-    if (q) { ok(o.order.join() === '6,9,4,5,12,8,3,1,0,2,10,11,7', n + ': the order ' + o.order); ok(!o.home.some(x => /^be ?in \d/i.test(x[0])) && ['1', '2', '3'].every(k => o.home.some(x => x[0] === 'beIN SPORTS ' + k)), n + ': the bare beIN ' + JSON.stringify(o.home));
+    if (q) { ok(o.order.join() === '6,4,5,12,8,3,1,0,2,10,11,7', n + ': the order ' + o.order); ok(!o.home.some(x => /^be ?in \d/i.test(x[0])) && ['1', '2', '3'].every(k => o.home.some(x => x[0] === 'beIN SPORTS ' + k)), n + ': the bare beIN ' + JSON.stringify(o.home));
       const on = o.home.filter(x => x[1]).map(x => x[0]).sort().join(); ok(on === 'AD Sports 1,Alkass One,beIN SPORTS 1,beIN SPORTS 3', n + ': «مباشر» on ' + on); }
     if (process.env.SHOT) { await p.screenshot({ path: process.env.SHOT + (q.replace(/\W/g, '') || 'full') + '.png' }); } await cx.close();
   }

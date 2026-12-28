@@ -599,7 +599,7 @@ html.gtv #wall,html.gtv #wallBack,html.gtv #veil{display:none!important}
 #gtv #g-upd .gcard.gupd{width:270px;height:170px;border-radius:24px;padding:10px;gap:4px}#gtv #g-upd .gupd small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#gtv .gcard.gch{width:190px;position:relative}#gtv .gch .glv{position:absolute;top:8px;right:8px;background:#e5484d;color:#fff;font-size:17px;font-style:normal;font-weight:700;line-height:1;padding:5px 9px 6px;border-radius:9px}#gtv .gcard.gch>span{font-size:20px}#gtv .gcard.gch>img{height:76px;flex-basis:76px}
 #gtv .gcard.ggrp>em{position:static;order:2;background:none;padding:0;font-size:17px;line-height:1.2;color:#c4c7c5}
 .ggrp>img{padding:30px 60px 52px}.ggrp>span{font-size:var(--t2);font-weight:600}.ggrp>em{position:absolute;top:10px;inset-inline-start:12px;font-style:normal;font-size:var(--t1);color:#c4c7c5;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:999px}
-.sxb s{display:block;text-decoration:none;font-size:18px;line-height:1.3;color:#ffe2a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#s-cm .sxm{position:absolute;top:10px;right:10px;max-width:60%;padding:6px 12px;border-radius:14px;background:rgba(0,0,0,.72);color:#ffe2a3;font-style:normal;font-weight:700;font-size:19px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kok{flex:none;width:11px;height:11px;border-radius:50%;background:#36d399}.livem{background:linear-gradient(150deg,#b3202c,#5a0f2a)!important;color:#fff}.livem small{color:#ffd9dc!important}.gupd{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:var(--s1)}.gupd b{font-size:var(--t2)}.gupd small{font-size:var(--t1);color:#9aa0a6}.gupd svg{width:56px;height:56px}html.lite .fullonly{display:none!important}
+.sxb s{display:block;text-decoration:none;font-size:18px;line-height:1.3;color:#ffe2a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#s-cm .sxm{position:absolute;top:10px;right:10px;max-width:60%;padding:6px 12px;border-radius:14px;background:rgba(0,0,0,.72);color:#ffe2a3;font-style:normal;font-weight:700;font-size:19px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kok{flex:none;width:11px;height:11px;border-radius:50%;background:#36d399}:is(#s-cm,#g-cm) .gcard.favm{width:440px;background:linear-gradient(150deg,#23304f,#131a2c)}:is(#s-cm,#g-cm) .gcard.favm.td{background:linear-gradient(150deg,#0f6b4b,#0b2f2a)}:is(#s-cm,#g-cm) .gcard.favm.on{background:linear-gradient(150deg,#b3202c,#4a0f26)}.favm .fvt{position:absolute;inset:8px 14px 74px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff}.favm .fvt img,.favm .fvt>i{flex:none;width:86px;height:86px;object-fit:contain}.favm .fvt div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}.favm .fvt b{font-size:50px;line-height:1.15;font-weight:800;white-space:nowrap}.favm .fvt u{text-decoration:none;font-size:24px;line-height:1.3;font-weight:700;color:#ffe2a3;white-space:nowrap}.favm .sxb{padding-top:6px;background:rgba(0,0,0,.34);align-items:stretch}.livem{background:linear-gradient(150deg,#b3202c,#5a0f2a)!important;color:#fff}.livem small{color:#ffd9dc!important}.gupd{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:var(--s1)}.gupd b{font-size:var(--t2)}.gupd small{font-size:var(--t1);color:#9aa0a6}.gupd svg{width:56px;height:56px}html.lite .fullonly{display:none!important}
 #s-radio .card{width:520px}
 html.noanim *,html.noanim *::before,html.noanim *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html.lite *,html.lite *::before,html.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important;transition-duration:0s!important}
@@ -1296,7 +1296,7 @@ window.lgErr = im => { const r = im.dataset.raw; if (r && im.getAttribute('src')
 // (the whole row was built again at every minute of a live match: its pictures blinked and the arrows' place was lost)
 const cardK = n => (n.dataset.dm != null || n.dataset.gsx != null ? 'm:' + ((n.querySelector(':scope>span') || {}).textContent || '') : 'a:' + (n.dataset.act || '') + n.textContent);
 const cardP = n => [...n.querySelectorAll(':scope>img,:scope>.mpic img')].map(i => i.getAttribute('src')).join('|') + ((n.querySelector(':scope>.mpic') || {}).className || '');
-const CPARTS = ['sxt', 'sxs', 'sxb', 'sxc', 'sxm'], cardQ = n => { n.__p = cardP(n); n.__q = {}; for (const c of CPARTS) { const x = n.querySelector(':scope>.' + c); n.__q[c] = x ? x.outerHTML : ''; } return n; };
+const CPARTS = ['sxt', 'sxs', 'sxb', 'sxc', 'sxm', 'fvt'], cardQ = n => { n.__p = cardP(n); n.__q = {}; for (const c of CPARTS) { const x = n.querySelector(':scope>.' + c); n.__q[c] = x ? x.outerHTML : ''; } return n; };
 function morphRow(el, html) {
   if (!el || el.__h === html) return; el.__h = html; const t = document.createElement('template'); t.innerHTML = html;
   const old = new Map(); for (const n of el.children) if (n.__q) old.set(cardK(n), n);
@@ -1331,7 +1331,7 @@ function gtvUi() {
   GTVF = gtvFav(); GTVG = GTVDEV() ? gtvGroups() : []; liveKeys();
   // 📺 (asked 21 Dec) a card names its carrier from the match's own channel names only (as the T6 shows them): no search of the lists for a source
   // at every redraw — the source is looked for when OK is pressed (gtvCarrier)
-  const DC = dayCards(), mtH = liveCard1() + rowSet($('#g-cm'), 'gm', DC.cmS.length, (a, b) => DC.cmS.slice(a, b).map(c => c.html).join('')) + (DC.cmS.length ? '' : '<div class="gempty">ما فيه مباريات اليوم</div>');   // ⚽ as on the T6 (asked 21 Dec)
+  const DC = dayCards(), mtH = liveCard1() + favCard() + rowSet($('#g-cm'), 'gm', DC.cmS.length, (a, b) => DC.cmS.slice(a, b).map(c => c.html).join('')) + (DC.cmS.length || FAVM ? '' : '<div class="gempty">ما فيه مباريات اليوم</div>');   // ⚽ as on the T6 (asked 21 Dec)
   const apps = gtvApps();
   gsxLoad();
   const sig = 'S' + GSXR.map(r => r.t + r.l.length).join() + (GTVDEV() ? 'G' + GTVG.map(g => g.t + (g.n || g.chs.length) + (g.em || '') + g.logo).join() : '') + '|' + GTVF.map(favKey).join() + '|' + [...LIVEK].join() + '|' + apps.map(a => a.pkg).join() + '|' + mtH;
@@ -1384,11 +1384,12 @@ function dayCards() {
   if (MTAB !== 'all' && Date.now() - (DAYM.at || 0) > 60e3) loadDay();
   ROWL = MTAB === 'all' ? MLIST : DAYM;
   const keep = m => m.status === 'live' || (m.status !== 'finished' && Date.now() / 1000 - m.timestamp < 8100);
-  let ms = ROWL.map((m, i) => [m, 'd' + i]).filter(([m]) => keep(m)).slice(0, GTVH ? 60 : 14);
+  favNext(); const notFav = m => !m.__fn && !(FAVM && (m === FAVM || mSame(m, FAVM)));   // (the ⭐ card has it: not twice in the row)
+  let ms = ROWL.map((m, i) => [m, 'd' + i]).filter(([m]) => keep(m) && notFav(m)).slice(0, GTVH ? 60 : 14);
   let rest = sxRest(0, ROWL), tom = false;
   if (!ms.length && !rest.length) {   // today is over: tomorrow's, under «مباريات بكرة»
     tom = true; if (Date.now() - (TOMM.at || 0) > 3 * 60e3) loadTom();
-    ms = TOMM.map((m, i) => [m, 't' + i]).filter(([m]) => m.status !== 'finished').slice(0, 14); rest = sxRest(1, TOMM);
+    ms = TOMM.map((m, i) => [m, 't' + i]).filter(([m]) => m.status !== 'finished' && notFav(m)).slice(0, 14); rest = sxRest(1, TOMM);
   }
   // ⚽ one look for every card (asked 14 Dec): a picture (Stremio's, else the two logos on the league's own colour), the time /
   // minute top left, the league's logo top right, the Arabic names at the bottom, the score bottom left; live first, then by time
@@ -1434,12 +1435,44 @@ async function livePlay() {
   const ms = liveList(); if (!ms.length) return toast('ما فيه مباراة مباشرة الآن في قنواتك', 3000);
   const cut = p => Promise.race([p, new Promise(r => setTimeout(() => r(null), 6000))]), used = new Set(), out = [];
   const got = await Promise.all(ms.map(async m => { const ln = matchLinks(m).filter(x => x.c && !x.sx && /^https?:/.test(x.c.url || '')), n = GTVH && !(ln[0] && ln[0].hand) ? gtvName(m) : ''; let c = null; if (n) try { c = await cut(gtvNamed(m, n, ln)); } catch (e) { swallow(e); } return { m, ln, c: c || (ln[0] || {}).c }; }));
-  for (const { m, ln, c } of got) { const pool = [c, ...ln.map(x => x.c)].filter((x, i, a) => x && a.indexOf(x) === i), p = pool.find(x => !used.has(x.url)); if (!p) continue; used.add(p.url);   // two matches named on one channel: the second takes its next carrier
+  // 🏠 (asked 28 Dec) a match's carrier that is one of the home's own channels plays first, that very link; one you picked for it by hand stays before it
+  const home = (GTVH ? (GTVF.length ? GTVF : gtvFav()) : [...LIVE, ...(MYFAV || []), ...IFAV]).filter(x => x && /^https?:/.test(x.url || '') && SCAN[x.url] !== 0 && kOk(x.url) !== 0), HK = new Map(); for (const x of home) { const k = k1N(x.name); if (k && !HK.has(k)) HK.set(k, x); }
+  const homeOf = m => [...new Set([gtvName(m), ...mChannels(m)])].filter(n => n && !NEWSCH.test(n)).map(n => HK.get(k1N(n))).filter(Boolean);
+  for (const { m, ln, c } of got) { const pool = [...(ln[0] && ln[0].hand ? [ln[0].c] : []), ...homeOf(m), c, ...ln.map(x => x.c)].filter((x, i, a) => x && a.indexOf(x) === i), p = pool.find(x => !used.has(x.url)); if (!p) continue; used.add(p.url);   // two matches named on one channel: the second takes its next carrier
     out.push({ ...p, group: `⚽ ${m.home?.name || ''} × ${m.away?.name || ''}`, og: '', altx: pool.filter(x => x !== p).map(x => x.url), mt: `${m.home?.name || ''} × ${m.away?.name || ''}`, mk: tKey(m.home?.name) + '|' + tKey(m.away?.name) + '|' + m.timestamp, cm: commOf(m, p.name) }); }
   if (!out.length) return toast('ما لقيت قناة لهالمباريات في قوائمك', 3000);
   LIVERING = out.length; return playChannel(out, 0);
 }
 let LIVERING = 0;
+// ⭐ (asked 28 Dec) the second card: the nearest match of the named clubs, however many days away, its day written big. The day's list knows it best (its channel, its
+// minute); beyond it, 365Scores' fixtures of the seven clubs in one small answer, kept on the device and read again every half hour
+const FTID = '106,132,227,7077,8946,11577,8353';   // Chelsea, Barcelona, Milan, Al Rayyan, Al Ahli (KSA), Al Nasr (Oman), Al Ain
+let FNEXT = { at: 0, l: [] }, FAVM = null; try { FNEXT = JSON.parse(localStorage.fnext || '') || FNEXT; if (!Array.isArray(FNEXT.l)) FNEXT = { at: 0, l: [] }; } catch (e) { FNEXT = { at: 0, l: [] }; }
+async function loadFnext() {
+  if (loadFnext.busy || (LITE && SERIES()) || Date.now() - Math.max(FNEXT.at || 0, loadFnext.t || 0) < (Date.now() - (FNEXT.at || 0) < 30 * 60e3 ? 30 * 60e3 : 2 * 60e3)) return; loadFnext.busy = 1; loadFnext.t = Date.now();
+  try {
+    const d = await getJ('https://webws.365scores.com/web/games/fixtures/?appTypeId=5&langId=27&timezoneName=Asia/Muscat&userCountryId=1&competitors=' + FTID);
+    if (d && Array.isArray(d.games)) {
+      const l = d.games.filter(g => g && g.homeCompetitor && g.awayCompetitor && g.statusGroup !== 4 && !/postpon|cancel|مؤجل|ملغ/i.test(g.statusText || '')).map(g => ({ __fn: 1, id: '365' + g.id, src365: 1, timestamp: Date.parse(g.startTime) / 1000, status: 'upcoming', elapsed: null, score: { home: null, away: null }, channels: [],
+        home: { name: g.homeCompetitor.name, logo: L365(g.homeCompetitor.id) }, away: { name: g.awayCompetitor.name, logo: L365(g.awayCompetitor.id) }, league: { id: String(g.competitionId || ''), name: g.competitionDisplayName || '' } })).filter(m => m.timestamp > 0).sort((a, b) => a.timestamp - b.timestamp).slice(0, 12);
+      FNEXT = { at: Date.now(), l }; try { localStorage.fnext = JSON.stringify(FNEXT); } catch (e) { swallow(e); } cardsSoon();
+    }
+  } catch (e) { swallow(e); } finally { loadFnext.busy = 0; }
+}
+const dayNo = t => Math.floor((t + 4 * 3600) / 86400);   // the day in Muscat
+function favNext() {
+  loadFnext(); const now = Date.now() / 1000, on = m => m && (m.status === 'live' || (m.status !== 'finished' && now - m.timestamp < 8100));
+  const day = [...(ROWL || []), ...(MLIST || []), ...(TOMM || [])].filter(m => m && !m.__fn && favTeam(m)), fx = FNEXT.l.filter(m => on(m) && !day.some(x => mSame(x, m)));   // (one the day's list calls finished is not taken again from the fixtures)
+  const l = [...day.filter(on), ...fx].sort((a, b) => (b.status === 'live' ? 1 : 0) - (a.status === 'live' ? 1 : 0) || a.timestamp - b.timestamp || favTeam(a) - favTeam(b)); FAVM = l[0] || null;
+  if (FAVM && FAVM.__fn && dayNo(FAVM.timestamp) === dayNo(now) + 1 && Date.now() - (TOMM.at || 0) > 3 * 3600e3) loadTom();   // tomorrow's: its channel comes with tomorrow's list
+  return FAVM;
+}
+function favCard() {
+  const m = FAVM; if (!m) return ''; const now = Date.now() / 1000, live = m.status === 'live', n = dayNo(m.timestamp) - dayNo(now), d = new Date(m.timestamp * 1000), f = o => d.toLocaleDateString('ar', { ...o, timeZone: 'Asia/Muscat' });
+  const day = live ? 'الآن' : n <= 0 ? 'اليوم' : n === 1 ? 'بكرة' : f({ weekday: 'long' }), hh = new Date((m.timestamp + 4 * 3600) * 1000).getUTCHours(), mn = mMin(m), t = live ? (mn != null ? mn + '′ · ' : '') + (m.score?.home ?? 0) + ' - ' + (m.score?.away ?? 0) : hmC(m.timestamp) + (hh < 12 ? ' ص' : ' م');
+  const logo = x => x?.logo ? `<img src="${esc(x.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>', g0 = matchLinks(m).find(x => x.c) || {}, cn = m.__fn ? '' : g0.hand && g0.c ? g0.c.name : gtvName(m);
+  return `<button class="gcard f favm${live ? ' on' : n <= 0 ? ' td' : ''}" data-dm="f0"><div class="fvt">${logo(m.home)}<div><b>${day}</b><u dir="rtl">${n > 1 && !live ? f({ day: 'numeric', month: 'long' }) + ' · ' : ''}${t}</u></div>${logo(m.away)}</div><div class="sxb"><b>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</b><i>${cn ? lgImg(cn, (m.chl || {})[cn] || '') + `<u>${esc(chEn(cn))}</u>` + kDot(m) : `<u>${esc(m.league?.name || '')}</u>`}</i></div></button>`;
+}
 // 🔗 (asked 26 Dec) a match's links are looked at once, as it starts (never before, never again): a dead one gives its place to the first of its sources that
 // answers, so OK opens a picture. The server of a channel that is playing is left alone (an account may allow one connection)
 const KICK = new Map(), kOk = u => { const v = KICK.get(u); return v && Date.now() - v.t < 3 * 3600e3 ? v.ok : undefined; };
@@ -1468,7 +1501,7 @@ function couchRows() {
   const { tom, cmS } = dayCards(), sb = $('#shSxfb');
   { const h = mt && mt.querySelector('h2'); if (h) h.textContent = tom ? 'مباريات بكرة' : 'مباريات اليوم'; } if (sb) sb.hidden = true;   // ⚽ one row: Stremio's Football joins the day's matches
   if (mt) { mt.style.display = S('c-mt', 'on') === 'off' ? 'none' : '';   // (never empty: «الشاشات» leads it)
-    const cmH = liveCard1() + cmS.slice(0, capN('cm')).map(c => c.html).join('') + (moreCard('cm', cmS.length - capN('cm')) || (cmS.length ? '' : '<div class="gempty">ما فيه مباريات اليوم</div>'));
+    const cmH = liveCard1() + favCard() + cmS.slice(0, capN('cm')).map(c => c.html).join('') + (moreCard('cm', cmS.length - capN('cm')) || (cmS.length || FAVM ? '' : '<div class="gempty">ما فيه مباريات اليوم</div>'));
     setRow($('#s-scr'), SCRCARD);
     // ⚡ not reordered under the arrows (a match going live would move the cards being walked): a moment after the last key
     if (cmH !== $('#s-cm').__h && busyKeys() && $('#s-cm').contains(document.activeElement) && !couchRows.now) { clearTimeout(couchRows.t); couchRows.t = setTimeout(couchRows, 4100); }
@@ -4368,7 +4401,7 @@ async function loadTom() {
 })();
 /** a row card's match, as an index of the schedule's list (added at its head when the schedule shows another tab) */
 function dmI(k) {
-  const m = (k[0] === 't' ? TOMM : ROWL)[+k.slice(1)]; if (!m) return 0;
+  const m = k[0] === 'f' ? FAVM : (k[0] === 't' ? TOMM : ROWL)[+k.slice(1)]; if (!m) return 0;
   let i = (MLIST || []).findIndex(x => mKey(x) === mKey(m)); if (i < 0) { MLIST = [m, ...(MLIST || [])]; i = 0; } return i;
 }
 const mCache = {};
