@@ -59,6 +59,7 @@ public class HomeActivity extends Activity {
                 finish(); return;
             }
         } catch (Throwable ignored) { }
+        cover();   // 🖼 the first thing on the screen: the home's last picture
         Net.warm(this);   // 🌐 the players' Cronet built in the background, ready before the first channel
         Iptv.init(this);
         Crash.install(this);
@@ -95,8 +96,30 @@ public class HomeActivity extends Activity {
         if (v instanceof android.view.ViewGroup) { android.view.ViewGroup g = (android.view.ViewGroup) v; for (int i = 0; i < g.getChildCount(); i++) quiet(g.getChildAt(i)); }
     }
 
+    /** ⬛→🖼 (28 Dec: a long black screen on coming back from the player and after an update) making the page holds this thread for seconds on a small box, and nothing was
+     *  drawn before it was done. Now the last picture of the home is on the screen first, and the page is made behind it */
+    private boolean making;
     private void makeWeb() {
-        web = new WebView(this);
+        cover(); if (making) return; making = true;
+        box.postDelayed(() -> { making = false; if (web == null && !isFinishing() && !isDestroyed()) makeWeb0(); }, 60);
+    }
+    private android.widget.FrameLayout box;
+    private static android.graphics.Bitmap SNAP;   // the home as it was left, in memory (the file is for a new start)
+    private int covers; private boolean ready;
+    private void cover() {
+        if (box == null) { box = new android.widget.FrameLayout(this); box.setBackgroundColor(0xFF120E17); setContentView(box); }
+        if (splash != null) return; android.view.View sp = null; covers++;
+        try { android.graphics.Bitmap bm = SNAP;
+            if (bm == null) { java.io.File f = snapFile(this); if (f.isFile()) { android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options(); o.inPreferredConfig = android.graphics.Bitmap.Config.RGB_565; bm = android.graphics.BitmapFactory.decodeFile(f.getPath(), o); } }
+            if (bm != null) { android.widget.ImageView iv = new android.widget.ImageView(this); iv.setScaleType(android.widget.ImageView.ScaleType.FIT_XY); iv.setImageBitmap(bm); sp = iv; } } catch (Throwable ignored) { }
+        if (sp == null) sp = new Skeleton(this);
+        sp.setSoundEffectsEnabled(false); box.addView(sp, new android.widget.FrameLayout.LayoutParams(-1, -1)); splash = sp;
+        coverMax(30_000);
+    }
+    /** the cover goes after that long whatever happens (this one, not a later one) */
+    private void coverMax(long ms) { final int n = covers; h2.postDelayed(() -> { if (n == covers) coverGone(); }, ms); }
+    private void makeWeb0() {
+        ready = false; web = new WebView(this);
         web.setSoundEffectsEnabled(false);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -128,7 +151,7 @@ public class HomeActivity extends Activity {
                     return new android.webkit.WebResourceResponse(m, null, 200, "OK", h, new java.io.BufferedInputStream(new java.io.FileInputStream(f)));
                 } catch (Throwable t) { return null; }
             }
-            @Override public void onPageFinished(WebView v, String u) { for (String js; (js = PlayerActivity.OWED.poll()) != null; ) v.evaluateJavascript(js, null); new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> coverOff(), 5000); }
+            @Override public void onPageFinished(WebView v, String u) { for (String js; (js = PlayerActivity.OWED.poll()) != null; ) v.evaluateJavascript(js, null); coverMax(12_000); }
             @Override
             public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail d) {
                 Crash.note(HomeActivity.this, "page " + (d.didCrash() ? "crashed" : "stopped to free memory"));
@@ -136,7 +159,7 @@ public class HomeActivity extends Activity {
                     android.view.ViewGroup p = (android.view.ViewGroup) view.getParent();
                     if (p != null) p.removeView(view);
                     view.destroy();
-                    web = null;
+                    web = null; cover();   // (already there when the player closes)
                     if (front == HomeActivity.this) makeWeb();   // in front: back at once; else on the next onResume
                 }
                 return true;
@@ -147,14 +170,8 @@ public class HomeActivity extends Activity {
         // problem on the TV itself
         try { android.webkit.WebView.setWebContentsDebuggingEnabled(android.provider.Settings.Global.getInt(getContentResolver(), android.provider.Settings.Global.ADB_ENABLED, 0) == 1); } catch (Throwable ignored) { }
         web.loadUrl("file:///android_asset/home/index.html");
-        // while the page loads (the first start, or after the system took its memory back) a dark «loading» screen instead of black
-        android.widget.FrameLayout box = new android.widget.FrameLayout(this); box.setBackgroundColor(0xFF0B1210); box.addView(web);
-        android.view.View sp = null;
-        try { java.io.File f = snapFile(this); if (f.isFile()) { android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeFile(f.getPath()); if (bm != null) { android.widget.ImageView iv = new android.widget.ImageView(this); iv.setScaleType(android.widget.ImageView.ScaleType.FIT_XY); iv.setImageBitmap(bm); sp = iv; } } } catch (Throwable ignored) { }
-        if (sp == null) sp = new Skeleton(this);
-        box.addView(sp, new android.widget.FrameLayout.LayoutParams(-1, -1));
-        splash = sp; new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(this::coverOff, 9000);   // never longer than that
-        setContentView(box); quiet(box); web.setSoundEffectsEnabled(false);   // no navigation clicks
+        cover(); box.addView(web, 0, new android.widget.FrameLayout.LayoutParams(-1, -1));   // behind the cover
+        quiet(box); web.setSoundEffectsEnabled(false);   // no navigation clicks
         web.requestFocus();
     }
 
@@ -163,23 +180,31 @@ public class HomeActivity extends Activity {
     // the last picture of the home covers it (taken a few seconds after the home settles), so Home looks instant; it fades once the
     // page has drawn its rows (TV.ready). No picture yet (just installed): Google TV-like empty cards
     private static ImgStore IMGS;
-    static java.io.File snapFile(android.content.Context c) { return new java.io.File(c.getCacheDir(), "home-cover.jpg"); }
+    static java.io.File snapFile(android.content.Context c) { return new java.io.File(c.getFilesDir(), "home-cover.jpg"); }   // (not in the cache: «تنظيف» empties that)
     private void coverOff() {
-        final android.view.View sp = splash; if (sp == null) return; splash = null;
-        sp.animate().alpha(0f).setDuration(180).withEndAction(() -> { sp.setVisibility(android.view.View.GONE); if (sp instanceof android.widget.ImageView) ((android.widget.ImageView) sp).setImageDrawable(null); }).start();
-        snapSoon(4000);
+        ready = true; if (splash == null) return; final int n = covers;
+        // once what the page has now is really drawn (its layers may have been dropped while it was hidden)
+        try { web.postVisualStateCallback(n, new WebView.VisualStateCallback() { @Override public void onComplete(long id) { h2.postDelayed(() -> { if (n == covers) coverGone(); }, 60); } }); } catch (Throwable t) { coverGone(); }
+        coverMax(2500);
     }
-    private void snapSoon(long ms) { new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(this::snap, ms); }
-    private void snap() {
-        if (front != this || web == null || splash != null || android.os.Build.VERSION.SDK_INT < 26) return;
+    private void coverGone() {
+        final android.view.View sp = splash; if (sp == null) return; splash = null;
+        sp.animate().alpha(0f).setDuration(140).withEndAction(() -> { if (sp instanceof android.widget.ImageView) ((android.widget.ImageView) sp).setImageDrawable(null); box.removeView(sp); }).start();
+        getWindow().setBackgroundDrawable(null); snapSoon(4000);
+    }
+    private void snapSoon(long ms) { new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { if (front == this) snap(true); }, ms); }
+    /** the home's picture: kept in memory, and (keep) on the device for a new start */
+    private void snap(boolean keep) {
+        if (!ready || web == null || splash != null || android.os.Build.VERSION.SDK_INT < 26) return;
         final android.view.View root = getWindow().getDecorView(); int w = root.getWidth(), hh = root.getHeight(); if (w < 100 || hh < 100) return;
         try {
             final android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(w / 2, hh / 2, android.graphics.Bitmap.Config.ARGB_8888);
             android.view.PixelCopy.request(getWindow(), bm, r -> {
                 if (r != android.view.PixelCopy.SUCCESS) { bm.recycle(); return; }
+                SNAP = bm; if (!keep) return;
                 new Thread(() -> { java.io.File f = snapFile(this), t = new java.io.File(f.getPath() + ".tmp");
                     try (java.io.FileOutputStream o = new java.io.FileOutputStream(t)) { bm.compress(android.graphics.Bitmap.CompressFormat.JPEG, 82, o); } catch (Throwable ignored) { }
-                    bm.recycle(); if (t.length() > 0) t.renameTo(f); }, "home-cover").start();
+                    if (t.length() > 0) t.renameTo(f); }, "home-cover").start();
             }, new android.os.Handler(android.os.Looper.getMainLooper()));
         } catch (Throwable ignored) { }
     }
@@ -254,14 +279,17 @@ public class HomeActivity extends Activity {
         if (web == null) makeWeb();
         Access.keep(this);
         if (web != null) web.evaluateJavascript("window.onTvResume && onTvResume()", null);
+        if (web != null && ready && splash != null) coverOff();   // back on a page that is still alive: the cover goes as soon as it is drawn again
         if (splash == null) snapSoon(5000);   // 🖼 the home's picture kept fresh for the next restart
     }
 
     @Override
     protected void onPause() {
         if (front == this) front = null;
+        snap(false);   // as it is left: what covers the page when it comes back
         super.onPause();
     }
+    @Override protected void onStop() { super.onStop(); if (web != null && ready && SNAP != null && !isFinishing()) cover(); }
 
     /** a page from the Internet as text, with the headers each site wants (the page's getText; the web version too) */
     /** the page a channel's own site plays its stream from: some CDNs answer only with it (Referer / Origin), and a browser's name */
