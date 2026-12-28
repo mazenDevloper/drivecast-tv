@@ -41,6 +41,7 @@
 
         <activity
             android:name=".HomeActivity"
+            android:theme="@style/Home"
             android:windowSoftInputMode="adjustPan|stateHidden"
             android:exported="true"
             android:launchMode="singleTask"

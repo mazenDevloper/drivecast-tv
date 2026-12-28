@@ -195,7 +195,7 @@ public class Update extends BroadcastReceiver {
                 String p = f.getAbsolutePath().replace("'", "");
                 try {
                     String pkg = c.getPackageName(), home = pkg + "/app.drivecast.tv.HomeActivity";
-                    String back = "for i in $(seq 1 45); do sleep 2; pidof " + pkg + " > /dev/null 2>&1 || am start -n " + home + " > /dev/null 2>&1; done";
+                    String back = "for i in $(seq 1 90); do sleep 1; pidof " + pkg + " > /dev/null 2>&1 || am start -n " + home + " > /dev/null 2>&1; done";
                     c.getSharedPreferences("upd", Context.MODE_PRIVATE).edit().putLong("pending", System.currentTimeMillis()).putLong("from", hv).commit();
                     String out = SelfAdb.shell(c, "cp '" + p + "' /data/local/tmp/dctv.apk && chmod 644 /data/local/tmp/dctv.apk && "
                             + "( (setsid sh -c '" + back + "' < /dev/null > /dev/null 2>&1 &) || true ); "

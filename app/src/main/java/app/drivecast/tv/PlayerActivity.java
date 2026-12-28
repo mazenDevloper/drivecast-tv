@@ -73,8 +73,8 @@ public class PlayerActivity extends Activity {
         } catch (Throwable ignored) { }
     }
     private DefaultBandwidthMeter meter;
-    private String[] urls, names, logos, groups, ccs, pls, tms;   // tms: a match's kick-off (Muscat) or LIVE, from the Stremio rows
-    private int i;
+    String[] urls, names, logos, groups, ccs, pls, tms;   // tms: a match's kick-off (Muscat) or LIVE, from the Stremio rows
+    int i;
     private final Handler h = new Handler(Looper.getMainLooper());      // the bar
     private final Handler net = new Handler(Looper.getMainLooper());    // reconnects, the stall watchdog
     static volatile PlayerActivity live;   // read from the server and bridge threads too
@@ -316,7 +316,7 @@ public class PlayerActivity extends Activity {
         catch (ClassCastException e) { java.util.Set<String> o = new java.util.HashSet<>(); String t = Access.set(this).getString("mpins", ""); for (String x : t.replaceAll("[\\[\\]\"]", "").split(",")) if (!x.trim().isEmpty()) o.add(x.trim()); Access.set(this).edit().remove("mpins").putStringSet("mpins", o).apply(); return o; }
     }
     private boolean mpinHas(String key) { return mpins().contains(key); }
-    private boolean favToggle(int ch) {
+    boolean favToggle(int ch) {
         try {
             String nm = names != null && ch < names.length && names[ch] != null ? names[ch] : ""; if (nm.isEmpty()) return false;
             String key = nm.trim().toLowerCase(Locale.ROOT);
@@ -370,7 +370,7 @@ public class PlayerActivity extends Activity {
         }, "plogo").start();
     }
     private String key0(int k) { return first.containsKey(k) ? first.get(k) : urls[k]; }
-    private static String clock(long s) { java.util.Calendar c = java.util.Calendar.getInstance(); c.setTimeInMillis(s * 1000); int h = c.get(java.util.Calendar.HOUR); return (h == 0 ? 12 : h) + ":" + String.format(Locale.US, "%02d", c.get(java.util.Calendar.MINUTE)); }
+    static String clock(long s) { java.util.Calendar c = java.util.Calendar.getInstance(); c.setTimeInMillis(s * 1000); int h = c.get(java.util.Calendar.HOUR); return (h == 0 ? 12 : h) + ":" + String.format(Locale.US, "%02d", c.get(java.util.Calendar.MINUTE)); }
     /** {now, next} of channel k ("" where unknown) */
     private String[] nowNext(int k) {
         String[] out = { "", "" };
@@ -424,7 +424,7 @@ public class PlayerActivity extends Activity {
         } catch (Throwable ignored) { }
     }
     // ---- ⏳ under the clock, in the last 10 minutes only: the countdown to the adhan, then to the iqamah
-    private TextView count;
+    TextView count;
     private final Handler cd = new Handler(Looper.getMainLooper());
     private static long[] parse(String v) { try { String[] a = v.split("@"); return new long[] { Long.parseLong(a[0]), Long.parseLong(a[1]) }; } catch (Exception e) { return null; } }
     private final Runnable countTick = new Runnable() { @Override public void run() {
@@ -582,7 +582,7 @@ public class PlayerActivity extends Activity {
         int v = pip ? View.GONE : View.VISIBLE;
         if (bar != null) bar.setVisibility(v);
         if (hang != null && !"off".equals(Access.set(this).getString("pclock", "on"))) hang.setVisibility(v);
-        if (pip && listOn) listShow(false);
+        if (pip && listOn) listShow(false); if (pip && brw != null && brw.on()) brw.close();
         if (!pip) showBar(3000);
     }
     private final Handler zz = new Handler(Looper.getMainLooper());     // ⏲ the sleep timer
@@ -600,14 +600,14 @@ public class PlayerActivity extends Activity {
     private String decoder = "", digits = "";
 
     private LinearLayout bar;
-    private TextView num, name, group, note, clock, hint, hang;
+    TextView num, name, group, note, clock, hint, hang;
     private final Runnable topTick = new Runnable() { @Override public void run() {
         if (hang == null) return;
         java.util.Calendar c = java.util.Calendar.getInstance(); int hh = c.get(java.util.Calendar.HOUR); if (hh == 0) hh = 12;
         hang.setText(String.format(Locale.US, "%d:%02d", hh, c.get(java.util.Calendar.MINUTE)) + (c.get(java.util.Calendar.AM_PM) == 0 ? " ص" : " م"));
         h.removeCallbacks(this); h.postDelayed(this, (60 - c.get(java.util.Calendar.SECOND)) * 1000L + 200);
     } };
-    private int cur = -1, prevI = -1, audioPick = -1;   // the channel playing, the one before it (◀ / LAST), the sound track chosen
+    int cur = -1, prevI = -1, audioPick = -1;   // the channel playing, the one before it (◀ / LAST), the sound track chosen
     private ImageView logo;
     private LinearLayout chips, chips2;
     private View[] signal = new View[5];
@@ -664,7 +664,7 @@ public class PlayerActivity extends Activity {
         view.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
         view.setShutterBackgroundColor(Color.BLACK);
         root.addView(view, new FrameLayout.LayoutParams(-1, -1));
-        buildBar(root); buildList(root); buildGuide(root); buildMenu(root); buildSearch(root); buildDig(root); HomeActivity.quiet(root);
+        buildBar(root); buildList(root); buildGuide(root); buildMenu(root); buildSearch(root); buildDig(root); brw = new Browse(this); root.addView(brw, new FrameLayout.LayoutParams(-1, -1)); HomeActivity.quiet(root);
         ticker = text(17, Typeface.create("sans-serif-medium", Typeface.BOLD), 0xFFFFFFFF);
         ticker.setSingleLine(true); ticker.setEllipsize(android.text.TextUtils.TruncateAt.MARQUEE); ticker.setMarqueeRepeatLimit(-1); ticker.setHorizontallyScrolling(true);
         GradientDrawable tb = new GradientDrawable(); tb.setColor(0xE6101216); tb.setCornerRadius(dp(18)); ticker.setBackground(tb);
@@ -743,7 +743,7 @@ public class PlayerActivity extends Activity {
     }
 
     // ---- the picture's width: 0 smart, 1 as it is (black sides stay), 2 fill the screen (crops)
-    private PlayerView view;
+    PlayerView view;
 
     /**
      * 📺 another TV is looking at this screen (Cast): the video's own surface is a hardware layer the screen capture does not see
@@ -843,8 +843,8 @@ public class PlayerActivity extends Activity {
 
     /** smart: a picture narrower than the screen (4:3, or a 16:9 one inside black bars) is enlarged until the side bars shrink,
      *  cropping at most ~16% of its top and bottom (never more, so faces and scores stay); a wide one just fills. */
-    private void fit() {
-        if (view == null || vw <= 0 || vh <= 0) return;
+    void fit() {
+        if (view == null || vw <= 0 || vh <= 0) return; if (brw != null && brw.on()) { view.setScaleX(1f); view.setScaleY(1f); return; }
         View p = (View) view.getParent();
         if (p == null || p.getWidth() == 0 || p.getHeight() == 0) return;
         float screen = p.getWidth() / (float) p.getHeight(), ar = vw / vh, z = 1f;
@@ -977,7 +977,7 @@ public class PlayerActivity extends Activity {
     // -1: by itself — «الآن» until 15 min before it ends, then «التالي»; ◀ ▶ choose one for 8 s
     private int nextAt = -1, nextShown = 0;
     private final Runnable nextBack = () -> { nextAt = -1; try { nextFill(); } catch (Throwable ignored) { } };
-    private LinearLayout nextBox; private TextView nextTxt, nextName; private ImageView nextImg; private String nextUrl = "";
+    LinearLayout nextBox; private TextView nextTxt, nextName; private ImageView nextImg; private String nextUrl = "";
     // ⏱ when the channel settles (its bar gone): «الآن» for 10 s, then «التالي»
     private void nextNowFirst() { nextAt = -1; nextUrl = "\u0000"; try { nextFill(); } catch (Throwable ignored) { } }
     private final Runnable nextTick = new Runnable() { @Override public void run() {
@@ -1038,9 +1038,9 @@ public class PlayerActivity extends Activity {
     // (OK again on the playing one closes it), BACK closes (from a group or playlist level: back to the channels); it hides by
     // itself after 10 s untouched
     private FrameLayout listPanel; private android.widget.ListView listLv; private android.widget.BaseAdapter listAd;
-    private TextView listHead; private int sel; private boolean listOn;
-    private int level, lsel;                                   // 0 channels · 1 groups · 2 playlists, and the cursor there
-    private final java.util.List<String> plists = new java.util.ArrayList<>(); private int pi = 0;   // 0 = every playlist
+    private TextView listHead; int sel; private boolean listOn;
+    int level, lsel;                                   // 0 channels · 1 groups · 2 playlists, and the cursor there
+    private final java.util.List<String> plists = new java.util.ArrayList<>(); int pi = 0;   // 0 = every playlist
     private final java.util.Map<String, Integer> gCount = new java.util.HashMap<>(), pCount = new java.util.HashMap<>();
     private FrameLayout epgCol; private LinearLayout epgRows; private TextView epgHead;
     private String plOf(int k) { return pls != null && k < pls.length && pls[k] != null ? pls[k] : ""; }
@@ -1120,7 +1120,7 @@ public class PlayerActivity extends Activity {
     }
     // the list's lists: «الكل», then each group (country / list) in the order met — ▶ moves to the next one
     private static final String USUAL = "🔥 المعتادة";
-    private static final String FAVL = "⭐ المفضّلة";
+    static final String FAVL = "⭐ المفضّلة";
     private static final String HIGH = "⚡ بيت ريت عالي";   // channels measured at 8 Mbps or more
     // 📶 each channel's bitrate, measured once (the first time it plays long enough) and kept on the device
     private static org.json.JSONObject RATES;
@@ -1133,8 +1133,8 @@ public class PlayerActivity extends Activity {
     private java.util.List<String> usualNow = new java.util.ArrayList<>(); private java.util.Set<String> pins = new java.util.HashSet<>(), favs = new java.util.HashSet<>();
     private int lrCode; private boolean lrHeld;   // ◀ / ▶ pressed: a short press acts on release, a held one at once
     private boolean okDown;
-    private final java.util.List<String> lists = new java.util.ArrayList<>();
-    private int li = 0;                                   // the list shown
+    final java.util.List<String> lists = new java.util.ArrayList<>();
+    int li = 0;                                   // the list shown
     private static final boolean PAGED = BuildConfig.LITE;   // (Lite: ▲▼ stay inside the list chosen — zapList; the lists themselves are whole, asked 27 Dec)
     // 📚 every group of every list (name → channels), from the home; the ones not sent with the channel are listed too and filled when opened
     static volatile Map<String, Integer> GX = new java.util.LinkedHashMap<>();
@@ -1167,13 +1167,14 @@ public class PlayerActivity extends Activity {
         for (int q = 0; q < add.size(); q++) { String[] c = add.get(q); int k = n + q; us[k] = c[0]; ns[k] = c[1]; ls[k] = c[2]; gs[k] = g; cs[k] = c[3]; ps[k] = c[4];
             if (!c[5].isEmpty() || !c[6].isEmpty() || !c[7].isEmpty()) Iptv.HDR.put(us[k], new String[]{c[5], c[6], c[7]}); }
         names = ns; logos = ls; groups = gs; ccs = cs; pls = ps; urls = us;
+        if (brw != null) brw.grown(g, quiet);
         if (listOn && level == 0 && li < lists.size() && (g.equals(lists.get(li)) || (li == 0 && !quiet))) listGrown();
     }
     /** the list shown got more channels: the same row stays chosen */
     private void listGrown() { int ch = sel < lview.length ? lview[sel] : -1, keep = sel; listView(); int at = ch < 0 ? -1 : posOf(ch); sel = at >= 0 ? at : Math.max(0, Math.min(keep, lview.length - 1)); listMark(); }
     // 📚 «الكل» goes to the last channel of the last list (asked 27 Dec): once the panel is opened, the groups come from the store one after another
     private boolean allOn;
-    private void gxAll() {
+    void gxAll() {
         if (allOn || GX.isEmpty()) return; allOn = true; final java.util.Iterator<String> it = new java.util.ArrayList<>(GX.keySet()).iterator(); final int[] n = { 0 };
         final Runnable[] go = new Runnable[1];
         go[0] = () -> { if (isFinishing()) return; if (!it.hasNext() || urls.length > 30000) { if (listOn && level == 0 && li == 0) listGrown(); return; }
@@ -1182,10 +1183,10 @@ public class PlayerActivity extends Activity {
         h.postDelayed(go[0], 200);
     }
     private static String[] grow(String[] a, int n, int m) { String[] r = new String[m]; for (int k = 0; k < m; k++) r[k] = k < n && a != null && k < a.length && a[k] != null ? a[k] : ""; return r; }
-    private int[] lview = new int[0];                      // its channels (indexes into urls)
+    int[] lview = new int[0];                      // its channels (indexes into urls)
     private boolean letterOn; private int letterAt; private java.util.List<String> letters = new java.util.ArrayList<>();
-    private String gOf(int k) { return groups != null && k < groups.length && groups[k] != null ? groups[k] : ""; }
-    private String nOf(int k) { return names != null && k < names.length && names[k] != null ? names[k] : "قناة " + (k + 1); }
+    String gOf(int k) { return groups != null && k < groups.length && groups[k] != null ? groups[k] : ""; }
+    String nOf(int k) { return names != null && k < names.length && names[k] != null ? names[k] : "قناة " + (k + 1); }
     /** a country's flag from its two letters (OM → 🇴🇲) */
     static String flag(String cc) {
         if (cc == null || cc.length() != 2 || !cc.matches("[A-Za-z]{2}")) return "";
@@ -1193,7 +1194,7 @@ public class PlayerActivity extends Activity {
         return new String(Character.toChars(0x1F1E6 + u.charAt(0) - 'A')) + new String(Character.toChars(0x1F1E6 + u.charAt(1) - 'A'));
     }
     private String fOf(int k) { return ccs != null && k < ccs.length ? flag(ccs[k]) : ""; }
-    private void listsBuild() {
+    void listsBuild() {
         plists.clear(); plists.add("كل القوائم"); pCount.clear();
         for (int k = 0; k < urls.length; k++) { String p = plOf(k); if (p.isEmpty()) continue; if (!plists.contains(p)) plists.add(p); pCount.merge(p, 1, Integer::sum); }
         int gxAll = 0; for (Map.Entry<String, Map<String, Integer>> e : GXP.entrySet()) { int c = 0; for (int x : e.getValue().values()) c += x; gxAll += c; if (!plists.contains(e.getKey())) plists.add(e.getKey()); pCount.merge(e.getKey(), c, Math::max); }
@@ -1256,7 +1257,7 @@ public class PlayerActivity extends Activity {
         if (v == null) return ((i + d) % n + n) % n;
         int m = v.size(); return v.get(((v.indexOf(i) + d) % m + m) % m);
     }
-    private void zapPick(int k) {   // a channel chosen in the panel: its list is the one ▲▼ go through
+    void zapPick(int k) {   // a channel chosen in the panel: its list is the one ▲▼ go through
         String g = li < lists.size() ? lists.get(li) : "الكل";
         if (li > 0) { zg = g; zp = pi > 0 && pi < plists.size() ? plists.get(pi) : null; }
         else if (zapList() == null || !gOf(k).equals(zg)) { zg = null; zp = null; }
@@ -1281,13 +1282,13 @@ public class PlayerActivity extends Activity {
         }
         return v;
     }
-    private void listView() {
+    void listView() {
         if (li >= lists.size()) li = 0;
         String g = lists.get(li); java.util.List<Integer> v = viewOf(g, li == 0);
         if (li > 0) gxAsk(g);
         lview = new int[v.size()]; for (int k = 0; k < lview.length; k++) lview[k] = v.get(k);
     }
-    private int posOf(int ch) { for (int k = 0; k < lview.length; k++) if (lview[k] == ch) return k; return -1; }
+    int posOf(int ch) { for (int k = 0; k < lview.length; k++) if (lview[k] == ch) return k; return -1; }
     private LinearLayout listRow() {
         LinearLayout r = new LinearLayout(this); r.setOrientation(LinearLayout.HORIZONTAL); r.setGravity(Gravity.CENTER_VERTICAL);
         r.setLayoutDirection(View.LAYOUT_DIRECTION_RTL); r.setSoundEffectsEnabled(false);
@@ -1380,7 +1381,7 @@ public class PlayerActivity extends Activity {
         root.addView(guideBox, p); guideBox.setVisibility(View.GONE);
     }
     /** channel k's programmes from the one on now: [[start s, stop s, title], …] */
-    private java.util.List<org.json.JSONArray> progs(int k) {
+    java.util.List<org.json.JSONArray> progs(int k) {
         java.util.List<org.json.JSONArray> out = new java.util.ArrayList<>();
         try {
             org.json.JSONArray a = EPG.get(key0(k)); if (a == null) return out;
@@ -1668,6 +1669,7 @@ public class PlayerActivity extends Activity {
     @Override
     public boolean onKeyUp(int code, KeyEvent e) {
         try {
+            if (brw != null && brw.on() && brw.up(code)) return true;
             if (listOn && level == 0 && okDown && (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER)) {
                 okDown = false;
                 if (sel < lview.length) { zapPick(lview[sel]); if (lview[sel] == cur) listShow(false); else { i = lview[sel]; listShow(false); play(); fill(); showBar(6000); } }   // chosen: the list goes, the bar shows the channel
@@ -1771,7 +1773,7 @@ public class PlayerActivity extends Activity {
     // ---- ▶ YouTube inside the player: YouTube's own embedded player (its IFrame API) over the video, the remote's keys stay the
     // player's (▲▼ channels, OK the list); an embed refused (its owner's choice, errors 101 / 150) or silent for 20 s → the next
     // carrier of a match, else the YouTube app
-    private FrameLayout rootF; private android.webkit.WebView yt; private boolean auto; private String ytNow;
+    private FrameLayout rootF; android.webkit.WebView yt; private boolean auto; private String ytNow;
     private static String ytIdOf(String u) {
         if (u == null) return null;
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:youtube\\.com/(?:watch\\?(?:.*&)?v=|live/|embed/|shorts/)|youtu\\.be/)([A-Za-z0-9_-]{11})").matcher(u);
@@ -1790,7 +1792,7 @@ public class PlayerActivity extends Activity {
                 @android.webkit.JavascriptInterface public void ok() { runOnUiThread(() -> { h.removeCallbacks(ytSilent); errors = 0; setNote(null); }); }
                 @android.webkit.JavascriptInterface public void err(String c) { runOnUiThread(() -> ytFail(c)); }
             }, "DC");
-            rootF.addView(yt, 1, new FrameLayout.LayoutParams(-1, -1));
+            rootF.addView(yt, 1, new FrameLayout.LayoutParams(-1, -1)); if (brw != null && brw.on()) brw.frame();
         }
         ytNow = id; yt.setVisibility(View.VISIBLE);
         String html = "<!doctype html><html><head><meta name=viewport content='width=device-width,initial-scale=1'><style>html,body,#p{margin:0;width:100%;height:100%;background:#000;overflow:hidden}</style></head><body><div id=p></div>"
@@ -1825,7 +1827,7 @@ public class PlayerActivity extends Activity {
         long st0 = starts != null && i < starts.length ? starts[i] : 0; if (starts != null && i < starts.length) starts[i] = 0;
         player.setMediaItem(new MediaItem.Builder().setUri(urls[i]).setLiveConfiguration(new MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(20_000).setMinPlaybackSpeed(0.98f).setMaxPlaybackSpeed(1.02f).build()).build(), st0 > 0 ? st0 : C.TIME_UNSET); player.prepare(); player.play(); tsLocal = false; tsLater(); } catch (Throwable t) { Crash.note(this, "player open: " + t); setNote("تعذّر تشغيل القناة · ↑↓ قناة ثانية"); } }
     private boolean barDirty;
-    private void fill() { try { if (bar != null && bar.getAlpha() < 0.01f) { barDirty = true; return; } barDirty = false; progFill();
+    void fill() { try { if (bar != null && bar.getAlpha() < 0.01f) { barDirty = true; return; } barDirty = false; progFill();
         // the chips are rebuilt only when something they show changed (a bar refreshed every few seconds used to rebuild ~15 views each time)
         String sig = player == null ? "" : i + "|" + player.getPlaybackState() + "|" + player.getPlayWhenReady() + "|" + System.identityHashCode(player.getVideoFormat()) + "|" + System.identityHashCode(player.getAudioFormat()) + "|" + decoder + "|" + behindLive() / 5000 + "|" + canWind() + "|" + prevI + "|" + meter.getBitrateEstimate() / 500000 + "|" + rateBps / 500000 + "|" + (vod() ? player.getCurrentPosition() / 5000 : 0);
         if (sig.equals(lastSig)) return; lastSig = sig; fill0(); } catch (Throwable t) { Crash.note(this, "player bar: " + t); } }
@@ -2041,7 +2043,7 @@ public class PlayerActivity extends Activity {
         }
     }
     private void searchGo() { if (sSel < sHits.size()) { int k = sHits.get(sSel); searchShow(false); if (k != cur) { i = k; play(); } } }
-    private void searchShow(boolean on) {
+    void searchShow(boolean on) {
         sOn = on; android.view.inputmethod.InputMethodManager im = (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
         if (on) {
             if (menuOn) menuShow(false); if (listOn) listShow(false); if (guideOn) guideShow(false);
@@ -2119,7 +2121,7 @@ public class PlayerActivity extends Activity {
         }
     };
 
-    private void showBar(long ms) {
+    void showBar(long ms) {
         bar.animate().cancel(); boolean was = bar.getAlpha() < 0.01f; bar.setAlpha(1f); bar.setTranslationY(0); if (nextBox != null) nextBox.setVisibility(View.GONE); if (sbox != null) sbox.setVisibility(View.GONE);
         if (was && barDirty) fill();
         h.removeCallbacks(hide); hideAt = ms > 0 ? System.currentTimeMillis() + ms : 0;
@@ -2128,7 +2130,7 @@ public class PlayerActivity extends Activity {
     private final Runnable hide = () -> bar.animate().alpha(0f).translationY(dp(24)).setDuration(450).withEndAction(() -> { nextNowFirst(); scoresFill(); });
 
     private boolean retryNote;
-    private void setNote(String s) { note.setText(s); note.setVisibility(s == null ? View.GONE : View.VISIBLE); }
+    private void setNote(String s) { if (brw != null) brw.note(s); note.setText(s); note.setVisibility(s == null ? View.GONE : View.VISIBLE); }
 
     private final Runnable clearNote = () -> { if (!offered && errors == 0) setNote(null); };
 
@@ -2146,7 +2148,7 @@ public class PlayerActivity extends Activity {
         net.postDelayed(() -> { open(); }, 1200L * errors);
     }
 
-    private void play() { rateBps = 0; segRate = false; try { play0(); } catch (Throwable t) { Crash.note(this, "player play: " + t); setNote("تعذّر تشغيل القناة · ↑↓ قناة ثانية"); } }
+    void play() { rateBps = 0; segRate = false; try { play0(); } catch (Throwable t) { Crash.note(this, "player play: " + t); setNote("تعذّر تشغيل القناة · ↑↓ قناة ثانية"); } }
     private void play0() {
         tally(); since = System.currentTimeMillis(); sinceName = names != null && i < names.length && names[i] != null ? names[i] : "";
         errors = 0; offered = false; decoder = ""; audioPick = -1;
@@ -2370,9 +2372,13 @@ public class PlayerActivity extends Activity {
         if (numFor >= 0) return numKey(code);   // 🔢 the shortcut box takes every key while it is open
         if (gbox != null && gbox.getVisibility() == View.VISIBLE && (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_ESCAPE)) { h.removeCallbacks(goalHide); goalHide.run(); return true; }
         if (code == KeyEvent.KEYCODE_SEARCH) { HomeActivity.voice(this, 78); return true; }   // 🎙️
+        if (brw != null && brw.on() && brw.key(code, e)) return true;
         if (listOn && listKey(code, e)) return true;
         if (guideOn && guideKey(code, e)) return true;
         if (menuOn && menuKey(code, e)) return true;
+        if ((code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_ESCAPE) && brw != null && !brw.on() && !vod() && urls.length > 1 && !(android.os.Build.VERSION.SDK_INT >= 24 && isInPictureInPictureMode())) {   // a film or an episode: BACK leaves at once, as before
+            if (e.getRepeatCount() == 0) { h.removeCallbacks(hide); hide.run(); brw.open(); } return true;
+        }
         if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_CHANNEL_UP) { zap(1); return true; }
         if (code == KeyEvent.KEYCODE_DPAD_DOWN || code == KeyEvent.KEYCODE_CHANNEL_DOWN) { zap(-1); return true; }
         if (code >= KeyEvent.KEYCODE_0 && code <= KeyEvent.KEYCODE_9) {
@@ -2389,6 +2395,10 @@ public class PlayerActivity extends Activity {
         }
         return keyRest(code, e, false);
     }
+    /** ⏪ BACK from a channel: the guide, the groups, the side menu, then the home (Browse) */
+    Browse brw;
+    /** leaves for a page of the home */
+    void leave(String js) { HomeActivity hm = HomeActivity.alive; if (hm != null && hm.web != null) hm.run(js); else OWED.add(js); finish(); }
     /** a short OK (on its release), or the keys after OK */
     private boolean keyRest(int code, KeyEvent e, boolean ok) {
         if (ok && System.currentTimeMillis() < offerUntil) {
