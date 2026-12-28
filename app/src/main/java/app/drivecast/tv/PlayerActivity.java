@@ -653,7 +653,7 @@ public class PlayerActivity extends Activity {
         if (in.getBooleanExtra("big", false) && PEND != null) { in.putExtras(PEND); PEND = null; }   // the list handed over in memory
         urls = in.getStringArrayExtra("urls"); names = in.getStringArrayExtra("names");
         logos = in.getStringArrayExtra("logos"); groups = in.getStringArrayExtra("groups"); ccs = in.getStringArrayExtra("ccs"); pls = in.getStringArrayExtra("pls"); tms = in.getStringArrayExtra("tms");
-        ring = in.getIntExtra("ring", 0); mts_ = in.getStringArrayExtra("mt"); mks = in.getStringArrayExtra("mk"); cms = in.getStringArrayExtra("cm");
+        ring = in.getIntExtra("ring", 0); carr = "c".equals(in.getStringExtra("rk")); mts_ = in.getStringArrayExtra("mt"); mks = in.getStringArrayExtra("mk"); cms = in.getStringArrayExtra("cm");
         i = in.getIntExtra("i", 0); starts = in.getLongArrayExtra("starts"); vods = in.getIntArrayExtra("vods");
         if (urls == null || urls.length == 0) { finish(); return; }
 
@@ -704,7 +704,7 @@ public class PlayerActivity extends Activity {
                 if (s == Player.STATE_READY && listNext) { listNext = false; h.postDelayed(() -> { if (listOn || menuOn) return; listShow(true);
                     if (PAGED && plNext == null) { zapList(); int gi = zg == null ? -1 : lists.indexOf(zg); if (gi > 0) { li = gi; listView(); sel = Math.max(0, posOf(cur)); listFill(); listMark(); } }   // a group's card: the panel on that group
                     String pn = plNext; plNext = null; int at = pn == null ? -1 : plists.indexOf(pn); if (at > 0) { pi = at; li = 0; listsBuild(); level = 1; lsel = Math.min(1, lists.size() - 1); listFill(); listMark(); } }, 400); }   // 📂 a group card   // ⏪ «شاهد الهدف»
-                if (s == Player.STATE_READY) { srcKeep(); playedOnce = true; net.removeCallbacks(stall); net.postDelayed(() -> errors = 0, 20000); if (errors > 0 || retryNote) { retryNote = false; setNote(null); if (bar.getAlpha() > 0.01f && player.getPlayWhenReady()) showBar(2500); } fill(); h.removeCallbacks(warmNext); h.postDelayed(warmNext, 3000); }
+                if (s == Player.STATE_READY) { ringBad = 0; srcKeep(); playedOnce = true; net.removeCallbacks(stall); net.postDelayed(() -> errors = 0, 20000); if (errors > 0 || retryNote) { retryNote = false; setNote(null); if (bar.getAlpha() > 0.01f && player.getPlayWhenReady()) showBar(2500); } fill(); h.removeCallbacks(warmNext); h.postDelayed(warmNext, 3000); }
                 if (s == Player.STATE_BUFFERING) { net.removeCallbacks(stall); net.postDelayed(stall, playedOnce ? 12000 : 6000); }   // a source that never played: 6 s, then the next
                 if (s == Player.STATE_ENDED) retry();   // a live stream that "ends" has dropped
             }
@@ -1225,6 +1225,19 @@ public class PlayerActivity extends Activity {
     }
     // ⚽ «المباريات المباشرة»: the first `ring` channels are the matches on now, one each — ▲▼ go round them and nothing else; a channel picked in the lists leaves it
     private int ring; private String[] mts_, mks, cms;
+    // ⚽ (asked 28 Dec) opened from a match's card: the ring is the channels that carry it, ▲▼ never leave them (▼ on the first one used to land on the last channel of the lists)
+    private boolean carr; private int ringBad;
+    private void zap(int d) {
+        ringBad = 0;
+        if (carr && inRing() && ring == 1) { setNote("⚽ هذا الناقل الوحيد لهالمباراة في قوائمك · ▶ لبقية القنوات"); showBar(2500); h.removeCallbacks(clearNote); h.postDelayed(clearNote, 2500); return; }
+        i = nextOf(d); play();
+    }
+    /** a match's channel is dead: its next carrier, each of them once; never a channel of something else */
+    private boolean nextCarrier(String note) {
+        if (!auto || urls.length < 2) return false; int to = (i + 1) % urls.length;
+        if (carr) { if (!inRing() || ring < 2 || ++ringBad >= ring) return false; to = nextOf(1); }
+        setNote(note); showBar(3000); i = to; play(); return true;
+    }
     private boolean inRing() { return ring > 0 && i < ring && mts_ != null && i < mts_.length && mts_[i] != null && !mts_[i].isEmpty(); }
     /** the match playing, with its score as the page last said it */
     private String ringTitle() {
@@ -1235,7 +1248,7 @@ public class PlayerActivity extends Activity {
     private void ringBar() {
         if (!inRing()) return; name.setText("⚽  " + ringTitle());
         String who = cms != null && i < cms.length && cms[i] != null ? cms[i] : "";
-        group.setText(nOf(i) + (who.isEmpty() ? "" : "  ·  🎙 " + who) + (ring > 1 ? "  ·  مباراة " + (i + 1) + " من " + ring + "  ▲▼" : ""));
+        group.setText(nOf(i) + (who.isEmpty() ? "" : "  ·  🎙 " + who) + (ring > 1 ? (carr ? "  ·  ناقل " : "  ·  مباراة ") + (i + 1) + " من " + ring + "  ▲▼" : ""));
     }
     private int nextOf(int d) {
         if (inRing() && ring > 1) return ((i + d) % ring + ring) % ring;
@@ -1795,7 +1808,7 @@ public class PlayerActivity extends Activity {
     }
     private void ytFail(String why) {
         String id = ytNow; ytHide();
-        if (auto && urls.length > 1) { setNote("بث يوتيوب ما اشتغل — الناقل التالي"); showBar(3000); i = (i + 1) % urls.length; play(); return; }
+        if (nextCarrier("بث يوتيوب ما اشتغل — الناقل التالي")) return;
         if (id != null) { setNote("يوتيوب ما سمح بتشغيله هنا — أفتحه في تطبيق يوتيوب"); try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/watch?v=" + id))); } catch (Throwable ignored) { } }
     }
     private void open() {
@@ -2126,7 +2139,7 @@ public class PlayerActivity extends Activity {
         net.removeCallbacksAndMessages(null);
         errors++;
         if (nextSource()) return;   // 🔁 one try on a source, then its other sources by name (asked 21 Dec: the wait was long)
-        if (auto && errors >= 3 && urls.length > 1) { setNote("القناة ما اشتغلت — الناقل التالي"); showBar(3000); i = (i + 1) % urls.length; play(); return; }   // ⚽ a match: the next carrier by itself
+        if (errors >= 3 && nextCarrier("القناة ما اشتغلت — الناقل التالي")) return;   // ⚽ a match: the next carrier by itself
         if (errors >= TRIES) { offerOtherPlayer(); return; }
         retryNote = true; setNote("إعادة الاتصال… (" + errors + " من " + TRIES + ")");
         showBar(0);
@@ -2360,8 +2373,8 @@ public class PlayerActivity extends Activity {
         if (listOn && listKey(code, e)) return true;
         if (guideOn && guideKey(code, e)) return true;
         if (menuOn && menuKey(code, e)) return true;
-        if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_CHANNEL_UP) { i = nextOf(1); play(); return true; }
-        if (code == KeyEvent.KEYCODE_DPAD_DOWN || code == KeyEvent.KEYCODE_CHANNEL_DOWN) { i = nextOf(-1); play(); return true; }
+        if (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_CHANNEL_UP) { zap(1); return true; }
+        if (code == KeyEvent.KEYCODE_DPAD_DOWN || code == KeyEvent.KEYCODE_CHANNEL_DOWN) { zap(-1); return true; }
         if (code >= KeyEvent.KEYCODE_0 && code <= KeyEvent.KEYCODE_9) {
             digits += (code - KeyEvent.KEYCODE_0);
             if (dig != null) { dig.setText(digits + "_"); dig.setVisibility(View.VISIBLE); dig.bringToFront(); }
@@ -2405,10 +2418,10 @@ public class PlayerActivity extends Activity {
             case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE: case KeyEvent.KEYCODE_SPACE: playPause(null); return true;
             case KeyEvent.KEYCODE_MEDIA_PLAY: playPause(true); return true;
             case KeyEvent.KEYCODE_MEDIA_PAUSE: playPause(false); return true;
-            case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD: if (wind) wind(30000); else { i = nextOf(1); play(); } return true;
-            case KeyEvent.KEYCODE_MEDIA_REWIND: if (wind) wind(-30000); else { i = nextOf(-1); play(); } return true;
-            case KeyEvent.KEYCODE_MEDIA_NEXT: i = nextOf(1); play(); return true;
-            case KeyEvent.KEYCODE_MEDIA_PREVIOUS: i = nextOf(-1); play(); return true;
+            case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD: if (wind) wind(30000); else zap(1); return true;
+            case KeyEvent.KEYCODE_MEDIA_REWIND: if (wind) wind(-30000); else zap(-1); return true;
+            case KeyEvent.KEYCODE_MEDIA_NEXT: zap(1); return true;
+            case KeyEvent.KEYCODE_MEDIA_PREVIOUS: zap(-1); return true;
             case KeyEvent.KEYCODE_LAST_CHANNEL: recall(); return true;
             case KeyEvent.KEYCODE_POUND: recall(); return true;   // # : the channel before
             case KeyEvent.KEYCODE_STAR: {   // * : the last goal's channel, for 3 minutes (the card itself goes after 20 s)

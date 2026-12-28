@@ -231,7 +231,7 @@
       <div data-l style="display:flex;gap:10px;overflow-x:auto;margin-top:14px;scrollbar-width:none"></div>`;
     const el = k => cb.querySelector(`[data-${k}]`), pl = () => ring || p.urls.map((_, k) => k);
     p.info = () => { const x = it(), now = Date.now() / 1000, e = (x.epg || []).find(r => r[0] <= now && r[1] > now), d = v.duration, f = vod() && d > 0 && isFinite(d);
-      el('t').textContent = x.mt ? `${x.mt} · ${p.names[p.i]}` : p.names[p.i] || ''; const r = ring && ring.length > 1 ? `مباراة ${AR(ring.indexOf(p.i) + 1)} من ${AR(ring.length)}` : '';
+      el('t').textContent = x.mt ? `${x.mt} · ${p.names[p.i]}` : p.names[p.i] || ''; const r = ring && ring.length > 1 ? `${x.rk ? 'ناقل' : 'مباراة'} ${AR(ring.indexOf(p.i) + 1)} من ${AR(ring.length)}` : '';
       el('s').textContent = f ? `${mm(p.wt ?? v.currentTime)} / ${mm(d)}` : [x.cm ? '🎙 ' + x.cm : '', e ? e[2] : '', r, v.videoHeight ? v.videoHeight + 'p' : ''].filter(Boolean).join('  ·  ');
       el('k').style.display = f ? '' : 'none'; if (f) el('w').style.width = 100 * (p.wt ?? v.currentTime) / d + '%'; };
     el('k').onclick = e => { const r = el('k').getBoundingClientRect(); v.currentTime = v.duration * (e.clientX - r.left) / r.width; p.showBar(); };

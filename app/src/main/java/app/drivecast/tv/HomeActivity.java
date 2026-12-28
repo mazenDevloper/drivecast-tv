@@ -459,7 +459,7 @@ public class HomeActivity extends Activity {
         PlayerActivity.EPG = epg; PlayerActivity.ALTS = alts;
         boolean auto = n > 0 && a.getJSONObject(0).optInt("auto") == 1;
         long[] st = new long[n]; int[] vd = new int[n]; for (int k = 0; k < n; k++) { st[k] = a.getJSONObject(k).optLong("st", 0); vd[k] = a.getJSONObject(k).optInt("vod", 0); }   // 🎞️ an episode resumes where it stopped
-        return PlayerActivity.big(ctx, new Intent().putExtra("starts", st).putExtra("vods", vd).putExtra("auto", auto).putExtra("urls", us).putExtra("names", ns).putExtra("logos", ls).putExtra("groups", gs).putExtra("pls", ps).putExtra("ccs", cs).putExtra("tms", tm).putExtra("ring", n > 0 ? a.getJSONObject(0).optInt("ring", 0) : 0).putExtra("mt", mt).putExtra("mk", mk).putExtra("cm", cm).putExtra("i", index));
+        return PlayerActivity.big(ctx, new Intent().putExtra("starts", st).putExtra("vods", vd).putExtra("auto", auto).putExtra("urls", us).putExtra("names", ns).putExtra("logos", ls).putExtra("groups", gs).putExtra("pls", ps).putExtra("ccs", cs).putExtra("tms", tm).putExtra("ring", n > 0 ? a.getJSONObject(0).optInt("ring", 0) : 0).putExtra("rk", n > 0 ? a.getJSONObject(0).optString("rk") : "").putExtra("mt", mt).putExtra("mk", mk).putExtra("cm", cm).putExtra("i", index));
     }
 
     class Bridge {
