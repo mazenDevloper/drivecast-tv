@@ -721,10 +721,7 @@ public class HomeActivity extends Activity {
         @JavascriptInterface public String m3uGroup(String url, String name) { return M3uStore.group(M3uStore.dir(getCacheDir(), url), name == null || name.isEmpty() ? null : name); }
         /** every group of every list for the player's «المجموعات» and «القوائم»: [[name, count, [[list, count]…]]…]; its channels are asked for when it is opened (grpGive) */
         @JavascriptInterface public void grpIndex(String json) {
-            java.util.Map<String, Integer> m = new java.util.LinkedHashMap<>(); java.util.Map<String, java.util.Map<String, Integer>> p = new java.util.LinkedHashMap<>();
-            try { JSONArray a = new JSONArray(json); for (int k = 0; k < a.length(); k++) { JSONArray g = a.getJSONArray(k); m.put(g.getString(0), g.getInt(1));
-                JSONArray l = g.optJSONArray(2); for (int q = 0; l != null && q < l.length(); q++) { String pl = l.getJSONArray(q).getString(0); if (!p.containsKey(pl)) p.put(pl, new java.util.LinkedHashMap<>()); p.get(pl).merge(g.getString(0), l.getJSONArray(q).getInt(1), Integer::sum); } } } catch (Exception ignored) { }
-            PlayerActivity.GX = m; PlayerActivity.GXP = p;
+            PlayerActivity.gxSet(HomeActivity.this, json);
         }
         /** 📂 a list's card on the home: the next player opens its panel on that list's groups */
         @JavascriptInterface public void plNext(String name) { PlayerActivity.plNext = name; PlayerActivity.listNext = true; }

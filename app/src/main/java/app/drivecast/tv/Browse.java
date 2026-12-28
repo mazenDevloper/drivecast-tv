@@ -42,7 +42,7 @@ final class Browse extends View {
     private final PlayerActivity a;
     int st = OFF;
     private int gi, mi, cell, topRow; private long t0; private String note;
-    private boolean okD, okL;
+    private boolean okD, okL, want;   // want: the channel playing is not in its group yet (it is being read)
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); private final TextPaint t = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
     private final Typeface bold = Typeface.create("sans-serif-medium", Typeface.BOLD), plain = Typeface.create("sans-serif", Typeface.NORMAL);
     private final RectF r = new RectF(), r2 = new RectF(); private final Path path = new Path();
@@ -58,9 +58,10 @@ final class Browse extends View {
     // ---------------------------------------------------------------- open · step · close
     void open() {
         a.pi = 0; a.listsBuild(); int c = Math.max(0, a.cur);
-        a.li = Math.max(0, a.lists.indexOf(a.gOf(c))); a.listView();
-        if (a.posOf(c) < 0) { a.li = 0; a.listView(); }
-        gi = a.li; a.sel = Math.max(0, a.posOf(c)); topRow = Math.max(0, a.sel - 2); prog.clear(); cell = 0; okD = okL = false; clockTick();
+        // opened on the channel's own group, whole: a match's carrier is in «⚽ A × B» with a few others only, so its group in the lists is taken (asked 28 Dec)
+        String g0 = a.gOf(c), g1 = g0.startsWith(PlayerActivity.HOMEG) ? g0 : a.realOf(c); int at = g1 == null ? -1 : a.lists.indexOf(g1);
+        a.li = Math.max(0, at >= 0 ? at : g0.startsWith("⚽ ") ? 0 : a.lists.indexOf(g0)); a.listView(); want = a.posLike(c) < 0;
+        gi = a.li; a.sel = Math.max(0, a.posLike(c)); topRow = Math.max(0, a.sel - 2); prog.clear(); cell = 0; okD = okL = false; clockTick();
         menu.clear();
         menu.add(new String[] { "search", "بحث" }); menu.add(new String[] { "tv", "التلفاز" }); menu.add(new String[] { "matches", "المباريات" });
         if (find(MOVIES) >= 0) menu.add(new String[] { "movies", "أفلام" });
@@ -89,7 +90,7 @@ final class Browse extends View {
     /** a group's channels came from the store */
     void grown(String g, boolean quiet) {
         if (!on() || a.li >= a.lists.size() || !(g.equals(a.lists.get(a.li)) || (a.li == 0 && !quiet))) return;
-        int ch = a.sel < a.lview.length ? a.lview[a.sel] : -1, keep = a.sel, up = a.sel - topRow; a.listView(); int at = ch < 0 ? -1 : a.posOf(ch);
+        int ch = a.sel < a.lview.length ? a.lview[a.sel] : -1, keep = a.sel, up = a.sel - topRow; a.listView(); int at = want ? a.posLike(a.cur) : ch < 0 ? -1 : a.posLike(ch); if (want && at >= 0) { want = false; up = Math.min(2, at); }
         a.sel = at >= 0 ? at : Math.max(0, Math.min(keep, a.lview.length - 1)); topRow = Math.max(0, a.sel - up); prog.clear(); invalidate();
     }
     private final Runnable tick = this::clockTick;
@@ -100,10 +101,10 @@ final class Browse extends View {
 
     // ---------------------------------------------------------------- the remote
     private final Runnable pick = this::picked;
-    private void picked() { if (!on()) return; a.li = gi; a.listView(); a.sel = Math.max(0, a.posOf(a.cur)); topRow = Math.max(0, a.sel - 2); cell = 0; prog.clear(); invalidate(); if (a.li == 0) a.gxAll(); }
+    private void picked() { if (!on()) return; a.li = gi; a.listView(); a.sel = Math.max(0, a.posLike(a.cur)); want = false; topRow = Math.max(0, a.sel - 2); cell = 0; prog.clear(); invalidate(); if (a.li == 0) a.gxAll(); }
     private void pickNow() { removeCallbacks(pick); if (a.li != gi) pick.run(); }
     private void row(int d) {
-        int n = a.lview.length; if (n == 0) return; int k = a.sel + d; a.sel = Math.abs(d) == 1 ? (k + n) % n : Math.max(0, Math.min(n - 1, k)); cell = 0; long now = System.currentTimeMillis() / 1000; t0 = now - now % 1800;
+        want = false; int n = a.lview.length; if (n == 0) return; int k = a.sel + d; a.sel = Math.abs(d) == 1 ? (k + n) % n : Math.max(0, Math.min(n - 1, k)); cell = 0; long now = System.currentTimeMillis() / 1000; t0 = now - now % 1800;
         if (a.sel < topRow) topRow = a.sel; if (a.sel > topRow + ROWS - 1) topRow = a.sel - ROWS + 1; invalidate();
     }
     /** true = the key was this screen's */
@@ -141,7 +142,7 @@ final class Browse extends View {
         if (!okD) return true; okD = false; if (okL) return true;
         if (st == GUIDE) {
             if (a.sel >= a.lview.length) return true; int k = a.lview[a.sel]; a.zapPick(k);
-            if (k == a.cur) { close(); a.fill(); a.showBar(3000); } else { note = null; a.i = k; a.play(); a.fill(); invalidate(); }
+            if (a.same(k, a.cur)) { close(); a.fill(); a.showBar(3000); } else { note = null; a.i = k; a.play(); a.fill(); invalidate(); }
         } else if (st == GROUPS) { pickNow(); if (a.lview.length > 0) go(GUIDE); }
         else act(menu.get(mi)[0]);
         return true;
@@ -205,8 +206,8 @@ final class Browse extends View {
             float y = Y0 + (q - topRow) * RH, mid = y + RH / 2; if (y > H) break; int ch = a.lview[q]; boolean me = q == a.sel && st == GUIDE; int col = me ? ACC : WHITE;
             text(c, String.valueOf(q + 1), 38, mid, q < 999 ? 14 : 10.5f, col, bold, 34, Paint.Align.CENTER);
             logo(c, ch, 58, y + 7, 46, RH - 14);
-            text(c, a.nOf(ch), 114, mid, 14, col, bold, ch == a.cur ? 128 : 144, Paint.Align.LEFT);
-            if (ch == a.cur) { path.reset(); path.moveTo(249, mid - 5); path.lineTo(258, mid); path.lineTo(249, mid + 5); path.close(); p.setColor(ACC); c.drawPath(path, p); }
+            text(c, a.nOf(ch), 114, mid, 14, col, bold, a.same(ch, a.cur) ? 128 : 144, Paint.Align.LEFT);
+            if (a.same(ch, a.cur)) { path.reset(); path.moveTo(249, mid - 5); path.lineTo(258, mid); path.lineTo(249, mid + 5); path.close(); p.setColor(ACC); c.drawPath(path, p); }
             c.save(); c.clipRect(TX, y, 960, y + RH);
             List<Object[]> l = progs(ch);
             if (l.isEmpty()) cellAt(c, TX, 962, y, "لا توجد معلومات", me);

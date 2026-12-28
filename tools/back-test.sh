@@ -25,6 +25,19 @@ key KEYCODE_DPAD_RIGHT; key KEYCODE_DPAD_RIGHT; key KEYCODE_DPAD_CENTER 5; key K
 adb shell dumpsys activity activities | grep -m1 -E 'ResumedActivity' | grep -q PlayerActivity && say "✅ still in the player after OK OK" || say "❌ left the player"
 key KEYCODE_BACK; key KEYCODE_BACK; key KEYCODE_BACK; adb shell input keyevent KEYCODE_BACK; for n in 1 2 3 4 5 6; do shot 09-home-$n; done
 adb shell dumpsys activity activities | grep -m1 -E 'ResumedActivity' | grep -q HomeActivity && say "✅ the fourth BACK is the home" || say "❌ not home"
+# 🏷️ (28 Dec) the groups are whole whatever the channel was opened from
+python3 - <<'P' > /tmp/hls/list.m3u
+print('#EXTM3U')
+for g,n in (('FOOTBALL',5),('OMAN | عمان',6),('BEIN SPORTS | بي ان',12),('KUWAIT | الكويت',4),('EGYPT | مصر',30),('MBC',9)):
+    for k in range(1,n+1): print(f'#EXTINF:-1 group-title="{g}",{g.split(" |")[0]} {k}\nhttp://10.0.2.2:8099/a.m3u8?g={g[:4]}{k}')
+P
+js "setPref('m3u','http://10.0.2.2:8099/list.m3u');setTimeout(()=>location.reload(),1500);1"; sleep 40; js "JSON.stringify([GFULL.map(g=>[g.t,g.n]),GTVF.length])" >> $O/groups.txt
+FAV="playChannel([{name:'BEIN SPORTS 1',url:'http://10.0.2.2:8099/a.m3u8?g=BEIN1',group:'bein sports',logo:''}],0);1"
+MAT="matchGo({home:{name:'A'},away:{name:'B'},league:{name:'x'},channels:[],timestamp:1},{c:{name:'BEIN SPORTS 1',url:'http://10.0.2.2:8099/a.m3u8?g=BEIN1',group:'x',logo:''}});1"
+js "$FAV"; sleep 9; key KEYCODE_BACK 3; shot 20-fav-guide; key KEYCODE_BACK 1.5; shot 21-fav-groups; key KEYCODE_BACK; key KEYCODE_BACK 3
+js "$MAT"; sleep 9; key KEYCODE_BACK 3; shot 22-match-guide; key KEYCODE_BACK 1.5; shot 23-match-groups
+key KEYCODE_BACK; key KEYCODE_BACK 3; js "$MAT"; sleep 6; adb shell run-as $PKG id >/dev/null 2>&1; js "for(;;);" >/dev/null 2>&1 & sleep 3; key KEYCODE_BACK 5; shot 24-page-dead-guide; key KEYCODE_BACK 1.5; shot 25-page-dead-groups; adb shell am force-stop $PKG; sleep 1; adb shell am start -n $PKG/app.drivecast.tv.HomeActivity >/dev/null; sleep 14; js "$WATCH"; sleep 8
+key KEYCODE_BACK; key KEYCODE_BACK; key KEYCODE_BACK; key KEYCODE_BACK 3
 # the page's renderer stopped for memory while a channel plays (what a small box does)
 js "$WATCH"; sleep 8; adb root >/dev/null 2>&1; sleep 4; for r in $(adb shell ps -A | grep -E 'webview.*sandboxed|sandboxed_process' | awk '{print $2}'); do adb shell kill -9 $r; done; sleep 2
 for n in 1 2 3; do key KEYCODE_BACK 0.6; done; adb shell input keyevent KEYCODE_BACK; for n in 1 2 3 4 5 6 7 8; do shot 10-killed-$n; done; sleep 8; shot 10-killed-9

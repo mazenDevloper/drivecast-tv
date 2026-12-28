@@ -652,7 +652,7 @@ public class PlayerActivity extends Activity {
         Intent in = getIntent();
         if (in.getBooleanExtra("big", false) && PEND != null) { in.putExtras(PEND); PEND = null; }   // the list handed over in memory
         urls = in.getStringArrayExtra("urls"); names = in.getStringArrayExtra("names");
-        logos = in.getStringArrayExtra("logos"); groups = in.getStringArrayExtra("groups"); ccs = in.getStringArrayExtra("ccs"); pls = in.getStringArrayExtra("pls"); tms = in.getStringArrayExtra("tms");
+        logos = in.getStringArrayExtra("logos"); groups = in.getStringArrayExtra("groups"); ccs = in.getStringArrayExtra("ccs"); pls = in.getStringArrayExtra("pls"); tms = in.getStringArrayExtra("tms"); groupsLoad();
         ring = in.getIntExtra("ring", 0); carr = "c".equals(in.getStringExtra("rk")); mts_ = in.getStringArrayExtra("mt"); mks = in.getStringArrayExtra("mk"); cms = in.getStringArrayExtra("cm");
         i = in.getIntExtra("i", 0); starts = in.getLongArrayExtra("starts"); vods = in.getIntArrayExtra("vods");
         if (urls == null || urls.length == 0) { finish(); return; }
@@ -1145,24 +1145,70 @@ public class PlayerActivity extends Activity {
     private void gxAsk(String g, Runnable then) {
         Integer full = GX.get(g); if (full == null || gxAsked.contains(g)) { if (then != null) h.post(then); return; }
         int have = 0; for (int k = 0; k < urls.length; k++) if (g.equals(gOf(k))) have++;
-        HomeActivity ha = HomeActivity.alive; if (have >= full || ha == null || ha.web == null) { if (then != null) h.post(then); return; }
-        gxAsked.add(g);
+        if (have >= full) { if (then != null) h.post(then); return; }
+        gxAsked.add(g); final int run = gxRun; final boolean[] got = { false };
+        // (28 Dec) the home page is asked first (its guide, the channels you deleted); when Android has closed it, or it does not answer in time, the kept lists are read here:
+        // a group used to stay with the one channel the player was opened with
+        final Runnable own = () -> { if (got[0]) return; got[0] = true; new Thread(() -> { final java.util.List<String[]> l = gxOwn(g); h.post(() -> gxGot(g, null, l.toArray(new String[0][]), then, run)); }, "group-own").start(); };
+        HomeActivity ha = HomeActivity.alive; if (gxDeaf || ha == null || ha.web == null) { own.run(); return; }
+        final Runnable late = () -> { if (!got[0]) { gxDeaf = true; own.run(); } }; h.postDelayed(late, 2000);
         // read off the screen's thread: a group may hold thousands, and the picture and the arrows must not wait for it
-        ha.web.evaluateJavascript("window.grpGive?grpGive(" + org.json.JSONObject.quote(g) + "):'[]'", v -> new Thread(() -> {
+        ha.web.evaluateJavascript("window.grpGive?grpGive(" + org.json.JSONObject.quote(g) + "):'[]'", v -> { if (got[0]) return; h.removeCallbacks(late); new Thread(() -> {
             org.json.JSONArray a = null; String[][] c5 = null;
             try { a = new org.json.JSONArray(String.valueOf(new org.json.JSONTokener(v).nextValue()));
                 c5 = new String[a.length()][]; for (int q = 0; q < c5.length; q++) { org.json.JSONObject c = a.getJSONObject(q); c5[q] = new String[]{ c.optString("url"), c.optString("name"), c.optString("logo"), c.optString("cc"), c.optString("pl"), c.optString("ua"), c.optString("ref"), c.optString("org") }; }
             } catch (Throwable t) { Crash.note(this, "group: " + t); }
             final org.json.JSONArray A = a; final String[][] C = c5;
-            h.post(() -> { if (isFinishing()) return;
-                try { if (C == null || C.length == 0) { if (then == null) gxAsked.remove(g); } else gxAdd(g, A, C, then != null); } catch (Throwable t) { Crash.note(this, "group: " + t); }
-                if (then != null) then.run(); });
-        }, "group").start());
+            h.post(() -> { if (got[0]) return; if (C == null || C.length == 0) { own.run(); return; } got[0] = true; gxGot(g, A, C, then, run); });
+        }, "group").start(); });
+    }
+    private boolean gxDeaf; private int gxRun;   // deaf: the page did not answer once; run: which opening of the player this is (its channels start again at each)
+    private void gxGot(String g, org.json.JSONArray a, String[][] c, Runnable then, int run) {
+        if (isFinishing() || run != gxRun) return;
+        try { if (c.length == 0) { if (then == null) gxAsked.remove(g); } else gxAdd(g, a, c, then != null); } catch (Throwable t) { Crash.note(this, "group: " + t); }
+        if (then != null) then.run();
+    }
+    static final String ARS = "⚽ رياضة عربية", HOMEG = "🏠 الرئيسية";
+    static volatile Map<String, String> GXU = new java.util.LinkedHashMap<>();   // a list's name → its address
+    private static final java.util.regex.Pattern ARSW = java.util.regex.Pattern.compile("(?i)(^|[^a-z])(on.?sports?(?![a-z])|stc|jordan|iraq|oman|kuwait|bahrain|qatar|saudi|ksa|uae|emirat|dubai|abu.?dhabi|ad.sport|sharjah|libya|sudan|tunis|maroc|morocc|arr?iyad|alger|egypt|nile|palestin|leban|syria|yemen|al.?kass|alwan|thm?a?n[ae]?y|on.?time|shahid|ssc|be.?in)|[\u0621-\u064a]");
+    /** a group read from the kept lists themselves */
+    private java.util.List<String[]> gxOwn(String g) {
+        java.util.List<String[]> o = new java.util.ArrayList<>(); java.util.Set<String> had = new java.util.HashSet<>(); boolean ars = ARS.equals(g);
+        for (Map.Entry<String, String> e : GXU.entrySet()) { if (!ars) { Map<String, Integer> p = GXP.get(e.getKey()); if (p == null || !p.containsKey(g)) continue; }
+            for (String[] c : M3uStore.channels(M3uStore.dir(getCacheDir(), e.getValue()), ars ? M3uStore.SPORT : g, e.getKey())) if ((!ars || ARSW.matcher(c[1]).find()) && had.add(c[0]) && o.size() < 20000) o.add(c); }
+        return o;
+    }
+    /** the groups' names, from the home (or, before it has read its lists again, as they were kept the last time) */
+    static void gxSet(android.content.Context c, String json) {
+        Map<String, Integer> m = new java.util.LinkedHashMap<>(); Map<String, Map<String, Integer>> p = new java.util.LinkedHashMap<>(); Map<String, String> us = new java.util.LinkedHashMap<>(); java.io.File f = new java.io.File(c.getFilesDir(), "groups.json");
+        try { boolean kept = json == null; if (kept) { if (!f.isFile()) return; byte[] b = new byte[(int) f.length()]; try (java.io.DataInputStream in = new java.io.DataInputStream(new java.io.FileInputStream(f))) { in.readFully(b); } json = new String(b, "UTF-8"); }
+            org.json.JSONArray a = new org.json.JSONArray(json); for (int k = 0; k < a.length(); k++) { org.json.JSONArray g = a.getJSONArray(k); m.put(g.getString(0), g.getInt(1));
+                org.json.JSONArray l = g.optJSONArray(2); for (int q = 0; l != null && q < l.length(); q++) { org.json.JSONArray x = l.getJSONArray(q); String pl = x.getString(0); if (!p.containsKey(pl)) p.put(pl, new java.util.LinkedHashMap<>()); p.get(pl).merge(g.getString(0), x.getInt(1), Integer::sum); if (x.length() > 2) us.put(pl, x.getString(2)); } }
+            if (!kept && m.size() > 0) try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write(json.getBytes("UTF-8")); }
+        } catch (Exception ignored) { }
+        GXP = p; GXU = us; GX = m;
+    }
+    // 🏷️ the group a channel really belongs to: a match's carriers wear the match's name, a favourite the name its group had once (maybe in another list) — neither
+    // is a group that can be filled, so the player showed that one channel alone
+    private volatile Map<String, String> real = new java.util.HashMap<>();
+    static String gk(String g) { return g == null ? "" : g.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{Nd}]+", ""); }
+    private static boolean own(String g) { return g.isEmpty() || g.startsWith("⚽ ") || g.startsWith("🏠") || g.startsWith("🌍") || g.equals("🔢"); }
+    String realOf(int k) { String g = gOf(k); if (GX.containsKey(g) && !ARS.equals(g)) return g; Map<String, String> r = real; String x = r.get("u" + key0(k)); if (x == null) x = r.get("n" + nOf(k).trim().toLowerCase(Locale.ROOT)); return x != null && GX.containsKey(x) ? x : GX.containsKey(g) ? g : null; }
+    private void groupsLoad() {
+        gxRun++; gxAsked.clear(); allOn = false; gxDeaf = false; real = new java.util.HashMap<>(); final int run = gxRun;   // (the player is kept between channels: what the last one had read is not in this one's lists)
+        if (GX.isEmpty()) gxSet(this, null); if (GX.isEmpty() || groups == null) return;
+        Map<String, String> by = new java.util.HashMap<>(); for (String g : GX.keySet()) by.putIfAbsent(gk(g), g);
+        for (int k = 0; k < groups.length; k++) { String g = groups[k]; if (g == null || GX.containsKey(g) || own(g)) continue; String x = by.get(gk(g)); if (x != null) groups[k] = x; }
+        final java.util.Set<String> us = new java.util.HashSet<>(), ns = new java.util.HashSet<>(); for (int k = 0; k < Math.min(urls.length, 1200); k++) if (!GX.containsKey(gOf(k)) || ARS.equals(gOf(k))) { us.add(urls[k]); ns.add(nOf(k).trim().toLowerCase(Locale.ROOT)); }
+        if (us.isEmpty()) return; final java.util.List<String> ls = new java.util.ArrayList<>(GXU.values());
+        new Thread(() -> { final Map<String, String> m = new java.util.HashMap<>(); for (String u : ls) M3uStore.groupsOf(M3uStore.dir(getCacheDir(), u), us, ns, m);
+            h.post(() -> { if (run != gxRun || isFinishing()) return; real = m; for (int k = 0; groups != null && k < groups.length; k++) if (!own(gOf(k)) && !GX.containsKey(gOf(k))) { String x = realOf(k); if (x != null) groups[k] = x; } });
+        }, "groups").start();
     }
     private void gxAdd(String g, org.json.JSONArray a, String[][] c5, boolean quiet) {
         java.util.Set<String> had = new java.util.HashSet<>(); for (int k = 0; k < urls.length; k++) if (g.equals(gOf(k))) had.add(key0(k));
         java.util.List<String[]> add = new java.util.ArrayList<>();
-        for (int q = 0; q < c5.length; q++) { if (!had.add(c5[q][0])) continue; add.add(c5[q]); org.json.JSONObject o = a.optJSONObject(q); org.json.JSONArray e = o == null ? null : o.optJSONArray("epg"); if (e != null && e.length() > 0 && !EPG.containsKey(c5[q][0])) EPG.put(c5[q][0], e); }
+        for (int q = 0; q < c5.length; q++) { if (!had.add(c5[q][0])) continue; add.add(c5[q]); org.json.JSONObject o = a == null ? null : a.optJSONObject(q); org.json.JSONArray e = o == null ? null : o.optJSONArray("epg"); if (e != null && e.length() > 0 && !EPG.containsKey(c5[q][0])) EPG.put(c5[q][0], e); }
         int n = urls.length, m = n + add.size(); String[] us = java.util.Arrays.copyOf(urls, m), ns = grow(names, n, m), ls = grow(logos, n, m), gs = grow(groups, n, m), cs = grow(ccs, n, m), ps = grow(pls, n, m);
         for (int q = 0; q < add.size(); q++) { String[] c = add.get(q); int k = n + q; us[k] = c[0]; ns[k] = c[1]; ls[k] = c[2]; gs[k] = g; cs[k] = c[3]; ps[k] = c[4];
             if (!c[5].isEmpty() || !c[6].isEmpty() || !c[7].isEmpty()) Iptv.HDR.put(us[k], new String[]{c[5], c[6], c[7]}); }
@@ -1207,12 +1253,19 @@ public class PlayerActivity extends Activity {
         if (gx != null) for (Map.Entry<String, Integer> e : gx.entrySet()) { if (!gCount.containsKey(e.getKey())) lists.add(e.getKey()); gCount.merge(e.getKey(), e.getValue(), Math::max); }
         if (lists.size() == 2) lists.remove(1);   // one group only: «الكل» is it
         usualNow = usual(); pins = pinned(); favs = favSet();
-        boolean any = false; for (int k = 0; k < urls.length && !any; k++) any = usualNow.contains(nOf(k));
-        if (any && urls.length > 8) lists.add(1, USUAL);
+        // (asked 28 Dec) «الكل», the favourites, the home, the Arab sports, then the m3u lists' groups in their order of preference; the rest (a match's own, open channels…) after them
+        java.util.List<String> o = new java.util.ArrayList<>(); java.util.Set<String> left = new java.util.LinkedHashSet<>(lists); o.add("الكل"); left.remove("الكل");
         boolean fv = false; for (int k = 0; k < urls.length && !fv; k++) fv = favs.contains(nOf(k).trim().toLowerCase(Locale.ROOT));
-        if (fv && urls.length > 1) lists.add(1, FAVL);
+        if (fv && urls.length > 1) o.add(FAVL);
+        for (String g : new String[] { HOMEG, ARS }) if (left.remove(g)) o.add(g);
+        if (gx != null) for (String g : gx.keySet()) if (left.remove(g)) o.add(g);
+        java.util.Set<String> mine = new java.util.HashSet<>(); Map<String, Boolean> ow = new java.util.HashMap<>(); for (int k = 0; k < urls.length; k++) { String g = gOf(k), pl = plOf(k); if (mine.contains(g) || own(g)) continue; Boolean w = ow.get(pl); if (w == null) ow.put(pl, w = !pl.matches("iptv-org|Free-TV|يوتيوب|البث المتجدد|🌍.*")); if (w) mine.add(g); }
+        for (java.util.Iterator<String> it = left.iterator(); it.hasNext(); ) { String g = it.next(); if (mine.contains(g)) { o.add(g); it.remove(); } }
+        o.addAll(left); lists.clear(); lists.addAll(o);
+        boolean any = false; for (int k = 0; k < urls.length && !any; k++) any = usualNow.contains(nOf(k));
+        if (any && urls.length > 8) lists.add(USUAL);
         boolean hi = false; for (int k = 0; k < urls.length && !hi; k++) hi = rateOf(k) >= 8_000_000L;
-        if (hi) lists.add(1, HIGH);
+        if (hi) lists.add(HIGH);
     }
     // 🔁 (Lite, asked 25 Dec) ▲▼ stay inside the list chosen: the group picked in the panel, else the one the channel was opened from
     // (the home's row, a group's card); null = every channel. «الكل» chosen: every channel again, unless the pick is of the same group
@@ -1280,8 +1333,15 @@ public class PlayerActivity extends Activity {
                 v.clear(); v.addAll(on); v.addAll(off);
             }
         }
+        if (everything || FAVL.equals(g)) {   // the same address is in the home's row, a group, a match: once (the one playing, when it is that)
+            java.util.Set<String> u = new java.util.HashSet<>(v.size() * 2); String now = cur >= 0 && cur < urls.length ? urls[cur] : ""; boolean in = v.contains(cur); java.util.List<Integer> w = new java.util.ArrayList<>(v.size());
+            for (int k : v) if (in && urls[k].equals(now) ? k == cur : u.add(urls[k])) w.add(k); v = w;
+        }
         return v;
     }
+    /** the row of that channel in the list shown, by its address when it is there under another group */
+    int posLike(int ch) { int at = posOf(ch); for (int k = 0; at < 0 && ch >= 0 && ch < urls.length && k < lview.length; k++) if (same(lview[k], ch)) at = k; return at; }
+    boolean same(int a, int b) { return a == b || (a >= 0 && b >= 0 && a < urls.length && b < urls.length && urls[a].equals(urls[b])); }
     void listView() {
         if (li >= lists.size()) li = 0;
         String g = lists.get(li); java.util.List<Integer> v = viewOf(g, li == 0);

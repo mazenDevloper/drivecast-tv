@@ -3627,7 +3627,7 @@ async function fullAll() {
     for (const u of lists) {
       let t = '', ln = 0; try { t = await storeOf(u); } catch (e) { swallow(e); }
       for (const l of t.split('\n')) { const [n, logo, ...r] = l.split('\t'), name = r.join('\t'); if (!name || name === '\u0001sport') continue;
-        const g = by.get(name) || { t: name, n: 0, logo: '', src: [] }; g.n += +n; ln += +n; (g.pn = g.pn || []).push([plName(u), +n]); g.logo = g.logo || logo; g.src.push(u); by.set(name, g); }
+        const g = by.get(name) || { t: name, n: 0, logo: '', src: [] }; g.n += +n; ln += +n; (g.pn = g.pn || []).push([plName(u), +n, u]); g.logo = g.logo || logo; g.src.push(u); by.set(name, g); }
       if (t) await eachP(await parseM3uA(m3uHls(u, TV.m3uGroup(u, '\u0001sport')) || ''), c => { const a = arabSport(c), k = chKey(c.name); if (!a || chGone(c)) return; if (seen.has(k)) { if (!ALT.has(k)) ALT.set(k, []); const l = ALT.get(k); if (!l.includes(c.url)) l.push(c.url); return; } seen.add(k); sp[a - 1].push({ ...c, pl: plName(u), og: MIARS, group: '📂 قائمتي', mine: 1 }); });
       GL.push({ u, n: ln, e: ln ? '' : M3UE[u] || 'none' }); M3UN[u] = ln; GLISTS = GL.slice(); m3uUi();
       const o = grpOrder([...by.keys()]); GFULL = [...o.pick, ...o.more].map(k => by.get(k)); GFSP = [...sp[0], ...sp[1]];
@@ -4271,7 +4271,9 @@ async function playChannel(list, i) {
     const c0 = list[i], seen = new Set(list.map(x => fromHome ? x.url : uk(x)));
     // ⚡ Mi: the thousands of the lists are not handed over at OK (it would wait for them): the player has every group's name (grpIndex) and asks for their channels itself
     const rest = [...(MYFAV || []), ...IFAV, ...(GTVH && GFULL.length ? (GFSP || []).slice(0, 300) : [...STARL, ...(GTVH ? ILIST.slice(0, 1500) : ILIST)]), ...YTLIVE].filter(x => x && /^https?:/.test(x.url) && !seen.has(uk(x)) && !/geo-blocked|radio|\bFM\b/i.test(x.name) && (seen.add(uk(x)), true));
-    list = [...(fromHome ? list.map(x => ({ ...x, og: '', group: '🏠 الرئيسية', pl: x.pl || 'الرئيسية' })) : list), ...rest]; i = list.findIndex(x => x.url === c0.url); }
+    // (28 Dec) opened from a match or the favourites: the home's row is there too
+    const hm = GTVH && !fromHome ? GTVF.filter(x => x && /^https?:/.test(x.url || '')).slice(0, 150).map(x => ({ ...x, og: '', group: '🏠 الرئيسية', pl: x.pl || 'الرئيسية', rg: 0 })) : [];
+    list = [...(fromHome ? list.map(x => ({ ...x, og: '', group: '🏠 الرئيسية', pl: x.pl || 'الرئيسية' })) : list), ...hm, ...rest]; i = list.findIndex(x => x.url === c0.url); }
   const c = list[i]; if (!c) return;
   lastSet({ k: 'ch', name: c.name, url: c.url, logo: c.logo || '', group: c.group || '' });
   if (radioOn || ORADIO) closePlayer();
