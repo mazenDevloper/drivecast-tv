@@ -4,7 +4,7 @@ set -u
 PKG=app.drivecast.tv.lite; O=back-test; mkdir -p $O; : > $O/report.md
 key() { adb shell input keyevent "$1"; sleep "${2:-0.8}"; }; shot() { adb exec-out screencap -p > "$O/$1.png"; }
 say() { echo "- $*" >> $O/report.md; }
-(cd /tmp && mkdir -p hls && cd hls && ffmpeg -loglevel error -y -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=440 -t 60 -c:v libx264 -preset ultrafast -g 50 -c:a aac -hls_time 4 -hls_list_size 0 a.m3u8 && python3 -m http.server 8099 >/dev/null 2>&1) &
+setsid nohup bash -c 'cd /tmp && mkdir -p hls && cd hls && ffmpeg -loglevel error -y -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=440 -t 60 -c:v libx264 -preset ultrafast -g 50 -c:a aac -hls_time 4 -hls_list_size 0 a.m3u8 && exec python3 -m http.server 8099' >/dev/null 2>&1 < /dev/null &
 adb install -r -g "$1" >/dev/null && say installed || { say "❌ install"; exit 1; }
 adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow; adb shell cmd alarm set-timezone Asia/Muscat
 adb shell cmd role add-role-holder --user 0 android.app.role.HOME $PKG
@@ -13,10 +13,11 @@ adb logcat -c; key KEYCODE_HOME 25; shot 00-home
 pid() { adb shell pidof $PKG | tr -d '\r' | cut -d' ' -f1; }
 js() { adb forward tcp:9333 localabstract:webview_devtools_remote_$(pid) >/dev/null; node tools/cdp.mjs "$1"; }
 WATCH='const G=["SPORTS | رياضة","OMAN | عمان","UAE | الامارات","KUWAIT | الكويت","EGYPT | مصر","SYRIA | سوريا","MOVIES | أفلام","NEWS","KIDS","MUSIC","QATAR | قطر","IRAQ | العراق","JORDAN | الاردن"],now=Math.floor(Date.now()/1000),L=[];G.forEach((g,a)=>{for(let k=1;k<=9;k++)L.push({name:g.split(" ")[0]+"_Channel_"+k,url:"http://10.0.2.2:8099/a.m3u8?x="+a+"_"+k,group:g,logo:"",epg:k%3?[[now-1200,now+1800,"برنامج الصباح "+k],[now+1800,now+5400,"نشرة الأخبار"],[now+5400,now+9000,"مسلسل السهرة"]]:[]})});TV.watchFull(JSON.stringify(L),11);1'
+js "setPref('ghome','on');setTimeout(()=>location.reload(),1500);1"; sleep 20; shot 00-home-mi
 js "$WATCH"; sleep 14; shot 01-player
 key KEYCODE_BACK 2; shot 02-back1-guide
 key KEYCODE_DPAD_DOWN; key KEYCODE_DPAD_DOWN; key KEYCODE_DPAD_CENTER 6; shot 03-ok-plays-in-window
-key KEYCODE_DPAD_RIGHT 1; shot 04-next-programme; key KEYCODE_DPAD_LEFT
+key KEYCODE_DPAD_UP; key KEYCODE_DPAD_UP; key KEYCODE_DPAD_UP; key KEYCODE_DPAD_RIGHT 1; shot 04-next-programme
 key KEYCODE_BACK 1.5; shot 05-back2-groups
 key KEYCODE_DPAD_DOWN; key KEYCODE_DPAD_DOWN 1.5; shot 06-another-group
 key KEYCODE_BACK 1.5; shot 07-back3-menu
@@ -31,7 +32,7 @@ for n in 1 2 3; do key KEYCODE_BACK 0.6; done; adb shell input keyevent KEYCODE_
 adb shell am force-stop $PKG; adb shell am start -n $PKG/app.drivecast.tv.HomeActivity >/dev/null; for n in 1 2 3 4 5 6 7 8; do shot 11-cold-$n; done; sleep 10; shot 11-cold-9
 for n in $(seq 1 12); do key KEYCODE_DPAD_DOWN 0.4; done; sleep 1; shot 12-app-row
 adb logcat -d -b crash > $O/crash.txt; grep -q $PKG $O/crash.txt && say "❌ crash" || say "✅ no crash"
-curl -fsS -m 5 http://127.0.0.1:18080/crash > $O/problems.txt 2>/dev/null; adb logcat -d | grep -iE "drivecast|AndroidRuntime|Displayed" | tail -80 > $O/log.txt
+adb forward tcp:18080 tcp:8080 >/dev/null; curl -fsS -m 5 http://127.0.0.1:18080/crash > $O/problems.txt 2>/dev/null; adb logcat -d | grep -iE "drivecast|AndroidRuntime|Displayed" | tail -80 > $O/log.txt
 python3 - <<'P' >> $O/report.md
 import glob
 from PIL import Image
@@ -39,4 +40,4 @@ for f in sorted(glob.glob('back-test/*.png')):
     try: im=Image.open(f).convert('L').resize((96,54)); v=list(im.getdata()); print(f"- {f[10:]}: light {sum(v)/len(v):.0f}, spread {max(v)-min(v)}{'  ⬛' if max(v)-min(v)<25 else ''}")
     except Exception as e: print('-',f,e)
 P
-cat $O/report.md
+cat $O/report.md; pkill -f 'http.server 8099'; exit 0

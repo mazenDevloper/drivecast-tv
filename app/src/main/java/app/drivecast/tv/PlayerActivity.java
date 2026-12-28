@@ -424,7 +424,7 @@ public class PlayerActivity extends Activity {
         } catch (Throwable ignored) { }
     }
     // ---- ⏳ under the clock, in the last 10 minutes only: the countdown to the adhan, then to the iqamah
-    private TextView count;
+    TextView count;
     private final Handler cd = new Handler(Looper.getMainLooper());
     private static long[] parse(String v) { try { String[] a = v.split("@"); return new long[] { Long.parseLong(a[0]), Long.parseLong(a[1]) }; } catch (Exception e) { return null; } }
     private final Runnable countTick = new Runnable() { @Override public void run() {
@@ -600,7 +600,7 @@ public class PlayerActivity extends Activity {
     private String decoder = "", digits = "";
 
     private LinearLayout bar;
-    private TextView num, name, group, note, clock, hint, hang;
+    TextView num, name, group, note, clock, hint, hang;
     private final Runnable topTick = new Runnable() { @Override public void run() {
         if (hang == null) return;
         java.util.Calendar c = java.util.Calendar.getInstance(); int hh = c.get(java.util.Calendar.HOUR); if (hh == 0) hh = 12;
@@ -977,7 +977,7 @@ public class PlayerActivity extends Activity {
     // -1: by itself — «الآن» until 15 min before it ends, then «التالي»; ◀ ▶ choose one for 8 s
     private int nextAt = -1, nextShown = 0;
     private final Runnable nextBack = () -> { nextAt = -1; try { nextFill(); } catch (Throwable ignored) { } };
-    private LinearLayout nextBox; private TextView nextTxt, nextName; private ImageView nextImg; private String nextUrl = "";
+    LinearLayout nextBox; private TextView nextTxt, nextName; private ImageView nextImg; private String nextUrl = "";
     // ⏱ when the channel settles (its bar gone): «الآن» for 10 s, then «التالي»
     private void nextNowFirst() { nextAt = -1; nextUrl = "\u0000"; try { nextFill(); } catch (Throwable ignored) { } }
     private final Runnable nextTick = new Runnable() { @Override public void run() {

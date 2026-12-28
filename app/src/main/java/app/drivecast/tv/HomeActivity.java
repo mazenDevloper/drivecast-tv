@@ -192,7 +192,9 @@ public class HomeActivity extends Activity {
         sp.animate().alpha(0f).setDuration(140).withEndAction(() -> { if (sp instanceof android.widget.ImageView) ((android.widget.ImageView) sp).setImageDrawable(null); box.removeView(sp); }).start();
         getWindow().setBackgroundDrawable(null); snapSoon(4000);
     }
-    private void snapSoon(long ms) { new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { if (front == this) snap(true); }, ms); }
+    private void snapSoon(long ms) { new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { if (front != this || web == null) return;
+        // the file is the home itself: not while a panel, a message or another page is open
+        web.evaluateJavascript("!!document.querySelector('#p-home.on')&&!document.querySelector('#panel.on,#ctx.on,#serV.on,#ytp.on,#bedit.on,.player.on,#news,#news.on')&&!document.body.classList.contains('ambient')", v -> { if (front == this && "true".equals(v)) snap(true); }); }, ms); }
     /** the home's picture: kept in memory, and (keep) on the device for a new start */
     private void snap(boolean keep) {
         if (!ready || web == null || splash != null || android.os.Build.VERSION.SDK_INT < 26) return;

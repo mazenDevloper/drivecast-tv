@@ -82,6 +82,7 @@ final class Browse extends View {
             else { q = new FrameLayout.LayoutParams(Math.round(PW * s), Math.round(PH * s), Gravity.TOP | Gravity.LEFT); q.leftMargin = Math.round((shift() + PX) * s); q.topMargin = Math.round(PY * s); v.setScaleX(1f); v.setScaleY(1f); }
             v.setLayoutParams(q);
         }
+        for (View v : new View[] { a.hang, a.nextBox, a.count }) if (v != null) v.setAlpha(st == OFF ? 1f : 0f);   // (the clock over the picture: not in the small window)
         if (st == OFF) root.post(a::fit);
     }
     void note(String s) { note = s; if (on()) invalidate(); }
@@ -199,7 +200,7 @@ final class Browse extends View {
         for (int q = 0; q < 6; q++) { long m = t0 + q * 1800L; text(c, PlayerActivity.clock(m), TX + (m - t0) / 60f * MIN, 213, 13, 0xD9FFFFFF, plain, 120, q == 0 ? Paint.Align.LEFT : Paint.Align.CENTER); }
         p.setColor(0x33FFFFFF); c.drawRect(PX, 227, 960, 228, p);
         // the channels
-        int n = a.lview.length; if (n == 0) text(c, "ما فيه قنوات في هالمجموعة", PX + 14, Y0 + 24, 14, 0x99FFFFFF, plain, 300, Paint.Align.LEFT);
+        int n = a.lview.length; topRow = Math.max(0, Math.min(topRow, n - ROWS)); if (n == 0) text(c, "ما فيه قنوات في هالمجموعة", PX + 14, Y0 + 24, 14, 0x99FFFFFF, plain, 300, Paint.Align.LEFT);
         for (int q = topRow; q < Math.min(n, topRow + ROWS + 1); q++) {
             float y = Y0 + (q - topRow) * RH, mid = y + RH / 2; if (y > H) break; int ch = a.lview[q]; boolean me = q == a.sel && st == GUIDE; int col = me ? ACC : WHITE;
             text(c, String.valueOf(q + 1), 38, mid, q < 999 ? 14 : 10.5f, col, bold, 34, Paint.Align.CENTER);
