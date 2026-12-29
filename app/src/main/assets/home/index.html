@@ -1640,10 +1640,9 @@ async function hlLoad(force) {
   if (all.length) { const seen = new Set(); HL = all.filter(v => !seen.has(v.id) && seen.add(v.id)).sort((a, b) => b.at - a.at).slice(0, 30); HLAT = Date.now(); try { localStorage.hl = JSON.stringify({ at: HLAT, v: HL }); } catch (e) { swallow(e); } }
   hlUi();
 }
-// ⏺ «تسجيلاتي»: what the TV recorded in the background (Recorder.java) — the guide's programmes (kept 2 days) and the goals of
-// your 🔔 matches (a clip from the carrier, kept an hour). OK plays it in the media player; a long OK deletes it
+// ⏺ «تسجيلاتي»: (asked 29 Dec) nothing is recorded any more, by itself or by hand. The row only shows what was already kept, until its
+// time ends (a goal an hour, a programme two days): OK plays it, a long OK deletes it
 let RECS = [], RECJ = '';
-const recOf = (c, r) => RECS.find(x => x.kind === 'epg' && x.ch === c.name && x.s === r[0] * 1000 && x.st !== 'fail');
 function recState(r) {
   const mins = ms => AR(Math.max(1, Math.round(ms / 60e3))) + ' د';
   if (r.st === 'wait') return r.note || '⏳ يبدأ ' + hm(Math.round(r.from / 1000));
@@ -1682,45 +1681,8 @@ function recMenu(id) {
   $('#ctxBody').innerHTML = (r.st !== 'wait' ? '<button class="f" data-ctx="rplay"><i>▶︎</i>شغّل</button>' : '') + `<button class="f" data-ctx="rdel"><i>🗑</i>${r.st === 'wait' ? 'ألغِ التسجيل' : r.st === 'rec' ? 'أوقف واحذف' : 'احذف'}</button><button class="f" data-ctx="later"><i>✕</i>رجوع</button>`;
   $('#ctx').classList.add('on'); $('#ctxBody .f').focus();
 }
-// the guide: a programme's menu — ▶ (now) or ⏰ (later), and ⏺ record it
-function epgMenu(v) {
-  const [ci, ri] = v.split(':').map(Number), c = EPGL[ci]; if (!c) return;
-  const r = epgRows(c).filter(r => r[0] < Date.now() / 1000 + 6 * 3600)[ri]; if (!r) return;
-  recLoad(); const now = r[0] <= Date.now() / 1000, rc = recOf(c, r), rem = REMS.some(x => x.ch === c.name && x.at === r[0]);
-  CTX = { b: document.activeElement, epgrec: { v, ci, c, r } }; $('#ctxName').textContent = r[2] + ' — ' + c.name + ' · ' + hm(r[0]) + '–' + hm(r[1]); $('#ctxLogo').src = c.logo || '';
-  $('#ctxBody').innerHTML = (now ? `<button class="f" data-ctx="eplay"><i>▶︎</i>شغّل ${esc(c.name)}</button>` : `<button class="f" data-ctx="erem"><i>${rem ? '🔕' : '⏰'}</i>${rem ? 'ألغِ التذكير' : 'ذكّرني'}</button>`)
-    + `<button class="f" data-ctx="erec"><i>${rc ? '🗑' : '⏺'}</i>${rc ? 'ألغِ التسجيل' : now ? 'سجّل باقي البرنامج (يبقى يومين)' : 'سجّل البرنامج (يبقى يومين)'}</button><button class="f" data-ctx="later"><i>✕</i>رجوع</button>`;
-  $('#ctx').classList.add('on'); $('#ctxBody .f').focus();
-}
-async function epgRec(x) {
-  const rc = recOf(x.c, x.r);
-  if (rc) { TV.recDel(rc.id); toast('🗑 ألغيت تسجيل «' + x.r[2] + '»'); }
-  else {
-    if (!TV.recAdd) return toast('التسجيل في النسخة الكاملة');
-    const ch = await resolveChannel(x.c).catch(() => x.c);
-    const id = String(TV.recAdd(JSON.stringify({ t: x.r[2], ch: x.c.name, logo: x.c.logo || x.r[4] || '', url: ch.url, s: x.r[0], e: x.r[1] })) || '');
-    toast(id.startsWith('err:') ? '⚠️ ' + id.slice(4) : id.startsWith('nossd:') ? '⏺ انحفظ موعد «' + x.r[2] + '» — بس الـSSD مو موصول: وصّله قبل البرنامج (التسجيل على الـSSD بس)' : '⏺ «' + x.r[2] + '» بيتسجّل على الـSSD — تلقاه في «تسجيلاتي»', 6000);
-  }
-  recLoad(); recUi(1); epgUi(); $(`[data-epg="${x.v}"]`)?.focus();
-}
 setTimeout(() => { try { new IntersectionObserver(es => { const on = es.some(e => e.isIntersecting); if (on !== RECON) { RECON = on; if (on) recUi(1); } }, { root: $('#homeScroll'), rootMargin: '0px 0px 300px 0px' }).observe($('#recEnd')); } catch (e) { swallow(e); } }, 3000);
 setInterval(() => { if (RECON && !document.hidden) recUi(); }, 20e3);
-// ⚽ the 🔔 matches live now: their carrier (the lists' channel) handed to the recorder, which keeps 5 minutes of it for the goals
-const RECCH = {};
-async function recFeed(live) {
-  if (!TV.recWatch || !live.length) return;
-  const out = [];
-  for (const m of live.slice(0, 2)) {
-    const k = mKey(m); let x = RECCH[k];
-    if (!x || Date.now() - x.at > 10 * 60e3) {
-      x = { at: Date.now(), url: '' };
-      try { const r = matchRoute(m); if (r && r.c) { const c = await resolveChannel(r.c); if (/^https?:/.test(c.url || '') && !/youtube\.com|youtu\.be/.test(c.url)) x = { at: Date.now(), url: c.url, ch: c.name, logo: c.logo || m.home?.logo || '' }; } } catch (e) { swallow(e); }
-      RECCH[k] = x;
-    }
-    if (x.url) out.push({ k, t: `${m.home?.name || ''} × ${m.away?.name || ''}`, ch: x.ch, logo: x.logo, url: x.url });
-  }
-  if (out.length) try { TV.recWatch(JSON.stringify(out)); } catch (e) { swallow(e); }
-}
 function hlAgo(t) { const m = Math.max(1, Math.round((Date.now() - t) / 60e3)); return m < 60 ? 'قبل ' + AR(m) + ' د' : m < 1440 ? 'قبل ' + AR(Math.round(m / 60)) + ' س' : 'قبل ' + AR(Math.round(m / 1440)) + ' يوم'; }
 function hlUi() {
   const el = $('#shHl'); if (!el) return;
@@ -2899,17 +2861,16 @@ function epgUi() {
   box.innerHTML = `<div class="epgh">${heads}</div>` + EPGL.map((c, ci) => {
     const rows = epgRows(c).filter(r => r[0] < now + span);
     const cells = rows.map((r, ri) => { const a = Math.max(r[0], now), isNow = r[0] <= now, w = Math.max(isNow ? 230 : 130, (Math.min(r[1], now + span) - a) / span * W);
-      const rem = REMS.some(x => x.ch === c.name && x.at === r[0]), rcd = RECS.length && recOf(c, r);
-      return `<button class="epgp f ${isNow ? 'now' : ''} ${rem ? 'rem' : ''} ${rcd ? 'recd' : ''}" style="width:${w.toFixed(0)}px" data-epg="${ci}:${ri}"><b dir="auto">${r[4] && ri < 4 ? `<img class="eplg" src="${esc(r[4])}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}${esc(r[2])}</b><small>${isNow ? '▶ الآن · باقي ' + minutesAr(Math.max(1, Math.round((r[1] - now) / 60))) : (rem ? '⏰ ' : '') + hm(r[0]) + ' – ' + hm(r[1])}</small></button>`; }).join('');
+      const rem = REMS.some(x => x.ch === c.name && x.at === r[0]);
+      return `<button class="epgp f ${isNow ? 'now' : ''} ${rem ? 'rem' : ''}" style="width:${w.toFixed(0)}px" data-epg="${ci}:${ri}"><b dir="auto">${r[4] && ri < 4 ? `<img class="eplg" src="${esc(r[4])}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}${esc(r[2])}</b><small>${isNow ? '▶ الآن · باقي ' + minutesAr(Math.max(1, Math.round((r[1] - now) / 60))) : (rem ? '⏰ ' : '') + hm(r[0]) + ' – ' + hm(r[1])}</small></button>`; }).join('');
     return `<div class="epgr"><div class="ch">${c.logo ? `<img src="${esc(c.logo)}" alt="" onerror="this.remove()">` : ''}${flagOf(c)} ${esc(c.name)}</div><div class="tl">${cells}</div></div>`;
   }).join('');
-  const n = $('#epgn'); if (n) n.textContent = `· ${AR(EPGL.length)} قناة · OK على الحالي يشغّل (مطوّل: ⏺ سجّله) · على القادم ⏰ ذكّرني أو ⏺ سجّل`;
+  const n = $('#epgn'); if (n) n.textContent = `· ${AR(EPGL.length)} قناة · OK على الحالي يشغّل · على القادم ⏰ ذكّرني`;
 }
 function epgPress(v) {
   const [ci, ri] = v.split(':').map(Number), c = EPGL[ci]; if (!c) return;
   const r = epgRows(c).filter(r => r[0] < Date.now() / 1000 + 6 * 3600)[ri]; if (!r) return;
   if (r[0] <= Date.now() / 1000) return playChannel(EPGL, ci);
-  if (TV.recAdd) return epgMenu(v);   // ⏰ or ⏺
   const i = REMS.findIndex(x => x.ch === c.name && x.at === r[0]);
   if (i >= 0) REMS.splice(i, 1); else REMS.push({ ch: c.name, url: c.url, title: r[2], at: r[0] });
   remSave(); const was = v; epgUi(); $(`[data-epg="${was}"]`)?.focus();
@@ -5472,7 +5433,6 @@ const rgClip = x => { if (!x.h || !x.a) return ''; const H = rMatcher(x.h), A = 
 window.remoteGoalNow = () => { if (Date.now() - RGAT > 90e3) rgLoad().catch(() => {}); return JSON.stringify({ g: GOALNOW.map((x, i) => ({ i, t: x.t, at: x.at, v: rgClip(x) })) }); };
 window.remoteGoalReplay = i => { const x = GOALNOW[+i]; if (x && x.f) { if (TV.replayNext) TV.replayNext(); x.f(); } };
 function rOffer(t, logo, f, goal, meta) {
-  if (goal && TV.recGoal) try { TV.recGoal(String(meta && meta.k || ''), t); } catch (e) { swallow(e); }   // ⏺ the clip of this goal (the carrier's last minutes)
   if (goal && f) { const g = f; f = () => { if (TV.replayNext) TV.replayNext(); return g(); }; GOALNOW.unshift({ t, at: Date.now(), f: g, ...(meta || {}) }); GOALNOW.length = Math.min(GOALNOW.length, 20); }
   OFFERP = f;
   if (goal && TV.playerGoal && (meta && meta.ex ? TV.playerGoal(t, logo || '', String(window.GPHOTO || ''), meta.ex.sc || '', meta.ex.logo2 || '', meta.ex.sub || '', meta.ex.side || '') : TV.playerGoal(t, logo || '', String(window.GPHOTO || '')))) return;   // ⚽ over a channel: the card, «حوّل للقناة» ready for OK, 6 s
@@ -5600,7 +5560,6 @@ async function remindRun() {
     t: m.status === 'upcoming' ? hm24(m.timestamp) : m.status === 'finished' ? 'FT' : m.st365 && !/^\d/.test(m.st365) ? m.st365 : m.elapsed != null ? m.elapsed + '′' : '',
     e: m.status !== 'finished' && !(m.st365 && !/^\d/.test(m.st365)) ? +m.elapsed || 0 : 0, at: m.elAt || Date.now() })))); } catch (e) { swallow(e); }
   const now = {};
-  recFeed(watch.filter(m => m.status === 'live')).catch(() => {});   // ⏺ the goals of these matches, kept as clips
   for (const m of watch) {
     const k = mKey(m); if (!rem.includes(k) || m.bb) continue;   // (a basket is not a goal)
     const sh = m.score?.home ?? 0, sa = m.score?.away ?? 0, g = sh + sa, p = RSTATE[k]; now[k] = { st: m.status, g, sc: [sh, sa] };
@@ -7018,7 +6977,7 @@ function holdPlay(b, opts) {
   if (GTVH && b.dataset.pkg) return appMenu(b);
   if (b.dataset.act === 'gset') return settings(true);   // ⚙ long OK: DriveCast's own settings
   if (b.dataset.rec) return recMenu(b.dataset.rec);
-  if (b.dataset.epg) return epgMenu(b.dataset.epg);
+  if (b.dataset.epg) return epgPress(b.dataset.epg);
   if (b.dataset.mg != null) return M3UV.url && mgroupToggle(M3UV.url, b.dataset.mg);
   if (b.dataset.dm != null) return matchPanel(dmI(b.dataset.dm));
   if (b.dataset.mi != null) return matchPanel(+b.dataset.mi);
@@ -7197,13 +7156,6 @@ async function ctxDo(k) {
     return;
   }
   if (x.rec) { if (k === 'rplay') return recPlay(x.rec); if (k === 'rdel') { TV.recDel(x.rec); toast('🗑 انحذف'); recUi(1); } return; }
-  if (x.epgrec) {
-    const e = x.epgrec;
-    if (k === 'eplay') return playChannel(EPGL, e.ci);
-    if (k === 'erec') return epgRec(e);
-    if (k === 'erem') { const i = REMS.findIndex(y => y.ch === e.c.name && y.at === e.r[0]); if (i >= 0) REMS.splice(i, 1); else REMS.push({ ch: e.c.name, url: e.c.url, title: e.r[2], at: e.r[0] }); remSave(); epgUi(); $(`[data-epg="${e.v}"]`)?.focus(); }
-    return;
-  }
   if (x.epgpick) { epgMapSet(x.c, k === 'eauto' ? null : k === 'enone' ? '-' : x.epgpick[+k.slice(1)]?.id); iptvUi(); liveRefresh(); return; }
   if (x.offerp) { if (k === 'oplay' && OFFERP) { const f = OFFERP; OFFERP = null; f(); } return; }
   if (x.offer) { if (k === 'oplay') { MLIST = [x.offer]; playMatch(0); } return; }
@@ -7234,7 +7186,7 @@ async function ctxDo(k) {
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && HOLD === 'done') { e.preventDefault(); e.stopImmediatePropagation(); return; }   // the long press's own OK, still held
   if (e.key !== 'Enter' || S('hold', 'menu') === 'off' || CTX) return;
-  const b = document.activeElement; const menu = !!b && !!b.dataset && !!(b.dataset.ilist || b.dataset.rec || b.dataset.act === 'gset' || (GTVH && b.dataset.pkg) || (b.dataset.epg && TV.recAdd) || b.dataset.act === 'nextm' || b.dataset.mi != null || b.dataset.dm != null || (b.dataset.mg != null && b.dataset.mg !== 'all') || carryable(b));
+  const b = document.activeElement; const menu = !!b && !!b.dataset && !!(b.dataset.ilist || b.dataset.rec || b.dataset.act === 'gset' || (GTVH && b.dataset.pkg) || b.dataset.act === 'nextm' || b.dataset.mi != null || b.dataset.dm != null || (b.dataset.mg != null && b.dataset.mg !== 'all') || carryable(b));
   const goHome = !menu && !!b && !/^(INPUT|TEXTAREA|SELECT)$/.test(b.tagName) && !document.body.classList.contains('chome') && !document.body.classList.contains('ambient') && !document.querySelector('.player.on');   // 🏠 any other button: a long OK goes home
   if (!menu && !goHome) return;
   e.preventDefault(); e.stopImmediatePropagation();

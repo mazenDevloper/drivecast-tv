@@ -249,7 +249,7 @@ public class PlayerActivity extends Activity {
     // ⏪ «شاهد الهدف»: once the carrier is ready, back ~75 s — through the stream's own window (most live HLS keep minutes), else
     // the channel's recording; said plainly when neither is there
     static volatile long replayAt;
-    /** ⏺ the channel (or episode) on screen now — the recorder waits rather than take its connection */
+    /** the channel (or episode) on screen now: the scan leaves its server alone */
     static String nowUrl() { PlayerActivity p = live; try { if (p != null && p.urls != null && p.i >= 0 && p.i < p.urls.length) return p.urls[p.i]; } catch (Throwable ignored) { } return VodActivity.playing; }
     /** 📂 the next player that opens shows its side list at once, on the channel playing (Lite's group cards) */
     static volatile boolean listNext;
@@ -259,7 +259,6 @@ public class PlayerActivity extends Activity {
         if (player.getPlaybackState() != Player.STATE_READY) return;   // the ready event tries again
         replayAt = 0;
         if (canWind()) { long d = player.getDuration(); player.seekTo(Math.max(0, d - 75_000)); flash("⏪ إعادة الهدف · ▶ لين المباشر"); return; }
-        if (ts != null && ts.fail() == null && tsWind(false)) { for (int k = 0; k < 2; k++) tsWind(false); flash("⏪ إعادة الهدف من التسجيل"); return; }
         flash("📺 هذا البث ما يسمح بالرجوع — مباشر الآن");
     }
     static void offer(String text) {
@@ -1562,7 +1561,6 @@ public class PlayerActivity extends Activity {
             favs = favSet(); pins = pinned();
             menuRow("fav", favs.contains(key) ? "☆  إزالة من المفضّلة" : "⭐  أضف إلى المفضّلة");
             menuRow("home", onHome(key) ? "🗑  إزالة من الرئيسية" : "🏠  أضف إلى الرئيسية");
-            menuRow("rec", tsRecOn(key) ? "⏺  إيقاف تسجيل هذي القناة (آخر 20 دقيقة)" : "⏺  سجّل هذي القناة (آخر 20 دقيقة · ◀ ▶ ترجع وتقدّم)");
             menuRow("mpin", mpinHas(key) ? "⚽  إلغاء تثبيتها للمباريات" : "⚽  ثبّت للمباريات");
             menuRow("src", "🔄  بدّل مصدر القناة (بحث في كل القوائم)");   // always, and in the first rows (27 Dec: it was gone when the home page had been closed behind a match)
             if (HomeActivity.alive != null) menuRow("reorder", "↔  رتّب قنوات الرئيسية");
@@ -1653,11 +1651,6 @@ public class PlayerActivity extends Activity {
     }
     private void menuAct(String k) {
         int ch = cur >= 0 ? cur : i; HomeActivity hm = HomeActivity.alive;
-        if (k.equals("rec")) {
-            String key = nOf(ch).trim().toLowerCase(Locale.ROOT); boolean on = !tsRecOn(key); tsRecSet(key, on); menuShow(false);
-            if (on) { tsLater(); flash("⏺ بسجّل هذي القناة طول ما تشغّلها · ◀ ▶ ترجع وتقدّم"); } else { tsStop(); flash("⏹ وقف التسجيل وانحذف"); }
-            return;
-        }
         if (k.startsWith("m") && menuLv == 1) { menuM = Integer.parseInt(k.substring(1)); menuLv = 2; menuSel = 0; menuFill(); return; }
         if (k.equals("bell") && menuLv == 2) {   // 🔔 the match's bell, kept by the home page (as its own bell button)
             org.json.JSONObject m = mts.optJSONObject(menuM); if (m == null || hm == null) { flash("الجرس من تاب المباريات"); return; }
@@ -1772,11 +1765,9 @@ public class PlayerActivity extends Activity {
                 if (held) return true;
                 if (!listOn && !guideOn && !menuOn && inRing()) { carrier(right ? 1 : -1); return true; }   // ⚽ a match: ◀ ▶ are its channels
                 if (listOn) { if (level == 0 && !right && lists.size() > 1) { li = (li - 1 + lists.size()) % lists.size(); listView(); sel = Math.max(0, posOf(cur)); listFill(); listMark(); } }
-                else if (!guideOn && !menuOn && tsRecOn(nOf(i).trim().toLowerCase(Locale.ROOT)) && tsWind(right)) { }   // a channel chosen for recording: ◀ ▶ are its winding first, even while the next-programmes box shows
                 else if (!guideOn && nextBox != null && nextBox.getVisibility() == View.VISIBLE) {
                     nextAt = Math.max(0, nextShown + (right ? 1 : -1)); nextUrl = "\u0000"; nextFill(); cd.removeCallbacks(nextBack); cd.postDelayed(nextBack, 8000);
                 }
-                else if (!guideOn && !menuOn && tsWind(right)) { }   // ◀ ▶ wind the last 20 minutes (when they are being kept)
                 return true;
             }
         } catch (Throwable t) { Crash.note(this, "player list: " + t); }
@@ -1917,7 +1908,7 @@ public class PlayerActivity extends Activity {
         // a live channel plays ~20 s behind its edge (where the CDN allows): room in the buffer for the line's hiccups
         vodReport(); reportUrl = urls[i];
         long st0 = starts != null && i < starts.length ? starts[i] : 0; if (starts != null && i < starts.length) starts[i] = 0;
-        player.setMediaItem(new MediaItem.Builder().setUri(urls[i]).setLiveConfiguration(new MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(20_000).setMinPlaybackSpeed(0.98f).setMaxPlaybackSpeed(1.02f).build()).build(), st0 > 0 ? st0 : C.TIME_UNSET); player.prepare(); player.play(); tsLocal = false; tsLater(); } catch (Throwable t) { Crash.note(this, "player open: " + t); setNote("تعذّر تشغيل القناة · ↑↓ قناة ثانية"); } }
+        player.setMediaItem(new MediaItem.Builder().setUri(urls[i]).setLiveConfiguration(new MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(20_000).setMinPlaybackSpeed(0.98f).setMaxPlaybackSpeed(1.02f).build()).build(), st0 > 0 ? st0 : C.TIME_UNSET); player.prepare(); player.play(); } catch (Throwable t) { Crash.note(this, "player open: " + t); setNote("تعذّر تشغيل القناة · ↑↓ قناة ثانية"); } }
     private boolean barDirty;
     void fill() { try { if (bar != null && bar.getAlpha() < 0.01f) { barDirty = true; return; } barDirty = false; progFill();
         // the chips are rebuilt only when something they show changed (a bar refreshed every few seconds used to rebuild ~15 views each time)
@@ -2003,60 +1994,6 @@ public class PlayerActivity extends Activity {
         return out;
     }
     private void flash(String s) { setNote(s); fill(); showBar(3500); h.removeCallbacks(clearNote); h.postDelayed(clearNote, 3500); }
-    // ⏪ the last 20 minutes of a channel chosen for recording (full edition, HLS channels): Timeshift records it, ◀ ▶ in the player wind through it
-    // (taps close together step further: 10 s · 30 s · 1 · 2 · 5 min). Change channel or leave the player: the recording is deleted.
-    private Timeshift ts; private boolean tsLocal; private int tsIdx; private long tsLastAt; private String tsUrl;
-    private final Handler tsH = new Handler(Looper.getMainLooper());
-    private static final int[] TS_STEPS = {10, 30, 60, 120, 300};
-    private boolean tsRecOn(String key) { try { return getSharedPreferences("tsrec", MODE_PRIVATE).getStringSet("n", new java.util.HashSet<>()).contains(key); } catch (Throwable t) { return false; } }
-    private void tsRecSet(String key, boolean on) { try { android.content.SharedPreferences p = getSharedPreferences("tsrec", MODE_PRIVATE); java.util.Set<String> n = new java.util.HashSet<>(p.getStringSet("n", new java.util.HashSet<>())); if (on) n.add(key); else n.remove(key); p.edit().putStringSet("n", n).apply(); } catch (Throwable t) { } }
-    private void tsStop() {
-        tsH.removeCallbacksAndMessages(null);
-        if (ts != null) { ts.stop(); ts = null; }
-        tsLocal = false; tsUrl = null;
-    }
-    /** a few seconds after a channel opens (not while zapping through) the recording starts */
-    private void tsLater() {
-        final int at = i; final String u = urls[i];
-        if (ts != null && u.equals(tsUrl)) return;
-        if (!u.startsWith("http") || ytIdOf(u) != null) return;
-        if (!tsRecOn(nOf(at).trim().toLowerCase(Locale.ROOT))) return;   // only the channels chosen for recording, and only while it is playing
-        tsH.removeCallbacksAndMessages(null);
-        tsH.postDelayed(() -> {
-            if (at != i || player == null || (ts != null && u.equals(tsUrl))) return;
-            if (ts != null) { ts.stop(); ts = null; }
-            tsUrl = u; ts = Timeshift.start(this, u, Iptv.uaFor(u), Iptv.refererFor(u), Iptv.originFor(u));
-        }, 6000);
-    }
-    private void tsOpenLocal(long startMs) {
-        tsLocal = true;
-        player.setMediaItem(new MediaItem.Builder().setUri(ts.localUrl()).setLiveConfiguration(new MediaItem.LiveConfiguration.Builder().setMinPlaybackSpeed(1f).setMaxPlaybackSpeed(1f).build()).build(), startMs);
-        player.prepare(); player.play();
-    }
-    private void tsLive() { tsLocal = false; open(); flash("🔴 رجعت للمباشر"); }
-    /** ◀ (back) / ▶ (forward) in the player: true when it wound (or told why not), false to leave the key to the guide as before */
-    private boolean tsWind(boolean right) {
-        if (player == null || urls == null) return false;
-        if (ts == null || ts.fail() != null) {   // ◀ ▶ only wind here (never the guide): say why nothing is there
-            boolean chosen = tsRecOn(nOf(i).trim().toLowerCase(Locale.ROOT));
-            flash(!chosen ? "⏺ هذي القناة مو مسجّلة — من القائمة (OK مطوّل) اختر «سجّل هذي القناة»" : ts != null && ts.fail() != null ? "ما أقدر أسجّل هذي القناة (" + ts.fail() + ")" : "⏳ التسجيل يبدأ بعد لحظات");
-            return true;
-        }
-        long now = System.currentTimeMillis();
-        tsIdx = now - tsLastAt < 1500 ? Math.min(TS_STEPS.length - 1, tsIdx + 1) : 0; tsLastAt = now;
-        long step = TS_STEPS[tsIdx] * 1000L, win = ts.windowMs();
-        if (!tsLocal) {
-            if (right) { flash("🔴 أنت على المباشر"); return true; }
-            if (win < 20000) { flash("⏳ التسجيل بدأ قبل لحظات — " + mmss(win) + " محفوظة"); return true; }
-            tsOpenLocal(Math.max(0, Math.min(win - 15000, win - step)));
-            flash("⏪ " + TS_STEPS[tsIdx] + " ث للخلف  · المحفوظ " + mmss(win)); return true;
-        }
-        long d = player.getDuration(), pos = player.getCurrentPosition(), to = pos + (right ? step : -step);
-        if (right && d != C.TIME_UNSET && to >= d - 15000) { tsLive(); return true; }
-        player.seekTo(Math.max(0, to));
-        flash((right ? "⏩ " : "⏪ ") + TS_STEPS[tsIdx] + " ث" + "  · متأخر " + mmss(d == C.TIME_UNSET ? 0 : Math.max(0, d - Math.max(0, to))) + " من " + mmss(win));
-        return true;
-    }
     private void wind(long by) {
         long d = player.getDuration(), to = Math.max(0, Math.min(d == C.TIME_UNSET ? Long.MAX_VALUE : d - 2000, player.getCurrentPosition() + by));
         player.seekTo(to);
@@ -2164,7 +2101,6 @@ public class PlayerActivity extends Activity {
         boolean on = want != null ? want : !player.getPlayWhenReady();
         if (on) {
             boolean jumpLive = player.isCurrentMediaItemLive() && (!canWind() || System.currentTimeMillis() - pausedAt > 5 * 60000);
-            if (jumpLive && tsLocal) { tsLive(); return; }   // on the recording: the real live again
             if (jumpLive) player.seekToDefaultPosition();
             player.play(); flash(jumpLive ? "▶ رجوع للمباشر" : "▶ متابعة");
         } else { player.pause(); pausedAt = System.currentTimeMillis(); setNote("⏸ متوقف مؤقتاً · ⏯ أو OK للمتابعة"); fill(); showBar(0); }
@@ -2271,7 +2207,6 @@ public class PlayerActivity extends Activity {
         showBar(5500);
         // zapping: the bar changes at once, the stream opens only once the remote rests (400 ms)
         vodReport();   // an episode left for another: where it stopped
-        tsStop();   // another channel: the recording of this one is deleted
         player.stop();
         final int at = i;
         net.postDelayed(() -> { if (at != i) return; open(); }, 250);
@@ -2609,7 +2544,6 @@ public class PlayerActivity extends Activity {
         super.onStop();
         HomeActivity.playing(false);
         vodReport();
-        tsStop();
         tally();
         if (live == this) live = null;
         net.removeCallbacksAndMessages(null); h.removeCallbacksAndMessages(null); zz.removeCallbacksAndMessages(null); cd.removeCallbacksAndMessages(null); sk.removeCallbacksAndMessages(null);

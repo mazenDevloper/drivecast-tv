@@ -65,7 +65,7 @@ public class MessageServer extends Service {
         srv = new Thread(this::serve, "msg-server"); srv.start();
         Access.watch(this);   // the mouse stays on, even when the TV switches it off
         Remote.start(this);   // the web version: DriveCast TV from anywhere, through DriveCast's hub
-        Recorder.init(this);   // ⏺ «تسجيلاتي»: the guide's programmes and the goals of 🔔 matches, recorded in the background
+        Recorder.init(this);   // ⏺ nothing is recorded any more; what was kept is tidied away when its time ends
         MadarRelay.start(this);   // 📡 Madar's always-on link, kept here (boxes that never let Madar run it)
     }
 

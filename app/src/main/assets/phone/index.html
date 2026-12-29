@@ -353,7 +353,7 @@ fetch('/pmode').then(r => r.text()).then(t => { const q = t.split(';'); if (['of
 const buzz = () => navigator.vibrate && navigator.vibrate(10);
 // ---- the tabs: at the bottom (the thumb's place); «المزيد» holds what is used now and then
 const NAV = [['r', '🎮', 'ريموت'], ['mt', '⚽', 'المباريات'], ['pl', '📂', 'القوائم'], ['w', '⌨️', 'اكتب'], ['a', '🧩', 'التطبيقات'], ['x', '☰', 'المزيد']];
-const MORE = [['g', '🎬 الأهداف'], ['rc', '⏺ تسجيلاتي'], ['m', '🖱️ ماوس'], ['q', '📖 القرآن'], ['z', '📿 الأذكار'], ['b', '📌 اللوحة'], ['d', '🎨 ارسم'], ['sx', '⚙️ التلفزيون']];
+const MORE = [['g', '🎬 الأهداف'], ['m', '🖱️ ماوس'], ['q', '📖 القرآن'], ['z', '📿 الأذكار'], ['b', '📌 اللوحة'], ['d', '🎨 ارسم'], ['sx', '⚙️ التلفزيون']];
 const ALLS = ['r', 'mt', 'pl', 'a', 'w', 'g', 'rc', 'm', 'q', 'z', 'b', 'd', 'sx'];
 let cur = 'r', moreAt = 'q';
 document.body.insertAdjacentHTML('beforeend', `<nav class="nav" id="nav">${NAV.map(([t, i, l]) => `<button data-nav="${t}"><i>${i}</i>${l}</button>`).join('')}</nav>`);
@@ -645,7 +645,7 @@ function gnDraw(j) {
     const ago = t => { const m = Math.max(1, Math.round((Date.now() - t) / 60e3)); return m < 60 ? 'قبل ' + m + ' د' : 'قبل ' + Math.round(m / 60) + ' س'; };
     box.innerHTML = g.length ? '<div style="font-weight:700">⚽ الأهداف الآن <small style="opacity:.6;font-weight:400">(مبارياتك 🔔)</small></div>' + g.map(x => `<div style="display:flex;gap:8px;align-items:center;background:rgba(52,199,89,.14);border-radius:12px;padding:8px 10px">
       <div style="flex:1;min-width:0;font-size:15px">${esc(x.t)}<div style="font-size:12px;opacity:.65">${ago(x.at)}</div></div><button data-greplay="${x.i}" style="flex:none">⏪ شاهد الهدف</button>${x.v ? `<button data-gph="${esc(x.v)}" style="flex:none">📱</button>` : ''}</div>`).join('')
-      : '<div style="font-size:13px;opacity:.65">⚽ أهداف مبارياتك 🔔 تطلع هنا أول ما تتسجّل — اضغط «شاهد الهدف» ويرجع التلفزيون دقيقة على القناة الناقلة</div>';
+      : '<div style="font-size:13px;opacity:.65">⚽ أهداف مبارياتك 🔔 تطلع هنا أول ما تصير — اضغط «شاهد الهدف» ويرجع التلفزيون دقيقة على القناة الناقلة</div>';
   }
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-greplay]'); if (!b) return; buzz(); post('/goalreplay', b.dataset.greplay); $('s').textContent = '⏪ الهدف على التلفزيون'; });
