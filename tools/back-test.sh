@@ -42,6 +42,10 @@ key KEYCODE_BACK; key KEYCODE_DPAD_CENTER 3
 # ⚽ (29 Dec) a match: ▲▼ the other matches on now, ◀ ▶ the channels that carry the one playing
 RING="const it=(m,n,k)=>({name:n,url:'http://10.0.2.2:8099/a.m3u8?r='+m+k,group:m,mt:m,mk:m,ring:5,rk:'m',auto:1,logo:''});TV.watchFull(JSON.stringify([it('AIN-AJMAN','AD Sports 1',1),it('AIN-AJMAN','Dubai Sports 1',2),it('NASR-SAMAIL','Oman Sports',3),it('EVERTON-CITY','beIN 1',4),it('EVERTON-CITY','beIN 1 B',5),{name:'OTHER',url:'http://10.0.2.2:8099/a.m3u8?r=9',group:'x',logo:''}]),0);1"
 js "$RING"; sleep 7; key KEYCODE_DPAD_RIGHT 1.2; shot 30-ring-right; key KEYCODE_DPAD_RIGHT 1.2; shot 31-ring-right-again; key KEYCODE_DPAD_UP 1.2; shot 32-ring-up; key KEYCODE_DPAD_RIGHT 1.2; shot 33-ring-only-carrier; key KEYCODE_DPAD_UP 1.2; key KEYCODE_DPAD_LEFT 1.2; shot 34-ring-up-left; key KEYCODE_DPAD_DOWN 1.2; key KEYCODE_DPAD_UP 1.2; shot 35-ring-down-up-same-carrier
+# 🛑 (29 Dec) a list's server that refuses: not asked again and again, said so; a channel of another server plays at once
+for n in 1 2 3; do key KEYCODE_BACK 1; done; key KEYCODE_DPAD_CENTER 3
+js "const u=k=>'http://10.0.2.2:8097/live/u/p/'+k+'.ts';TV.watchFull(JSON.stringify([{name:'DEAD 1',url:u(1),group:'x',logo:'',alts:[u(2),u(3),u(4),u(5),u(6),u(7)]},{name:'GOOD',url:'http://10.0.2.2:8099/a.m3u8?g=ok',group:'x',logo:''}]),0);1"
+sleep 14; shot 36-server-refuses; key KEYCODE_DPAD_UP 5; shot 37-other-server-plays
 for n in 1 2 3; do key KEYCODE_BACK 1; done; key KEYCODE_DPAD_CENTER 3; js "$MAT"; sleep 6; adb shell run-as $PKG id >/dev/null 2>&1; js "for(;;);" >/dev/null 2>&1 & sleep 3; key KEYCODE_BACK 5; shot 24-page-dead-guide; key KEYCODE_BACK 1.5; shot 25-page-dead-groups; adb shell am force-stop $PKG; sleep 1; adb shell am start -n $PKG/app.drivecast.tv.HomeActivity >/dev/null; sleep 14; js "$WATCH"; sleep 8
 key KEYCODE_BACK; key KEYCODE_BACK; key KEYCODE_BACK; key KEYCODE_DPAD_CENTER 3
 # the page's renderer stopped for memory while a channel plays (what a small box does)
