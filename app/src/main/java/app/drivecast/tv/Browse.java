@@ -25,10 +25,11 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * ⏪ (asked 28 Dec) BACK from a channel goes home in three steps, the channel playing on in a small window all the while:
+ * ⏪ (asked 28 Dec) BACK from a channel, in three steps, the channel playing on in a small window all the while:
  *   1) GUIDE  — the group's channels, each with its programmes along the hours
  *   2) GROUPS — the groups come in from the left, the guide pushed aside
- *   3) MENU   — the side menu opens (search, television, matches, my list, settings…); BACK once more: the home
+ *   3) MENU   — the side menu opens (search, television, matches, my list, settings…); BACK once more: the channel again, on the whole screen (asked 29 Dec);
+ *             «الرئيسية» — where the cursor is when the menu opens — leaves for the home
  * ◀ goes the same way as BACK, ▶ comes back. OK on a channel plays it in the small window; OK again fills the screen.
  * One view that draws everything by itself (no list views, no nested layouts): a press redraws some fifty words, nothing is laid out.
  * The measures are of a 960×540 screen, scaled to the real one.
@@ -72,7 +73,7 @@ final class Browse extends View {
         if (a.li == 0) a.gxAll();
     }
     void close() { st = OFF; setVisibility(GONE); removeCallbacks(tick); removeCallbacks(pick); frame(); }
-    private void go(int to) { st = to; if (to == MENU) mi = 1; if (to == GROUPS) gi = a.li; frame(); invalidate(); }
+    private void go(int to) { st = to; if (to == MENU) for (mi = menu.size() - 1; mi > 0 && !"home".equals(menu.get(mi)[0]); mi--) { } if (to == GROUPS) gi = a.li; frame(); invalidate(); }
     private float shift() { return st == GROUPS ? RAIL + GW : st == MENU ? RAILX + GW : 0; }
     /** the picture's place: the small window while this is open, else the whole screen */
     void frame() {
@@ -110,7 +111,7 @@ final class Browse extends View {
     /** true = the key was this screen's */
     boolean key(int code, KeyEvent e) {
         boolean first = e.getRepeatCount() == 0, ok = code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER, bk = code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_ESCAPE;
-        if (bk) { if (!first) return true; if (st == MENU) { a.finish(); return true; } if (st == GROUPS) pickNow(); go(st + 1); return true; }
+        if (bk) { if (!first) return true; if (st == MENU) { close(); a.fill(); a.showBar(3000); return true; } if (st == GROUPS) pickNow(); go(st + 1); return true; }
         if (ok) {
             if (first) { okD = true; okL = false; }
             else if (okD && !okL && st == GUIDE && (e.getRepeatCount() >= 6 || e.isLongPress()) && a.sel < a.lview.length) { okL = true; boolean f = a.favToggle(a.lview[a.sel]); note(f ? "⭐ أُضيفت إلى المفضّلة" : "أُزيلت من المفضّلة"); postDelayed(() -> note(null), 2500); }
