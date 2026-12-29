@@ -599,7 +599,7 @@ html.gtv #wall,html.gtv #wallBack,html.gtv #veil{display:none!important}
 #gtv #g-upd .gcard.gupd{width:270px;height:170px;border-radius:24px;padding:10px;gap:4px}#gtv #g-upd .gupd small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#gtv .gcard.gch{width:190px;position:relative}#gtv .gch .glv{position:absolute;top:8px;right:8px;background:#e5484d;color:#fff;font-size:17px;font-style:normal;font-weight:700;line-height:1;padding:5px 9px 6px;border-radius:9px}#gtv .gcard.gch>span{font-size:20px}#gtv .gcard.gch>img{height:76px;flex-basis:76px}
 #gtv .gcard.ggrp>em{position:static;order:2;background:none;padding:0;font-size:17px;line-height:1.2;color:#c4c7c5}
 .ggrp>img{padding:30px 60px 52px}.ggrp>span{font-size:var(--t2);font-weight:600}.ggrp>em{position:absolute;top:10px;inset-inline-start:12px;font-style:normal;font-size:var(--t1);color:#c4c7c5;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:999px}
-.sxb s{display:block;text-decoration:none;font-size:18px;line-height:1.3;color:#ffe2a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#s-cm .sxm{position:absolute;top:10px;right:10px;max-width:60%;padding:6px 12px;border-radius:14px;background:rgba(0,0,0,.72);color:#ffe2a3;font-style:normal;font-weight:700;font-size:19px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kok{flex:none;width:11px;height:11px;border-radius:50%;background:#36d399}:is(#s-cm,#g-cm) .gcard.favm{background:linear-gradient(150deg,#23304f,#131a2c)}:is(#s-cm,#g-cm) .gcard.favm.td{background:linear-gradient(150deg,#0f6b4b,#0b2f2a)}:is(#s-cm,#g-cm) .gcard.favm.on{background:linear-gradient(150deg,#b3202c,#4a0f26)}.favm .fvt{position:absolute;inset:8px 10px 74px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff}.favm .fvt img,.favm .fvt>i{flex:none;width:66px;height:66px;object-fit:contain}.favm .fvt div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}.favm .fvt b{font-size:42px;line-height:1.15;font-weight:800;white-space:nowrap}.favm .fvt u{text-decoration:none;font-size:19px;line-height:1.3;font-weight:700;color:#ffe2a3;white-space:nowrap}.favm .sxb{padding-top:6px;background:rgba(0,0,0,.34);align-items:stretch}.livem{background:linear-gradient(150deg,#b3202c,#5a0f2a)!important;color:#fff}.livem small{color:#ffd9dc!important}.gupd{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:var(--s1)}.gupd b{font-size:var(--t2)}.gupd small{font-size:var(--t1);color:#9aa0a6}.gupd svg{width:56px;height:56px}html.lite .fullonly{display:none!important}
+.sxb s{display:block;text-decoration:none;font-size:18px;line-height:1.3;color:#ffe2a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#s-cm .sxm{position:absolute;top:10px;right:10px;max-width:60%;padding:6px 12px;border-radius:14px;background:rgba(0,0,0,.72);color:#ffe2a3;font-style:normal;font-weight:700;font-size:19px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kok{flex:none;width:11px;height:11px;border-radius:50%;background:#36d399}:is(#s-cm,#g-cm) .gcard.favm{width:284px;background:linear-gradient(150deg,#23304f,#131a2c)}:is(#s-cm,#g-cm) .gcard.favm.td{background:linear-gradient(150deg,#0f6b4b,#0b2f2a)}:is(#s-cm,#g-cm) .gcard.favm.on{background:linear-gradient(150deg,#b3202c,#4a0f26)}.favm .fvt{position:absolute;inset:8px 10px 74px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff}.favm .fvt img,.favm .fvt>i{flex:none;width:66px;height:66px;object-fit:contain}.favm .fvt div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}.favm .fvt b{font-size:34px;line-height:1.15;font-weight:800;white-space:nowrap}.favm .fvt u{text-decoration:none;font-size:19px;line-height:1.3;font-weight:700;color:#ffe2a3;white-space:nowrap}.favm .sxb{padding-top:6px;background:rgba(0,0,0,.34);align-items:stretch}.livem{background:linear-gradient(150deg,#b3202c,#5a0f2a)!important;color:#fff}.livem small{color:#ffd9dc!important}.gupd{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:var(--s1)}.gupd b{font-size:var(--t2)}.gupd small{font-size:var(--t1);color:#9aa0a6}.gupd svg{width:56px;height:56px}html.lite .fullonly{display:none!important}
 #s-radio .card{width:520px}
 html.noanim *,html.noanim *::before,html.noanim *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html.lite *,html.lite *::before,html.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important;transition-duration:0s!important}
@@ -1140,11 +1140,41 @@ function gtvCarrier(m) {
   return a ? a.c : gtvAlwan();
 }
 // 🔑 a channel's name as one key whatever way it is written: «BEIN_SPORT_1_4K» = «AR | beIN Sports 1 HD» = «بي ان سبورت 1» → «bein 1»; «عمان مباشر» = «Oman Mubasher» → «oman live»
+// 🌐 (asked 29 Dec: «جميع APIs dynamic قدر الإمكان») where everything outside comes from is written in two files, not in the code: sources.json (the open channel lists, the
+// channels' direct links, their other names, the episodes' sources, the clubs, and any service that moved) and leagues.json (each league's channels). The app carries them,
+// and reads the repository's own copy a few seconds after each start and every 3 hours: a change there reaches every TV without an update. A broken file is never taken
+const RCU = 'https://raw.githubusercontent.com/mazenDevloper/drivecast-tv/main/app/src/main/assets/home/';
+const rcOk = { sources: j => j && Array.isArray(j.lists) && j.episodes, leagues: j => j && Array.isArray(j.leagues) && j.leagues.length > 9 };
+const rcParse = (n, t) => { try { const j = JSON.parse(t); return rcOk[n](j) ? j : null; } catch (e) { return null; } };
+function rcRead(n) {   // the app's own, or the kept one when it is as new
+  let t = ''; try { t = window.TV && TV.asset ? TV.asset('home/' + n + '.json') : ''; } catch (e) { swallow(e); }
+  if (!t) try { const x = new XMLHttpRequest(); x.open('GET', n + '.json', false); x.send(); t = x.responseText; } catch (e) { swallow(e); }
+  const own = rcParse(n, t); let kept = null; try { kept = rcParse(n, localStorage.getItem('rc:' + n) || ''); } catch (e) { swallow(e); }
+  return kept && (!own || String(kept.updated || '') >= String(own.updated || '')) ? kept : own;
+}
+const rcRe = t => { try { return t ? new RegExp(t, 'i') : null; } catch (e) { return null; } }, rcUrl = u => typeof u === 'string' && /^https?:\/\/[^\s"'<>]+$/.test(u);
+function srcMake(j) {
+  j = j || {}; const y = (j.episodes || {}).youtube || {}, arrS = x => Array.isArray(x) ? x : [];
+  return { moved: arrS(j.moved).filter(x => Array.isArray(x) && rcUrl(x[0]) && rcUrl(x[1])), index: rcUrl(j.index) ? j.index : '', lists: arrS(j.lists).filter(rcUrl), teams: /^\d+(,\d+)*$/.test(j.teams || '') ? j.teams : '',
+    direct: Object.entries(j.direct || {}).map(([n, l]) => [n, arrS(l).filter(rcUrl)]).filter(x => x[1].length), names: arrS(j.names).map(x => [String((x || [])[0] || ''), rcRe((x || [])[1]), (x || [])[1]]).filter(x => x[0] && x[1]),
+    yt: { on: y.on !== false, first: String(y.first || 'مسلسل {name}{season} الحلقة كاملة'), one: String(y.one || 'مسلسل {name}{season} الحلقة {e}'), min: +y.minutes > 0 ? +y.minutes * 60 : 900, n: Math.min(10, y.tries >= 0 ? +y.tries : 4) }, shahid: ((j.episodes || {}).shahid || {}).on !== false };
+}
+var SRC = srcMake(rcRead('sources'));
+const moved = u => { for (const [a, b] of (SRC && SRC.moved) || []) if (u.startsWith(a)) return b + u.slice(a.length); return u; };
+async function rcFresh() {
+  for (const n of ['sources', 'leagues']) { let t = null; try { t = await getText1(moved(RCU + n + '.json') + '?t=' + Date.now()); } catch (e) { swallow(e); } const j = t && rcParse(n, t); if (!j) continue;
+    const cur = JSON.stringify(rcRead(n)); let was = ''; try { was = localStorage.getItem('rc:' + n) || ''; if (was === t) continue; localStorage.setItem('rc:' + n, t); } catch (e) { swallow(e); }
+    const k = rcRead(n); if (!k || JSON.stringify(k) !== JSON.stringify(j) || JSON.stringify(j) === cur) continue;   // (older than the app's own)
+    if (n === 'sources') { const o = SRC.teams; SRC = srcMake(j); PUBT = null; pubFind.ok = 0; if (SRC.teams !== o) { FNEXT.at = 0; loadFnext.t = 0; } } else { LEAGUES = j; LEAGUE_RULES = lgRules(j); }
+    [HKC, CTKC, TOKC, LKC, PUBR].forEach(m => m.clear()); MIDXK = ''; cardsSoon(); }
+}
+setTimeout(() => rcFresh().catch(swallow), 7000); setInterval(() => { if (!document.hidden) rcFresh().catch(swallow); }, 3 * 36e5);
 // 🌍 (asked 29 Dec) the channels of the Syrian, Algerian and Sudanese leagues, one English name whatever way a list writes them: «DZ| ENTV 6 HD» = «الجزائرية السادسة» =
 // «Chebab TV» → TV6 Algerie · «ANA SOURIA» = «أنا سوريا» → Ana Syria · «الملاعب السودانية» = «SUDAN_SPORT» → Sudan Sport. Anything more in the name (Echorouk Algeria…): left as it is
 const CNQ = /alg|entv|eptv|dz|جزائر|شبابية|ch[ae]b+ab|programme nat|ana|[أا]نا|sudan|سودان|malaa?e+b|ملاعب/i, CNN = /(?:^| )(?:hd|fhd|uhd|sd|4k|8k|hevc|h ?26[45]|\d{3,4}p|[56]0 ?fps|raw|vip|backup|tv|channel|chaine|قناة|القناة|تلفزيون|التلفزيون|ar|arab|dz|sy|sd|sdn|syr|dza|الرياضية|مباشر|live)(?= |$)/g;
 const CNO = [/(^| )(ال)?([أا]ولى|[أا]رضية)( |$)/, /(^| )(ال)?ثانية( |$)/, /(^| )(ال)?ثالثة( |$)/, /(^| )(ال)?رابعة( |$)/, /(^| )(ال)?خامسة( |$)/, /(^| )(ال)?سادسة( |$)/];
 function chCanon(n) {
+  for (const x of SRC.names) if (x[1].test(n)) return x[0];   // (sources.json's own names)
   if (!CNQ.test(n)) return ''; let t = (' ' + String(n).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u0652]/g, '').normalize('NFC').replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[^a-z0-9\u0621-\u064a]+/g, ' ') + ' ');
   const left = (x, re) => { let q = ' ' + x.replace(re, ' ').replace(/\s+/g, ' ').trim() + ' '; for (let k = 0; k < 3; k++) q = q.replace(CNN, ' '); return q.trim(); };
   if (/ ana ?(al ?)?(s[yo]u?r[iy]+[ae]h?|sour[iy]+[ae]h?) | [أا]نا ?سوري[اةه] /.test(t)) return left(t, / ana ?(al ?)?(s[yo]u?r[iy]+[ae]h?|sour[iy]+[ae]h?) | [أا]نا ?سوري[اةه] /) ? '' : 'Ana Syria';
@@ -1212,7 +1242,7 @@ const chBest = (l, n) => l.reduce((b, c) => !b || qRank(c, n) < qRank(b, n) ? c 
 const chNamed = (n, l, any) => { const k = hk(n); if (!k) return null; const up = any || K4N.test(n), of = q => chBest(l.filter(c => hk(c.name) === q && (up || !K4N.test(c.name))), n);   // («beIN SPORTS 4K» reads as «bein», and answered for beIN 1)
   return of(k) || (/\d/.test(k) ? (/ 1$/.test(k) && of(k.replace(/ 1$/, ''))) : of(k + ' 1')) || null; };
 /** a channel's name as a pattern to look for in whole lists (its own word, in both writings) */
-const nameRe = n => { const cn = chCanon(n); if (cn) return cn === 'Ana Syria' ? 'ana.{0,4}s[yo]|[أا]نا ?سور' : /^Sudan/.test(cn) ? 'sudan|السودان|mala+e+b|الملاعب' : 'alg[eé]ri|entv|eptv|\\bdz\\b|الجزائر|شبابية|ch[ae]b+ab|programme nat'; const w = hk(n).split(' ').filter(x => /^[a-z]{2,}$/.test(x) && x !== 'sport').sort((a, b) => b.length - a.length)[0], ar = String(n).split(/\s+/).filter(x => /[\u0621-\u064a]{3,}/.test(x) && !/رياضي|سبورت|قناة/.test(x))[0];
+const nameRe = n => { const own = SRC.names.find(x => x[0] === n || x[1].test(n)); if (own) return own[2]; const cn = chCanon(n); if (cn) return cn === 'Ana Syria' ? 'ana.{0,4}s[yo]|[أا]نا ?سور' : /^Sudan/.test(cn) ? 'sudan|السودان|mala+e+b|الملاعب' : 'alg[eé]ri|entv|eptv|\\bdz\\b|الجزائر|شبابية|ch[ae]b+ab|programme nat'; const w = hk(n).split(' ').filter(x => /^[a-z]{2,}$/.test(x) && x !== 'sport').sort((a, b) => b.length - a.length)[0], ar = String(n).split(/\s+/).filter(x => /[\u0621-\u064a]{3,}/.test(x) && !/رياضي|سبورت|قناة/.test(x))[0];
   return { ad: '\\bad\\b|abu ?dhabi|[أا]بو ?ظبي', bein: 'b[ea] ?in|بي ?[اإ]ن', alkass: 'kass|الك[أا]س', alwan: 'alwan|[أا]لوان', oman: 'oman|عُ?مان', thmanyah: 'thm|ثماني', dubai: 'dubai|دبي', sharjah: 'sharjah|الشارق', kuwait: 'kuwait|ktv|الكويت', ktv: 'kuwait|ktv|الكويت', bahrain: 'bahrain|البحرين', iraqia: 'iraqia|العراقي', jordan: 'jordan|ال[أا]ردن', arryadia: 'arr?i?yad|المغربية', starz: 'starz|ستارز' }[w] || [w, ar].filter(Boolean).join('|'); };
 // 🌍 (asked 27 Dec) a channel that none of your lists has: looked for in the world's open channels (iptv-org's whole index, ~10 000, kept on the device and
 // read again once a week); its links answer to everyone, so some only play in their own country — the player goes through the ones found
@@ -1221,17 +1251,26 @@ async function pubFind(re, max = 150) {
   if (!re) return []; const tag = l => l.filter(c => /^https?:/.test(c.url)).map(c => ({ ...c, name: c.name.replace(/\s*\((\d{3,4}p)\)|\s*\[(Geo-blocked|Not 24\/7)\]/gi, '').trim(), geo: /geo-?blocked/i.test(c.name) ? 1 : 0, pl: '🌍 قنوات مفتوحة', group: '🌍 قنوات مفتوحة', pub: 1 })).sort((a, b) => a.geo - b.geo);
   if (TV.m3uBuild && TV.m3uFind) {
     if (TV.m3uStale && Date.now() - (+localStorage.pubAt || 0) > 7 * 864e5) TV.m3uStale(PUBU);
-    if (!pubFind.ok) { const t = await new Promise(res => { const n = '__cb' + (++cbN); window[n] = x => { delete window[n]; res(x); }; TV.m3uBuild(PUBU, PUBU, n); }); if (!t) return []; pubFind.ok = 1; if (Date.now() - (+localStorage.pubAt || 0) > 7 * 864e5) localStorage.pubAt = Date.now(); }
+    if (!pubFind.ok) { const t = await new Promise(res => { const n = '__cb' + (++cbN); window[n] = x => { delete window[n]; res(x); }; TV.m3uBuild(PUBU, SRC.index || moved(PUBU), n); }); if (!t) return []; pubFind.ok = 1; if (Date.now() - (+localStorage.pubAt || 0) > 7 * 864e5) localStorage.pubAt = Date.now(); }
     return tag(parseM3u(await new Promise(res => { const n = '__cb' + (++cbN), t = setTimeout(() => { window[n] = () => { delete window[n]; }; res(''); }, 20e3); window[n] = x => { clearTimeout(t); delete window[n]; res(x || ''); }; TV.m3uFind(PUBU, re, max, n); })));
   }
-  if (!PUBT) { let t = null; try { t = await getText(PUBU); } catch (e) { swallow(e); } if (t && /#EXTINF/.test(t)) { PUBT = t; ldbSet(PUBU, t); } else PUBT = (await ldbGet(PUBU)) || null; } if (!PUBT) return [];
+  if (!PUBT) { let t = null; try { t = await getText(SRC.index || PUBU); } catch (e) { swallow(e); } if (t && /#EXTINF/.test(t)) { PUBT = t; ldbSet(PUBU, t); } else PUBT = (await ldbGet(PUBU)) || null; } if (!PUBT) return [];
   const R = new RegExp(re, 'i'), L = PUBT.split('\n'), o = []; let inf = ''; for (const l of L) { if (l.startsWith('#EXTINF')) inf = l; else if (l && l[0] !== '#') { if (inf && R.test(inf.slice(inf.lastIndexOf(',') + 1))) { o.push(inf + '\n' + l); if (o.length >= max) break; } inf = ''; } } return tag(parseM3u('#EXTM3U\n' + o.join('\n')));
 }
-/** the channel of that name anywhere: every list of yours, then the open ones → [the best, its other links…] */
+/** the open lists of sources.json (public ones, small): their channels, read when a channel is looked for and kept an hour */
+async function openLists() {
+  if (openLists.l && Date.now() - openLists.t < 36e5 && openLists.s === SRC) return openLists.l; const o = [];
+  for (const u of SRC.lists) { const t = await getText(u).catch(() => null); if (!t) continue; try { if (/^\s*\[/.test(t)) for (const x of JSON.parse(t)) for (const url of (x.sources && x.sources.streams) || []) o.push({ name: String(x.name || ''), url, logo: '' }); else o.push(...parseM3u(t)); } catch (e) { swallow(e); } await pace(); }
+  openLists.t = Date.now(); openLists.s = SRC; return (openLists.l = o.filter(c => c && c.name && /^https?:/.test(c.url || '')).map(c => ({ ...c, geo: /geo-?blocked/i.test(c.name) ? 1 : 0, name: c.name.replace(/\s*\((\d{3,4}p)\)|\s*\[(Geo-blocked|Not 24\/7)\]|\s*Ⓖ/gi, '').trim(), pl: '🌍 قنوات مفتوحة', group: '🌍 قنوات مفتوحة', pub: 1 })));
+}
+/** the channel of that name anywhere: every list of yours, its direct links in sources.json, then the open lists → [the best, its other links…] */
 async function wideFind(n) {
   const k = hk(n), e = PUBR.get(k); if (e && Date.now() - e.t < 36e5) return e.l; if (!k) return [];
   const same = c => { const q = hk(c.name); if (K4N.test(c.name) && !K4N.test(n)) return false; return q === k || (/\d/.test(k) ? / 1$/.test(k) && q === k.replace(/ 1$/, '') : q === k + ' 1'); }, re = nameRe(n), ok = c => !NEWSCH.test(c.name) && kOk(c.url) !== 0;
-  let l = []; try { l = (await storeFind(re, 800)).filter(c => same(c) && ok(c)); } catch (er) { swallow(er); } if (!l.length) try { l = (await pubFind(re)).filter(c => same(c) && ok(c)); } catch (er) { swallow(er); }
+  let l = []; try { l = (await storeFind(re, 800)).filter(c => same(c) && ok(c)); } catch (er) { swallow(er); } if (!l.length) {   // the outside ones together: the direct links, the world's index, the other open lists
+    const seen = new Set(), put = x => x.forEach(c => { if (c && same(c) && ok(c) && !seen.has(c.url)) { seen.add(c.url); l.push(c); } });
+    put(SRC.direct.flatMap(([name, us]) => us.map(url => ({ name, url, logo: '', pl: '🌍 قنوات مفتوحة', group: '🌍 قنوات مفتوحة', pub: 1 }))));
+    try { put(await pubFind(re)); } catch (er) { swallow(er); } if (l.length < 3) try { put(await openLists()); } catch (er) { swallow(er); } }
   l = l.map((c, i) => [qRank(c, n) + (c.geo ? 4 : 0), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]).slice(0, 10); if (l[0]) l[0].palts = l.slice(1).map(x => x.url); PUBR.set(k, { t: Date.now(), l }); return l;
 }
 const pubGot = n => { const e = PUBR.size && PUBR.get(hk(n)); return (e && e.l[0]) || null; };
@@ -1349,7 +1388,7 @@ function gtvUi() {
   GTVF = gtvFav(); GTVG = GTVDEV() ? gtvGroups() : []; liveKeys();
   // 📺 (asked 21 Dec) a card names its carrier from the match's own channel names only (as the T6 shows them): no search of the lists for a source
   // at every redraw — the source is looked for when OK is pressed (gtvCarrier)
-  const DC = dayCards(), mtH = liveCard1() + favCard() + rowSet($('#g-cm'), 'gm', DC.cmS.length, (a, b) => DC.cmS.slice(a, b).map(c => c.html).join('')) + (DC.cmS.length || FAVM ? '' : '<div class="gempty">ما فيه مباريات اليوم</div>');   // ⚽ as on the T6 (asked 21 Dec)
+  const DC = dayCards(), mtH = liveCard1() + favCards() + rowSet($('#g-cm'), 'gm', DC.cmS.length, (a, b) => DC.cmS.slice(a, b).map(c => c.html).join('')) + (DC.cmS.length || FAVS.length ? '' : '<div class="gempty">ما فيه مباريات اليوم</div>');   // ⚽ as on the T6 (asked 21 Dec)
   const apps = gtvApps();
   gsxLoad();
   const sig = 'S' + GSXR.map(r => r.t + r.l.length).join() + (GTVDEV() ? 'G' + GTVG.map(g => g.t + (g.n || g.chs.length) + (g.em || '') + g.logo).join() : '') + '|' + GTVF.map(favKey).join() + '|' + [...LIVEK].join() + '|' + apps.map(a => a.pkg).join() + '|' + mtH;
@@ -1402,7 +1441,7 @@ function dayCards() {
   if (MTAB !== 'all' && Date.now() - (DAYM.at || 0) > 60e3) loadDay();
   ROWL = MTAB === 'all' ? MLIST : DAYM;
   const keep = m => m.status === 'live' || (m.status !== 'finished' && Date.now() / 1000 - m.timestamp < 8100);
-  favNext(); const notFav = m => !m.__fn && !(FAVM && (m === FAVM || mSame(m, FAVM)));   // (the ⭐ card has it: not twice in the row)
+  favNext(); const notFav = m => !m.__fn && !FAVS.some(x => m === x || mSame(m, x));   // (the ⭐ cards have it: not twice in the row)
   let ms = ROWL.map((m, i) => [m, 'd' + i]).filter(([m]) => keep(m) && notFav(m)).slice(0, GTVH ? 60 : 14);
   let rest = sxRest(0, ROWL), tom = false;
   if (!ms.length && !rest.length) {   // today is over: tomorrow's, under «مباريات غداً»
@@ -1465,11 +1504,11 @@ let LIVERING = 0;
 // ⭐ (asked 28 Dec) the second card: the nearest match of the named clubs, however many days away, its day written big. The day's list knows it best (its channel, its
 // minute); beyond it, 365Scores' fixtures of the seven clubs in one small answer, kept on the device and read again every half hour
 const FTID = '106,132,227,7077,8946,11577,8353';   // Chelsea, Barcelona, Milan, Al Rayyan, Al Ahli (KSA), Al Nasr (Oman), Al Ain
-let FNEXT = { at: 0, l: [] }, FAVM = null; try { FNEXT = JSON.parse(localStorage.fnext || '') || FNEXT; if (!Array.isArray(FNEXT.l)) FNEXT = { at: 0, l: [] }; } catch (e) { FNEXT = { at: 0, l: [] }; }
+let FNEXT = { at: 0, l: [] }, FAVS = []; try { FNEXT = JSON.parse(localStorage.fnext || '') || FNEXT; if (!Array.isArray(FNEXT.l)) FNEXT = { at: 0, l: [] }; } catch (e) { FNEXT = { at: 0, l: [] }; }
 async function loadFnext() {
   if (loadFnext.busy || (LITE && SERIES()) || Date.now() - Math.max(FNEXT.at || 0, loadFnext.t || 0) < (Date.now() - (FNEXT.at || 0) < 30 * 60e3 ? 30 * 60e3 : 2 * 60e3)) return; loadFnext.busy = 1; loadFnext.t = Date.now();
   try {
-    const d = await getJ('https://webws.365scores.com/web/games/fixtures/?appTypeId=5&langId=27&timezoneName=Asia/Muscat&userCountryId=1&competitors=' + FTID);
+    const d = await getJ('https://webws.365scores.com/web/games/fixtures/?appTypeId=5&langId=27&timezoneName=Asia/Muscat&userCountryId=1&competitors=' + (SRC.teams || FTID));
     if (d && Array.isArray(d.games)) {
       const l = d.games.filter(g => g && g.homeCompetitor && g.awayCompetitor && g.statusGroup !== 4 && !/postpon|cancel|مؤجل|ملغ/i.test(g.statusText || '')).map(g => ({ __fn: 1, id: '365' + g.id, src365: 1, timestamp: Date.parse(g.startTime) / 1000, status: 'upcoming', elapsed: null, score: { home: null, away: null }, channels: [],
         home: { name: g.homeCompetitor.name, logo: L365(g.homeCompetitor.id) }, away: { name: g.awayCompetitor.name, logo: L365(g.awayCompetitor.id) }, league: { id: String(g.competitionId || ''), name: g.competitionDisplayName || '' } })).filter(m => m.timestamp > 0).sort((a, b) => a.timestamp - b.timestamp).slice(0, 12);
@@ -1481,15 +1520,16 @@ const dayNo = t => Math.floor((t + 4 * 3600) / 86400);   // the day in Muscat
 function favNext() {
   loadFnext(); const now = Date.now() / 1000, on = m => m && (m.status === 'live' || (m.status !== 'finished' && now - m.timestamp < 8100));
   const day = [...(ROWL || []), ...(MLIST || []), ...(TOMM || [])].filter(m => m && !m.__fn && favTeam(m)), fx = FNEXT.l.filter(m => on(m) && !day.some(x => mSame(x, m)));   // (one the day's list calls finished is not taken again from the fixtures)
-  const l = [...day.filter(on), ...fx].sort((a, b) => (b.status === 'live' ? 1 : 0) - (a.status === 'live' ? 1 : 0) || a.timestamp - b.timestamp || favTeam(a) - favTeam(b)); FAVM = l[0] || null;
-  if (FAVM && FAVM.__fn && dayNo(FAVM.timestamp) === dayNo(now) + 1 && Date.now() - (TOMM.at || 0) > 3 * 3600e3) loadTom();   // tomorrow's: its channel comes with tomorrow's list
-  return FAVM;
+  const l = [...day.filter(on), ...fx].sort((a, b) => (b.status === 'live' ? 1 : 0) - (a.status === 'live' ? 1 : 0) || a.timestamp - b.timestamp || favTeam(a) - favTeam(b)); FAVS = []; for (const m of l) if (FAVS.length < 2 && !FAVS.some(x => mSame(x, m))) FAVS.push(m);   // (29 Dec: two cards, the two nearest)
+  if (FAVS.some(m => m.__fn && dayNo(m.timestamp) === dayNo(now) + 1) && Date.now() - (TOMM.at || 0) > 3 * 3600e3) loadTom();   // tomorrow's: its channel comes with tomorrow's list
+  return FAVS;
 }
-function favCard() {
-  const m = FAVM; if (!m) return ''; const now = Date.now() / 1000, live = m.status === 'live', n = dayNo(m.timestamp) - dayNo(now), d = new Date(m.timestamp * 1000), f = o => d.toLocaleDateString('ar', { ...o, timeZone: 'Asia/Muscat' });
+const favCards = () => FAVS.map(favCard).join('');
+function favCard(m, i) {
+  const now = Date.now() / 1000, live = m.status === 'live', n = dayNo(m.timestamp) - dayNo(now), d = new Date(m.timestamp * 1000), f = o => d.toLocaleDateString('ar', { ...o, timeZone: 'Asia/Muscat' });
   const day = live ? 'الآن' : n <= 0 ? 'اليوم' : n === 1 ? 'غداً' : f({ weekday: 'long' }), hh = new Date((m.timestamp + 4 * 3600) * 1000).getUTCHours(), mn = mMin(m), t = live ? (mn != null ? mn + '′ · ' : '') + (m.score?.home ?? 0) + ' - ' + (m.score?.away ?? 0) : hmC(m.timestamp) + (hh < 12 ? ' ص' : ' م');
   const logo = x => x?.logo ? `<img src="${esc(x.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>', g0 = matchLinks(m).find(x => x.c) || {}, cn = m.__fn ? '' : g0.hand && g0.c ? g0.c.name : gtvName(m);
-  return `<button class="gcard f favm${live ? ' on' : n <= 0 ? ' td' : ''}" data-dm="f0"><div class="fvt">${logo(m.home)}<div><b>${day}</b><u dir="rtl">${n > 1 && !live ? f({ day: 'numeric', month: 'long' }) + ' · ' : ''}${t}</u></div>${logo(m.away)}</div><div class="sxb"><b>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</b><i>${cn ? lgImg(cn, (m.chl || {})[cn] || '') + `<u>${esc(chEn(cn))}</u>` + kDot(m) : `<u>${esc(m.league?.name || '')}</u>`}</i></div></button>`;
+  return `<button class="gcard f favm${live ? ' on' : n <= 0 ? ' td' : ''}" data-dm="f${i}"><div class="fvt">${logo(m.home)}<div><b>${day}</b>${n > 1 && !live ? `<u>${f({ day: 'numeric', month: 'long' })}</u>` : ''}<u dir="rtl">${t}</u></div>${logo(m.away)}</div><div class="sxb"><b>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</b><i>${cn ? lgImg(cn, (m.chl || {})[cn] || '') + `<u>${esc(chEn(cn))}</u>` + kDot(m) : `<u>${esc(m.league?.name || '')}</u>`}</i></div></button>`;
 }
 // 🔗 (asked 26 Dec) a match's links are looked at once, as it starts (never before, never again): a dead one gives its place to the first of its sources that
 // answers, so OK opens a picture. The server of a channel that is playing is left alone (an account may allow one connection)
@@ -1519,7 +1559,7 @@ function couchRows() {
   const { tom, cmS } = dayCards(), sb = $('#shSxfb');
   { const h = mt && mt.querySelector('h2'); if (h) h.textContent = tom ? 'مباريات غداً' : 'مباريات اليوم'; } if (sb) sb.hidden = true;   // ⚽ one row: Stremio's Football joins the day's matches
   if (mt) { mt.style.display = S('c-mt', 'on') === 'off' ? 'none' : '';   // (never empty: «الشاشات» leads it)
-    const cmH = liveCard1() + favCard() + cmS.slice(0, capN('cm')).map(c => c.html).join('') + (moreCard('cm', cmS.length - capN('cm')) || (cmS.length || FAVM ? '' : '<div class="gempty">ما فيه مباريات اليوم</div>'));
+    const cmH = liveCard1() + favCards() + cmS.slice(0, capN('cm')).map(c => c.html).join('') + (moreCard('cm', cmS.length - capN('cm')) || (cmS.length || FAVS.length ? '' : '<div class="gempty">ما فيه مباريات اليوم</div>'));
     setRow($('#s-scr'), SCRCARD);
     // ⚡ not reordered under the arrows (a match going live would move the cards being walked): a moment after the last key
     if (cmH !== $('#s-cm').__h && busyKeys() && $('#s-cm').contains(document.activeElement) && !couchRows.now) { clearTimeout(couchRows.t); couchRows.t = setTimeout(couchRows, 4100); }
@@ -2444,6 +2484,7 @@ function getText(url) {
 // TV, instead of each asking winwin / the addon itself; the source directly when the cache does not answer
 const XC = 'https://studio.c-p.workers.dev/x?u=', XCOK = /^https:\/\/www\.winwin\.com\/api\/component_data\/|\/manifest\.json$|\/catalog\/[^?#]+\.json$/;
 function getText0(url) {
+  url = moved(url);
   if (XCOK.test(url) && !getText0.noX) return getText1(XC + encodeURIComponent(url)).then(t => {
     if (t && /^\s*[[{]/.test(t) && !/^\{"ok":true,"endpoints"/.test(t)) return t;
     if (/^\{"ok":true,"endpoints"/.test(t || '')) getText0.noX = 1;   // the cache isn't deployed yet: straight to the sources from now on
@@ -3226,19 +3267,16 @@ const mgm = (hosts, n) => hosts.flatMap(h => MGD.flatMap(d => [`https://${h}.${d
 // these host names no longer resolve anywhere (checked from GitHub's servers, 11 Nov 2026) — 2 each kept in case they come back; the rest is asked of the public lists and YouTube
 const DMI = ['dmitnthfr', 'dmitwlvvll'], ADM = ['admdn1', 'admdn2'];
 // free-to-air channels from any source that carries them: the channel's own servers first, then the sites that pass them on
-const KASS_MORE = { 1: ['http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass1'], 2: ['http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass2', 'https://www.tvkaista.net/stream-forwarder/get.php?x=AlkassTwo'], 3: ['http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass3'], 4: ['http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass4'], 5: ['http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass5'], 6: ['http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass6'] };
-const kass = n => ['liveeu-gcp', 'googlecdn1', 'liveakgr', 'liveus-gcp'].map(h => `https://${h}.alkassdigital.net/alkass${n}-p/main.m3u8`).concat(KASS_MORE[n] || []);
-const ORANGE = n => `https://vo-live.cdb.cdn.orange.com/Content/Channel/AbuDhabiSportsChannel${n}/HLS/index.m3u8`;
 const KASSN = ['one', 'two', 'three', 'four', 'five', 'six'];
 const DYN = [
-  ['أبوظبي الرياضية 1', /abu ?dhabi sports? ?1\b|^ad sports? ?1\b/i, () => [ORANGE(1)]],
-  ['أبوظبي الرياضية 2', /abu ?dhabi sports? ?2\b|^ad sports? ?2\b/i, () => [ORANGE(2)]],
+  ['أبوظبي الرياضية 1', /abu ?dhabi sports? ?1\b|^ad sports? ?1\b/i, () => []],
+  ['أبوظبي الرياضية 2', /abu ?dhabi sports? ?2\b|^ad sports? ?2\b/i, () => []],
   ['دبي الرياضية 1', /dubai sports? ?1\b|^dubai sports?( \(|$)/i, () => []],
   ['دبي الرياضية 2', /dubai sports? ?2\b/i, () => []],
   ['دبي الرياضية 3', /dubai sports? ?3\b/i, () => []],
-  ...KASSN.map((w, k) => [`الكأس ${k + 1}`, new RegExp(`al ?kass ?(${w}|${k + 1})\\b`, 'i'), () => kass(k + 1)]),
+  ...KASSN.map((w, k) => [`الكأس ${k + 1}`, new RegExp(`al ?kass ?(${w}|${k + 1})\\b`, 'i'), () => []]),
   ['الشارقة الرياضية', /sharjah sports?/i, () => []],
-  ['إم بي سي أكشن', /mbc ?action/i, () => ['http://37.122.156.107:4000/play/a07h/index.m3u8']],
+  ['إم بي سي أكشن', /mbc ?action/i, () => []],
   ['بي إن سبورت الإخبارية', null, null, 'beIN SPORTS News بث مباشر', 'beIN SPORTS News'],
   ['ثمانية', null, null, 'ثمانية بث مباشر'],
 ];
@@ -3267,7 +3305,7 @@ function dynAppOld(c) {
 }
 // their own YouTube channels, when no server answers (a search for their live stream, the channel's name must match)
 const DYN_YT = { 'أبوظبي': ['أبوظبي الرياضية بث مباشر', /أبوظبي الرياضية|abu ?dhabi sports|ad sports/i], 'دبي': ['دبي الرياضية بث مباشر', /دبي الرياضية|dubai sports/i], 'الكأس': ['قناة الكأس بث مباشر', /الكأس|al ?kass/i] };
-const DYN_SRC = ['https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8', 'https://iptv-org.github.io/iptv/countries/ae.m3u', 'https://iptv-org.github.io/iptv/countries/qa.m3u', 'https://iptv-org.github.io/iptv/categories/sports.m3u'];
+// (the open lists they are looked for in: sources.json)
 // ▶️ leagues their owners stream free, worldwide, on YouTube (checked Nov 2026): each a channel in the player while it is live
 // (its /live page gives the stream; nothing when it is off). CazéTV (LaLiga, Ligue 1…) is left out: blocked outside Brazil
 const YTLG = [
@@ -3332,14 +3370,13 @@ function firstUp(urls) {
     for (let j = 0; j < 6; j++) next();
   });
 }
-const dynCands = c => { const d = DYN.find(x => x[0] === c.name); return [...new Set([...(DYNC[c.name] || []).map(x => x.url), ...(d && d[2] ? d[2]() : [])])]; };
+const dynCands = c => { const d = DYN.find(x => x[0] === c.name); return [...new Set([...(DYNC[c.name] || []).map(x => x.url), ...(d && d[1] ? SRC.direct.filter(x => d[1].test(x[0])).flatMap(x => x[1]) : [])])]; };
 /** look for a working server for every channel (one channel after the other; the cards turn green / red as answers come) */
 async function loadDyn(force) {
   if (!force) return;   // a channel's servers are asked when it is opened, or with 🩺 / ↻ (both editions)
   if (dynBusy || (!force && Date.now() - dynAt < 10 * 60e3)) return; dynBusy = true; dynAt = Date.now();
   try {
-    const gar = ((await getJ('https://raw.githubusercontent.com/famelack/famelack-channels/main/tv/countries/ae.json')) || []).concat((await getJ('https://raw.githubusercontent.com/famelack/famelack-channels/main/tv/countries/qa.json')) || []).flatMap(x => (x.sources?.streams || []).map(url => ({ name: x.name, url, logo: '' })));
-    const all = (await Promise.all(DYN_SRC.map(u => getText(u)))).flatMap(t => parseM3u(t)).concat(ILIST, SPORTS?.list || []).concat(gar).filter(c => !/geo-blocked/i.test(c.name));
+    const all = [...await openLists(), ...ILIST, ...(SPORTS?.list || [])].filter(c => !c.geo && !/geo-blocked/i.test(c.name));
     for (const [name, re] of DYN) if (re) DYNC[name] = [...new Map(all.filter(c => re.test(c.name)).map(c => [c.url, c])).values()];
     for (const c of DYNCH) {
       if (c.st === 'yt') continue;
@@ -4421,7 +4458,7 @@ async function loadTom() {
 })();
 /** a row card's match, as an index of the schedule's list (added at its head when the schedule shows another tab) */
 function dmI(k) {
-  const m = k[0] === 'f' ? FAVM : (k[0] === 't' ? TOMM : ROWL)[+k.slice(1)]; if (!m) return 0;
+  const m = (k[0] === 'f' ? FAVS : k[0] === 't' ? TOMM : ROWL)[+k.slice(1)]; if (!m) return 0;
   let i = (MLIST || []).findIndex(x => mKey(x) === mKey(m)); if (i < 0) { MLIST = [m, ...(MLIST || [])]; i = 0; } return i;
 }
 const mCache = {};
@@ -4686,18 +4723,13 @@ const slug = (l, ...ids) => {
 };
 
 // 📜 the rights table lives in leagues.json (next to this page): edit it, no code. Read at once (the TV's own asset, or the file beside the page on the web).
-const LEAGUES = (() => {
-  try {
-    let t = ''; try { t = window.TV && TV.asset ? TV.asset('home/leagues.json') : ''; } catch (e) { swallow(e); }
-    if (!t) { const x = new XMLHttpRequest(); x.open('GET', 'leagues.json', false); x.send(); t = x.responseText; }
-    const j = JSON.parse(t); return j && Array.isArray(j.leagues) ? j : { leagues: [] };   // anything else (a «404», an error page): no table, the page goes on
-  } catch (e) { return { leagues: [] }; }
-})();
+let LEAGUES = rcRead('leagues') || { leagues: [] };   // (none, or an error page: no table, the page goes on)
 const RXC = {}, rxo = s => RXC[s] || (RXC[s] = new RegExp(s, 'i'));
 // one clause: every field in it must hold — slug (ids; one ending with «.» is a prefix) · name · notName · country · countryOpt (also true when the league has no country)
 const clauseOk = (c, l) => (!c.slug || slug(l, ...c.slug)) && (!c.name || rxo(c.name).test(String(l.name ?? '').trim())) && (!c.notName || !rxo(c.notName).test(String(l.name ?? '').trim()))
   && (!c.country || rxo(c.country).test(l.country ?? '')) && (!c.countryOpt || !l.country || rxo(c.countryOpt).test(l.country));
-const LEAGUE_RULES = LEAGUES.leagues.filter(r => r.channels && r.channels.length && r.match).map(r => ({ label: r.label, channels: r.channels, kind: r.kind, alwaysList: !!r.alwaysList, women: !!r.women, test: l => r.match.some(c => clauseOk(c, l)) }));
+const lgRules = j => j.leagues.filter(r => r && Array.isArray(r.channels) && r.channels.length && Array.isArray(r.match)).map(r => ({ label: r.label, channels: r.channels, kind: r.kind, alwaysList: !!r.alwaysList, women: !!r.women, test: l => r.match.some(c => clauseOk(c, l)) }));
+let LEAGUE_RULES = lgRules(LEAGUES);
 const usableLeague = l => !/u\d\d|youth|reserve|تحت ?\d/i.test(l.name || ''), WOMENL = /women|female|wsl|سيدات|نسائ|femen/i;   // a women's league has its own rules only (27 Dec: the English one is on Dubai Sports)
 const leagueRules = l => { if (!usableLeague(l)) return []; const w = WOMENL.test(l.name || ''); return LEAGUE_RULES.filter(r => { try { return r.women === w && r.test(l); } catch (e) { return false; } }); };
 function matchChannels(league, sources) {
@@ -7387,7 +7419,7 @@ const YTNO = /مراجعة|ملخص|برومو|إعلان|اعلان|كوالي�
 const secs = t => String(t || '').split(':').reduce((a, x) => a * 60 + (+AD(x) || 0), 0), ytBare = t => String(t || '').replace(/^\s*(مسلسل|برنامج)\s+/, '').split(/\s*[-–|:]\s*/).filter(x => /[ء-ي]{2}/.test(x)).sort((a, b) => serNorm(b).length - serNorm(a).length)[0] || '';
 /** an episode of the series among YouTube's results → { s, e, id }, or null */
 function ytEp(r, v) {
-  const nm = serNorm(ytBare(r.title)), t = AD(v.title), a = t.replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي'); if (!v.vf || secs(v.len) < 900 || nm.length < 3 || YTNO.test(t)) return null;
+  const nm = serNorm(ytBare(r.title)), t = AD(v.title), a = t.replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي'); if (!v.vf || secs(v.len) < SRC.yt.min || nm.length < 3 || YTNO.test(t)) return null;
   const rest = serNorm(a.replace(/^\s*(مسلسل|برنامج)\s+/, '')), at = rest.indexOf(nm); if (nm.length < 5 ? at !== 0 : at < 0) return null;
   if (/الحلق[ةه]\s*\d+\s*(?:-|–|و|الي|حتي)\s*\d/.test(a)) return null;   // several episodes in one
   let e = +(/(?:الحلق[ةه]|حلق[ةه])\s*[:#(]?\s*(\d{1,3})(?!\d)/.exec(a) || [])[1] || 0; if (!e) { const w = (/(?:الحلق[ةه])\s+(\S+)/.exec(a) || [])[1]; e = w ? YTEO.findIndex(x => w === x || w === x + 'ة' || w === x + 'ه' || (x === 'الاول' && w === 'الاولي')) + 1 : 0; } if (!e) return null;
@@ -7407,12 +7439,12 @@ function ytLack(r) {
   return { s, many: new Set(r.eps.map(y => y.s)).size > 1, o: o.sort((a, b) => (a < at) - (b < at) || a - b) };   // (from where you are on, first)
 }
 async function ytFill(r, got) {
-  const nm = ytBare(r.title); if (!r.eps.length || serNorm(nm).length < 3) return; const ask = async q => { const h = await getText('https://www.youtube.com/results?hl=ar&gl=OM&search_query=' + encodeURIComponent(q)).catch(() => ''); await pace(); return ytParse(h); };
-  const n = LITE ? 2 : 4; let k = ytLack(r), tried = new Set(); if (!k.o.length) return;
-  if (ytMerge(r, await ask('مسلسل ' + nm + (k.many ? ' الموسم ' + k.s : '') + ' الحلقة كاملة'))) got();
-  for (let i = 0; i < n; i++) { if (SERV && SERV.r !== r) return; k = ytLack(r); const e = k.o.find(x => !tried.has(x)); if (!e) return; tried.add(e); if (ytMerge(r, await ask('مسلسل ' + nm + (k.many ? ' الموسم ' + k.s : '') + ' الحلقة ' + e))) got(); }
+  if (!SRC.yt.on) return; const nm = ytBare(r.title), qOf = (t, k, e) => t.replace('{name}', nm).replace('{season}', k.many ? ' الموسم ' + k.s : '').replace('{e}', e || ''); if (!r.eps.length || serNorm(nm).length < 3) return; const ask = async q => { const h = await getText('https://www.youtube.com/results?hl=ar&gl=OM&search_query=' + encodeURIComponent(q)).catch(() => ''); await pace(); return ytParse(h); };
+  const n = LITE ? Math.min(2, SRC.yt.n) : SRC.yt.n; let k = ytLack(r), tried = new Set(); if (!k.o.length) return;
+  if (ytMerge(r, await ask(qOf(SRC.yt.first, k)))) got();
+  for (let i = 0; i < n; i++) { if (SERV && SERV.r !== r) return; k = ytLack(r); const e = k.o.find(x => !tried.has(x)); if (!e) return; tried.add(e); if (ytMerge(r, await ask(qOf(SRC.yt.one, k, e)))) got(); }
 }
-const shOf = r => { if (!SHC) return null; for (const q of [r.key, shNorm(r.title), ...String(r.title).split(/\s*[-–|:]\s*/).map(serNorm)]) { if (!q || q.length < 3) continue; const l = SHC.filter(y => y.k !== 'm' && y.pl && shSame(y.n, q)); if (l.length) return l.find(y => y.n === q) || l[0]; } return null; };
+const shOf = r => { if (!SHC || !SRC.shahid) return null; for (const q of [r.key, shNorm(r.title), ...String(r.title).split(/\s*[-–|:]\s*/).map(serNorm)]) { if (!q || q.length < 3) continue; const l = SHC.filter(y => y.k !== 'm' && y.pl && shSame(y.n, q)); if (l.length) return l.find(y => y.n === q) || l[0]; } return null; };
 function shGo(r, x) {
   if (x.yt) { if (SERV) serClose(); SERW[r.key] = { ...(SERW[r.key] || {}), key: r.key, title: r.title, logo: r.logo, s: x.s, e: x.e, url: x.c.url, pos: 0, dur: 0, at: Date.now() }; try { setPref('serw', JSON.stringify(SERW)); } catch (e) { swallow(e); } toast('▶ الحلقة ' + AR(x.e) + ' في يوتيوب', 2000); return TV.youtube(x.yt); }
   const app = APPS.find(a => /shahid/i.test(a.pkg + ' ' + a.label)); if (SERV) serClose();

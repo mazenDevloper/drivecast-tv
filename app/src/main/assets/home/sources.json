@@ -1,0 +1,88 @@
+{
+ "updated": "2026-12-29",
+ "about": "مصادر التطبيق الخارجية. أي تعديل هنا يوصل لكل التلفزيونات بدون تحديث (غيّر updated لتاريخ اليوم). moved: خدمة غيّرت عنوانها [القديم، الجديد] · index: فهرس القنوات المفتوحة · lists: قوائم مفتوحة إضافية (m3u أو json) · direct: روابط مباشرة لقناة باسمها الإنجليزي · names: اسم القناة وكل طرق كتابته (regex) · teams: أرقام الفرق في 365Scores · episodes: مصادر الحلقات الناقصة",
+ "moved": [],
+ "index": "https://iptv-org.github.io/iptv/index.m3u",
+ "lists": [
+  "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8",
+  "https://iptv-org.github.io/iptv/countries/ae.m3u",
+  "https://iptv-org.github.io/iptv/countries/qa.m3u",
+  "https://iptv-org.github.io/iptv/countries/sy.m3u",
+  "https://iptv-org.github.io/iptv/countries/dz.m3u",
+  "https://iptv-org.github.io/iptv/countries/sd.m3u",
+  "https://iptv-org.github.io/iptv/categories/sports.m3u",
+  "https://raw.githubusercontent.com/famelack/famelack-channels/main/tv/countries/ae.json",
+  "https://raw.githubusercontent.com/famelack/famelack-channels/main/tv/countries/qa.json",
+  "https://raw.githubusercontent.com/famelack/famelack-channels/main/tv/countries/sy.json",
+  "https://raw.githubusercontent.com/famelack/famelack-channels/main/tv/countries/dz.json",
+  "https://raw.githubusercontent.com/famelack/famelack-channels/main/tv/countries/sd.json"
+ ],
+ "direct": {
+  "Alkass 1": [
+   "https://liveeu-gcp.alkassdigital.net/alkass1-p/main.m3u8",
+   "https://googlecdn1.alkassdigital.net/alkass1-p/main.m3u8",
+   "https://liveakgr.alkassdigital.net/alkass1-p/main.m3u8",
+   "https://liveus-gcp.alkassdigital.net/alkass1-p/main.m3u8",
+   "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass1"
+  ],
+  "Alkass 2": [
+   "https://liveeu-gcp.alkassdigital.net/alkass2-p/main.m3u8",
+   "https://googlecdn1.alkassdigital.net/alkass2-p/main.m3u8",
+   "https://liveakgr.alkassdigital.net/alkass2-p/main.m3u8",
+   "https://liveus-gcp.alkassdigital.net/alkass2-p/main.m3u8",
+   "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass2",
+   "https://www.tvkaista.net/stream-forwarder/get.php?x=AlkassTwo"
+  ],
+  "Alkass 3": [
+   "https://liveeu-gcp.alkassdigital.net/alkass3-p/main.m3u8",
+   "https://googlecdn1.alkassdigital.net/alkass3-p/main.m3u8",
+   "https://liveakgr.alkassdigital.net/alkass3-p/main.m3u8",
+   "https://liveus-gcp.alkassdigital.net/alkass3-p/main.m3u8",
+   "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass3"
+  ],
+  "Alkass 4": [
+   "https://liveeu-gcp.alkassdigital.net/alkass4-p/main.m3u8",
+   "https://googlecdn1.alkassdigital.net/alkass4-p/main.m3u8",
+   "https://liveakgr.alkassdigital.net/alkass4-p/main.m3u8",
+   "https://liveus-gcp.alkassdigital.net/alkass4-p/main.m3u8",
+   "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass4"
+  ],
+  "Alkass 5": [
+   "https://liveeu-gcp.alkassdigital.net/alkass5-p/main.m3u8",
+   "https://googlecdn1.alkassdigital.net/alkass5-p/main.m3u8",
+   "https://liveakgr.alkassdigital.net/alkass5-p/main.m3u8",
+   "https://liveus-gcp.alkassdigital.net/alkass5-p/main.m3u8",
+   "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass5"
+  ],
+  "Alkass 6": [
+   "https://liveeu-gcp.alkassdigital.net/alkass6-p/main.m3u8",
+   "https://googlecdn1.alkassdigital.net/alkass6-p/main.m3u8",
+   "https://liveakgr.alkassdigital.net/alkass6-p/main.m3u8",
+   "https://liveus-gcp.alkassdigital.net/alkass6-p/main.m3u8",
+   "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass6"
+  ],
+  "AD Sports 1": [
+   "https://vo-live.cdb.cdn.orange.com/Content/Channel/AbuDhabiSportsChannel1/HLS/index.m3u8"
+  ],
+  "AD Sports 2": [
+   "https://vo-live.cdb.cdn.orange.com/Content/Channel/AbuDhabiSportsChannel2/HLS/index.m3u8"
+  ],
+  "MBC Action": [
+   "http://37.122.156.107:4000/play/a07h/index.m3u8"
+  ]
+ },
+ "names": [],
+ "teams": "106,132,227,7077,8946,11577,8353",
+ "episodes": {
+  "youtube": {
+   "on": true,
+   "first": "مسلسل {name}{season} الحلقة كاملة",
+   "one": "مسلسل {name}{season} الحلقة {e}",
+   "minutes": 15,
+   "tries": 4
+  },
+  "shahid": {
+   "on": true
+  }
+ }
+}
