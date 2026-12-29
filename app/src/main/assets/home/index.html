@@ -3625,7 +3625,7 @@ window.srcFind = (name, q) => {
   return out.sort((a, b) => Math.abs(a[0].length - chKey(name).length) - Math.abs(b[0].length - chKey(name).length)).slice(0, 40); };
 // (29 Dec) the other lists are not read whole into the page while a channel plays (it filled the Mi's memory and the home started from nothing): the one name is looked for in them
 const ALTX = new Map(); function altSeek(name) { const k = k1N(name), e = ALTX.get(k); if (!GTVH || !TV.m3uFind || !k || (e && Date.now() - e.t < 36e5)) return; ALTX.set(k, { t: Date.now(), l: [] }); const re = nameRe(name); if (re) storeFind(re, 200).then(l => ALTX.set(k, { t: Date.now(), l: [...new Set(l.filter(c => k1N(c.name) === k).map(c => c.url))].slice(0, 12) })).catch(swallow); }
-window.altsFor = (name, url) => { altSeek(name); const l = [...new Set([...altsOf({ name, url }), ...((ALTX.get(k1N(name)) || {}).l || [])])].filter(u => u !== url), e = PUBR.get(hk(name)); if (e) e.l.forEach(c => { if (c.url !== url && !l.includes(c.url)) l.push(c.url); }); else if (l.length < 3) wideFind(name).catch(swallow); openUrls(name).forEach(u => { if (u !== url && !l.includes(u)) l.push(u); }); return l; };   // (the backup lists' sources reach the player at its next ask)
+window.altsFor = (name, url) => { altSeek(name); const l = [...new Set([...altsOf({ name, url }), ...((ALTX.get(k1N(name)) || {}).l || [])])].filter(u => u !== url), e = PUBR.get(hk(name)); if (e) e.l.forEach(c => { if (c.url !== url && !l.includes(c.url)) l.push(c.url); }); else if (l.length < 3) wideFind(name).catch(swallow); openUrls(name).forEach(u => { if (OPENOK[u] !== 0 && u !== url && !l.includes(u)) l.push(u); }); return l; };   // (the backup lists' sources reach the player at its next ask)
 // 🛟 Mi (asked 21 Dec): the backup = the next of your lists that gives channels, kept the same way (10 groups × 10, once a day);
 // its channels join each channel's other sources (same name, then nearest) — read a minute after the main list, and again when a channel fails
 let BAKAT = 0, GTVMAIN = null;
@@ -7104,8 +7104,10 @@ setTimeout(openHdr, 500);
 /** why none of its links plays here: refused (its country only), moved, or no answer */
 const openWhy = c => { const v = [c.url, ...c.palts].filter(u => !isSite(u)).map(u => OPENX.why[u] || 0); return v.some(x => x === 401 || x === 403 || x === 451) ? 'محجوبة هنا' : v.every(x => x === 404 || x === 410) ? 'رابطها تغيّر' : 'ما ترد'; };
 const isSite = u => /#dcsite/.test(u || '');   // 🌐 the broadcaster's own page, opened inside the player (PlayerActivity.sitePlay): after the links that may play, before those known not to
-const openUrls = n => { const k = hk(n); if (!k) return []; const e = SRC.direct.find(x => hk(x[0]) === k); return e ? e[1].map((u, i) => [OPENOK[u] === 1 ? 0 : isSite(u) ? 2 : OPENOK[u] === 0 ? 3 : 1, i, u]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]) : []; };
-const openSt = c => { const l = [c.url, ...c.palts], v = l.filter(u => !isSite(u)).map(u => OPENOK[u]); return v.includes(1) ? 1 : v.every(x => x === 0) ? (l.some(isSite) ? 3 : 0) : 2; };   // 1 plays · 3 from its site · 2 not checked · 0 nothing here
+const openUrls = n => { const k = hk(n); if (!k) return []; const e = SRC.direct.find(x => hk(x[0]) === k); return e ? e[1].map((u, i) => [OPENOK[u] === 1 ? 0 : OPENOK[u] === 0 ? 3 : isSite(u) ? 2 : 1, i, u]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]) : []; };
+const openSt = c => { const l = [c.url, ...c.palts], v = l.filter(u => !isSite(u)).map(u => OPENOK[u]); return v.includes(1) || l.some(u => isSite(u) && OPENOK[u] === 1) ? 1 : v.every(x => x === 0) ? (l.some(u => isSite(u) && OPENOK[u] !== 0) ? 3 : 0) : 2; };
+// what the page of a channel did in the player on this TV: it played, or it is not offered again (until the check is pressed)
+window.siteSaid = (u, v) => { OPENOK[u] = +v ? 1 : 0; try { localStorage.openok = JSON.stringify(OPENOK); } catch (e) { swallow(e); } try { openUi(); } catch (e) { swallow(e); } };   // 1 plays · 3 from its site · 2 not checked · 0 nothing here
 function openUi() {
   const el = $(GTVH ? '#g-op' : '#s-op'), on = !SERIES() && SRC.open.length > 0; if (!el) return;
   if (GTVH) { el.hidden = $('#g-oph').hidden = !on; } else $('#shOpen').style.display = on ? '' : 'none'; if (!on) return;
@@ -7124,7 +7126,7 @@ function openSay() {
 }
 async function openCheck() {
   if (openCheck.on) return toast('⏳ الفحص شغّال…', 2000); if (!TV.kick) return toast('الفحص يشتغل على التلفزيون فقط', 3000);
-  const us = [...new Set(OPENALL.flatMap(c => [c.url, ...c.palts]))].filter(u => !seat(u) && !isSite(u)), res = {}; let k = 0; openCheck.on = 1;
+  const us = [...new Set(OPENALL.flatMap(c => [c.url, ...c.palts]))].filter(u => !seat(u) && !isSite(u)), res = {}; let k = 0; openCheck.on = 1; for (const u in OPENOK) if (isSite(u) && !OPENOK[u]) delete OPENOK[u];
   const ask = l => new Promise(ok => { const n = '__cb' + (++cbN), t = setTimeout(() => { window[n] = () => { delete window[n]; }; ok({}); }, 90e3); window[n] = x => { clearTimeout(t); delete window[n]; try { ok(typeof x === 'string' ? JSON.parse(x) : x || {}); } catch (e) { ok({}); } }; TV.kick(JSON.stringify(l), n); });
   try { for (; k < us.length; k += 8) { openCheck.say = `⏳ ${AR(k)} من ${AR(us.length)} رابط`; openUi(); const r = await ask(us.slice(k, k + 8)), w = r._why || {}, a = r._as || {}; delete r._why; delete r._as; for (const u in r) { delete OPENX.why[u]; delete OPENX.as[u]; } Object.assign(OPENX.why, w); Object.assign(OPENX.as, a); Object.assign(res, r); }
     const got = Object.keys(res).length, any = Object.values(res).some(v => v); if (got && any) { for (const [u, v] of Object.entries(res)) OPENOK[u] = v ? 1 : 0; try { localStorage.openok = JSON.stringify(OPENOK); localStorage.openx = JSON.stringify(OPENX); openHdr(); } catch (e) { swallow(e); } }

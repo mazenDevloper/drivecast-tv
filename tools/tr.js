@@ -25,7 +25,7 @@ const LIST = '#EXTM3U\n' + L.map(([n, g], i) => `#EXTINF:-1 group-title="${g}",$
     }, { q, LIST });
     console.log(n, JSON.stringify(o)); ok(o.b === 'http://h.t/5.ts' || o.b === 'http://h.t/6.ts', 'beIN 1 opened ' + o.b); ok(!o.alts.some(u => TURK.includes(u)), 'a Turkish spare ' + o.alts); ok(!o.home.some(x => TURK.some(u => x.endsWith('=' + u))), 'on the home ' + o.home); ok(!o.best['bein sports 1'] && o.best['mbc 1'], 'the learnt source ' + JSON.stringify(o.best));
     ok(o.om[0][0] === 'Oman Sport' && !o.om[0][1] && /^غير منقولة/.test(o.om[1][1]) && !o.om[1][0] && o.om[2][2] === 'Oman Live' && !o.om[2][1], 'Oman ' + JSON.stringify(o.om)); ok(/Mubashir/.test(o.live) && /Sports/.test(o.sport), 'Oman opens ' + o.live + ' / ' + o.sport); ok(o.two.every(x => /غير مؤكد/.test(x[1])), 'two at once ' + JSON.stringify(o.two));
-    ok(/🟢/.test(o.chk[0]) && /القنوات المفتوحة لكن/.test(o.chk[1]) && /⚪/.test(o.chk[2]) && /🟢/.test(o.chk[5]) && /🔴/.test(o.chk[6]) && o.ana === 'http://h.t/9.ts', 'the check ' + JSON.stringify([o.chk, o.ana])); await p.close();
+    ok(/🟢/.test(o.chk[0]) && /⚪/.test(o.chk[1]) && /⚪/.test(o.chk[2]) && /🟢/.test(o.chk[5]) && /🔴/.test(o.chk[6]) && o.ana === 'http://h.t/9.ts', 'the check ' + JSON.stringify([o.chk, o.ana])); await p.close();
   }
   await b.close(); if (bad.length) { console.log('❌ ' + bad.join('\n❌ ')); process.exit(1); } console.log('✅ tr');
 })();

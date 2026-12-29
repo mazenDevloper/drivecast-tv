@@ -1919,10 +1919,10 @@ public class PlayerActivity extends Activity {
         }
     }
     // 🌐 (asked 29 Dec: the free channels «by every way») a channel whose links do not answer here: its broadcaster's own page inside the player — the page's own player, played and
-    // made as big as the screen. The address is the page's with «#dcsite» («#dcsite=Live>Dubai Sports 1»: what to press on it, in turn; «~» between two writings). A page that asks for a choice or a sign-in: the arrows are the page's, BACK gives them back
-    private String siteNow, sitePick = "", siteUa = ""; private boolean siteNav, sitePaused; private View siteFull; private android.webkit.WebChromeClient.CustomViewCallback siteFullCb;
+    // made as big as the screen. The address is the page's with «#dcsite» («#dcsite=Live>Dubai Sports 1»: what to press on it, in turn; «~» between two writings). A page that asks for a sign-in is not for here: left at once
+    private String siteNow, sitePick = "", siteUa = ""; private boolean sitePaused; private View siteFull; private android.webkit.WebChromeClient.CustomViewCallback siteFullCb;
     static boolean isSite(String u) { return u != null && u.startsWith("http") && u.contains("#dcsite"); }
-    private static final String SITE_JS = "(function(){if(window.__dc)return;window.__dc=1;var pick=@PICK@,n=0,done=0,last=0,mv=0,lg=0,st=0,steps=pick&&pick!=='@'?pick.split('>'):[];"
+    private static final String SITE_JS = "(function(){if(window.__dc)return;window.__dc=1;var pick=@PICK@,n=0,done=0,last=0,mv=0,lg=0,st=0,steps=pick?pick.split('>'):[];"
         + "function all(q){var o=[];(function w(d){try{[].push.apply(o,[].slice.call(d.querySelectorAll(q)));[].slice.call(d.querySelectorAll('iframe')).forEach(function(f){try{if(f.contentDocument)w(f.contentDocument)}catch(e){}})}catch(e){}})(document);return o}"
         + "function area(e){try{var r=e.getBoundingClientRect();return r.width*r.height}catch(x){return 0}}"
         + "function big(e){try{var d=e.ownerDocument,p,s;if(!d.getElementById('__dcs')){s=d.createElement('style');s.id='__dcs';s.textContent='.__dcv{position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;z-index:2147483647!important;background:#000!important;object-fit:contain!important}.__dca{transform:none!important;filter:none!important;perspective:none!important;contain:none!important;overflow:visible!important;clip-path:none!important;z-index:2147483646!important}';(d.head||d.documentElement).appendChild(s)}"
@@ -1930,26 +1930,48 @@ public class PlayerActivity extends Activity {
         + "function txt(e){return String(e.getAttribute('aria-label')||e.getAttribute('alt')||e.getAttribute('title')||(e.childElementCount?'':e.textContent)||'').replace(/\\s+/g,' ').trim().toLowerCase()}"
         + "function find(p){var w=p.toLowerCase().split('~'),l=all('a,button,[role=button],img,h1,h2,h3,h4,p,span,div').filter(function(e){return area(e)>0}),k=function(f){return l.filter(function(e){var t=txt(e);return t&&w.some(function(q){return f(t,q)})})[0]};return k(function(t,q){return t===q||t===q+' channel logo'||t==='watch '+q+' live'})||k(function(t,q){return t.length<60&&t.indexOf(q+' ')===0&&!/^\\d/.test(t.slice(q.length+1))})}"
         + "function press(e){var t=e.closest('a,button,[role=button]')||e;t.click()}"
-        + "setInterval(function(){try{n++;var ck=document.querySelector('#onetrust-reject-all-handler')||all('button').filter(function(e){return/^(reject all|\\u0631\\u0641\\u0636 \\u0627\\u0644\\u0643\\u0644)$/.test(txt(e))})[0];if(ck&&area(ck)>0)ck.click();var ml=all('button,a,[role=button],span,div,p').filter(function(e){return/^(maybe later|not now|continue in browser|\\u0644\\u0627\\u062d\\u0642\\u0627\\u064b?|\\u0631\\u0628\\u0645\\u0627 \\u0644\\u0627\\u062d\\u0642\\u0627\\u064b?|\\u0644\\u064a\\u0633 \\u0627\\u0644\\u0622\\u0646)$/.test(txt(e))&&area(e)>0})[0];if(ml&&!done){press(ml);last=n;return}if(!lg&&!done&&n>3&&all('input[type=password]').some(function(e){return area(e)>0})){lg=1;DC.site(3)}if(lg&&all('input[type=password]').some(function(e){return area(e)>0}))return;var v=all('video').sort(function(a,b){return area(b)-area(a)}),x=v.filter(function(k){return!k.paused&&k.readyState>2&&k.currentTime>0})[0]||v[0];"
+        + "setInterval(function(){try{n++;var ck=document.querySelector('#onetrust-reject-all-handler')||all('button').filter(function(e){return/^(reject all|\\u0631\\u0641\\u0636 \\u0627\\u0644\\u0643\\u0644)$/.test(txt(e))})[0];if(ck&&area(ck)>0)ck.click();var ml=all('button,a,[role=button],span,div,p').filter(function(e){return/^(maybe later|not now|continue in browser|\\u0644\\u0627\\u062d\\u0642\\u0627\\u064b?|\\u0631\\u0628\\u0645\\u0627 \\u0644\\u0627\\u062d\\u0642\\u0627\\u064b?|\\u0644\\u064a\\u0633 \\u0627\\u0644\\u0622\\u0646)$/.test(txt(e))&&area(e)>0})[0];if(ml&&!done){press(ml);last=n;return}if(!lg&&!done&&n>2&&(all('input[type=password]').some(function(e){return area(e)>0})||all('h1,h2,h3,h4,p,div,span').some(function(e){return area(e)>0&&/^(create an account or log in|log ?in to (continue|watch)|sign in to (continue|watch))/.test(txt(e))}))){lg=1;DC.site(3);return}var v=all('video').sort(function(a,b){return area(b)-area(a)}),x=v.filter(function(k){return!k.paused&&k.readyState>2&&k.currentTime>0})[0]||v[0];"
         + "if(st<steps.length&&!done&&n<34){if(n%2==0&&n>last+1){var c=find(steps[st]);if(c){st++;last=n;press(c)}}return}"
-        + "if(pick==='@'&&x&&!(x.duration===Infinity||x.duration>1500))return;"
         + "if(x&&!x.paused&&x.readyState>2&&x.currentTime>0){if(!done){done=1;try{x.muted=false;x.volume=1}catch(e){}big(x);DC.site(1)}else if(!x.classList.contains('__dcv'))big(x);return}"
-        + "if(done||pick==='@')return;if(x&&x.paused&&n<40){try{var q=x.play();if(q&&q.catch)q.catch(function(){try{x.muted=true;x.play()}catch(e){}})}catch(e){}}"
+        + "if(done)return;if(x&&x.paused&&n<40){try{var q=x.play();if(q&&q.catch)q.catch(function(){try{x.muted=true;x.play()}catch(e){}})}catch(e){}}"
         + "if(n>3&&n%3==0&&n<40){var b=all('.vjs-big-play-button,.jw-icon-display,.plyr__control--overlaid,[class*=play-button],[class*=playButton],[class*=play_btn],button[aria-label*=play i],button[title*=play i],[aria-label=\\u062a\\u0634\\u063a\\u064a\\u0644]').filter(function(e){return area(e)>300})[0];if(b)press(b)}"
         + "if(!mv&&!v.length&&n>10){var f=[].slice.call(document.querySelectorAll('iframe')).sort(function(a,b){return area(b)-area(a)})[0];if(f&&area(f)>innerWidth*innerHeight*.2){mv=1;done=1;big(f);DC.site(2)}}"
         + "}catch(e){}},1500)})()";
-    private final Runnable siteSlow = () -> { if (siteNow == null) return; siteNav = true; yt.setFocusable(true); yt.setFocusableInTouchMode(true); yt.requestFocus(); setNote("🌐 موقع القناة مفتوح — تحرّك بالأسهم واختر البث · رجوع = المشغل"); showBar(9000); };
+    private final Runnable siteSlow = () -> siteFail("ما شغّل البث");
+    /** (asked 30 Dec: «لا أريد أن ينتقل تركيز مؤشر الريموت») the page never gets the remote: it plays by itself or it is left at once, and the home does not offer it again */
+    private void siteFail(String why) {
+        String u = siteNow; if (u == null) return; ytSay("siteSaid", u, "0"); ytHide();
+        String[] a = ALTS.get(first.containsKey(i) ? first.get(i) : urls[i]); if (a != null && (altAt.containsKey(i) ? altAt.get(i) : 0) < a.length && nextSource()) return;
+        if (nextCarrier("موقع القناة " + why + " — الناقل التالي")) return;
+        setNote("⛔ موقع القناة " + why + " هنا · ▲▼ قناة ثانية"); showBar(0);
+    }
+    /** a press in the middle of the picture, as a finger would: the play of a player that stands in another site's frame (the remote's cursor stays the player's) */
+    private void siteTap() {
+        try { long t = android.os.SystemClock.uptimeMillis(); float x = yt.getWidth() / 2f, y = yt.getHeight() / 2f;
+            for (int a : new int[] { android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP }) { android.view.MotionEvent m = android.view.MotionEvent.obtain(t, t + (a == 0 ? 0 : 60), a, x, y, 0); yt.dispatchTouchEvent(m); m.recycle(); } } catch (Throwable ignored) { }
+    }
+    /** what stands in another site's frame cannot be asked: the TV's sound says it. Sound = it plays and is left alone; silence = pressed, twice at most, then left */
+    private int siteEar; private final Runnable siteHear = this::siteListen;
+    private void siteListen() {
+        if (siteNow == null || !siteFrame) return; boolean on = false; try { on = ((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).isMusicActive(); } catch (Throwable ignored) { }
+        if (on) { ytSay("siteSaid", siteNow, "1"); return; }
+        if (siteEar++ < 2) { siteTap(); h.postDelayed(siteHear, 6000); } else siteFail("ما شغّل البث");
+    }
     private void sitePlay(String u) {
         try { if (player != null) player.stop(); } catch (Throwable ignored) { } seatFree();
         ytHide(); webView(); int p = u.indexOf("#dcsite"); String k = u.substring(p + 7); sitePick = k.startsWith("=") ? android.net.Uri.decode(k.substring(1)) : "";
-        siteNow = u; siteNav = false; sitePaused = false; yt.setVisibility(View.VISIBLE); try { java.util.regex.Matcher cv = java.util.regex.Pattern.compile("Chrome/[\\d.]+").matcher(siteUa); yt.getSettings().setUserAgentString("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) " + (cv.find() ? cv.group() : "Chrome/124.0.0.0") + " Safari/537.36"); /* «the computer's page»: a big screen, not a phone that is sent to an app */ } catch (Throwable ignored) { }
-        setNote("🌐 أفتح الموقع الرسمي للقناة…"); showBar(0); yt.loadUrl(u.substring(0, p)); h.removeCallbacks(siteSlow); h.postDelayed(siteSlow, "@".equals(sitePick) ? 6000 : sitePick.isEmpty() ? 40000 : 65000);
+        siteNow = u; siteFrame = false; sitePaused = false; yt.setVisibility(View.VISIBLE); try { java.util.regex.Matcher cv = java.util.regex.Pattern.compile("Chrome/[\\d.]+").matcher(siteUa); yt.getSettings().setUserAgentString("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) " + (cv.find() ? cv.group() : "Chrome/124.0.0.0") + " Safari/537.36"); /* «the computer's page»: a big screen, not a phone that is sent to an app */ } catch (Throwable ignored) { }
+        setNote("🌐 أفتح الموقع الرسمي للقناة…"); showBar(0); yt.loadUrl(u.substring(0, p)); h.removeCallbacks(siteSlow); h.postDelayed(siteSlow, sitePick.isEmpty() ? 30000 : 60000);
     }
-    /** 1: its picture plays, 3: it asks for a sign-in (the owner's own; kept by the page), 2: its player is another site's frame, made big (what it does inside is its own) */
-    private void siteUp(int what) { if (siteNow == null) return; h.removeCallbacks(siteSlow); if (what == 3) { siteSlow.run(); setNote("🔑 موقع القناة يطلب حساب — سجّل مرة وحدة، وبعدها يفتح من نفسه (تقدر تكتب من ريموت الجوال)"); showBar(12000); return; } siteNavOff(); errors = 0; playedOnce = true; setNote(what == 2 ? "🌐 من الموقع الرسمي · OK يشغّل" : "🌐 من الموقع الرسمي للقناة"); fill(); showBar(4000); h.removeCallbacks(clearNote); h.postDelayed(clearNote, 4000); if (what == 2) { siteNav = true; yt.setFocusable(true); yt.setFocusableInTouchMode(true); yt.requestFocus(); } }
-    private void siteNavOff() { siteNav = false; if (yt != null) { yt.clearFocus(); yt.setFocusable(false); yt.setFocusableInTouchMode(false); } }
+    /** 1: its picture plays, 3: it asks for a sign-in, 2: its player is another site's frame, made big (what it does inside is its own) */
+    private void siteUp(int what) {
+        if (siteNow == null) return; if (what == 3) { siteFail("يطلب تسجيل دخول"); return; }
+        h.removeCallbacks(siteSlow); errors = 0; playedOnce = true; siteFrame = what == 2; if (what == 1) ytSay("siteSaid", siteNow, "1"); else { siteEar = 0; h.removeCallbacks(siteHear); h.postDelayed(siteHear, 6000); }
+        setNote(what == 2 ? "🌐 من موقع القناة · OK يشغّل / يوقف" : "🌐 من موقع القناة"); fill(); showBar(4000); h.removeCallbacks(clearNote); h.postDelayed(clearNote, 4000);
+    }
+    private boolean siteFrame;
     private void siteFullOff() { if (siteFull != null) { rootF.removeView(siteFull); siteFull = null; } if (siteFullCb != null) { try { siteFullCb.onCustomViewHidden(); } catch (Throwable ignored) { } siteFullCb = null; } }
-    private void siteOff() { h.removeCallbacks(siteSlow); if (siteNow == null) return; siteFullOff(); siteNow = null; siteNavOff(); try { yt.getSettings().setUserAgentString(siteUa); } catch (Throwable ignored) { } }
+    private void siteOff() { h.removeCallbacks(siteSlow); h.removeCallbacks(siteHear); if (siteNow == null) return; siteFullOff(); siteNow = null; siteFrame = false; try { yt.getSettings().setUserAgentString(siteUa); } catch (Throwable ignored) { } }
     private void ytPlay(String id) {
         try { if (player != null) player.stop(); } catch (Throwable ignored) { }
         webView(); siteOff();
@@ -2188,6 +2210,7 @@ public class PlayerActivity extends Activity {
     /** ⏯ pause / go on; a live channel paused a while comes back at the live edge */
     private long pausedAt = 0;
     private void playPause(Boolean want) {
+        if (siteNow != null && siteFrame) { h.removeCallbacks(siteHear); siteTap(); showBar(2500); return; }
         if (siteNow != null) { sitePaused = want != null ? !want : !sitePaused; ytJs("(function w(d){[].forEach.call(d.querySelectorAll('video.__dcv'),function(v){" + (sitePaused ? "v.pause()" : "v.play()") + "});[].forEach.call(d.querySelectorAll('iframe'),function(f){try{w(f.contentDocument)}catch(e){}})})(document)"); flash(sitePaused ? "⏸ متوقف · OK للمتابعة" : "▶ متابعة"); return; }
         if (ytNow != null) { ytPaused = want != null ? !want : !ytPaused; ytJs(ytPaused ? "P.pauseVideo()" : "P.playVideo()"); if (ytPaused) { setNote("⏸ متوقف مؤقتاً · ⏯ أو OK للمتابعة"); fill(); showBar(0); } else flash("▶ متابعة"); return; }
         boolean on = want != null ? want : !player.getPlayWhenReady();
@@ -2501,10 +2524,6 @@ public class PlayerActivity extends Activity {
     private boolean key(int code, KeyEvent e) {
         if (numFor >= 0) return numKey(code);   // 🔢 the shortcut box takes every key while it is open
         if (gbox != null && gbox.getVisibility() == View.VISIBLE && (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_ESCAPE)) { h.removeCallbacks(goalHide); goalHide.run(); return true; }
-        if (siteNav) {   // 🌐 the page has the arrows: what it did not use is not a channel change
-            if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_ESCAPE) { if (siteFull != null) siteFullOff(); else if (yt.canGoBack()) yt.goBack(); else { siteNavOff(); setNote("🌐 الأسهم رجعت للمشغل"); showBar(3000); h.postDelayed(clearNote, 3000); } return true; }
-            if ((code >= KeyEvent.KEYCODE_DPAD_UP && code <= KeyEvent.KEYCODE_DPAD_CENTER) || code == KeyEvent.KEYCODE_ENTER) return true;
-        }
         if (code == KeyEvent.KEYCODE_SEARCH) { HomeActivity.voice(this, 78); return true; }   // 🎙️
         if (brw != null && brw.on() && brw.key(code, e)) return true;
         if (listOn && listKey(code, e)) return true;
