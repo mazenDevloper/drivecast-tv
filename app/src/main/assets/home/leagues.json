@@ -750,11 +750,7 @@
    "id": "dza",
    "label": "الدوري الجزائري وكأس الجزائر",
    "kind": "network",
-   "channels": [
-    "ENTV",
-    "TV6 Algerie",
-    "Programme National"
-   ],
+   "channels": ["TV6 Algerie", "TV1 Algerie", "TV3 Algerie", "ENTV"],
    "match": [
     {
      "name": "الجزائري|كأس الجزائر|algeria"
@@ -765,7 +761,7 @@
     }
    ],
    "country": "dz",
-   "verify": true
+   "note": "السادسة (الشبابية) ثم الأرضية والثالثة، 2026/27 — winwin.com، roayahnews.com"
   },
   {
    "id": "lby",
@@ -791,9 +787,7 @@
    "id": "sdn",
    "label": "الدوري السوداني",
    "kind": "network",
-   "channels": [
-    "Sudan TV"
-   ],
+   "channels": ["Sudan Sport", "Sudan TV"],
    "match": [
     {
      "name": "السوداني|sudan"
@@ -804,7 +798,7 @@
     }
    ],
    "country": "sd",
-   "verify": true
+   "verify": true, "note": "الملاعب السودانية وتلفزيون السودان، مايو 2026 — 365scores.com، winwin.com؛ ناقل 2026/27 لم يتأكد"
   },
   {
    "id": "pse",
