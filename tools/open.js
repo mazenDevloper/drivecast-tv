@@ -1,0 +1,24 @@
+// 🌍 (asked 29 Dec) the open sports channels: a row of the home from sources.json, nothing asked by itself, the check from this TV puts those that answer first, OK opens with the
+// spare links, and each link stands behind the same channel of the owner's lists
+const { chromium } = require('playwright'), path = require('path'), S = require('../app/src/main/assets/home/sources.json');
+const L = '#EXTM3U\n#EXTINF:-1 group-title="G",OMAN SPORTS HD\nhttp://acc.t:80/live/me/secret/1.ts\n#EXTINF:-1 group-title="G",Dubai Sports 1 HD\nhttp://acc.t:80/live/me/secret/2.ts\n';
+(async () => {
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files'] }), bad = [], ok = (c, t) => { if (!c) bad.push(t); };
+  for (const n of S.open) { const l = S.direct[n]; ok(l && l.length, 'no links for ' + n); ok((l || []).every(u => !/username=|password=|\/live\/[^/]+\/[^/]+\/\d+\./.test(u)), 'an account in ' + n); }
+  for (const q of ['', '?lite=1', '?gtv=1&lite=1']) {
+    const n = q || 'full', cx = await b.newContext({ viewport: { width: 1920, height: 1080 } }), p = await cx.newPage(); p.on('pageerror', e => bad.push(n + ' page error: ' + e.message));
+    await cx.route('**/*', r => { const u = r.request().url(); if (u.startsWith('file:')) return r.continue(); if (u.includes('l.t/')) return r.fulfill({ body: L, headers: { 'access-control-allow-origin': '*' } }); return r.abort(); });
+    await p.goto('file://' + path.resolve(__dirname, '../app/src/main/assets/home/index.html') + q); await p.waitForTimeout(2200);
+    const o = await p.evaluate(async ({ q, S }) => {
+      const z = ms => new Promise(r => setTimeout(r, ms)), W = [], out = {}, asked = []; TV.watchFull = (j, i) => W.push([JSON.parse(j), i]); TV.kick = (j, n) => { const l = JSON.parse(j); asked.push(...l); setTimeout(() => window[n](Object.fromEntries(l.map(u => [u, /streamlock|omsport/.test(u) ? 1 : 0]))), 5); };
+      setPref('m3u', 'http://l.t/a.m3u'); if (!/gtv/.test(q)) { setPref('mode', 'sports'); uiApply(); homeLayout(); } listsAt = 0; await loadLists(); openUi(); await z(500);
+      const row = document.querySelector(/gtv/.test(q) ? '#g-op' : '#s-op'), names = () => [...row.querySelectorAll('[data-ilist]')].map(x => x.querySelector('span').textContent);
+      out.n = names().length; out.seen = row.getBoundingClientRect().height > 50; out.auto = asked.length; row.querySelector('[data-act="opchk"]').click(); await z(900); out.first = names().slice(0, 3); out.say = row.querySelector('small').textContent; out.asked = asked.length; out.acc = asked.some(u => /acc\.t/.test(u));
+      row.querySelector('[data-i="1"]').click(); await z(900); const w = W.pop(); out.play = w && w[0][w[1]]; out.alts = altsFor('OMAN SPORTS HD', 'http://acc.t:80/live/me/secret/1.ts'); out.dub = altsFor('Dubai Sports 1 HD', 'x').length; row.scrollIntoView({ block: 'center' }); return out;
+    }, { q, S });
+    ok(o.n === S.open.length && o.seen, n + ': the row has ' + o.n + ' seen ' + o.seen); ok(!o.auto, n + ': asked by itself'); ok(o.first.join() === 'Oman Sports TV,Bahrain Sports 1,Bahrain Sports 2', n + ': those that answer first ' + o.first); ok(!o.acc && o.asked > 60, n + ': asked ' + o.asked); ok(/٣|3/.test(o.say), n + ': says ' + o.say);
+    ok(o.play && /streamlock/.test(o.play.url), n + ': opened ' + JSON.stringify(o.play)); ok(o.alts.some(u => /omsport/.test(u)) && o.dub >= 3, n + ': the spare sources ' + JSON.stringify(o.alts) + o.dub);
+    if (process.env.SHOT) { await p.waitForTimeout(500); await p.screenshot({ path: process.env.SHOT + (q.replace(/\W/g, '') || 'full') + '.png' }); } await cx.close();
+  }
+  await b.close(); if (bad.length) { console.log('❌ ' + bad.join('\n❌ ')); process.exit(1); } console.log('✅ open');
+})();
