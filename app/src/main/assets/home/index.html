@@ -1029,6 +1029,7 @@ let SET = {};
 // 📺 «الشاشات» — in the home's last row (asked 26 Dec; it led today's matches before)
 // 🧹 (asked 28 Dec) the clean-up, beside «تحديث التطبيق»: what it freed is written on it after
 const CLEANCARD = '<button class="gcard gupd f" data-act="gclean"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l-3 8"/><path d="M6.5 11h9l2 10h-13z"/><path d="M9 21v-4M13 21v-4"/></svg><b>تنظيف وتسريع</b><small id="gcleanS">OK: يفضّي الذاكرة</small></button>';
+const CHKCARD = '<button class="gcard gupd f" data-act="lgchk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></svg><b>فحص قنوات الدوريات</b><small>OK: أنا سوريا، السادسة…</small></button>';
 const SCRCARD = '<button class="gcard gupd f scrcard" data-act="screens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><b>الشاشات</b><small>OK: تلفزيونات البيت</small></button>';
 function loadSet() { setTimeout(() => window.DCW && DCW.refresh(), 0); setTimeout(() => document.body.classList.toggle('dev', S('dev', 'off') === 'on'), 0); setTimeout(() => document.documentElement.classList.toggle('noanim', S('anim', 'off') !== 'on'), 0); try { SET = JSON.parse(window.TV && TV.prefs ? TV.prefs() : (localStorage.set || '{}')) || {}; } catch (e) { SET = {}; } }
 let QMODE = ''; try { QMODE = new URLSearchParams(location.search).get('mode') || ''; } catch (e) { swallow(e); }   // ?mode=series (the web page): that mode, whatever the TV has
@@ -1131,10 +1132,28 @@ function gtvFav() {
 const GAPPOFF = () => { try { return new Set(JSON.parse(S('gappoff', '[]')) || []); } catch (e) { return new Set(); } };
 const GAPPORD = () => { try { return JSON.parse(S('gappord', '[]')) || []; } catch (e) { return []; } };
 function gtvApps() { const off = GAPPOFF(), ord = GAPPORD(), l = APPS.filter(a => !off.has(a.pkg)); return [...ord.map(p => l.find(a => a.pkg === p)).filter(Boolean), ...l.filter(a => !ord.includes(a.pkg))].slice(0, 24); }
+// 🇴🇲 (asked 29 Dec) not every match of the Omani league is on television, and some are on Oman Mubashir: told by the channels' own guide (AYN, read every 4 hours) — a league
+// programme that starts with the match, on Oman Sports or Oman Mubashir (its second half, the same programme again, is not another match)
+const OMPG = /دوري (جندال|عمانتل|المحترفين)|الدوري العُ?ماني|كأس (جلالة|السلطان)|السوبر العُ?ماني/, OMTV = [['OmanSports.om', 'Oman Sport'], ['OmanTVMubashir.om', 'Oman Live']];
+function omSlot(m) {   // → { n: the channel } · { n, q: 1 } two matches at that hour, one programme · { none: 1 } on neither · null: the guide does not say
+  if (!m || !isOmL(m) || !m.timestamp) return null; const at = EPG[OMTV[0][0]]; if (m.__oms && m.__omsOf === at) return m.__oms.v; const t = m.timestamp; let v = null, cov = 0;
+  for (const [id, n] of OMTV) { const l = EPG[id] || []; if (l.some(r => r[0] <= t + 300 && r[1] > t)) cov++;
+    if (!v && l.some(r => OMPG.test(r[2]) && !/ملخص|إعادة|اعادة/.test(r[2]) && Math.abs(r[0] - t) <= 15 * 60 && !l.some(x => x[2] === r[2] && x[0] < r[0] && r[0] - x[0] < 8000))) v = { n }; }
+  if (v) { const same = [...new Set([...(MLIST || []), ...(ROWL || []), ...(TOMM || [])])].filter(x => x && x !== m && isOmL(x) && Math.abs(x.timestamp - t) <= 15 * 60 && !mSame(x, m)); if (same.length) { if (same.some(x => omNamed(x))) v = { none: 1 }; else if (!omNamed(m)) v.q = 1; } }
+  else if (cov === 2) v = { none: 1 };
+  m.__oms = { v }; m.__omsOf = at; return v;
+}
+const OMNM = /oman|عُ?مان/i, omNamed = m => cmChs(m).find(c => OMNM.test(c)) || '';   // the day's page names its channel
+/** what its card says when the channel is not sure */
+const omSay = m => { if (!isOmL(m) || omNamed(m)) return ''; const s = omSlot(m); return !s ? '' : s.none ? ((m.channels || []).some(c => OMNM.test(c)) ? 'النقل غير مؤكد' : 'غير منقولة حسب جدول عُمان') : s.q ? chEn(s.n) + ' · غير مؤكد' : ''; };
+function omOrder(m, l) {   // its own channel first; on neither: both stay behind OK
+  const a = omNamed(m), s = omSlot(m), n = a || (s && s.n); if (!n && !(s && s.none)) return l; const rest = l.filter(c => !OMNM.test(c)); return n ? [n, ...rest] : [...new Set([...l, 'Oman Live'])];
+}
+const gnOm = m => isOmL(m) ? ':' + ((EPG[OMTV[0][0]] || []).length) + (COMM ? COMM.t : '') + (omSay(m) ? 'q' : '') : '';
 function gtvName(m) {   // the first Arabic carrier among the match's channel names (cached on the match)
-  if (m.__gn !== undefined && m.__gnAt === (m.channels || []).length + ':' + (m.det || []).length) return m.__gn;
-  let n = ''; try { n = mChannels(m).find(x => isArabChannel(x) || arabSport({ name: x }) === 1) || ''; } catch (e) { swallow(e); }
-  m.__gnAt = (m.channels || []).length + ':' + (m.det || []).length; return (m.__gn = n);
+  if (m.__gn !== undefined && m.__gnAt === (m.channels || []).length + ':' + (m.det || []).length + gnOm(m)) return m.__gn;
+  let n = ''; if (isOmL(m) && /^غير|^النقل/.test(omSay(m))) { m.__gnAt = (m.channels || []).length + ':' + (m.det || []).length + gnOm(m); return (m.__gn = ''); } try { n = mChannels(m).find(x => isArabChannel(x) || arabSport({ name: x }) === 1) || ''; } catch (e) { swallow(e); }
+  m.__gnAt = (m.channels || []).length + ':' + (m.det || []).length + gnOm(m); return (m.__gn = n);
 }
 function gtvCarrier(m) {
   let a = null; try { a = (matchLinks(m) || []).find(x => x.c && !/^yt-live:/.test(x.c.url || '') && gtvArab(x.c)); } catch (e) { swallow(e); }
@@ -1189,6 +1208,19 @@ function chCanon(n) {
   if (!new RegExp(al.source).test(t)) return ''; let q = ' ' + left(t, al) + ' '; CNO.forEach((re, k) => { q = q.replace(re, ' ' + (k + 1) + ' '); }); q = q.trim();
   return !q ? (/ dz /.test(t) && !/algeri|entv|eptv|جزائر/.test(t) ? '' : 'ENTV') : /^[1-9]$/.test(q) ? 'TV' + q + ' Algerie' : '';
 }
+// 🇹🇷 (29 Dec: beIN 1 opened «TR;bein sport 1») beIN's feeds of other countries, told from the name whatever stands around the country (TR: · TR; · [TR] · TR ★ · … 1 TR · Türkiye),
+// from the list's group (TURKEY) or its country: never the Arab channel of the same number, and never a spare source of it
+const BEINQ = /b[ea][ _.-]?in(?![a-z]*g)|بي ?[اإأ]?ن/i, FCW = { tr: 'tr', tur: 'tr', fr: 'fr', fra: 'fr', us: 'us', usa: 'us', es: 'es', esp: 'es', uk: 'gb', en: 'gb', eng: 'gb', de: 'de', ger: 'de', it: 'it', ita: 'it', pt: 'pt', nl: 'nl', au: 'au', aus: 'au', nz: 'nz', ca: 'ca', asia: 'sg', ph: 'ph', my: 'my', sg: 'sg', id: 'id', th: 'th', hk: 'hk' };
+const FCL = [[/turk|türk|تركي/i, 'tr'], [/franc|french|français|فرنس/i, 'fr'], [/\bu\.?s\.?a\b|america|[أا]مريك/i, 'us'], [/austral|[أا]سترالي/i, 'au'], [/espa[nñ]|spain|spanish|[إا]سباني/i, 'es'], [/english|[إا]نجليزي/i, 'gb'], [/canada|كندا/i, 'ca'], [/\basia\b|آسيوي/i, 'sg'], [/indones/i, 'id'], [/malays/i, 'my'], [/philipp/i, 'ph'], [/thai/i, 'th']], FCC = new Map();
+function beinCC(n) {
+  n = String(n || ''); let v = FCC.get(n); if (v !== undefined) return v; v = '';
+  if (BEINQ.test(n)) { const t = ' ' + n.toLowerCase().replace(/[^a-z0-9\u00c0-\u024f\u0621-\u064a]+/g, ' ').trim() + ' ', a = /^ ([a-z]{2,4}) /.exec(t), z = / ([a-z]{2,4})(?: (?:hd|fhd|uhd|sd|4k|hevc|h ?26[45]|raw|vip|backup|\d{3,4}p))* $/.exec(t);
+    v = (a && FCW[a[1]]) || (z && FCW[z[1]]) || (FCL.find(([re]) => re.test(n)) || [])[1] || ''; }
+  if (FCC.size > 20000) FCC.clear(); FCC.set(n, v); return v;
+}
+/** a channel of a list, its name said to be another country's when only its group or its country tells it */
+const beinName = (name, group, cc) => { if (!BEINQ.test(name) || beinCC(name) || /[\u0621-\u064a]/.test(name) || /arab|\bar\b|mena|qatar|عرب|قطر/i.test(group || '')) return name;
+  const g = String(group || ''), f = (/(?:^|[^a-z])(tr|fr|usa?|uk|es|au|de|it|pt|nl)(?=[^a-z]|$)/i.exec(g) || [])[1], c = (FCL.find(([re]) => re.test(g)) || [])[1] || (f && FCW[f.toLowerCase()]) || (/^(tr|fr|us|es|au|gb|uk|de|it|pt|nl|ca|sg|id|my|ph|th|hk)$/.test(cc || '') ? cc : ''); return c ? c.toUpperCase() + ': ' + name : name; };
 const HKC = new Map();
 const hk = n => { n = String(n || ''); let k = HKC.get(n); if (k !== undefined) return k;
   k = (' ' + chEn(n.replace(/[_]+/g, ' ')).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u0655]/g, '').replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660) + ' ')
@@ -1198,6 +1230,7 @@ const hk = n => { n = String(n || ''); let k = HKC.get(n); if (k !== undefined) 
     .replace(/^ +(?:om|qa|sa|ksa|ae|uae|eg|kw|me) (?=[a-z])/, ' ').replace(/ sports(?= )/g, ' sport').replace(/ (?:abu ?dhabi|abudhabi)(?= )/g, ' ad').replace(/ be in(?= )/g, ' bein').replace(/ (?:al )?kass(?= )/g, ' alkass').replace(/ (?:mubash\w*|mobash\w*)(?= )/g, ' live')
     .replace(/ (one|two|three|four|five|six|seven|eight|nine|ten)(?= )/g, (m, w) => ' ' + GNUMW[w]).replace(/\s+/g, ' ').trim();
   if (/^(bein|alkass|alwan|ssc|thmanyah)\b/.test(k)) k = k.replace(/ (?:sport|qatar)(?= |$)/g, '');
+  { const f = beinCC(n); if (f) k = f + ':' + k; }
   if (HKC.size > 20000) HKC.clear(); HKC.set(n, k); return k; };
 // 🏠 (asked 25 Dec) the home's channels in one fixed order: Oman Sports, Oman live, beIN 1·2·3, AD Sports 1·2, Alkass 5·6, Alwan 1·2; then the Egyptian league's
 // (ON Sport, ON Time Sports), stc, MBC, Shahid; then every other Arab sports channel. Looked for in every group of every list, and kept: they are there at once
@@ -1300,7 +1333,7 @@ async function gtvNamed(m, n, links, say) {   // the channel of that name: found
 document.addEventListener('focusin', e => { clearTimeout(gtvNamed.t); const b = e.target; if (!GTVH || !b.dataset || b.dataset.dm == null || !b.closest('#g-cm,#g-my')) return;
   gtvNamed.t = setTimeout(() => { try { const m = MLIST[dmI(b.dataset.dm)], n = m && gtvName(m); if (n) gtvNamed(m, n, matchLinks(m).filter(x => x.c)); } catch (er) { swallow(er); } }, 500); });
 async function gtvMatchPlay(mi) {
-  const m = MLIST[mi]; if (!m) return; const links = matchLinks(m).filter(x => x.c), n = gtvName(m) || (links.length ? '' : mChannels(m).filter(x => !NEWSCH.test(x))[0] || '');
+  const m = MLIST[mi]; if (!m) return; if (omSay(m)) toast(omSay(m) + ' — أفتح ' + chEn(mChannels(m)[0] || 'Oman Sport'), 4000); const links = matchLinks(m).filter(x => x.c), n = gtvName(m) || (links.length ? '' : mChannels(m).filter(x => !NEWSCH.test(x))[0] || '');
   if ((links[0] && links[0].hand) || !n) { if (links.length) return playMatch(mi); const c = gtvCarrier(m); if (c) toast('ما فيه قناة مسجّلة لهالمباراة — أشغّل ' + chEn(c.name), 4000); if (!c) return toast('ما لقيت قناة عربية تنقل هالمباراة ولا Alwan Sport 1 في قوائمك'); return matchGo(m, { c }); }
   const c = await gtvNamed(m, n, links, true);
   if (!c) { if (links.length) { toast('ما لقيت «' + chEn(n) + '» في قوائمك — أشغّل ناقل ثاني: ' + chEn(links[0].c.name), 4000); return playMatch(mi); } return toast('ما لقيت «' + chEn(n) + '» في قوائمك', 4000); }
@@ -1406,7 +1439,7 @@ function gtvUi() {
   setRow($('#g-sxh'), GSXR.length || SXADD().length ? '' : `<h3 class="gh">Stremio</h3><div class="gempty">${SXHINT}</div>`);   // the first row above the apps
   setRow($('#g-sx'), SXR.map(r => sxRow(r, GSXR.indexOf(r))).join(''));
   { const g = $('#g-mt'); if (g) { g.style.display = 'none'; if (g.previousElementSibling) g.previousElementSibling.style.display = 'none'; } }
-  if (GTVH && !$('#g-upd').firstChild) $('#g-upd').innerHTML = `<button class="gcard gupd f" data-act="gupd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><b>تحديث التطبيق</b><small>OK: يجيب آخر نسخة</small></button>` + CLEANCARD + SCRCARD;
+  if (GTVH && !$('#g-upd').firstChild) $('#g-upd').innerHTML = `<button class="gcard gupd f" data-act="gupd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><b>تحديث التطبيق</b><small>OK: يجيب آخر نسخة</small></button>` + CLEANCARD + CHKCARD + SCRCARD;
   // 📺 the channels, all of them with no «المزيد»: the row grows by itself as the arrows near its end (homeGrow), so the Mi draws only what is near
   setRow($('#g-fav'), GTVF.slice(0, HOMEN).map(homeCard).join('') || '<div class="gempty">ما فيه قنوات بعد — أضف رابط قائمتك من القنوات</div>');
   if (GTVDEV()) setRow($('#g-grp'), rowSet($('#g-grp'), 'gg', GTVG.length, (a, b) => GTVG.slice(a, b).map((g, j) => { const i = a + j; return `<button class="gcard ggrp f" data-ggrp="${i}">${g.logo ? `<img src="${esc(g.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<em>${g.em ? esc(g.em) : (n => n === 1 ? 'قناة' : n === 2 ? 'قناتين' : AR(n) + (n > 10 ? ' قناة' : ' قنوات'))(g.n || g.chs.length)}</em><span>${esc(g.t)}</span></button>`; }).join('')) || '<div class="gempty">ما لقيت قنوات ألوان ولا الكاس ولا عمان ولا ثمانية في قوائمك</div>');
@@ -1456,7 +1489,7 @@ function dayCards() {
       sxc = sxFor(m), img = sxc && !isOmL(m) ? sxc.bg || sxc.logo : '',   /* 🎬 Stremio's picture whatever channel plays (since the Arab carriers come first it was never shown — 25 Dec) */ lg = String(m.league?.id || m.league?.name || ''), hue = [...lg].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 0) % 360,
       logo = t => t?.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '';
     return { live, om: isOmL(m) ? 1 : 0, ft: favTeam(m), mine: m.mine || favTeam(m) ? 1 : 0, t: m.timestamp || 0, html: `<button class="gcard f ${live ? 'live' : ''}" data-dm="${i}">${img ? `<img src="${esc(cardImg(img))}" alt="" loading="lazy" ${imgFb(img)}>`
-      : `<div class="mpic ${lTpl(m.league?.name) || ''}" style="${lTpl(m.league?.name) ? '' : `--a:${LPAL[Math.abs(hue) % LPAL.length][0]};--b:${LPAL[Math.abs(hue) % LPAL.length][1]}`}">${logo(m.home)}${m.league?.logo ? `<img class="ml" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>'}${logo(m.away)}</div>`}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hmC(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}${(cn => { return `<div class="sxb"><b>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</b>${cn ? `<i>${lgImg(cn, (m.chl || {})[cn] || '')}<u>${esc(chEn(cn))}</u>${kDot(m)}</i>` : ''}${cmTag(m, cn)}</div>`; })(g0.hand && go ? go.name : gtvName(m))}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
+      : `<div class="mpic ${lTpl(m.league?.name) || ''}" style="${lTpl(m.league?.name) ? '' : `--a:${LPAL[Math.abs(hue) % LPAL.length][0]};--b:${LPAL[Math.abs(hue) % LPAL.length][1]}`}">${logo(m.home)}${m.league?.logo ? `<img class="ml" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>'}${logo(m.away)}</div>`}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hmC(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}${(cn => { return `<div class="sxb"><b>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</b>${omSay(m) ? `<i><u>${esc(omSay(m))}</u></i>` : cn ? `<i>${lgImg(cn, (m.chl || {})[cn] || '')}<u>${esc(chEn(cn))}</u>${kDot(m)}</i>` : ''}${cmTag(m, cn)}</div>`; })(g0.hand && go ? go.name : gtvName(m))}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
     .concat(rest.map(([c, i]) => ({ live: sxLive(c), t: sxT(c) || 0, html: sxCard(c, i).replace('<span>', `<div class="sxb"><b>${esc(c.name)}</b><i><u>Stremio</u></i></div><span>`) })));   // shortcut: Stremio-only matches keep their English names (no Arabic source for them)
   const srt = cards.slice().sort((a, b) => (b.mine || 0) - (a.mine || 0) || a.t - b.t), L2 = srt.filter(c => c.live).slice(0, 2), cmS = [...L2, ...srt.filter(c => !L2.includes(c))];   // 🔴 two live cards first, then your teams by time, then the rest by time (asked 20 Dec)
   if (!GTVH) return { tom, cmS };
@@ -1545,7 +1578,7 @@ function favCard(m, i, kd = 'f') {
   const now = Date.now() / 1000, live = m.status === 'live', n = dayNo(m.timestamp) - dayNo(now), d = new Date(m.timestamp * 1000), f = o => d.toLocaleDateString('ar', { ...o, timeZone: 'Asia/Muscat' });
   const day = live ? 'الآن' : n <= 0 ? 'اليوم' : n === 1 ? 'غداً' : f({ weekday: 'long' }), hh = new Date((m.timestamp + 4 * 3600) * 1000).getUTCHours(), mn = mMin(m), t = live ? (mn != null ? mn + '′ · ' : '') + (m.score?.home ?? 0) + ' - ' + (m.score?.away ?? 0) : hmC(m.timestamp) + (hh < 12 ? ' ص' : ' م');
   const logo = x => x?.logo ? `<img src="${esc(x.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>', g0 = matchLinks(m).find(x => x.c) || {}, cn = m.__fn ? '' : g0.hand && g0.c ? g0.c.name : gtvName(m);
-  return `<button class="gcard f favm${live ? ' on' : n <= 0 ? ' td' : ''}" data-dm="${kd}${i}"><div class="fvt">${logo(m.home)}<div>${kd === 'y' ? `<b dir="rtl">${m.score?.home ?? 0} - ${m.score?.away ?? 0}</b><u>الآن${mn != null ? ' · ' + mn + '′' : ''}</u>` : `<b>${day}</b>`}${n > 1 && !live ? `<u>${f({ day: 'numeric', month: 'long' })}</u>` : ''}${kd === 'y' ? '' : `<u dir="rtl">${t}</u>`}</div>${logo(m.away)}</div><div class="sxb"><b>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</b><i>${cn ? lgImg(cn, (m.chl || {})[cn] || '') + `<u>${esc(chEn(cn))}</u>` + kDot(m) : `<u>${esc(m.league?.name || '')}</u>`}</i></div></button>`;
+  return `<button class="gcard f favm${live ? ' on' : n <= 0 ? ' td' : ''}" data-dm="${kd}${i}"><div class="fvt">${logo(m.home)}<div>${kd === 'y' ? `<b dir="rtl">${m.score?.home ?? 0} - ${m.score?.away ?? 0}</b><u>الآن${mn != null ? ' · ' + mn + '′' : ''}</u>` : `<b>${day}</b>`}${n > 1 && !live ? `<u>${f({ day: 'numeric', month: 'long' })}</u>` : ''}${kd === 'y' ? '' : `<u dir="rtl">${t}</u>`}</div>${logo(m.away)}</div><div class="sxb"><b>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</b><i>${!m.__fn && omSay(m) ? `<u>${esc(omSay(m))}</u>` : cn ? lgImg(cn, (m.chl || {})[cn] || '') + `<u>${esc(chEn(cn))}</u>` + kDot(m) : `<u>${esc(m.league?.name || '')}</u>`}</i></div></button>`;
 }
 // 🔗 (asked 26 Dec) a match's links are looked at once, as it starts (never before, never again): a dead one gives its place to the first of its sources that
 // answers, so OK opens a picture. The server of a channel that is playing is left alone (an account may allow one connection)
@@ -1577,7 +1610,7 @@ function couchRows() {
   { const h = mt && mt.querySelector('h2'); if (h) h.textContent = tom ? 'مباريات غداً' : 'مباريات اليوم'; } if (sb) sb.hidden = true;   // ⚽ one row: Stremio's Football joins the day's matches
   if (mt) { mt.style.display = S('c-mt', 'on') === 'off' ? 'none' : '';   // (never empty: «الشاشات» leads it)
     const cmH = liveCard1() + favCards() + cmS.slice(0, capN('cm')).map(c => c.html).join('') + (moreCard('cm', cmS.length - capN('cm')) || (cmS.length || FAVS.length ? '' : '<div class="gempty">ما فيه مباريات اليوم</div>'));
-    setRow($('#s-scr'), SCRCARD);
+    setRow($('#s-scr'), SCRCARD + CHKCARD);
     // ⚡ not reordered under the arrows (a match going live would move the cards being walked): a moment after the last key
     if (cmH !== $('#s-cm').__h && busyKeys() && $('#s-cm').contains(document.activeElement) && !couchRows.now) { clearTimeout(couchRows.t); couchRows.t = setTimeout(couchRows, 4100); }
     else { couchRows.now = 0; setRow($('#s-cm'), cmH);
@@ -2623,6 +2656,7 @@ function m3uP() {
     if (l.startsWith('#EXTINF')) { const a = k => (l.match(M3URE[k] || (M3URE[k] = new RegExp(k + '="([^"]*)"'))) || [])[1] || ''; meta = { name: l.slice(l.lastIndexOf(',') + 1).trim(), logo: a('tvg-logo'), group: a('group-title') || 'أخرى', id: a('tvg-id').split('@')[0], cc: ((a('tvg-country').match(/^[a-z]{2}$/i) || [])[0] || (a('tvg-id').match(/\.([a-z]{2})(@|$)/i) || [])[1] || '').toLowerCase() }; }
     else if (!l.startsWith('#') && meta) {
       let url = l; const h = { ...hdr }; const p = url.indexOf('|'); if (p > 0) { hdrPairs(url.slice(p + 1), h); url = url.slice(0, p); }
+      meta.name = beinName(meta.name, meta.group, meta.cc);
       out.push(h.ua || h.ref || h.org ? { ...meta, url, ...h } : { ...meta, url }); meta = null; hdr = {};
     }
   } };
@@ -3486,7 +3520,7 @@ async function loadGarden(force) {
 const LISTCC = { 'عُمان': 'om', 'الإمارات': 'ae', 'السعودية': 'sa', 'قطر': 'qa', 'الكويت': 'kw', 'البحرين': 'bh', 'العراق': 'iq', 'مصر': 'eg', 'الأردن': 'jo', 'لبنان': 'lb', 'سوريا': 'sy', 'فلسطين': 'ps', 'اليمن': 'ye', 'المغرب': 'ma', 'الجزائر': 'dz', 'تونس': 'tn', 'ليبيا': 'ly', 'السودان': 'sd' };
 const CCM = new Map();   // ⚡ once per name and group (every match looked at every channel with these patterns)
 const ccOf = c => { if (!c) return ''; if (c.cc) return c.cc; const k = c.name + '\t' + (c.group || ''); let v = CCM.get(k); if (v === undefined) { if (CCM.size > 30000) CCM.clear(); CCM.set(k, v = ccOf0(c)); } return v; };
-const ccOf0 = c => (c && (LISTCC[c.group] || (/الكأس|بي إن|al ?kass|bein/i.test(c.name) ? 'qa' : /دبي|أبوظبي|dubai|abu ?dhabi|sharjah|الشارقة/i.test(c.name) ? 'ae' : /ثمانية|إم بي سي|thmanyah|ksa sport|السعودية/i.test(c.name) ? 'sa' : /عُمان|عمان|oman/i.test(c.name) ? 'om' : ''))) || '';
+const ccOf0 = c => (c && (beinCC(c.name) || LISTCC[c.group] || (/الكأس|بي إن|al ?kass|bein/i.test(c.name) ? 'qa' : /دبي|أبوظبي|dubai|abu ?dhabi|sharjah|الشارقة/i.test(c.name) ? 'ae' : /ثمانية|إم بي سي|thmanyah|ksa sport|السعودية/i.test(c.name) ? 'sa' : /عُمان|عمان|oman/i.test(c.name) ? 'om' : ''))) || '';
 const flagOf = c => { const cc = ccOf(c); return /^[a-z]{2}$/i.test(cc) ? String.fromCodePoint(...[...cc.toUpperCase()].map(x => 0x1F1A5 + x.charCodeAt(0))) : ''; };
 // 📅 the programme guide: Free-TV's own guide sources, made small on GitHub every 4 hours (tools/epg.py → branch «epg»)
 const EPGURL = 'https://raw.githubusercontent.com/mazenDevloper/drivecast-tv/epg/epg.json';
@@ -3640,6 +3674,7 @@ function altsOf(c) {
 try { if (!(+localStorage.bestv >= 2)) { for (const k of Object.keys(BEST)) { const q = hk(k); if (/\b(sport|live|news)\b/.test(q) || !/\d/.test(q)) delete BEST[k]; } localStorage.setItem('best', JSON.stringify(BEST)); localStorage.removeItem('homech'); HOMEC = []; localStorage.bestv = '2'; } } catch (e) { swallow(e); }
 // 🔙 (asked 27 Dec) every channel back to its source in the m3u list, once: what was kept after a failure is forgotten (and learnt again only when a source fails again)
 try { if (!(+localStorage.bestv >= 3)) {   /* (28 Dec: the line above put 2 back at every start, so this cleared the kept home and the learnt sources each time) */  BEST = {}; HOMEC = []; for (const k of ['best', 'homech', 'mfound', 'mmiss']) localStorage.removeItem(k); localStorage.bestv = '3'; localStorage.favback = '1'; } } catch (e) { swallow(e); }
+try { if (!(+localStorage.bestv >= 4)) { for (const k of Object.keys(BEST)) if (BEINQ.test(k)) delete BEST[k]; localStorage.setItem('best', JSON.stringify(BEST)); HOMEC = []; for (const k of ['homech', 'mfound', 'mmiss']) localStorage.removeItem(k); localStorage.bestv = '4'; localStorage.favback = '1'; } } catch (e) { swallow(e); }   // (29 Dec: beIN's, once: a Turkish feed had been kept for it)
 /** the favourites too, when the main list has the same name (their link had been replaced with the working one of that day) */
 function favBack() { try { if (localStorage.favback !== '1' || !ILIST.length) return; const by = new Map(); for (const c of ILIST) if (c.mine) { const k = chKey(c.name); if (!by.has(k)) by.set(k, c); } if (!by.size) return; localStorage.favback = '0'; for (const l of new Set([MYFAV, IFAV])) for (const c of l || []) { const o = by.get(chKey(c.name)); if (o && /^https?:/.test(c.url || '') && !/youtu/.test(c.url)) c.url = o.url; } GTVSIG = ''; } catch (e) { swallow(e); } }
 window.srcWorked = (n, u, picked) => { const k = chKey(n); if (!k || !/^https?:/.test(u || '')) return;
@@ -4774,6 +4809,7 @@ const BRANDS = [
   [/mbc\s*-?\s*action|[اإأ]م\s*بي\s*سي\s*[اأإ]كشن/gi, " mbc action "],
   [/[اإأ]م\s*بي\s*سي/gi, " mbc "],
   [/oman\s*(tv\s*)?sports?(\s*tv)?|عُ?م[اآ]ن\s*(ال)?رياضي[ةه]/gi, " oman sport "],
+  [/oman\s*(tv\s*)?(mubash\w*|mobash\w*|live)(\s*tv)?|عُ?م[اآ]ن\s*(ال)?مباشر/gi, " omanlive "],
   [/abu\s*dhabi\s*sports?|ad\s*sports?|[اأ]بو\s*ظبي\s*(ال)?رياضي[ةه]/gi, " adsport "],
   [/dubai\s*sports?|دبي\s*(ال)?رياضي[ةه]/gi, " dubaisport "],
   [/al\s*-?\s*kass|alkass|الك[اأ]س/gi, " alkass "],
@@ -4843,7 +4879,7 @@ function uniqueChannels(names) {
 }
 
 // ---- Arab vs foreign channels ----
-const ARAB_BRANDS = new Set(["bein", "thmanyah", "ssc", "adsport", "dubaisport", "sharjahsport", "ksasport", "alkass", "mbc", "starzplay", "shahid", "onsport", "arryadia", "watania"]);
+const ARAB_BRANDS = new Set(['omanlive', "bein", "thmanyah", "ssc", "adsport", "dubaisport", "sharjahsport", "ksasport", "alkass", "mbc", "starzplay", "shahid", "onsport", "arryadia", "watania"]);
 const ARAB_NAMES = /\b(on sports?|entv|watania|palestine|sudan|stc|oman|kuwait|bahrain|qatar|jordan|iraq|yemen|libya|syria|saudi|emirates|abu dhabi|dubai|sharjah|ajman|nile|on time|ontime|al ?jazeera|arryadia|arriyadia|alwan|aloula|al ?oula|tunisia|algeri|maroc|morocc|egypt|cbc|dmc|nahar|rotana|alhadath|alarabiya|ad sports|ad sport|ktv|al ?rabi[a']?a+|ana syria|algerie|tele ?liban)\b/i;
 
 /** the lite edition keeps a channel: from the Arabic lists (iptv-org's Arabic / Gulf ones, Free-TV's Arab countries) or Arabic by its name */
@@ -4853,6 +4889,7 @@ function iptvHdrSend(list) { try { if (!TV.iptvHeaders) return; const o = {}; le
 const IAC = new Map();
 function isArabChannel(name) { let v = IAC.get(name); if (v === undefined) { if (IAC.size > 30000) IAC.clear(); v = isArabChannel0(name); IAC.set(name, v); } return v; }
 function isArabChannel0(name) {
+  if (beinCC(name)) return false;
   if (/[؀-ۿ]/.test(name)) return true; // written in Arabic
   // beIN also runs foreign feeds (USA, France, Turkey, Asia...): those are not the Arab channels
   if (/\b(usa|us|france|french|fr|turkey|türkiye|turkiye|asia|australia|espa[nñ]ol|canada|uk|english|xtra|connect)\b/i.test(name) && /b[ea]in/i.test(name)) return false;
@@ -4893,6 +4930,7 @@ function sameChannel(want, c) {
   if (na !== nb && !(na === '' && nb === '1')) return 0;
   const cc = b.cc || ccOf(c) || c.cc || '', generic = wa.every(t => GENERIC.has(t));   // the country its own name says first
   if (a.cc && cc && a.cc !== cc) return 0;
+  if (beinCC(c.name) !== beinCC(want)) return 0;   // (beIN Türkiye is not beIN)
   if (generic && !(a.cc && cc === a.cc)) return 0;
   return 100 - (na === nb ? 0 : 15);
 }
@@ -4925,7 +4963,8 @@ function chEn(n) {
   return s.replace(/\s*(اتش\s*دي|HD)\s*/gi, ' HD ').replace(/\s+/g, ' ').trim();
 }
 const K4N = /(^|[^a-z0-9])(4k|uhd|8k)(?![a-z0-9])/i;   // a 4K feed («beIN SPORTS 4K» in the guides): never before the channel itself (27 Dec: beIN 1 opened as 4K)
-const mChannels = m => { try { const day = cmChs(m), l = matchChannels(m.league || {}, [...day, ...(m.det || []), ...(m.channels || [])]); const all = l.concat((m.channels || []).filter(c => !l.includes(c)));
+const mChannels = m => { const l = mChannels0(m); return isOmL(m) ? omOrder(m, l) : l; };
+const mChannels0 = m => { try { const day = cmChs(m), l = matchChannels(m.league || {}, [...day, ...(m.det || []), ...(m.channels || [])]); const all = l.concat((m.channels || []).filter(c => !l.includes(c)));
     for (const x of spgFor(m)) if (!all.some(c => sameChannel(x.n, { name: c, cc: ARABCC.has(x.cc) ? x.cc : '' }) || c === x.n)) { all.push(x.n); if (x.logo) { m.chl = m.chl || {}; if (!m.chl[x.n]) m.chl[x.n] = x.logo; } }   /* 🏟️ the guides' carriers */ return all.filter(c => !PLATFORM.test(c)).flatMap(c => /^starz ?play$/i.test(c.trim()) ? ['StarzPlay Sport 1', 'StarzPlay Sport 2', 'StarzPlay Sport 3'] : [c]).map((c, i) => [chRank(c) + (K4N.test(c) ? .5 : 0), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); } catch (e) { return (m.channels || []).filter(c => !PLATFORM.test(c)); } };
 // 🔗 every carrier of a match with the best channel of the lists for it (the ⭐ list first, a working one before one not checked)
 const MPOOLS = () => [...YTLIVE, ...STARL, ...PINS, ...DYNCH, ...GSP, ...MYFAV, ...IFAV, ...ILIST, ...(M3UV.all || [])];   // 📂 the M3U opened in «M3U» too
@@ -6285,6 +6324,7 @@ document.addEventListener('click', e => {
   if (b.dataset.act === 'livem') return livePlay();
   if (b.dataset.act === 'screens') { try { TV.screens && TV.screens(); } catch (e) { swallow(e); } return; }
   if (b.dataset.act === 'gclean') return smartClean();
+  if (b.dataset.act === 'lgchk') return lgCheck();
   if (b.dataset.act === 'gupd') return updAuto999(true);   // ⚙ the device's own settings (long OK: DriveCast's)
   if (b.dataset.act === 'gsearch') { show('iptv'); setTimeout(() => { const q = $('#s-isearch'); if (q) { q.focus(); q.scrollIntoView({ block: 'center' }); } }, 300); return; }
   if (b.dataset.gch != null) return playChannel(GTVF, +b.dataset.gch);
@@ -7068,8 +7108,23 @@ function mpickDo(b) {
   ctxClose(); MPK = null; loadMatches();
 }
 function ctxClose() { $('#ctx').classList.remove('on'); const b = CTX && CTX.b; CTX = null; if (b && document.body.contains(b)) b.focus(); }
+// ✅ (asked 29 Dec: «أريد أن أتأكد هل القنوات مثل أنا سوريا تعمل») the channels of the leagues that few lists have, looked for in your lists then in the open ones, and each link asked
+// from this TV: works · found but does not answer · nowhere. OK plays it
+const LGCHK = [['Ana Syria', 'الدوري السوري'], ['TV6 Algerie', 'الدوري الجزائري'], ['Sudan Sport', 'الدوري السوداني'], ['Sudan TV', 'الدوري السوداني'], ['Iraqia Sport', 'الدوري العراقي'], ['Oman Sport', 'الدوري العُماني'], ['Oman Live', 'الدوري العُماني']];
+async function lgCheck() {
+  const st = LGCHK.map(() => ({ t: '⏳ أدوّر…' })), me = CTX = { lgchk: st, b: document.activeElement }; $('#ctxName').textContent = 'قنوات الدوريات'; $('#ctxLogo').src = '';
+  const draw = () => { if (CTX !== me) return; const a = document.activeElement, k = a && a.dataset ? a.dataset.ctx : ''; $('#ctxBody').innerHTML = LGCHK.map(([n, l], i) => `<button class="f" data-ctx="lg${i}"><i>📺</i>${esc(n)} · ${esc(l)}<small style="display:block;opacity:.75">${esc(st[i].t)}</small></button>`).join(''); ($(`#ctxBody [data-ctx="${k}"]`) || $('#ctxBody .f')).focus({ preventScroll: true }); };
+  draw(); $('#ctx').classList.add('on'); $('#ctxBody .f').focus(); if (!ILIST.length) try { await loadLists(); } catch (e) { swallow(e); }
+  const ask = us => new Promise(res => { if (!TV.kick) return res(null); const n = '__cb' + (++cbN), t = setTimeout(() => { window[n] = () => { delete window[n]; }; res({}); }, 45e3); window[n] = x => { clearTimeout(t); delete window[n]; try { res(typeof x === 'string' ? JSON.parse(x) : x || {}); } catch (e) { res({}); } }; TV.kick(JSON.stringify(us), n); });
+  for (let i = 0; i < LGCHK.length; i++) { if (CTX !== me) return; const n = LGCHK[i][0]; let l = [];
+    const own = [...HOMEC, ...(MYFAV || []), ...IFAV, ...ILIST].filter(c => c && /^https?:/.test(c.url || '') && hk(c.name) === hk(n) && !c.pub); l = own.length ? own : await wideFind(n).catch(() => []);
+    l = [...new Map(l.map(c => [c.url, c])).values()].slice(0, 6); const mineN = l.some(c => !c.pub);
+    if (!l.length) { st[i].t = '⚪ مو موجودة في قوائمك ولا في القنوات المفتوحة'; draw(); continue; } st[i].l = l; st[i].t = '⏳ لقيتها، أجرّب الرابط…'; draw();
+    const r = await ask(l.map(c => c.url)); if (CTX !== me) return; const good = r && l.filter(c => r[c.url]), w = mineN ? 'من قائمتك' : 'من القنوات المفتوحة'; if (good && good.length) st[i].l = [...good, ...l.filter(c => !good.includes(c))];
+    st[i].t = !r ? '📺 موجودة ' + w + ' · OK يجرّبها' : good.length ? '🟢 تعمل · ' + w : '🔴 موجودة ' + w + ' لكن الرابط ما يرد'; draw(); }
+}
 async function ctxDo(k) {
-  const x = CTX; if (!x) return; ctxClose();
+  const x = CTX; if (!x) return; if (x.lgchk) { const y = x.lgchk[+String(k).slice(2)]; if (!y || !y.l) return; ctxClose(); return playChannel(y.l, 0); } ctxClose();
   if (x.news) return;
   if (x.num) { const n = +String(k).replace(/^n/, ''); if (n) x.num(n); return; }
   if (x.app) {

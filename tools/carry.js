@@ -31,7 +31,7 @@ const BALL = { games: [{ id: 9, startTime: new Date(T * 1000 + 36e5).toISOString
       out.p1 = await play(0); out.p4 = await play(3); out.p5 = await play(4); PUBR.clear();
       out.ball = (await s365Ball()).map(m => [m.league.name, m.home.name, mChannels(m)[0]]); return out;
     }, { q, T });
-    ok(o.reset.join() === '0,false,3', n + ': sources not reset ' + o.reset); ok(o.auto4k === 0 && o.hand4k === 1, n + ': 4K kept by itself / not kept by hand ' + [o.auto4k, o.hand4k]);
+    ok(o.reset.join() === '0,false,4', n + ': sources not reset ' + o.reset); ok(o.auto4k === 0 && o.hand4k === 1, n + ': 4K kept by itself / not kept by hand ' + [o.auto4k, o.hand4k]);
     const none = Object.entries(o.lg).filter(([k, v]) => !v && k !== 'الدوري السعودي للسيدات').map(x => x[0]); ok(!none.length, n + ': no channel for ' + none.join('، ')); ok(!o.lg['الدوري السعودي للسيدات'], n + ': the men\'s channel for the Saudi women\'s league');
     ok(/bein/i.test(o.lg['الدوري الإنجليزي الممتاز']) && /dubai/i.test(o.lg['الدوري الإنجليزي الممتاز للسيدات']) && /dubai/i.test(o.lg['يوروليغ · كرة السلة']) && /bein/i.test(o.lg['دوري أبطال أوروبا للسيدات']), n + ': ' + JSON.stringify(o.lg));
     ok(/arr?i?yad/i.test(o.names[1]) && /on sport/i.test(o.names[2]), n + ': the day page\'s channels ' + o.names); ok(o.cards.length >= 5 && o.cards.every(c => !c.mid && c.b), n + ': cards ' + JSON.stringify(o.cards)); ok(o.low && o.low[0] <= 8 && o.low[1] > 60, n + ': the names are not at the bottom ' + o.low);
