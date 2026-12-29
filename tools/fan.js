@@ -31,7 +31,7 @@ const EPS = { success: true, productList: { hasMore: false, products: [1, 2, 3, 
       cards[0].click(); await new Promise(z => setTimeout(z, 700)); const w = W.__w[0]; out.play = w && { i: w[1], l: w[0].slice(0, 3).map(x => [x.name, x.mt || '', x.cm || '', x.ring || 0, (x.alts || []).length]) };
       return out;
     }, { q, T, series });
-    if (series) { ok(!o.err && o.eps.join() === '1:1,1:2,1:3,1:4s,1:5,1:6s,1:7s', 'series: episodes ' + JSON.stringify(o)); ok(o.vod === 4, 'series: the player got ' + o.vod + ' episodes, not the 4 of the list'); ok(/id-4$/.test(o.link || ''), 'series: episode 4 opened ' + o.link); console.log('series', o.eps.join(' '), '|', o.head); }
+    if (series) { ok(!o.err && o.eps.join() === '1:1,1:2,1:3,1:4s,1:5,1:6s,1:7s', 'series: episodes ' + JSON.stringify(o)); ok(o.vod === 4, 'series: the player got ' + o.vod + ' episodes, not the 4 of the list'); ok(!o.link, 'series: another app was opened for episode 4 ' + o.link); console.log('series', o.eps.join(' '), '|', o.head); }
     else {
       const n = q || 'full'; ok(o.first === 'livem', n + ': first card is ' + o.first); ok(!o.scrIn && o.scrLast, n + ': «الشاشات» not in the last row'); ok(/علي سعيد الكعبي/.test(o.html) && /محمد بركات/.test(o.html), n + ': no commentator on the cards');
       ok(o.play && o.play.i === 0 && o.play.l[0][1] && o.play.l[1][1] && o.play.l[0][1] !== o.play.l[1][1], n + ': live list ' + JSON.stringify(o.play)); ok(o.play && o.play.l[0].join().includes('محمد') || o.play && o.play.l[0].join().includes('الكعبي'), n + ': no commentator in the player');
