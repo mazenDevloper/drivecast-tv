@@ -2481,7 +2481,8 @@ public class PlayerActivity extends Activity {
             return true;
         }
         if (ok && offered) { openOtherPlayer(); return true; }
-        if (ok && !player.getPlayWhenReady()) { playPause(true); return true; }
+        if (ok && ytNow == null && ytIdOf(urls[i]) != null) { errors = 0; setNote(null); open(); return true; }   // a YouTube episode that did not play: once more
+        if (ok && ytNow == null && !player.getPlayWhenReady()) { playPause(true); return true; }
         if (ok && vod()) { playPause(null); return true; }   // an episode: OK pauses / plays (held: the options)
         boolean wind = canWind() || ytVod();
         // ◀ ▶ — a stream that can be wound: back / on 10 s (held: 30 s at a time). A plain live channel: ◀ the channel before
