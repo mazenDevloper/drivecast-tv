@@ -4290,7 +4290,7 @@ async function resolveChannel(c) {
 async function playChannel(list, i) {
   const fromHome = list === LIVE || (GTVH && list === GTVF);   // (Mi's home row: ▲▼ go through it in its order)
   if (list && list[i] && list[i].sx) { toast('⏳ أطلب روابط البث…', 3000); const a = Math.max(0, i - 15), win = list.slice(a, i + 16), cut = p => Promise.race([p, new Promise(r => setTimeout(() => r(null), 4000))]);
-    const got = await Promise.all(win.map(c => c.sx ? cut(sxResolve(c)) : Promise.resolve(c))); if (!got[i - a]) { toast('⛔ الإضافة ما رجّعت رابط بث لهذي القناة', 3500); return; }
+    const got = await Promise.all(win.map(c => c.sx ? cut(sxResolve(c)) : Promise.resolve(c))); if (!got[i - a]) { toast('⛔ إضافة Stremio ' + (win[i - a].sxno || 'ما ردّت بالوقت') + ' — جرّب قناة ثانية منها', 4000); return; }
     const keep = got.map((c, k) => [c, k]).filter(x => x[0]); list = keep.map(x => x[0]); i = keep.findIndex(x => x[1] === i - a); }   // ↑↓ in the player: the others of its row that answered   // 🎬 a Stremio channel: its link is asked for now
   if (list && list[i] && list[i].dyn) {
     const r = await dynResolve(list[i]);
@@ -6761,7 +6761,10 @@ async function sxOpen(u, say) {
   } catch (e) { swallow(e); say('ما قدرت أفتح الإضافة — تأكد من الرابط ومن الإنترنت'); }
 }
 async function sxResolve(c) {
-  try { const j = JSON.parse(await getText(`${c.sx.base}/stream/${c.sx.t || 'tv'}/${encodeURIComponent(c.sx.id)}.json`)), s = (j.streams || []).find(x => x && /^https?:/i.test(x.url || '')); return s ? { ...c, url: s.url } : null; } catch (e) { swallow(e); return null; }
+  // asked twice at most; why nothing came is kept on the channel, so it can be said
+  for (let n = 0; n < 2; n++) try { const j = JSON.parse(await getText(`${c.sx.base}/stream/${c.sx.t || 'tv'}/${encodeURIComponent(c.sx.id)}.json`)), l = arr(j.streams), s = l.find(x => x && /^https?:/i.test(x.url || '')); c.sxno = s ? '' : l.length ? 'ردّت، لكن روابطها ما تشتغل خارج Stremio' : 'ردّت بدون أي رابط'; return s ? { ...c, url: s.url } : null; }
+  catch (e) { swallow(e); c.sxno = 'ما ردّت'; if (!n) await new Promise(r => setTimeout(r, 800)); }
+  return null;
 }
 async function m3uvOpen(u) {
   u = String(u || '').trim(); const say = t => { $('#m3uvSay').textContent = t; };
@@ -7668,7 +7671,9 @@ async function xsEps(x, b) {
 // 🔄 a series' episodes always the newest: the server asked each time it opens (not the copy kept from the list or the first look —
 // «The Floor» stayed at 2 episodes); its new episodes join the list, the open panel redrawn on the same episode
 function serMerge(r, fresh) {
-  if (!r || !fresh || !fresh.length) return false; { const f = new Set(fresh.filter(y => !y.sh).map(y => y.s + ':' + y.e)); r.eps = r.eps.filter(y => !(y.sh && f.has(y.s + ':' + y.e))); } const have = new Set(r.eps.map(y => y.s + ':' + y.e)), add = fresh.filter(y => !have.has(y.s + ':' + y.e));
+  if (!r || !fresh || !fresh.length) return false; { const f = new Set(fresh.filter(y => !y.sh).map(y => y.s + ':' + y.e)); r.eps = r.eps.filter(y => !(y.sh && f.has(y.s + ':' + y.e))); } const have = new Map(r.eps.map(y => [y.s + ':' + y.e, y])), add = fresh.filter(y => !have.has(y.s + ':' + y.e));
+  // (30 Dec: every episode answered 404) the server gives its episodes new numbers and the address kept here is dead: the one it gives now stands behind it, the same account's first; the player takes it when the old one is refused
+  for (const y of fresh) { const o = have.get(y.s + ':' + y.e), u = y.c && y.c.url; if (!o || o === y || o.sh || y.sh || !u || u === o.c.url) continue; const l = (o.alts || []).filter(z => z !== u), own = z => { const a = XTU.exec(z), b = XTU.exec(o.c.url); return !!a && !!b && a[1] === b[1] && a[2] === b[2]; }; own(u) ? l.unshift(u) : l.push(u); o.alts = l.slice(0, 3); }
   if (!add.length) return false; r.eps = [...r.eps, ...add].sort((a, b) => a.s - b.s || a.e - b.e); for (const y of add) SERIDX.set(y.c.url, { r, x: y }); return true;
 }
 async function serFresh(r, step) {
@@ -7744,6 +7749,7 @@ async function mbcLoad() { if (!SERIES() && !couchOn()) return; await Promise.al
 })();
 setTimeout(mbcLoad, 8000); setInterval(() => { if (SERIES() || couchOn()) mbcLoad(); }, 10 * 60e3);
 // the player says where it stopped (its pause, back, or another episode): kept per series, so «كمّل المشاهدة» starts there
+window.vodAlt = (url, now) => { const h = SERIDX.get(url); if (!h || h.x.sh) return; h.x.alts = [...(h.x.alts || []).filter(u => u !== now), url].slice(0, 3); h.x.c = { ...h.x.c, url: now }; SERIDX.set(now, h); };   // the address that played is the episode's from now on
 window.vodPos = (url, pos, dur) => {
   const h = SERIDX.get(url); if (!h || !(dur > 60e3)) return;
   const { r, x } = h, old = SERW[r.key] || {}, done = { ...(old.done || {}) }; if (pos / dur >= 0.92) done[x.s + ':' + x.e] = 1;

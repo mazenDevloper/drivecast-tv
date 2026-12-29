@@ -431,7 +431,9 @@ public class PlayerActivity extends Activity {
         p.finish();
     }
     // the account's place: taken while one of its channels is open; after it is let go the server gets a moment to see it, so the next channel is not counted as a second viewer
-    private static volatile boolean seatOn; private static volatile long seatEnd; private static final long SEAT_REST = 600;
+    private static volatile boolean seatOn; private static volatile long seatEnd; static final long SEAT_REST = 600;
+    /** what is left of that moment (0: the place is free) */
+    static long rest() { return Math.max(0, SEAT_REST - (System.currentTimeMillis() - seatEnd)); }
     static void seatFree() { if (seatOn) { seatOn = false; seatEnd = System.currentTimeMillis(); } }
     static boolean playing() { PlayerActivity p = live; try { return p != null && p.player != null && p.player.getPlayWhenReady(); } catch (Throwable t) { return false; } }
     /** 🕌 the adhan / iqamah sounds: the channel's own sound off until it ends (the picture goes on, nothing written over it) */

@@ -52,6 +52,7 @@ js "TV.watchFull(JSON.stringify([{name:'EP 1',url:'https://www.youtube.com/watch
 sleep 5; shot 38a-youtube; sleep 9; shot 38b-youtube; key KEYCODE_DPAD_RIGHT 3; shot 38-youtube-episode; adb logcat -d | grep -iE 'chromium|youtube' | tail -25 > $O/yt.txt; curl -s -m 15 -o /dev/null -w 'yt embed %{http_code}\n' -e https://mazendevloper.github.io/ https://www.youtube.com/embed/aqz-KE-bpKQ >> $O/yt.txt; key KEYCODE_DPAD_CENTER 2; shot 39-youtube-paused; key KEYCODE_BACK 3
 # 🎞️ (29 Dec) an episode of the lists: the films' player, as before; then one whose server refuses (says why)
 js "TV.vod(JSON.stringify([{name:'OWN 1',url:'http://10.0.2.2:8099/a.m3u8?g=ep1',st:0},{name:'OWN 2',url:'http://10.0.2.2:8097/series/u/p/2.mp4',st:0}]),0);1"; sleep 8; shot 40-own-episode
+js "TV.vod(JSON.stringify([{name:'RENEWED 1',url:'http://10.0.2.2:8097/series/u/p/1.mp4',alts:['http://10.0.2.2:8099/a.m3u8?g=ep2'],st:0}]),0);1"; sleep 12; shot 41-renewed-episode
 adb shell dumpsys activity activities | grep -m1 -E 'ResumedActivity' | grep -q VodActivity && say "✅ an own episode in the films' player" || say "❌ an own episode elsewhere"
 key KEYCODE_DPAD_DOWN 9; shot 41-own-refused; key KEYCODE_BACK 3
 # 🌐 (29 Dec) the broadcasters' own pages inside the player (from another country some refuse their picture: what the page shows is looked at)

@@ -37,7 +37,7 @@ import java.util.List;
  */
 public class VodActivity extends Activity {
     private ExoPlayer player; private PlayerView view; private TextView title;
-    private final List<String> urls = new ArrayList<>(), names = new ArrayList<>();
+    private final List<String> urls = new ArrayList<>(), names = new ArrayList<>(); private final List<List<String>> alts = new ArrayList<>(); private String altOn;
     private final Handler h = new Handler(Looper.getMainLooper()); private int again;
 
     static Intent of(Context c, String json, int index) {
@@ -63,7 +63,7 @@ public class VodActivity extends Activity {
             JSONArray a = new JSONArray(getIntent().getStringExtra("items"));
             for (int k = 0; k < a.length(); k++) {
                 JSONObject o = a.getJSONObject(k);
-                urls.add(o.optString("url")); names.add(o.optString("name"));
+                urls.add(o.optString("url")); names.add(o.optString("name")); JSONArray al = o.optJSONArray("alts"); List<String> l = new ArrayList<>(); for (int q = 0; al != null && q < al.length() && q < 2; q++) if (al.optString(q).startsWith("http")) l.add(al.optString(q)); alts.add(l);
                 if (k == index) start = o.optLong("st", 0);
                 items.add(new MediaItem.Builder().setUri(o.optString("url"))
                     .setMediaMetadata(new MediaMetadata.Builder().setTitle(o.optString("name")).build()).build());
@@ -77,17 +77,22 @@ public class VodActivity extends Activity {
         view.setPlayer(player);
         player.setMediaItems(items, Math.max(0, Math.min(index, items.size() - 1)), start > 0 ? start : C.TIME_UNSET);
         player.addListener(new Player.Listener() {
-            @Override public void onMediaItemTransition(MediaItem m, int why) { report(); showTitle(); nowSrc(); }
+            @Override public void onMediaItemTransition(MediaItem m, int why) { if (why != Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) { again = 0; altOn = null; } report(); showTitle(); nowSrc(); }
             @Override public void onPlayerError(PlaybackException e) {
                 int code = 0; for (Throwable q = e; q != null; q = q.getCause()) if (q instanceof androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) { code = ((androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) q).responseCode; break; }
                 boolean net = e.errorCode >= PlaybackException.ERROR_CODE_IO_UNSPECIFIED && e.errorCode < PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED;
                 h.removeCallbacks(hideTitle); title.setVisibility(View.VISIBLE);
-                if (net && ++again <= 2 && code != 404) { title.setText("⏳ أعيد المحاولة…"); h.postDelayed(() -> { if (player != null) { player.prepare(); player.play(); } }, 1500L * again); return; }   // the server has not let the channel before go yet
-                title.setText("⚠️ ما اشتغلت هالحلقة (" + (code > 0 ? "رمز " + code : net ? "السيرفر ما رد" : "صيغة " + e.errorCode) + ") — جرّب التالية (▼)");
+                final int k = player == null ? -1 : player.getCurrentMediaItemIndex(); if (k < 0 || k >= urls.size()) return; final long at = Math.max(0, player.getCurrentPosition());
+                if (net && ++again == 1) { title.setText("⏳ أعيد المحاولة…"); h.postDelayed(() -> { if (player != null) { player.prepare(); player.play(); } }, 2500); return; }   // the server has not let the channel before go yet (some say so with 404)
+                if (net && !alts.get(k).isEmpty()) {   // 🔁 the server gave its episodes new numbers: the address it gives now, then the same episode in another of your lists (one after the other, never two together)
+                    altOn = alts.get(k).remove(0); title.setText("⏳ أجيب الرابط الجديد للحلقة…"); player.replaceMediaItem(k, new MediaItem.Builder().setUri(altOn).setMediaMetadata(new MediaMetadata.Builder().setTitle(names.get(k)).build()).build());
+                    h.postDelayed(() -> { if (player != null) { player.seekTo(k, at); player.prepare(); player.play(); } }, PlayerActivity.SEAT_REST); return; }
+                final String w = "⚠️ ما اشتغلت هالحلقة (" + (code > 0 ? "رمز " + code : net ? "السيرفر ما رد" : "صيغة " + e.errorCode) + ")"; title.setText(w + " — جرّب التالية (▼)"); altOn = null;
+                if (net && Iptv.seat(urls.get(k))) new Thread(() -> { String say = Iptv.account(urls.get(k)).replace("العطل من هالقناة", "الحلقة نفسها مو موجودة في السيرفر"); runOnUiThread(() -> { if (player != null && !say.isEmpty() && String.valueOf(title.getText()).startsWith(w)) title.setText(w + "\n" + say); }); }, "vod-why").start();
             }
-            @Override public void onIsPlayingChanged(boolean on) { if (on) { again = 0; if (String.valueOf(title.getText()).startsWith("⏳")) showTitle(); } }
+            @Override public void onIsPlayingChanged(boolean on) { if (on) { again = 0; if (altOn != null) { int k = player.getCurrentMediaItemIndex(); String js = "window.vodAlt&&vodAlt(" + JSONObject.quote(urls.get(k)) + "," + JSONObject.quote(altOn) + ")"; altOn = null; HomeActivity a = HomeActivity.alive; if (a != null) a.runOnUiThread(() -> a.run(js)); } if (String.valueOf(title.getText()).startsWith("⏳")) showTitle(); } }
         });
-        player.prepare(); player.play();
+        long rest = PlayerActivity.rest(); if (rest > 0) h.postDelayed(() -> { if (player != null) { player.prepare(); player.play(); } }, rest); else { player.prepare(); player.play(); }   // 🪑 the channel before is let go first
         showTitle();
         h.postDelayed(tick, 15000);
     }
