@@ -37,8 +37,8 @@ const EPS = { success: true, productList: { hasMore: false, products: [1, 2, 3, 
     if (series) { ok(!o.err && o.eps.join() === '1:1,1:2,1:3,1:4s,1:5,1:6s,1:7s', 'series: episodes ' + JSON.stringify(o)); ok(o.vod === 4, 'series: the player got ' + o.vod + ' episodes, not the 4 of the list'); ok(/id-4$/.test(o.link || ''), 'series: episode 4 opened ' + o.link); console.log('series', o.eps.join(' '), '|', o.head); }
     else {
       const n = q || 'full'; ok(o.first === 'livem', n + ': first card is ' + o.first); ok(!o.scrIn && o.scrLast, n + ': «الشاشات» not in the last row'); ok(/علي سعيد الكعبي/.test(o.html) && /محمد بركات/.test(o.html), n + ': no commentator on the cards');
-      ok(o.play && o.play.i === 0 && o.play.l[0][3] === 2 && o.play.l[1][3] === 2 && o.play.l[0][1] && o.play.l[1][1] && !o.play.l[2]?.[1], n + ': live list ' + JSON.stringify(o.play)); ok(o.play && o.play.l[0].join().includes('محمد') || o.play && o.play.l[0].join().includes('الكعبي'), n + ': no commentator in the player');
-      ok(o.kick.times === 1 && o.kick.now === 'http://spare.t/2.ts', n + ': kick-off check ' + JSON.stringify(o.kick)); console.log(n, JSON.stringify(o.play), JSON.stringify(o.kick));
+      ok(o.play && o.play.i === 0 && o.play.l[0][1] && o.play.l[1][1] && o.play.l[0][1] !== o.play.l[1][1], n + ': live list ' + JSON.stringify(o.play)); ok(o.play && o.play.l[0].join().includes('محمد') || o.play && o.play.l[0].join().includes('الكعبي'), n + ': no commentator in the player');
+      ok(o.kick.times === 0, n + ': a link asked by itself (29 Dec: never) ' + JSON.stringify(o.kick)); console.log(n, JSON.stringify(o.play), JSON.stringify(o.kick));
     }
     if (process.env.SHOT) { await p.waitForTimeout(400); await p.screenshot({ path: process.env.SHOT + (q.replace(/\W/g, '') || 'full') + '.png' }); } await cx.close();
   }

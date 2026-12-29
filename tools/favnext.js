@@ -15,7 +15,7 @@ const g = (id, dt, h, a, lg) => ({ id, startTime: new Date((T + dt) * 1000).toIS
       const row = () => document.querySelector(q ? '#g-cm' : '#s-cm'), draw = () => { ROWL = MLIST; DAYM = MLIST; DAYM.at = Date.now() + 1e9; MTAB = 'all'; couchRows.now = 1; couchRows(); if (q) { GTVSIG = ''; gtvUi(); } const c = [...row().children].map(x => x.dataset.act || x.dataset.dm), f = row().querySelector('.favm'); return { c: c.slice(0, 3), t: f && f.innerText.replace(/\s+/g, ' '), cls: f && f.className }; };
       FNEXT.at = 0; loadFnext.t = 0; await loadFnext();
       MLIST = [mk(0, 'نيوكاسل', 'فولهام', 'الدوري الإنجليزي', 'live', T - 1200, ['beIN SPORTS 1']), mk(1, 'أوساسونا', 'خيتافي', 'الدوري الإسباني', 'live', T - 900, ['beIN SPORTS 2'])]; out.far = draw();
-      await livePlay(); await z(100); out.live = W[0] && W[0][0].slice(0, 2).map(x => x.url);
+      await livePlay(); await z(100); out.live = W[0] && W[0][0].filter((x, k, a) => x.mk && (!k || x.mk !== a[k - 1].mk)).slice(0, 2).map(x => x.url);
       window.__far = 1; const keep = MLIST; const el = row().querySelector('.favm'); out.idx = dmI(el.dataset.dm); out.after = draw().c.length; out.rowN = [...row().querySelectorAll('[data-dm]')].length; MLIST = keep;
       MLIST = [...keep.filter(m => !m.__fn), mk(2, 'العين', 'عجمان', 'دوري أدنوك للمحترفين', 'upcoming', T + 60, ['AD Sports 1'])]; out.today = draw(); out.dup = [...row().querySelectorAll('.sxb')].filter(x => /العين/.test(x.innerText)).length;
       MLIST[MLIST.length - 1] = mk(2, 'العين', 'عجمان', 'دوري أدنوك للمحترفين', 'live', T - 900, ['AD Sports 1']); draw(); { const f = document.querySelector(q ? '#g-my .favm' : '#s-my .favm'); out.now = { t: f && f.innerText.replace(/\s+/g, ' '), cls: f && f.className }; } return out;

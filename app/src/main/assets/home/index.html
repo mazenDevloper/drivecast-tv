@@ -1333,7 +1333,8 @@ async function gtvNamed(m, n, links, say) {   // the channel of that name: found
 document.addEventListener('focusin', e => { clearTimeout(gtvNamed.t); const b = e.target; if (!GTVH || !b.dataset || b.dataset.dm == null || !b.closest('#g-cm,#g-my')) return;
   gtvNamed.t = setTimeout(() => { try { const m = MLIST[dmI(b.dataset.dm)], n = m && gtvName(m); if (n) gtvNamed(m, n, matchLinks(m).filter(x => x.c)); } catch (er) { swallow(er); } }, 500); });
 async function gtvMatchPlay(mi) {
-  const m = MLIST[mi]; if (!m) return; if (omSay(m)) toast(omSay(m) + ' — أفتح ' + chEn(mChannels(m)[0] || 'Oman Sport'), 4000); const links = matchLinks(m).filter(x => x.c), n = gtvName(m) || (links.length ? '' : mChannels(m).filter(x => !NEWSCH.test(x))[0] || '');
+  const m = MLIST[mi]; if (!m) return; if (omSay(m)) toast(omSay(m) + ' — أفتح ' + chEn(mChannels(m)[0] || 'Oman Sport'), 4000); if (fastRing(m, matchLinks(m)).length) return matchGo(m, null);
+  const links = matchLinks(m).filter(x => x.c), n = gtvName(m) || (links.length ? '' : mChannels(m).filter(x => !NEWSCH.test(x))[0] || '');
   if ((links[0] && links[0].hand) || !n) { if (links.length) return playMatch(mi); const c = gtvCarrier(m); if (c) toast('ما فيه قناة مسجّلة لهالمباراة — أشغّل ' + chEn(c.name), 4000); if (!c) return toast('ما لقيت قناة عربية تنقل هالمباراة ولا Alwan Sport 1 في قوائمك'); return matchGo(m, { c }); }
   const c = await gtvNamed(m, n, links, true);
   if (!c) { if (links.length) { toast('ما لقيت «' + chEn(n) + '» في قوائمك — أشغّل ناقل ثاني: ' + chEn(links[0].c.name), 4000); return playMatch(mi); } return toast('ما لقيت «' + chEn(n) + '» في قوائمك', 4000); }
@@ -1519,22 +1520,16 @@ let cardsT = 0; const cardsSoon = () => { clearTimeout(cardsT); cardsT = setTime
 setTimeout(loadComm, 9000); setInterval(loadComm, 10 * 60e3);
 // ⚽ (asked 26 Dec) «المباريات المباشرة», the first card of the row: OK plays the first live match, ▲▼ then go from a live match to the next (its own carriers
 // stay behind it as spare sources), the bar says the match, its score and who commentates
-function liveList() { const seen = new Set(), l = []; for (const m of [...(ROWL || []), ...(MLIST || [])]) { if (!m || !liveNow(m)) continue; const k = mKey(m); if (seen.has(k)) continue; seen.add(k); if (matchLinks(m).some(x => x.c && !x.sx && /^https?:/.test(x.c.url || '')) || (GTVH && gtvName(m))) l.push(m); }
+function liveList() { const seen = new Set(), l = []; for (const m of [...(ROWL || []), ...(MLIST || [])]) { if (!m || !liveNow(m)) continue; const k = mKey(m); if (seen.has(k)) continue; seen.add(k); if (fastRing(m).length || matchLinks(m).some(x => x.c && !x.sx && /^https?:/.test(x.c.url || '')) || (GTVH && gtvName(m))) l.push(m); }
   const om = m => isOmL(m) ? 1 : 0; return l.sort((a, b) => (GTVH ? om(b) - om(a) || (favTeam(b) ? 1 : 0) - (favTeam(a) ? 1 : 0) : 0) || (b.mine ? 1 : 0) - (a.mine ? 1 : 0) || om(b) - om(a) || (a.timestamp || 0) - (b.timestamp || 0)); }
 function liveCard1() { const n = liveList().length; if (!n) return '';
   return `<button class="gcard gupd f livem" data-act="livem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg><b>المباريات المباشرة</b><small>${n === 1 ? 'مباراة وحدة الآن' : n === 2 ? 'مباراتين الآن · ▲▼ بينهم' : AR(n) + (n > 10 ? ' مباراة' : ' مباريات') + ' الآن · ▲▼ بينها'}</small></button>`; }
 async function livePlay() {
-  const ms = liveList(); if (!ms.length) return toast('ما فيه مباراة مباشرة الآن في قنواتك', 3000);
-  const cut = p => Promise.race([p, new Promise(r => setTimeout(() => r(null), 6000))]), used = new Set(), out = [];
-  const got = await Promise.all(ms.map(async m => { const ln = matchLinks(m).filter(x => x.c && !x.sx && /^https?:/.test(x.c.url || '')), n = GTVH && !(ln[0] && ln[0].hand) ? gtvName(m) : ''; let c = null; if (n) try { c = await cut(gtvNamed(m, n, ln)); } catch (e) { swallow(e); } return { m, ln, c: c || (ln[0] || {}).c }; }));
-  // 🏠 (asked 28 Dec) a match's carrier that is one of the home's own channels plays first, that very link; one you picked for it by hand stays before it
-  const home = (GTVH ? (GTVF.length ? GTVF : gtvFav()) : [...LIVE, ...(MYFAV || []), ...IFAV]).filter(x => x && /^https?:/.test(x.url || '') && SCAN[x.url] !== 0 && kOk(x.url) !== 0), HK = new Map(); for (const x of home) { const k = k1N(x.name); if (k && !HK.has(k)) HK.set(k, x); }
-  const homeOf = m => [...new Set([gtvName(m), ...mChannels(m)])].filter(n => n && !NEWSCH.test(n)).map(n => HK.get(k1N(n))).filter(Boolean);
-  const quick = new Map(await Promise.all(got.map(async ({ m, ln, c }) => [m, await Promise.race([matchPool(m, { c: c || (ln[0] || {}).c, pool: [c, ...ln.map(x => x.c)].filter((x, i, a) => x && a.indexOf(x) === i), quick: 1 }).catch(() => []), new Promise(z => setTimeout(() => z([]), 2500))])])));
-  for (const { m, ln, c } of got) { const pool = [...(ln[0] && ln[0].hand ? [ln[0].c] : []), ...homeOf(m), ...(quick.get(m) || []), c, ...ln.map(x => x.c)].filter((x, i, a) => x && a.indexOf(x) === i), hd = x => ln[0] && ln[0].hand && x === ln[0].c, nm = [gtvName(m), ...mChannels(m)].filter(Boolean).map(k1N), ix = x => hd(x) ? -1 : (i => i < 0 ? 99 : i)(nm.indexOf(k1N(x.name))), pm = (pool.some(ownM) ? pool.filter(x => ownM(x) || hd(x)) : pool.slice()).map((x, i) => [ix(x), i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]), p = pm.find(x => !used.has(x.url)) || pool.find(x => !used.has(x.url)); if (!p) continue; used.add(p.url);   // two matches named on one channel: the second takes its next carrier
-    out.push({ ...p, group: `⚽ ${m.home?.name || ''} × ${m.away?.name || ''}`, og: '', altx: [], rg: 1, mt: `${m.home?.name || ''} × ${m.away?.name || ''}`, mk: tKey(m.home?.name) + '|' + tKey(m.away?.name) + '|' + m.timestamp, cm: commOf(m, p.name) }); { const a = out[out.length - 1], seen = new Set([p.url]), ks = new Set([k1N(p.name)]); for (const x of quick.get(m) || []) { const k = k1N(x.name); if (seen.has(x.url) || (k && ks.has(k)) || seen.size > 5) continue; seen.add(x.url); ks.add(k); out.push({ ...x, group: a.group, mt: a.mt, mk: a.mk, rg: 1 }); } } }
-  if (!out.length) return toast('ما لقيت قناة لهالمباريات في قوائمك', 3000);
-  return playChannel(out, 0);
+  const used = new Set(), out = []; let k = 0;
+  for (const m of liveList()) { const q = fastRing(m), f = q.findIndex(c => !used.has(c.url)); if (f < 0) continue; if (++k > 14) break; const o = [q[f], ...q.filter((c, i) => i !== f)].slice(0, 5); used.add(o[0].url); out.push(...o.map(c => ringTag(m, c))); }
+  if (out.length) { MATCHPLAY = true; return playChannel(out, 0); }
+  const m = liveList()[0]; if (!m) return toast('ما فيه مباراة مباشرة الآن في قنواتك', 3000); const i = (MLIST || []).indexOf(m); if (i < 0) MLIST = [m, ...(MLIST || [])];   // none of them in your lists: the first, the long way
+  return GTVH ? gtvMatchPlay(Math.max(0, i)) : playMatch(Math.max(0, i));
 }
 // ⭐ (asked 28 Dec) the second card: the nearest match of the named clubs, however many days away, its day written big. The day's list knows it best (its channel, its
 // minute); beyond it, 365Scores' fixtures of the seven clubs in one small answer, kept on the device and read again every half hour
@@ -1585,6 +1580,7 @@ function favCard(m, i, kd = 'f') {
 const KICK = new Map(), kOk = u => { const v = KICK.get(u); return v && Date.now() - v.t < 3 * 3600e3 ? v.ok : undefined; };
 const kDot = m => { if (!KICK.size || m.status === 'finished') return ''; const c = (matchLinks(m).find(x => x.c && !x.sx) || {}).c; return c && kOk(c.url) === 1 ? '<em class="kok" title="الرابط شغّال"></em>' : ''; };
 async function kickCheck(list) {
+  return;   // (29 Dec) no link is asked by itself any more: the lists' servers count each as one more viewer and refuse the account
   if (!TV.kick || (LITE && SERIES()) || kickCheck.busy) return; const now = Date.now() / 1000, bells = REMIND();
   const ms = list.filter(m => m && m.status !== 'finished' && now - m.timestamp > -60 && now - m.timestamp < 150).filter(m => { try { return !localStorage.getItem('kick:' + mKey(m) + m.timestamp); } catch (e) { return false; } })
     .sort((a, b) => (b.mine || bells.includes(mKey(b)) ? 1 : 0) - (a.mine || bells.includes(mKey(a)) ? 1 : 0)).slice(0, 6); if (!ms.length) return;
@@ -3682,11 +3678,13 @@ window.srcWorked = (n, u, picked) => { const k = chKey(n); if (!k || !/^https?:/
   BEST[k] = u; try { localStorage.setItem('best', JSON.stringify(BEST)); } catch (e) { swallow(e); }
   [ILIST, IFAV, MYFAV || [], STARL].forEach(l => l.forEach(c => { if (c && chKey(c.name) === k) c.url = u; })); GTVGC = null; GTVSIG = ''; };
 // 🔄 (asked 22 Dec) the player's «بدّل المصدر»: every source in the lists whose name has all the words (the quality words aside), nearest name first
-window.srcFind = (name, q) => { if (GTVH) bakLoad();
+window.srcFind = (name, q) => {
   const ws = chKey(q || name).replace(/\b(fhd|uhd|hd|sd|4k|hevc|1080[pi]?|720p?)\b/g, ' ').split(/[\s_\-.|]+/).filter(Boolean), out = [], seen = new Set();
   for (const [k, us] of ALT) if (ws.every(w => k.includes(w))) us.forEach(u => { if (/^https?:/.test(u) && !seen.has(u)) { seen.add(u); out.push([k, u]); } });
   return out.sort((a, b) => Math.abs(a[0].length - chKey(name).length) - Math.abs(b[0].length - chKey(name).length)).slice(0, 40); };
-window.altsFor = (name, url) => { bakLoad(); const l = altsOf({ name, url }), e = PUBR.get(hk(name)); if (e) e.l.forEach(c => { if (c.url !== url && !l.includes(c.url)) l.push(c.url); }); else if (l.length < 3) wideFind(name).catch(swallow); return l; };   // (the backup lists' sources reach the player at its next ask)
+// (29 Dec) the other lists are not read whole into the page while a channel plays (it filled the Mi's memory and the home started from nothing): the one name is looked for in them
+const ALTX = new Map(); function altSeek(name) { const k = k1N(name), e = ALTX.get(k); if (!GTVH || !TV.m3uFind || !k || (e && Date.now() - e.t < 36e5)) return; ALTX.set(k, { t: Date.now(), l: [] }); const re = nameRe(name); if (re) storeFind(re, 200).then(l => ALTX.set(k, { t: Date.now(), l: [...new Set(l.filter(c => k1N(c.name) === k).map(c => c.url))].slice(0, 12) })).catch(swallow); }
+window.altsFor = (name, url) => { altSeek(name); const l = [...new Set([...altsOf({ name, url }), ...((ALTX.get(k1N(name)) || {}).l || [])])].filter(u => u !== url), e = PUBR.get(hk(name)); if (e) e.l.forEach(c => { if (c.url !== url && !l.includes(c.url)) l.push(c.url); }); else if (l.length < 3) wideFind(name).catch(swallow); return l; };   // (the backup lists' sources reach the player at its next ask)
 // 🛟 Mi (asked 21 Dec): the backup = the next of your lists that gives channels, kept the same way (10 groups × 10, once a day);
 // its channels join each channel's other sources (same name, then nearest) — read a minute after the main list, and again when a channel fails
 let BAKAT = 0, GTVMAIN = null;
@@ -4349,7 +4347,6 @@ async function resolveChannel(c) {
   return fresh ? { ...c, url: fresh.url, logo: c.logo || fresh.logo } : c;
 }
 async function playChannel(list, i) {
-  if (GTVH) bakLoad();   // 🛟 Mi: the backup lists read now, so the player's one ask for other sources finds them
   const fromHome = list === LIVE || (GTVH && list === GTVF);   // (Mi's home row: ▲▼ go through it in its order)
   if (list && list[i] && list[i].sx) { toast('⏳ أطلب روابط البث…', 3000); const a = Math.max(0, i - 15), win = list.slice(a, i + 16), cut = p => Promise.race([p, new Promise(r => setTimeout(() => r(null), 4000))]);
     const got = await Promise.all(win.map(c => c.sx ? cut(sxResolve(c)) : Promise.resolve(c))); if (!got[i - a]) { toast('⛔ الإضافة ما رجّعت رابط بث لهذي القناة', 3500); return; }
@@ -4391,7 +4388,7 @@ async function playChannel(list, i) {
   if (S('player', 'in') === 'ext' && TV.external && !/youtu\.?be/.test(c.url)) return TV.external(c.url);   // the settings: always another player
   const streams = list.filter(x => !/^yt-live:|^yt-search:/.test(x.url) && (inYt || !/youtu\.?be/.test(x.url))), k = streams.indexOf(c);
   const rn = c.rg ? (n => n < 0 ? streams.length : n)(streams.findIndex(x => !x.rg)) : 0;   // how many carriers ▲▼ go round
-  if (TV.watchFull) TV.watchFull(JSON.stringify(streams.map((x, j) => ({ tm: x.rel ? (/live/i.test(x.rel) ? 'LIVE' : (t => isNaN(t) ? '' : hm24(t / 1000))(Date.parse(x.rel.replace('·', '')))) : '', url: x.url, ua: x.ua || '', ref: x.ref || '', org: x.org || '', name: x.name, logo: x.logo || '', group: (x.og && x.pl ? x.og : x.group) || (x.cc ? x.cc.toUpperCase() : ''), pl: x.pl || (x.mine ? 'قوائمي' : x.arl ? 'iptv-org' : x.dyn ? 'البث المتجدد' : /youtu/.test(x.url) ? 'يوتيوب' : 'Free-TV'), cc: ccOf(x), epg: epgRows(x).slice(0, Math.abs(j - k) < 300 ? 16 : 4),   /* the guide column in the player: hours ahead */ alts: x === c || streams.length <= 60 || x.altx ? (l => x.rg ? l.map((u, i) => [pubUrls().has(u) ? 1 : 0, i, u]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(y => y[2]) : l)([...new Set([...altsOf(x), ...(x.altx || [])])]) : [], auto: auto ? 1 : 0, ...(x.mk ? { mt: x.mt, mk: x.mk, cm: x.cm || '', ring: rn, rk: 'm' } : {}) }))), Math.max(0, k));
+  if (TV.watchFull) TV.watchFull(JSON.stringify(streams.map((x, j) => ({ tm: x.rel ? (/live/i.test(x.rel) ? 'LIVE' : (t => isNaN(t) ? '' : hm24(t / 1000))(Date.parse(x.rel.replace('·', '')))) : '', url: x.url, ua: x.ua || '', ref: x.ref || '', org: x.org || '', name: x.name, logo: x.logo || '', group: (x.og && x.pl ? x.og : x.group) || (x.cc ? x.cc.toUpperCase() : ''), pl: x.pl || (x.mine ? 'قوائمي' : x.arl ? 'iptv-org' : x.dyn ? 'البث المتجدد' : /youtu/.test(x.url) ? 'يوتيوب' : 'Free-TV'), cc: ccOf(x), epg: epgRows(x).slice(0, Math.abs(j - k) < 300 ? 16 : 4),   /* the guide column in the player: hours ahead */ alts: x.altl ? x.altl : x === c || streams.length <= 60 || x.altx ? [...new Set([...altsOf(x), ...(x.altx || [])])] : [], auto: auto ? 1 : 0, ...(x.mk ? { mt: x.mt, mk: x.mk, cm: x.cm || '', ring: rn, rk: 'm' } : {}) }))), Math.max(0, k));
   else if (TV.watch) TV.watch(JSON.stringify(streams.map(x => x.url)), JSON.stringify(streams.map(x => x.name)), Math.max(0, k)); else TV.link(c.url);
 }
 // OK on the match card: the channel that shows it (from the lists), else that channel's app on the TV, else today's matches
@@ -5290,9 +5287,35 @@ let PUBSET = null, PUBSETK = '';
 function pubUrls() { const k = [ILIST.length, GSP.length, (SPORTS?.list || []).length].join(); if (PUBSET && PUBSET.of === ILIST && PUBSETK === k) return PUBSET;
   const s = new Set(), mine = new Set(); for (const c of ILIST) (c.mine ? mine : s).add(c.url); for (const c of STARL) mine.add(c.url); for (const c of [...GSP, ...(SPORTS?.list || []), ...DYNCH]) s.add(c.url); for (const [, us] of SRC.direct) us.forEach(u => s.add(u)); mine.forEach(u => s.delete(u)); s.of = ILIST; PUBSETK = k; return (PUBSET = s); }
 const ownM = c => !!(c && /^https?:/.test(c.url || '') && !/youtu/.test(c.url) && (c.mine || c.star || (!c.pub && !c.arl && !c.dyn && !c.sx && !pubUrls().has(c.url))));
-/** each link asked from this TV, `ms` at most → { url: 1 | 0 } (what is known already is not asked again) */
-const kickAsk = (us, ms) => { const o = {}, q = []; for (const u of us) { const k = kOk(u); if (k === undefined) q.push(u); else o[u] = k; } if (!q.length || !TV.kick) return Promise.resolve(o);
-  return new Promise(res => { const n = '__cb' + (++cbN), t = setTimeout(() => res(o), ms); setTimeout(() => { delete window[n]; }, 95e3); window[n] = x => { clearTimeout(t); try { const v = typeof x === 'string' ? JSON.parse(x) : x || {}; for (const [u, y] of Object.entries(v)) { KICK.set(u, { t: Date.now(), ok: y ? 1 : 0 }); o[u] = y ? 1 : 0; } } catch (e) { swallow(e); } res(o); }; TV.kick(JSON.stringify(q), n); }); };
+// ⚡ (29 Dec: «أجهّز نواقل المباريات يأخذ وقت طويل… تعلق الشاشة… كل القنوات لا تعمل») your channels by name, made ready beforehand in small bites: a match opens from it at once — no list is
+// searched and no link is asked at that moment (a link asked is one more connection for the list's server, and it then refused the whole account)
+let OWNIX = new Map(), OWNOF = []; const OWNX = new Map(), OWNQ = /sport|رياض|be[ _.-]?in|بي ?[اإأ]?ن|kass|ك[أا]س|alwan|[أا]لوان|dhabi|ظبي|\bad\b|thm|ثمان|starz|ستارز|ssc|syria|souria|سوري|alg|جزائر|entv|\bdz\b|sudan|سودان|ملاعب|oman|عُ?مان|dubai|دبي|mbc|iraqia|عراقي|\bon\b|stc|shahid|شاهد/i;
+const ownPools = () => [HOMEC, MYFAV || [], IFAV, STARL, GFSP || [], GTVH && GFSP && GFSP.length ? [] : ILIST], ownPut = (M, c) => { if (!c || !c.name || !OWNQ.test(c.name) || !ownM(c) || NEWSCH.test(c.name) || chGoneIn(c)) return; const k = k1N(c.name); if (!k) return; const l = M.get(k); if (!l) M.set(k, [c]); else if (l.length < 12 && !l.some(x => x.url === c.url)) l.push(c); };
+let OWNGONE = new Set(); const chGoneIn = c => OWNGONE.size > 0 && OWNGONE.has(chKey(c.name));
+async function ownIxRun() {
+  const P = ownPools(); if (ownIxRun.busy || (P.length === OWNOF.length && P.every((l, i) => l === OWNOF[i]))) return; ownIxRun.busy = 1;
+  try { OWNGONE = CHDEL(); const M = new Map(); for (const l of P) await eachP(l, c => ownPut(M, c)); OWNIX = M; OWNOF = P; } finally { ownIxRun.busy = 0; }
+}
+/** the names of the matches on now or about to start that no list in the page has: looked for in the kept lists, one at a time, while nothing else goes on */
+async function warmNames() {
+  if (!GTVH || !TV.m3uFind || warmNames.busy) return; warmNames.busy = 1; try { const now = Date.now() / 1000, seen = new Set(); let n = 0;
+    for (const m of [...(ROWL || []), ...(MLIST || [])]) { if (!m || !(liveNow(m) || (m.status !== 'finished' && m.timestamp - now < 2400 && m.timestamp > now - 600))) continue;
+      for (const w of mChannels(m).slice(0, 5)) { const k = k1N(w), e = OWNX.get(k); if (!k || seen.has(k) || NEWSCH.test(w) || OWNIX.has(k) || (e && Date.now() - e.t < 3 * 36e5)) continue; seen.add(k); if (++n > 6) return;
+        await calm(); if (window.__playing || document.hidden) return; const re = nameRe(w); let l = []; if (re) try { l = (await storeFind(re, 200)).filter(c => ownM(c) && k1N(c.name) === k).slice(0, 8); } catch (er) { swallow(er); } OWNX.set(k, { t: Date.now(), l }); } } } finally { warmNames.busy = 0; }
+}
+const readyRun = () => ownIxRun().then(warmNames).catch(swallow); setInterval(() => { if (!document.hidden && !window.__playing) readyRun(); }, 60e3); setTimeout(readyRun, 12e3);
+/** the channels of yours that carry the match, best first, at once: [{ channel…, altl: its other links }] */
+function fastRing(m, links) {
+  if (!m || m.__sx) return []; if (!OWNIX.size) { const M = new Map(); for (const l of ownPools()) for (let i = 0; i < l.length && i < 1500; i++) ownPut(M, l[i]); OWNIX = M; }
+  if (!links) { const e = LKC.get(mKey(m) + '|' + (m.timestamp || '')); links = (e && e.v) || []; }
+  const out = [], ks = new Set(), us = new Set(), put = (c, alts) => { if (!c || us.has(c.url)) return; us.add(c.url); out.push({ ...c, altl: alts || [] }); };
+  for (const x of links) if (x.hand && x.c && /^https?:/.test(x.c.url || '')) { put(x.c, []); ks.add(k1N(x.c.name)); }
+  for (const n of mChannels(m)) { if (out.length > 5) break; const k = k1N(n); if (!k || ks.has(k) || NEWSCH.test(n)) continue; const l = OWNIX.get(k) || (OWNX.get(k) || {}).l; if (!l || !l.length) continue; ks.add(k);
+    const s = l.map((c, i) => [(SCAN[c.url] === 0 ? 8 : 0) + (HOMEC.includes(c) ? -1 : 0) + qRank(c, n), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); put(s[0], s.slice(1, 5).map(c => c.url)); if (out.length === 1) out.one = s; }
+  if (out.length === 1 && out.one) for (const c of out.one.slice(1, 5)) put(c, []);   // one carrier: its other qualities
+  return out;
+}
+const ringTag = (m, c) => ({ ...c, group: `⚽ ${m.home?.name || ''} × ${m.away?.name || ''}`, og: '', altx: [], rg: 1, mt: `${m.home?.name || ''} × ${m.away?.name || ''}`, mk: tKey(m.home?.name) + '|' + tKey(m.away?.name) + '|' + m.timestamp, cm: commOf(m, c.name) });
 async function matchPool(m, r) {
   const tag = x => `⚽ ${x.home?.name || ''} × ${x.away?.name || ''}`, http = c => c && /^https?:/.test(c.url || ''), late = (p, d) => Promise.race([Promise.resolve(p).catch(() => d), new Promise(res => setTimeout(() => res(d), 1200))]);
   const pool = (r.pool || [r.c]).filter(Boolean), loc = new Set(matchLinks(m).filter(x => x.local && x.c).map(x => x.c.url)), k1 = k1N;
@@ -5310,27 +5333,25 @@ async function matchPool(m, r) {
   const all0 = [...own, ...found]; if (all0.some(c => ownM(c) || hand.has(c.url))) { const l = all0.filter(c => ownM(c) || hand.has(c.url)); const at = n => { const i = named.findIndex(x => k1(x) === n); return i < 0 ? 99 : i; }; own = [...l.filter(c => hand.has(c.url)), ...l.filter(c => !hand.has(c.url)).map((c, i) => [at(k1(c.name)), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2])]; found = []; }
   const seen = new Set(), ks = new Set(), ring = [...own, ...found].filter(c => { const k = k1(c.name) || c.url; if (seen.has(c.url) || (c !== own[0] && ks.has(k))) return false; seen.add(c.url); ks.add(k); return true; });
   if (ring.length < 2 && http(ring[0])) { const c0 = ring[0], k = k1(c0.name), l = [...lists, ...(GTVH ? [] : MPOOLS())].filter(c => good(c) && (ownM(c) || !ownM(c0)) && k && k1(c.name) === k && !seen.has(c.url) && seen.add(c.url)); ring.push(...l.map((c, x) => [qRank(c, c0.name), x, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 5).map(x => x[2])); }
-  // the first one asked before it opens: a dead one gives its place to the first of the others that answers (nothing is waited for more than a few seconds)
-  if (!r.quick && http(ring[0]) && ring.length > 0) { const a = await kickAsk([ring[0].url], 2500); if (a[ring[0].url] === 0) { const rest = [...new Set([...altsOf(ring[0]).map(url => ({ ...ring[0], url })), ...ring.slice(1)].filter(http).map(c => c.url))].filter(u => !pubUrls().has(u)).slice(0, 5), b = rest.length ? await kickAsk(rest, 5000) : {}, up = rest.find(u => b[u] === 1);
-      if (up) { const i = ring.findIndex(c => c.url === up), c = i >= 0 ? ring.splice(i, 1)[0] : { ...ring[0], url: up }; if (i < 0) ring.shift(); ring.unshift(c); } } }
   const mt = `${m.home?.name || ''} × ${m.away?.name || ''}`, mk = tKey(m.home?.name) + '|' + tKey(m.away?.name) + '|' + m.timestamp;
   const out = ring.map(c => ({ ...c, group: tag(m), og: '', altx: c.altx || [], rg: 1, mt, mk, cm: commOf(m, c.name) })), had = new Set(out.map(c => c.url));
   const add = (c, g) => { if (c && c.url && !c.sx && !had.has(c.url)) { had.add(c.url); out.push({ ...c, og: '', group: g }); } };
   for (const c of pool) if (loc.has(c.url)) add(c, '🌍 قنوات بلد الفريقين');
   for (const c of MPINS()) add(c, '⚽ مثبّتة للمباريات');
-  return r.quick ? out.slice(0, ring.length) : out;
+  return out;
 }
 /** a match's channel, with its carriers round it */
-async function matchGo(m, r, i = 0) {
-  const l = await matchPool(m, r), n = l.filter(c => c.rg).length; if (n && !ownM(l[0]) && !matchLinks(m).some(x => x.hand)) toast('🌍 ناقل هالمباراة مو في قوائمك — أشغّل قناة مفتوحة', 4000);
-  const more = await moreMatches(m, new Set(l.slice(0, n).map(c => c.url))); MATCHPLAY = true; return playChannel([...l.slice(0, n), ...more, ...l.slice(n)], Math.min(i, l.length - 1));
+async function matchGo(m, r) {
+  const f = fastRing(m, matchLinks(m)), c = r && r.c; if (f.length) { const k = c && k1N(c.name), l = c && (r.force || ownM(c)) && /^https?:/.test(c.url || '') ? [{ ...c, altl: (f.find(x => x.url === c.url) || {}).altl || [] }, ...f.filter(x => x.url !== c.url && (k1N(x.name) !== k || f.length < 3))] : f; return openRing(m, l.map(x => ringTag(m, x))); }
+  const l = await matchPool(m, r); if (l[0] && !ownM(l[0]) && !matchLinks(m).some(x => x.hand)) toast('🌍 ناقل هالمباراة مو في قوائمك — أشغّل قناة مفتوحة', 4000);
+  return openRing(m, l);
 }
-/** ▲▼ (asked 29 Dec) the other matches on now, each with the channels that carry it (◀ ▶ go through those) */
-async function moreMatches(m, used) {
-  const cut = (p, d) => Promise.race([Promise.resolve(p).catch(() => d), new Promise(z => setTimeout(() => z(d), 1500))]), ms = liveList().filter(x => x !== m && !mSame(x, m)).slice(0, 14), out = [];
-  const got = await cut(Promise.all(ms.map(async x => { const ln = matchLinks(x).filter(y => y.c && !y.sx && !y.local && /^https?:/.test(y.c.url || '')); let c = null; if (GTVH && !(ln[0] && ln[0].hand)) { const n = gtvName(x); if (n) c = await cut(gtvNamed(x, n, ln), null); } const pool = [c, ...ln.map(y => y.c)].filter((y, i, a) => y && a.indexOf(y) === i); return pool.length ? cut(matchPool(x, { c: pool[0], pool, quick: 1 }), []) : []; })), null) || [];
-  for (const l of got) { const f = l.findIndex(c => !used.has(c.url)); if (f < 0) continue; const k = f > 0 ? [l[f], ...l.filter((c, i) => i !== f)] : l; if (k[0]) { used.add(k[0].url); out.push(...k.slice(0, 6)); } }   // two matches named on one channel: the second starts with its next carrier
-  return out;
+/** a match in the player: its channels, then the other matches on now with theirs (▲▼), then the rest */
+function openRing(m, l) {
+  const n = l.filter(c => c.rg).length, used = new Set(l.slice(0, n).map(c => c.url)), more = []; let k = 0;
+  for (const x of liveList()) { if (x === m || mSame(x, m)) continue; const q = fastRing(x), f = q.findIndex(c => !used.has(c.url)); if (f < 0) continue; if (++k > 12) break; const o = [q[f], ...q.filter((c, i) => i !== f)].slice(0, 4); used.add(o[0].url); more.push(...o.map(c => ringTag(x, c))); }   // two matches named on one channel: the second starts with its next carrier
+  const had = new Set([...l, ...more].map(c => c.url)), tail = l.slice(n); for (const c of MPINS()) if (!had.has(c.url)) tail.push({ ...c, og: '', group: '⚽ مثبّتة للمباريات' });
+  MATCHPLAY = true; return playChannel([...l.slice(0, n), ...more, ...tail], 0);
 }
 let MATCHPLAY = false;
 // 📱 the phone remote's «المباريات»: today's matches (live first) with the channels that carry them; a tap plays one here
@@ -5690,10 +5711,11 @@ window.remoteCall = q => {
 window.remotePlayMatch = (i, k) => {
   const m = MLIST && MLIST[i]; if (!m) return;
   const v = matchLinks(m).filter(x => x.c); if (!v.length) return playMatch(i);
-  const c = v[Math.max(0, Math.min(+k || 0, v.length - 1))].c; return matchGo(m, { c, pool: [c, ...v.map(x => x.c).filter(x => x !== c)] });
+  const c = v[Math.max(0, Math.min(+k || 0, v.length - 1))].c; return matchGo(m, { c, force: 1, pool: [c, ...v.map(x => x.c).filter(x => x !== c)] });
 };
 function playMatch(i, other, looked) {
   const m = MLIST[i]; if (!m) return; if (m.status === 'finished' && !other) return goals(m); const say = t => { const n = $('#mnote'); if (n) n.textContent = t; toast(t, 5000); };
+  if (!other && fastRing(m, matchLinks(m)).length) return matchGo(m, null);
   if (!looked) { const l = matchLinks(m); if (needWide(l)) return wideLinks(m, l, say).then(() => playMatch(MLIST.indexOf(m) >= 0 ? MLIST.indexOf(m) : i, other, 1)); }   // 🌍 none of your lists has it: every open channel, then what there is
   const r = matchRoute(m);
   if (r && r.c) { if (other && TV.external) return resolveChannel(r.c).then(c => TV.external(c.url)); return matchGo(m, r); }
@@ -7142,7 +7164,7 @@ async function lgCheck() {
   const ask = us => new Promise(res => { if (!TV.kick) return res(null); const n = '__cb' + (++cbN), t = setTimeout(() => { window[n] = () => { delete window[n]; }; res({}); }, 45e3); window[n] = x => { clearTimeout(t); delete window[n]; try { res(typeof x === 'string' ? JSON.parse(x) : x || {}); } catch (e) { res({}); } }; TV.kick(JSON.stringify(us), n); });
   for (let i = 0; i < LGCHK.length; i++) { if (CTX !== me) return; const n = LGCHK[i][0]; let l = [];
     const own = [...HOMEC, ...(MYFAV || []), ...IFAV, ...ILIST].filter(c => c && /^https?:/.test(c.url || '') && hk(c.name) === hk(n) && !c.pub); l = own.length ? own : await wideFind(n).catch(() => []);
-    l = [...new Map(l.map(c => [c.url, c])).values()].slice(0, 6); const mineN = l.some(c => !c.pub);
+    l = [...new Map(l.map(c => [c.url, c])).values()].slice(0, 2); const mineN = l.some(c => !c.pub);
     if (!l.length) { st[i].t = '⚪ مو موجودة في قوائمك ولا في القنوات المفتوحة'; draw(); continue; } st[i].l = l; st[i].t = '⏳ لقيتها، أجرّب الرابط…'; draw();
     const r = await ask(l.map(c => c.url)); if (CTX !== me) return; const good = r && l.filter(c => r[c.url]), w = mineN ? 'من قائمتك' : 'من القنوات المفتوحة'; if (good && good.length) st[i].l = [...good, ...l.filter(c => !good.includes(c))];
     st[i].t = !r ? '📺 موجودة ' + w + ' · OK يجرّبها' : good.length ? '🟢 تعمل · ' + w : '🔴 موجودة ' + w + ' لكن الرابط ما يرد'; draw(); }

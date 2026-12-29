@@ -533,6 +533,13 @@ public class PlayerActivity extends Activity {
         String js = "window.srcWorked && srcWorked(" + org.json.JSONObject.quote(nOf(i)) + "," + org.json.JSONObject.quote(urls[i]) + "," + urls[i].equals(hand) + ")";
         HomeActivity hm = HomeActivity.alive; if (hm != null && hm.web != null) hm.run(js); else OWED.add(js);
     }
+    private int httpCode, cools; private static final java.util.Map<String, long[]> HFAIL = new java.util.HashMap<>();
+    /** the next source that is not on that server */
+    private boolean nextSource(String bad) {
+        String key = first.containsKey(i) ? first.get(i) : urls[i]; String[] a = ALTS.get(key); if (a == null) return false;
+        for (int k = altAt.containsKey(i) ? altAt.get(i) : 0; k < a.length; k++) if (!hostOf(a[k]).equals(bad)) { altAt.put(i, k); return nextSource(); }
+        return false;
+    }
     private boolean nextSource() {
         String key = first.containsKey(i) ? first.get(i) : urls[i]; String[] a = ALTS.get(key);
         int k = altAt.containsKey(i) ? altAt.get(i) : 0;
@@ -547,7 +554,7 @@ public class PlayerActivity extends Activity {
         }
         first.put(i, key); altAt.put(i, k + 1); urls[i] = a[k]; errors = 0;
         retryNote = true; setNote("المصدر ما اشتغل — أجرّب مصدر آخر تلقائياً (" + (k + 2) + " من " + (a.length + 1) + ")"); showBar(0);
-        net.postDelayed(this::open, 400);
+        net.postDelayed(this::open, hostOf(a[k]).equals(hostOf(k > 0 ? a[k - 1] : key)) ? 1500 : 400);   // the same server: the connection before is let go first
         return true;
     }
     // ---- 📺 picture in picture: HOME while a channel plays → it goes on in a corner over the home screen
@@ -714,7 +721,7 @@ public class PlayerActivity extends Activity {
                 if (s == Player.STATE_READY && listNext) { listNext = false; h.postDelayed(() -> { if (listOn || menuOn) return; listShow(true);
                     if (PAGED && plNext == null) { zapList(); int gi = zg == null ? -1 : lists.indexOf(zg); if (gi > 0) { li = gi; listView(); sel = Math.max(0, posOf(cur)); listFill(); listMark(); } }   // a group's card: the panel on that group
                     String pn = plNext; plNext = null; int at = pn == null ? -1 : plists.indexOf(pn); if (at > 0) { pi = at; li = 0; listsBuild(); level = 1; lsel = Math.min(1, lists.size() - 1); listFill(); listMark(); } }, 400); }   // 📂 a group card   // ⏪ «شاهد الهدف»
-                if (s == Player.STATE_READY) { ringBad = 0; srcKeep(); playedOnce = true; net.removeCallbacks(stall); net.postDelayed(() -> errors = 0, 20000); if (errors > 0 || retryNote) { retryNote = false; setNote(null); if (bar.getAlpha() > 0.01f && player.getPlayWhenReady()) showBar(2500); } fill(); h.removeCallbacks(warmNext); h.postDelayed(warmNext, 3000); }
+                if (s == Player.STATE_READY) { ringBad = 0; cools = 0; HFAIL.remove(hostOf(urls[i])); srcKeep(); playedOnce = true; net.removeCallbacks(stall); net.postDelayed(() -> errors = 0, 20000); if (errors > 0 || retryNote) { retryNote = false; setNote(null); if (bar.getAlpha() > 0.01f && player.getPlayWhenReady()) showBar(2500); } fill(); h.removeCallbacks(warmNext); h.postDelayed(warmNext, 3000); }
                 if (s == Player.STATE_BUFFERING) { net.removeCallbacks(stall); net.postDelayed(stall, playedOnce ? 12000 : 6000); }   // a source that never played: 6 s, then the next
                 if (s == Player.STATE_ENDED) retry();   // a live stream that "ends" has dropped
             }
@@ -727,6 +734,7 @@ public class PlayerActivity extends Activity {
                 if (up4k && (e.errorCode == PlaybackException.ERROR_CODE_VIDEO_FRAME_PROCESSING_FAILED || e.errorCode == PlaybackException.ERROR_CODE_VIDEO_FRAME_PROCESSOR_INIT_FAILED)) {
                     up4kOff("تحسين الصورة ما يشتغل على هالجهاز — رجعت الصورة العادية", false);
                 }
+                httpCode = 0; for (Throwable q = e; q != null; q = q.getCause()) if (q instanceof androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) { httpCode = ((androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) q).responseCode; break; }
                 retry();
             }
             @Override public void onVideoSizeChanged(androidx.media3.common.VideoSize vs) { vw = vs.width * (vs.pixelWidthHeightRatio > 0 ? vs.pixelWidthHeightRatio : 1f); vh = vs.height; fit(); }
@@ -2224,6 +2232,16 @@ public class PlayerActivity extends Activity {
     private void retry() {
         net.removeCallbacksAndMessages(null);
         errors++;
+        // 🛑 (29 Dec) a server that refuses or does not answer four times in a row is not asked again and again (that keeps the account shut): another server's source, the match's
+        // next carrier, else a pause — then one try
+        String hb = hostOf(urls[i]); long now = System.currentTimeMillis(); long[] f = HFAIL.get(hb); if (f == null || now - f[1] > 120_000) HFAIL.put(hb, f = new long[] { 0, 0 }); f[0]++; f[1] = now;
+        if (f[0] >= 4 && urls[i] != null && urls[i].startsWith("http")) {
+            if (nextSource(hb)) return;
+            if (nextCarrier("القناة ما اشتغلت — الناقل التالي")) return;
+            if (++cools > 4) { offerOtherPlayer(); return; }
+            retryNote = true; int w = Math.min(60, 15 * cools); setNote("⛔ سيرفر القائمة ما يستجيب" + (httpCode > 0 ? " (رمز " + httpCode + ")" : "") + " — أجرّب بعد " + w + " ثانية"); showBar(0);
+            net.postDelayed(() -> { errors = 0; open(); }, w * 1000L); return;
+        }
         if (nextSource()) return;   // 🔁 one try on a source, then its other sources by name (asked 21 Dec: the wait was long)
         if (errors >= 3 && nextCarrier("القناة ما اشتغلت — الناقل التالي")) return;   // ⚽ a match: the next carrier by itself
         if (errors >= TRIES) { offerOtherPlayer(); return; }
