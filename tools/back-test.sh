@@ -46,6 +46,10 @@ js "$RING"; sleep 7; key KEYCODE_DPAD_RIGHT 1.2; shot 30-ring-right; key KEYCODE
 for n in 1 2 3; do key KEYCODE_BACK 1; done; key KEYCODE_DPAD_CENTER 3
 js "const u=k=>'http://10.0.2.2:8097/live/u/p/'+k+'.ts';TV.watchFull(JSON.stringify([{name:'DEAD 1',url:u(1),group:'x',logo:'',alts:[u(2),u(3),u(4),u(5),u(6),u(7)]},{name:'GOOD',url:'http://10.0.2.2:8099/a.m3u8?g=ok',group:'x',logo:''}]),0);1"
 sleep 14; shot 36-server-refuses; key KEYCODE_DPAD_UP 5; shot 37-other-server-plays
+# ▶️ (29 Dec) an episode from YouTube inside the player: it plays, winds, pauses; an embed that is not allowed stays here
+for n in 1 2 3; do key KEYCODE_BACK 1; done; key KEYCODE_DPAD_CENTER 3
+js "TV.watchFull(JSON.stringify([{name:'EP 1',url:'https://www.youtube.com/watch?v=aqz-KE-bpKQ',group:'x',logo:'',vod:1,st:60000},{name:'EP 2',url:'http://10.0.2.2:8099/a.m3u8?g=ok',group:'x',logo:'',vod:1}]),0);1"
+sleep 16; key KEYCODE_DPAD_RIGHT 3; shot 38-youtube-episode; key KEYCODE_DPAD_CENTER 2; shot 39-youtube-paused; key KEYCODE_BACK 3
 for n in 1 2 3; do key KEYCODE_BACK 1; done; key KEYCODE_DPAD_CENTER 3; js "$MAT"; sleep 6; adb shell run-as $PKG id >/dev/null 2>&1; js "for(;;);" >/dev/null 2>&1 & sleep 3; key KEYCODE_BACK 5; shot 24-page-dead-guide; key KEYCODE_BACK 1.5; shot 25-page-dead-groups; adb shell am force-stop $PKG; sleep 1; adb shell am start -n $PKG/app.drivecast.tv.HomeActivity >/dev/null; sleep 14; js "$WATCH"; sleep 8
 key KEYCODE_BACK; key KEYCODE_BACK; key KEYCODE_BACK; key KEYCODE_DPAD_CENTER 3
 # the page's renderer stopped for memory while a channel plays (what a small box does)

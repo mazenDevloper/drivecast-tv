@@ -7434,7 +7434,7 @@ function serShell(head, body) { const v = $('#serV'); if (!v.classList.contains(
 function serInert(on) { const v = $('#serV'); for (const el of document.querySelectorAll('body > *, .screen > *, .top > *')) { if (el === v || el.contains(v) || el.tagName === 'SCRIPT') continue; el.inert = on; } }
 function serOpen(id) {
   if (id === 'res') { const w = Object.values(SERW).filter(w => w && w.url).sort((a, b) => b.at - a.at)[0], r = w && SER.find(x => x.key === w.key); if (!r) { const h = w && /^sh/.test(w.key) && (SHC || []).find(y => 'sh' + y.pl === w.key); if (h) return shOpen(h); const x = w && /^xs\d/.test(w.key) && XS.find(y => 'xs' + y.id === w.key); return x ? xsOpen(x) : undefined; }
-    return Promise.race([serFresh(r), new Promise(z => setTimeout(z, 2500))]).finally(() => serPlay(r, serSmart(r).x, serSmart(r).st)); }
+    return Promise.race([serFresh(r), new Promise(z => setTimeout(z, 2500))]).finally(() => { const id = /youtu/.test(w.url) && ytId(w.url); if (id && !r.eps.some(y => y.s === w.s && y.e === w.e)) r.eps = [...r.eps, { s: w.s, e: w.e, sh: w.url, yt: id, c: { url: w.url, name: r.title + ' ' + w.e, logo: r.logo } }].sort((a, b) => a.s - b.s || a.e - b.e); serPlay(r, serSmart(r).x, serSmart(r).st); }); }
   if (id === 'new') {   // each series' latest episode, the series with the newest one first
     const rs = SER.slice().sort((a, b) => b.last - a.last).slice(0, 40); SERV = { id };
     const v = serShell(`<div class="serh"><b>✨ الجديد</b><small>آخر حلقة من كل مسلسل</small></div>`, `<div class="snew">${rs.map((r, k) => { const x = serLast(r);
@@ -7453,19 +7453,20 @@ function serGrow(r) {
 }
 function serSeasons(focusX) {
   const r = SERV.r, ss = [...new Set(r.eps.map(x => x.s))], w = SERW[r.key], sm = serSmart(r);
-  const head = `<div class="serh">${r.logo ? `<img src="${esc(r.logo)}" alt="">` : ''}<div><b>${esc(r.title)}</b><small>${AR(r.eps.length)} حلقة${(n => n ? ' · منها ' + AR(n) + ' في يوتيوب' : '')(r.eps.filter(x => x.yt).length)}${(n => n ? ' · ' + AR(n) + ' في تطبيق شاهد' : '')(r.eps.filter(x => x.sh && !x.yt).length)}${w ? ' · وقفت عند ' + (ss.length > 1 ? 'الموسم ' + AR(w.s) + ' ' : '') + 'الحلقة ' + AR(w.e) : ''}</small></div></div>`;
+  const head = `<div class="serh">${r.logo ? `<img src="${esc(r.logo)}" alt="">` : ''}<div><b>${esc(r.title)}</b><small>${AR(r.eps.length)} حلقة${(n => n ? ' · منها ' + AR(n) + ' في يوتيوب' : '')(r.eps.filter(x => x.yt).length)}${(n => n ? ' · ' + AR(n) + ' محمية في شاهد' : '')(r.eps.filter(x => x.sh && !x.yt).length)}${w ? ' · وقفت عند ' + (ss.length > 1 ? 'الموسم ' + AR(w.s) + ' ' : '') + 'الحلقة ' + AR(w.e) : ''}</small></div></div>`;
   const tabs = ss.length > 1 ? `<div class="sert">${ss.map(n => `<button class="f ${n === SERV.s ? 'on' : ''}" data-ses="${n}">الموسم ${AR(n)}</button>`).join('')}</div>` : '';
   const eps = r.eps.filter(x => x.s === SERV.s);
   const body = `<div class="sere">${eps.map(x => { const q = x.s + ':' + x.e, d = serDone(w, q) || (w && w.s === x.s && w.e === x.e && w.dur && w.pos / w.dur >= 0.92), cur = w && w.s === x.s && w.e === x.e && !d, nx = sm.x === x && !(w && w.s === x.s && w.e === x.e && !d);
-    return `<button class="f ${d ? 'dn' : ''} ${nx ? 'nx' : ''}" data-sep="${r.eps.indexOf(x)}">${d ? '✓ ' : ''}الحلقة ${AR(x.e)}${x.yt ? '<small class="shs">يوتيوب</small>' : x.sh ? `<small class="shs">شاهد${x.free ? ' · مجاناً' : ''}</small>` : nx ? '<small>التالية</small>' : cur ? '<small>كمّل</small>' : ''}${cur ? `<i><u style="width:${serPct(w)}%"></u></i>` : ''}</button>`; }).join('')}</div>`;
+    return `<button class="f ${d ? 'dn' : ''} ${nx ? 'nx' : ''}" data-sep="${r.eps.indexOf(x)}">${d ? '✓ ' : ''}الحلقة ${AR(x.e)}${x.yt ? '<small class="shs">يوتيوب</small>' : x.sh ? `<small class="shs">${x.no ? 'مو متوفرة هنا' : 'أدوّر لها'}</small>` : nx ? '<small>التالية</small>' : cur ? '<small>كمّل</small>' : ''}${cur ? `<i><u style="width:${serPct(w)}%"></u></i>` : ''}</button>`; }).join('')}</div>`;
   const v = serShell(head, tabs + body), f = (focusX && v.querySelector(`[data-sep="${r.eps.indexOf(focusX)}"]`)) || v.querySelector('.sere button');
   if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); }
 }
 function serPlay(r, x, st) {
-  if (!x) return; if (x.sh) return shGo(r, x); const list = r.eps.filter(y => !y.sh), k = list.indexOf(x);
-  const items = list.map((y, j) => ({ url: y.c.url, name: r.title + ' · ' + (list.some(z => z.s > 1) ? 'م' + AR(y.s) + ' ' : '') + 'ح' + AR(y.e), logo: r.logo || y.c.logo || '', vod: 1, group: r.title, pl: y.c.pl || '', ua: y.c.ua || '', ref: y.c.ref || '', org: y.c.org || '', st: j === k ? (st || 0) : 0 }));
+  if (!x) return; if (x.sh && !x.yt) return shGo(r, x); const list = r.eps.filter(y => !y.sh || y.yt), k = list.indexOf(x);
+  const items = list.map((y, j) => ({ url: y.c.url, name: r.title + ' · ' + (list.some(z => z.s > 1) ? 'م' + AR(y.s) + ' ' : '') + 'ح' + AR(y.e), logo: r.logo || y.c.logo || '', vod: 1, group: r.title, pl: y.c.pl || '', ua: y.c.ua || '', ref: y.c.ref || '', org: y.c.org || '', ...(y.alts ? { alts: y.alts } : {}), st: j === k ? (st || 0) : 0 }));
   if (SERV) serClose();
-  if (TV.vod) TV.vod(JSON.stringify(items), k); else if (TV.watchFull) TV.watchFull(JSON.stringify(items), k); else if (TV.watch) TV.watch(JSON.stringify(items.map(i => i.url)), JSON.stringify(items.map(i => i.name)), k); else TV.link(x.c.url);
+  for (const y of list) if (y.yt) for (const u of [y.c.url, ...(y.alts || [])]) SERIDX.set(u, { r, x: y });   // (where it stopped is kept for these too)
+  if (TV.vod && !(TV.watchFull && list.some(y => y.yt))) TV.vod(JSON.stringify(items), k); else if (TV.watchFull) TV.watchFull(JSON.stringify(items), k); else if (TV.watch) TV.watch(JSON.stringify(items.map(i => i.url)), JSON.stringify(items.map(i => i.name)), k); else TV.link(x.c.url);
 }
 // 📺 MBC on Shahid: what MBC 1 · MBC 4 · MBC Masr · MBC Drama show (their guide), and Shahid's newest Arabic series, programmes and
 // films — each with Shahid's own logo and poster. OK plays it from your M3U lists (the series' episodes, the film), else the MBC
@@ -7509,7 +7510,7 @@ function shMerge(r, x, l) {
   if (!add.length) return false; r.eps = [...r.eps, ...add].sort((a, b) => a.s - b.s || a.e - b.e); return true;
 }
 // ▶️ (asked 29 Dec: «مصادر أخرى لتعزيز الحلقات باستثناء شاهد») the episodes the lists miss, from YouTube: only whole episodes (a quarter of an hour at least) put there by a
-// verified channel (the television or the producer itself), the series' own name and the episode's number in the title. They come before Shahid's, and open in YouTube's app
+// verified channel (the television or the producer itself), the series' own name and the episode's number in the title. They come before Shahid's, and play in the app's own player
 const YTNO = /مراجعة|ملخص|برومو|إعلان|اعلان|كواليس|تحليل|مقطع|أجمل|اجمل|مشهد|مشاهد|لقاء|ردة فعل|تجميع|الحلقات|promo|trailer|teaser|recap|review|shorts/i, YTEO = ['الاول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
 const secs = t => String(t || '').split(':').reduce((a, x) => a * 60 + (+AD(x) || 0), 0), ytBare = t => String(t || '').replace(/^\s*(مسلسل|برنامج)\s+/, '').split(/\s*[-–|:]\s*/).filter(x => /[ء-ي]{2}/.test(x)).sort((a, b) => serNorm(b).length - serNorm(a).length)[0] || '';
 /** an episode of the series among YouTube's results → { s, e, id }, or null */
@@ -7524,8 +7525,9 @@ function ytEp(r, v) {
 }
 function ytMerge(r, l) {
   let ch = false; const was = r.eps; r.eps = was.slice();   // (a new list: the panel finds its place by the old one)
-  for (const v of l) { const x = ytEp(r, v); if (!x || !/^[\w-]{11}$/.test(x.id)) continue; const k = r.eps.findIndex(y => y.s === x.s && y.e === x.e); if (k >= 0 && (!r.eps[k].sh || r.eps[k].yt)) continue;
-    const u = 'https://www.youtube.com/watch?v=' + x.id, y = { s: x.s, e: x.e, sh: u, yt: x.id, c: { url: 'yt:' + x.id, name: r.title + ' ' + x.e, logo: r.logo } }; if (k >= 0) r.eps[k] = y; else r.eps.push(y); ch = true; }
+  for (const v of l) { const x = ytEp(r, v); if (!x || !/^[\w-]{11}$/.test(x.id)) continue; const k = r.eps.findIndex(y => y.s === x.s && y.e === x.e), u = 'https://www.youtube.com/watch?v=' + x.id;
+    if (k >= 0 && r.eps[k].yt) { const o = r.eps[k]; if (o.yt !== x.id && !(o.alts || (o.alts = [])).includes(u) && o.alts.length < 4) o.alts.push(u); continue; } if (k >= 0 && !r.eps[k].sh) continue;   // (the same episode from another uploader: its spare source)
+    const y = { s: x.s, e: x.e, sh: u, yt: x.id, c: { url: u, name: r.title + ' ' + x.e, logo: r.logo } }; if (k >= 0) r.eps[k] = y; else r.eps.push(y); ch = true; }
   if (ch) r.eps.sort((a, b) => a.s - b.s || a.e - b.e); else r.eps = was; return ch;
 }
 /** what is missing from the series: the holes among its episodes, the ones that are only in Shahid, and the one after the last */
@@ -7540,14 +7542,16 @@ async function ytFill(r, got) {
   for (let i = 0; i < n; i++) { if (SERV && SERV.r !== r) return; k = ytLack(r); const e = k.o.find(x => !tried.has(x)); if (!e) return; tried.add(e); if (ytMerge(r, await ask(qOf(SRC.yt.one, k, e)))) got(); }
 }
 const shOf = r => { if (!SHC || !SRC.shahid) return null; for (const q of [r.key, shNorm(r.title), ...String(r.title).split(/\s*[-–|:]\s*/).map(serNorm)]) { if (!q || q.length < 3) continue; const l = SHC.filter(y => y.k !== 'm' && y.pl && shSame(y.n, q)); if (l.length) return l.find(y => y.n === q) || l[0]; } return null; };
-function shGo(r, x) {
-  if (x.yt) { if (SERV) serClose(); SERW[r.key] = { ...(SERW[r.key] || {}), key: r.key, title: r.title, logo: r.logo, s: x.s, e: x.e, url: x.c.url, pos: 0, dur: 0, at: Date.now() }; try { setPref('serw', JSON.stringify(SERW)); } catch (e) { swallow(e); } toast('▶ الحلقة ' + AR(x.e) + ' في يوتيوب', 2000); return TV.youtube(x.yt); }
-  const app = APPS.find(a => /shahid/i.test(a.pkg + ' ' + a.label)); if (SERV) serClose();
-  if (!app && TV.storeFind) { toast('هالحلقة في شاهد فقط — ثبّت تطبيق شاهد أول', 4000); return TV.storeFind('شاهد'); }
-  SERW[r.key] = { ...(SERW[r.key] || {}), key: r.key, title: r.title, logo: r.logo, s: x.s, e: x.e, url: x.c.url, pos: 0, dur: 0, at: Date.now() }; try { setPref('serw', JSON.stringify(SERW)); } catch (e) { swallow(e); }
-  toast('▶ الحلقة ' + AR(x.e) + ' في شاهد', 2000); return TV.link(x.sh);
+// (asked 29 Dec: «كل الحلقات أشغلها من المشغل مهما كانت») never sent to another app: an episode that only Shahid has is looked for on YouTube at that moment, else it is said and nothing opens
+async function shGo(r, x) {
+  if (shGo.on) return; shGo.on = 1; toast('🔎 أدوّر الحلقة ' + AR(x.e) + ' عشان تشتغل هنا…', 6000);
+  try { const nm = ytBare(r.title), many = new Set(r.eps.map(y => y.s)).size > 1, at = () => r.eps.find(y => y.s === x.s && y.e === x.e && y.yt), old = r.eps;
+    for (const t of SRC.yt.on && nm ? [SRC.yt.one, 'مسلسل {name}{season} حلقة {e} كاملة'] : []) { const h = await getText('https://www.youtube.com/results?hl=ar&gl=OM&search_query=' + encodeURIComponent(t.replace('{name}', nm).replace('{season}', many ? ' الموسم ' + x.s : '').replace('{e}', x.e))).catch(() => ''); ytMerge(r, ytParse(h)); if (at()) break; }
+    const y = at(); if (y) return serPlay(r, y, 0); x.no = 1; if (SERV && SERV.r === r) serSeasons(r.eps.find(z => z.s === x.s && z.e === x.e));
+    toast('⛔ الحلقة ' + AR(x.e) + ' محمية في شاهد، وما لقيتها في مصدر يشتغل هنا', 4500);
+  } finally { shGo.on = 0; }
 }
-/** a series of Shahid that no list or server of yours has: its panel, its episodes opening in Shahid's app */
+/** a series of Shahid that no list or server of yours has: its panel; the episodes found elsewhere play here */
 async function shOpen(x) {
   toast('📺 ' + x.t + ' …', 1500); const l = await shEps(x); if (!l.length) return toast('ما لقيت حلقات «' + x.t + '» في قوائمك ولا في شاهد', 2500);
   const key = 'sh' + x.pl; let r = SER.find(y => y.key === key); if (!r) { r = { key, title: x.t, logo: x.logo ? SHIMG(x.logo, 480) : '', eps: [], first: SER.length, last: 0, only: 1 }; }

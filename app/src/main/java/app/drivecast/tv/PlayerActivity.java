@@ -67,6 +67,7 @@ public class PlayerActivity extends Activity {
     }
     private void vodReport() {
         try {
+            if (ytVod()) { if (ytDur > 60_000 && reportUrl != null) { final String y = "window.vodPos && vodPos(" + org.json.JSONObject.quote(reportUrl) + "," + ytPos + "," + ytDur + ")"; HomeActivity ya = HomeActivity.alive; if (ya != null && ya.web != null) ya.web.post(() -> ya.web.evaluateJavascript(y, null)); } return; }
             if (player == null || reportUrl == null || player.isCurrentMediaItemLive() || player.getDuration() == C.TIME_UNSET || player.getDuration() < 60_000) return;
             final String js = "window.vodPos && vodPos(" + org.json.JSONObject.quote(reportUrl) + "," + player.getCurrentPosition() + "," + player.getDuration() + ")";
             HomeActivity a = HomeActivity.alive; if (a != null && a.web != null) a.web.post(() -> a.web.evaluateJavascript(js, null));
@@ -151,7 +152,7 @@ public class PlayerActivity extends Activity {
                     logoInto(hl, o.optString("hl"), o.optString("h")); logoInto(al, o.optString("al"), o.optString("a"));
                 }
                 TextView x = text(14, Typeface.DEFAULT_BOLD, 0x99FFFFFF); x.setText("✕"); x.setPadding((int) dp(10), 0, (int) dp(2), 0);
-                x.setOnClickListener(v -> { scoresOff = true; scoresFill(); flash("⚽ النتائج انخفت · ☰ ← «النتائج في الزاوية» ترجعها"); });
+                x.setOnClickListener(v -> { scoresOff = true; scoresFill(); flash("⚽ النتائج انخفت · ☰ ← «النتائج في الزاوية» ترجعها"); }); x.setFocusable(false);   // (a touch only: the remote's OK landed on it in the guide and hid the score instead of opening the channel)
                 row.addView(x);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.topMargin = (int) dp(6);
                 sbox.addView(row, lp);
@@ -397,8 +398,9 @@ public class PlayerActivity extends Activity {
     }
     private void progFill() {
         if (prog == null) return;
-        if (vod() && player != null && player.getDuration() != C.TIME_UNSET && player.getDuration() > 0) {
-            long d = player.getDuration(), p = Math.min(d, player.getCurrentPosition());
+        boolean yv = ytVod() && ytDur > 0;
+        if (yv || (vod() && player != null && player.getDuration() != C.TIME_UNSET && player.getDuration() > 0)) {
+            long d = yv ? ytDur : player.getDuration(), p = Math.min(d, yv ? ytPos : player.getCurrentPosition());
             prog.setText("▶ " + mmss(p) + " / " + mmss(d) + "   ·   باقي " + mmss(d - p)); prog.setVisibility(View.VISIBLE);
             if (nowRow != null) {
                 float f = Math.max(0.01f, Math.min(1f, p / (float) d));
@@ -731,6 +733,7 @@ public class PlayerActivity extends Activity {
                     String pn = plNext; plNext = null; int at = pn == null ? -1 : plists.indexOf(pn); if (at > 0) { pi = at; li = 0; listsBuild(); level = 1; lsel = Math.min(1, lists.size() - 1); listFill(); listMark(); } }, 400); }   // 📂 a group card   // ⏪ «شاهد الهدف»
                 if (s == Player.STATE_READY) { ringBad = 0; cools = 0; HFAIL.remove(hostOf(urls[i])); srcKeep(); playedOnce = true; net.removeCallbacks(stall); net.postDelayed(() -> errors = 0, 20000); if (errors > 0 || retryNote) { retryNote = false; setNote(null); if (bar.getAlpha() > 0.01f && player.getPlayWhenReady()) showBar(2500); } fill(); h.removeCallbacks(warmNext); h.postDelayed(warmNext, 3000); }
                 if (s == Player.STATE_BUFFERING) { net.removeCallbacks(stall); net.postDelayed(stall, playedOnce ? 12000 : 6000); }   // a source that never played: 6 s, then the next
+                if (s == Player.STATE_ENDED && vod()) { vodEnd(); return; }
                 if (s == Player.STATE_ENDED) retry();   // a live stream that "ends" has dropped
             }
             @Override public void onPlayerError(PlaybackException e) {
@@ -1871,6 +1874,16 @@ public class PlayerActivity extends Activity {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:youtube\\.com/(?:watch\\?(?:.*&)?v=|live/|embed/|shorts/)|youtu\\.be/)([A-Za-z0-9_-]{11})").matcher(u);
         return m.find() ? m.group(1) : null;
     }
+    // ▶️ (asked 29 Dec) an episode that is on YouTube plays here like the others: OK pauses, ◀ ▶ wind, ▲▼ the episodes, it starts where it stopped, and the next one follows
+    private volatile long ytPos, ytDur; private volatile boolean ytPaused; private int ytTick;
+    private boolean ytVod() { return ytNow != null && vod(); }
+    private void ytJs(String js) { try { if (yt != null) yt.evaluateJavascript("try{" + js + "}catch(e){}", null); } catch (Throwable ignored) { } }
+    private void ytSeek(long to) { long t = Math.max(0, ytDur > 0 ? Math.min(ytDur - 2000, to) : to); ytPos = t; ytJs("P.seekTo(" + (t / 1000) + ",true)"); flash("⏩ " + mmss(t) + (ytDur > 0 ? " / " + mmss(ytDur) : "")); }
+    /** the episode is over: the next one, or the end said */
+    private void vodEnd() {
+        vodReport(); if (i + 1 < urls.length && vods != null && i + 1 < vods.length && vods[i + 1] == 1) { i++; play(); return; }
+        setNote("✅ خلصت آخر حلقة موجودة"); showBar(0);
+    }
     private final Runnable ytSilent = () -> ytFail("silent");
     @android.annotation.SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
     private void ytPlay(String id) {
@@ -1881,16 +1894,19 @@ public class PlayerActivity extends Activity {
             android.webkit.WebSettings ws = yt.getSettings();
             ws.setJavaScriptEnabled(true); ws.setDomStorageEnabled(true); ws.setMediaPlaybackRequiresUserGesture(false);
             yt.addJavascriptInterface(new Object() {
-                @android.webkit.JavascriptInterface public void ok() { runOnUiThread(() -> { h.removeCallbacks(ytSilent); errors = 0; setNote(null); }); }
+                @android.webkit.JavascriptInterface public void ok() { runOnUiThread(() -> { h.removeCallbacks(ytSilent); errors = 0; ytPaused = false; setNote(null); }); }
+                @android.webkit.JavascriptInterface public void at(double p, double d, int st) { if (d > 0) { ytPos = (long) (p * 1000); ytDur = (long) (d * 1000); } if (++ytTick % 15 == 0) runOnUiThread(() -> { if (ytVod()) vodReport(); }); }
+                @android.webkit.JavascriptInterface public void end(String id) { runOnUiThread(() -> { if (id.equals(ytNow) && vod()) { ytPos = ytDur; vodEnd(); } }); }
                 @android.webkit.JavascriptInterface public void err(String c) { runOnUiThread(() -> ytFail(c)); }
             }, "DC");
             rootF.addView(yt, 1, new FrameLayout.LayoutParams(-1, -1)); if (brw != null && brw.on()) brw.frame();
         }
-        ytNow = id; yt.setVisibility(View.VISIBLE);
+        long from = vod() && starts != null && i < starts.length ? starts[i] / 1000 : 0; if (from > 0) starts[i] = 0;
+        ytNow = id; ytPos = from * 1000; ytDur = 0; ytPaused = false; ytTick = 0; reportUrl = urls[i]; yt.setVisibility(View.VISIBLE);
         String html = "<!doctype html><html><head><meta name=viewport content='width=device-width,initial-scale=1'><style>html,body,#p{margin:0;width:100%;height:100%;background:#000;overflow:hidden}</style></head><body><div id=p></div>"
-            + "<script src='https://www.youtube.com/iframe_api'></script><script>function onYouTubeIframeAPIReady(){new YT.Player('p',{width:'100%',height:'100%',videoId:'" + id + "',"
-            + "playerVars:{autoplay:1,controls:0,rel:0,playsinline:1,modestbranding:1,iv_load_policy:3,fs:0,disablekb:1,cc_load_policy:0},"
-            + "events:{onReady:function(e){e.target.unMute();e.target.setVolume(100);e.target.playVideo()},onError:function(e){DC.err(String(e.data))},onStateChange:function(e){if(e.data==1)DC.ok()}}})}</script></body></html>";
+            + "<script src='https://www.youtube.com/iframe_api'></script><script>var P;function onYouTubeIframeAPIReady(){P=new YT.Player('p',{width:'100%',height:'100%',videoId:'" + id + "',"
+            + "playerVars:{autoplay:1,controls:0,rel:0,playsinline:1,modestbranding:1,iv_load_policy:3,fs:0,disablekb:1,cc_load_policy:0,start:" + from + "},"
+            + "events:{onReady:function(e){e.target.unMute();e.target.setVolume(100);e.target.playVideo();setInterval(function(){try{DC.at(P.getCurrentTime()||0,P.getDuration()||0,P.getPlayerState())}catch(x){}},1000)},onError:function(e){DC.err(String(e.data))},onStateChange:function(e){if(e.data==1)DC.ok();if(e.data===0)DC.end('" + id + "')}}})}</script></body></html>";
         yt.loadDataWithBaseURL("https://mazendevloper.github.io/drivecast-tv/", html, "text/html", "utf-8", null);
         h.removeCallbacks(ytSilent); h.postDelayed(ytSilent, 20000);
     }
@@ -1901,7 +1917,11 @@ public class PlayerActivity extends Activity {
         yt.setVisibility(View.GONE);
     }
     private void ytFail(String why) {
-        String id = ytNow; ytHide();
+        String id = ytNow; boolean ep = vod(); ytHide();
+        if (ep) {   // never sent to another app: the same episode from another uploader, else said
+            String[] a = ALTS.get(first.containsKey(i) ? first.get(i) : urls[i]); if (a != null && (altAt.containsKey(i) ? altAt.get(i) : 0) < a.length && nextSource()) return;
+            setNote("⛔ صاحب هالحلقة ما يسمح تشغيلها هنا · ▲▼ حلقة ثانية"); showBar(0); return;
+        }
         if (nextCarrier("بث يوتيوب ما اشتغل — الناقل التالي")) return;
         if (id != null) { setNote("يوتيوب ما سمح بتشغيله هنا — أفتحه في تطبيق يوتيوب"); try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/watch?v=" + id))); } catch (Throwable ignored) { } }
     }
@@ -1932,7 +1952,8 @@ public class PlayerActivity extends Activity {
         chips.removeAllViews(); chips2.removeAllViews(); row = chips;
         boolean ready = player.getPlaybackState() == Player.STATE_READY, paused = !player.getPlayWhenReady();
         long behind = behindLive();
-        if (paused) chip("⏸ متوقف", 0xE6F2994A, 0xFF1A0E00);
+        if (ytNow != null) { if (ytPaused) chip("⏸ متوقف", 0xE6F2994A, 0xFF1A0E00); }
+        else if (paused) chip("⏸ متوقف", 0xE6F2994A, 0xFF1A0E00);
         else if (!ready) chip("⏳ يتصل…", 0x40FFFFFF, Color.WHITE);
         else if (behind > 15000) chip("⏪ متأخر " + mmss(behind) + "  · ⏯ للمباشر", 0xE6F2994A, 0xFF1A0E00);
         else if (player.isCurrentMediaItemLive() || player.getDuration() == C.TIME_UNSET) { }   // live is the normal case: no tag
@@ -2008,6 +2029,7 @@ public class PlayerActivity extends Activity {
     }
     private void flash(String s) { setNote(s); fill(); showBar(3500); h.removeCallbacks(clearNote); h.postDelayed(clearNote, 3500); }
     private void wind(long by) {
+        if (ytVod()) { ytSeek(ytPos + by); return; }
         long d = player.getDuration(), to = Math.max(0, Math.min(d == C.TIME_UNSET ? Long.MAX_VALUE : d - 2000, player.getCurrentPosition() + by));
         player.seekTo(to);
         flash((by < 0 ? "⏪ " : "⏩ ") + Math.abs(by / 1000) + " ث" + (player.isCurrentMediaItemLive() ? "  · متأخر " + mmss(Math.max(0, d - to)) : "  · " + mmss(to)));
@@ -2111,6 +2133,7 @@ public class PlayerActivity extends Activity {
     /** ⏯ pause / go on; a live channel paused a while comes back at the live edge */
     private long pausedAt = 0;
     private void playPause(Boolean want) {
+        if (ytNow != null) { ytPaused = want != null ? !want : !ytPaused; ytJs(ytPaused ? "P.pauseVideo()" : "P.playVideo()"); if (ytPaused) { setNote("⏸ متوقف مؤقتاً · ⏯ أو OK للمتابعة"); fill(); showBar(0); } else flash("▶ متابعة"); return; }
         boolean on = want != null ? want : !player.getPlayWhenReady();
         if (on) {
             boolean jumpLive = player.isCurrentMediaItemLive() && (!canWind() || System.currentTimeMillis() - pausedAt > 5 * 60000);
@@ -2460,7 +2483,7 @@ public class PlayerActivity extends Activity {
         if (ok && offered) { openOtherPlayer(); return true; }
         if (ok && !player.getPlayWhenReady()) { playPause(true); return true; }
         if (ok && vod()) { playPause(null); return true; }   // an episode: OK pauses / plays (held: the options)
-        boolean wind = canWind();
+        boolean wind = canWind() || ytVod();
         // ◀ ▶ — a stream that can be wound: back / on 10 s (held: 30 s at a time). A plain live channel: ◀ the channel before
         // (like a receiver's «recall»), ▶ the picture's size
         if (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT) {
