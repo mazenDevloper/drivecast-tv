@@ -1323,7 +1323,7 @@ public class PlayerActivity extends Activity {
     private void ringBar() {
         if (!inRing()) return; name.setText("⚽  " + ringTitle());
         String who = cms != null && i < cms.length && cms[i] != null ? cms[i] : "";
-        int[] b = block(i), n = matchNo(); group.setText(nOf(i) + (who.isEmpty() ? "" : "  ·  🎙 " + who) + (b[1] > 1 ? "  ·  ◀▶ ناقل " + (i - b[0] + 1) + " من " + b[1] : "") + (n[1] > 1 ? "  ·  ▲▼ مباراة " + (n[0] + 1) + " من " + n[1] : ""));
+        int[] b = block(i), n = matchNo(); group.setText(nOf(i) + (who.isEmpty() ? "" : "  ·  🎙 " + who) + (b[1] > 1 ? "  ·  \u2067◀▶ ناقل " + (i - b[0] + 1) + " من " + b[1] + "\u2069" : "") + (n[1] > 1 ? "  ·  \u2067▲▼ مباراة " + (n[0] + 1) + " من " + n[1] + "\u2069" : ""));
     }
     private int nextOf(int d) {
         if (inRing()) {   // the next match, on the channel it was left on
