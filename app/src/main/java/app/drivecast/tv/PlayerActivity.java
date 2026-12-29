@@ -1901,6 +1901,7 @@ public class PlayerActivity extends Activity {
                 @android.webkit.JavascriptInterface public void site(int what) { runOnUiThread(() -> siteUp(what)); }
             }, "DC");
             siteUa = String.valueOf(ws.getUserAgentString());
+            ws.setUseWideViewPort(true); ws.setLoadWithOverviewMode(true);
             ws.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
             try { android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(yt, true); } catch (Throwable ignored) { }
             yt.setWebViewClient(new android.webkit.WebViewClient() {
@@ -1921,14 +1922,14 @@ public class PlayerActivity extends Activity {
     // made as big as the screen. The address is the page's with «#dcsite» («#dcsite=Dubai Sports 1»: what to press on it). A page that asks for a choice or a sign-in: the arrows are the page's, BACK gives them back
     private String siteNow, sitePick = "", siteUa = ""; private boolean siteNav, sitePaused; private View siteFull; private android.webkit.WebChromeClient.CustomViewCallback siteFullCb;
     static boolean isSite(String u) { return u != null && u.startsWith("http") && u.contains("#dcsite"); }
-    private static final String SITE_JS = "(function(){if(window.__dc)return;window.__dc=1;var pick=@PICK@,n=0,done=0,clicks=0,last=0,mv=0;"
+    private static final String SITE_JS = "(function(){if(window.__dc)return;window.__dc=1;var pick=@PICK@,n=0,done=0,clicks=0,last=0,mv=0,lg=0;"
         + "function all(q){var o=[];(function w(d){try{[].push.apply(o,[].slice.call(d.querySelectorAll(q)));[].slice.call(d.querySelectorAll('iframe')).forEach(function(f){try{if(f.contentDocument)w(f.contentDocument)}catch(e){}})}catch(e){}})(document);return o}"
         + "function area(e){try{var r=e.getBoundingClientRect();return r.width*r.height}catch(x){return 0}}"
         + "function big(e){try{var d=e.ownerDocument,p,s;if(!d.getElementById('__dcs')){s=d.createElement('style');s.id='__dcs';s.textContent='.__dcv{position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;z-index:2147483647!important;background:#000!important;object-fit:contain!important}.__dca{transform:none!important;filter:none!important;perspective:none!important;contain:none!important;overflow:visible!important;clip-path:none!important;z-index:2147483646!important}';(d.head||d.documentElement).appendChild(s)}"
         + "e.classList.add('__dcv');for(p=e.parentElement;p&&p!==d.documentElement;p=p.parentElement)p.classList.add('__dca');var w=d.defaultView;if(w&&w.frameElement)big(w.frameElement)}catch(x){}}"
         + "function txt(e){return String(e.getAttribute('aria-label')||e.getAttribute('alt')||e.getAttribute('title')||(e.childElementCount?'':e.textContent)||'').replace(/\\s+/g,' ').trim().toLowerCase()}"
         + "function press(e){var t=e.closest('a,button,[role=button]')||e;t.click()}"
-        + "setInterval(function(){try{n++;var v=all('video').sort(function(a,b){return area(b)-area(a)}),x=v.filter(function(k){return!k.paused&&k.readyState>2&&k.currentTime>0})[0]||v[0];"
+        + "setInterval(function(){try{n++;var ck=document.querySelector('#onetrust-reject-all-handler')||all('button').filter(function(e){return/^(reject all|\\u0631\\u0641\\u0636 \\u0627\\u0644\\u0643\\u0644)$/.test(txt(e))})[0];if(ck&&area(ck)>0)ck.click();if(!lg&&!done&&n>3&&all('input[type=password]').some(function(e){return area(e)>0})){lg=1;DC.site(3)}if(lg&&all('input[type=password]').some(function(e){return area(e)>0}))return;var v=all('video').sort(function(a,b){return area(b)-area(a)}),x=v.filter(function(k){return!k.paused&&k.readyState>2&&k.currentTime>0})[0]||v[0];"
         + "if(pick&&pick!=='@'&&!done&&n<24&&n%2==0&&(!clicks||(clicks<2&&n>last+7&&!v.length))){var c=all('a,button,[role=button],img,h1,h2,h3,h4,p,span,div').filter(function(e){var t=txt(e);return t&&(t===pick.toLowerCase()||t===pick.toLowerCase()+' channel logo')&&area(e)>0})[0];if(c){clicks++;last=n;press(c);return}}if(pick&&pick!=='@'&&!clicks&&n<20)return;"
         + "if(pick==='@'&&x&&!(x.duration===Infinity||x.duration>1500))return;"
         + "if(x&&!x.paused&&x.readyState>2&&x.currentTime>0){if(!done){done=1;try{x.muted=false;x.volume=1}catch(e){}big(x);DC.site(1)}else if(!x.classList.contains('__dcv'))big(x);return}"
@@ -1943,8 +1944,8 @@ public class PlayerActivity extends Activity {
         siteNow = u; siteNav = false; sitePaused = false; yt.setVisibility(View.VISIBLE); try { yt.getSettings().setUserAgentString(siteUa.replace("; wv", "").replace("Version/4.0 ", "")); } catch (Throwable ignored) { }
         setNote("🌐 أفتح الموقع الرسمي للقناة…"); showBar(0); yt.loadUrl(u.substring(0, p)); h.removeCallbacks(siteSlow); h.postDelayed(siteSlow, "@".equals(sitePick) ? 6000 : 40000);
     }
-    /** 1: its picture plays, 2: its player is another site's frame, made big (what it does inside is its own) */
-    private void siteUp(int what) { if (siteNow == null) return; h.removeCallbacks(siteSlow); siteNavOff(); errors = 0; playedOnce = true; setNote(what == 2 ? "🌐 من الموقع الرسمي · OK يشغّل" : "🌐 من الموقع الرسمي للقناة"); fill(); showBar(4000); h.removeCallbacks(clearNote); h.postDelayed(clearNote, 4000); if (what == 2) { siteNav = true; yt.setFocusable(true); yt.setFocusableInTouchMode(true); yt.requestFocus(); } }
+    /** 1: its picture plays, 3: it asks for a sign-in (the owner's own; kept by the page), 2: its player is another site's frame, made big (what it does inside is its own) */
+    private void siteUp(int what) { if (siteNow == null) return; h.removeCallbacks(siteSlow); if (what == 3) { siteSlow.run(); setNote("🔑 موقع القناة يطلب حساب — سجّل مرة وحدة، وبعدها يفتح من نفسه (تقدر تكتب من ريموت الجوال)"); showBar(12000); return; } siteNavOff(); errors = 0; playedOnce = true; setNote(what == 2 ? "🌐 من الموقع الرسمي · OK يشغّل" : "🌐 من الموقع الرسمي للقناة"); fill(); showBar(4000); h.removeCallbacks(clearNote); h.postDelayed(clearNote, 4000); if (what == 2) { siteNav = true; yt.setFocusable(true); yt.setFocusableInTouchMode(true); yt.requestFocus(); } }
     private void siteNavOff() { siteNav = false; if (yt != null) { yt.clearFocus(); yt.setFocusable(false); yt.setFocusableInTouchMode(false); } }
     private void siteFullOff() { if (siteFull != null) { rootF.removeView(siteFull); siteFull = null; } if (siteFullCb != null) { try { siteFullCb.onCustomViewHidden(); } catch (Throwable ignored) { } siteFullCb = null; } }
     private void siteOff() { h.removeCallbacks(siteSlow); if (siteNow == null) return; siteFullOff(); siteNow = null; siteNavOff(); try { yt.getSettings().setUserAgentString(siteUa); } catch (Throwable ignored) { } }

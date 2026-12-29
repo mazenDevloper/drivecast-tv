@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30 00:20",
+ "updated": "2026-12-30 00:30",
  "about": "مصادر التطبيق الخارجية. أي تعديل هنا يوصل لكل التلفزيونات بدون تحديث (غيّر updated لتاريخ اليوم). moved: خدمة غيّرت عنوانها [القديم، الجديد] · index: فهرس القنوات المفتوحة · lists: قوائم مفتوحة إضافية (m3u أو json) · direct: روابط مباشرة لقناة باسمها الإنجليزي · names: اسم القناة وكل طرق كتابته (regex) · teams: أرقام الفرق في 365Scores · episodes: مصادر الحلقات الناقصة · open: قنوات صف «رياضة مفتوحة» في الرئيسية بالترتيب (كل اسم له روابط في direct) · #dcsite: صفحة البث في موقع القناة نفسها، تنفتح داخل المشغل إذا ما رد رابط (بعد = اسم الزر اللي ينضغط فيها، و@ يعني تختار أنت بالأسهم)",
  "moved": [],
  "index": "https://iptv-org.github.io/iptv/index.m3u",
@@ -167,14 +167,12 @@
   "KTV Sport": [
    "https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8",
    "https://kwmedia.hibridmedia.com/kwmedia/kwtvsports_dabr/playlist.m3u8",
-   "https://hiplayer.hibridcdn.net/t/kwmedia-kwtvsports.m3u8",
-   "https://www.media.gov.kw/LiveTV.aspx?PanChannel=KTVSports#dcsite"
+   "https://hiplayer.hibridcdn.net/t/kwmedia-kwtvsports.m3u8"
   ],
   "KTV Sport Plus": [
    "https://kwtsplta.cdn.mangomolo.com/spl/smil:spl.stream.smil/chunklist.m3u8",
    "https://kwmedia.hibridmedia.com/kwmedia/kwtvsportsplus_dabr/playlist.m3u8",
-   "https://hiplayer.hibridcdn.net/t/kwmedia-kwtvsportsplus.m3u8",
-   "https://www.media.gov.kw/LiveTV.aspx?PanChannel=KTVSportPlus#dcsite"
+   "https://hiplayer.hibridcdn.net/t/kwmedia-kwtvsportsplus.m3u8"
   ],
   "Bahrain Sports 1": [
    "https://5c7b683162943.streamlock.net/live/ngrp:sportsone_all/playlist.m3u8"
