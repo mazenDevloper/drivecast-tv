@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29 21:45",
+ "updated": "2026-12-29 22:20",
  "about": "مصادر التطبيق الخارجية. أي تعديل هنا يوصل لكل التلفزيونات بدون تحديث (غيّر updated لتاريخ اليوم). moved: خدمة غيّرت عنوانها [القديم، الجديد] · index: فهرس القنوات المفتوحة · lists: قوائم مفتوحة إضافية (m3u أو json) · direct: روابط مباشرة لقناة باسمها الإنجليزي · names: اسم القناة وكل طرق كتابته (regex) · teams: أرقام الفرق في 365Scores · episodes: مصادر الحلقات الناقصة · open: قنوات صف «رياضة مفتوحة» في الرئيسية بالترتيب (كل اسم له روابط في direct)",
  "moved": [],
  "index": "https://iptv-org.github.io/iptv/index.m3u",
@@ -24,7 +24,8 @@
    "https://liveakgr.alkassdigital.net/alkass1-p/main.m3u8",
    "https://liveus-gcp.alkassdigital.net/alkass1-p/main.m3u8",
    "https://liveakgr.alkassdigital.net/hls/live/2097037/Alkass1bup/master.m3u8",
-   "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass1"
+   "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass1",
+   "https://liveeu-gcps.alkassdigital.net/alkass1-p/main.m3u8"
   ],
   "Alkass 2": [
    "https://liveeu-gcp.alkassdigital.net/alkass2-p/main.m3u8",
@@ -33,7 +34,8 @@
    "https://liveus-gcp.alkassdigital.net/alkass2-p/main.m3u8",
    "https://liveakgr.alkassdigital.net/hls/live/2097037/Alkass2hgfdfghjikmnhygf/master.m3u8",
    "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass2",
-   "https://www.tvkaista.net/stream-forwarder/get.php?x=AlkassTwo"
+   "https://www.tvkaista.net/stream-forwarder/get.php?x=AlkassTwo",
+   "https://liveeu-gcps.alkassdigital.net/alkass2-p/main.m3u8"
   ],
   "Alkass 3": [
    "https://liveeu-gcp.alkassdigital.net/alkass3-p/main.m3u8",
@@ -41,7 +43,8 @@
    "https://liveakgr.alkassdigital.net/alkass3-p/main.m3u8",
    "https://liveus-gcp.alkassdigital.net/alkass3-p/main.m3u8",
    "https://liveakgr.alkassdigital.net/hls/live/2097037/Alkass3pzrjl/master.m3u8",
-   "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass3"
+   "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass3",
+   "https://liveeu-gcps.alkassdigital.net/alkass3-p/main.m3u8"
   ],
   "Alkass 4": [
    "https://liveeu-gcp.alkassdigital.net/alkass4-p/main.m3u8",
@@ -49,7 +52,8 @@
    "https://liveakgr.alkassdigital.net/alkass4-p/main.m3u8",
    "https://liveus-gcp.alkassdigital.net/alkass4-p/main.m3u8",
    "https://liveakgr.alkassdigital.net/hls/live/2097037/Alkass4xiuytgfficcn/master.m3u8",
-   "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass4"
+   "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass4",
+   "https://liveeu-gcps.alkassdigital.net/alkass4-p/main.m3u8"
   ],
   "Alkass 5": [
    "https://liveeu-gcp.alkassdigital.net/alkass5-p/main.m3u8",
@@ -57,7 +61,8 @@
    "https://liveakgr.alkassdigital.net/alkass5-p/main.m3u8",
    "https://liveus-gcp.alkassdigital.net/alkass5-p/main.m3u8",
    "https://liveakgr.alkassdigital.net/hls/live/2097037/Alkass5xtwe/master.m3u8",
-   "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass5"
+   "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass5",
+   "https://liveeu-gcps.alkassdigital.net/alkass5-p/main.m3u8"
   ],
   "Alkass 6": [
    "https://liveeu-gcp.alkassdigital.net/alkass6-p/main.m3u8",
@@ -65,15 +70,22 @@
    "https://liveakgr.alkassdigital.net/alkass6-p/main.m3u8",
    "https://liveus-gcp.alkassdigital.net/alkass6-p/main.m3u8",
    "https://liveakgr.alkassdigital.net/hls/live/2097037/Alkass6xydam/master.m3u8",
-   "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass6"
+   "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass6",
+   "https://liveeu-gcps.alkassdigital.net/alkass6-p/main.m3u8"
   ],
   "AD Sports 1": [
+   "https://admn-live-cdn-lb.starzplayarabia.com/out/v1/admn_tv_enc/abudhabi_sports_1/abudhabi_sports_1_hls_nd/index.m3u8",
    "https://admdn1.cdn.mangomolo.com/adsports1/smil:adsports1.stream.smil/playlist.m3u8",
-   "https://vo-live.cdb.cdn.orange.com/Content/Channel/AbuDhabiSportsChannel1/HLS/index.m3u8"
+   "https://vo-live.cdb.cdn.orange.com/Content/Channel/AbuDhabiSportsChannel1/HLS/index.m3u8",
+   "https://vo-live-media.cdb.cdn.orange.com/Content/Channel/AbuDhabiSportsChannel1/HLS/index.m3u8",
+   "https://tr-live-route.adm.tcon.hlit.hvds.tv/Content/Channel/AbuDhabiSportsChannel1/HLS/variant.m3u8"
   ],
   "AD Sports 2": [
+   "https://admn-live-cdn-lb.starzplayarabia.com/out/v1/admn_tv_enc/abudhabi_sports_2/abudhabi_sports_2_hls_nd/index.m3u8",
    "https://admdn5.cdn.mangomolo.com/adsports2/smil:adsports2.stream.smil/playlist.m3u8",
-   "https://vo-live.cdb.cdn.orange.com/Content/Channel/AbuDhabiSportsChannel2/HLS/index.m3u8"
+   "https://vo-live.cdb.cdn.orange.com/Content/Channel/AbuDhabiSportsChannel2/HLS/index.m3u8",
+   "https://vo-live-media.cdb.cdn.orange.com/Content/Channel/AbuDhabiSportsChannel2/HLS/index.m3u8",
+   "https://tr-live-route.adm.tcon.hlit.hvds.tv/Content/Channel/AbuDhabiSportsChannel2/HLS/variant.m3u8"
   ],
   "MBC Action": [
    "http://37.122.156.107:4000/play/a07h/index.m3u8"
@@ -85,42 +97,57 @@
   "Dubai Sports 1": [
    "https://dmidspta.cdn.mgmlcdn.com/dubaisports/smil:dubaisports.stream.smil/chunklist.m3u8",
    "https://dmitnthfr.cdn.mgmlcdn.com/dubaisports/smil:dubaisports.stream.smil/chunklist.m3u8",
-   "https://dmitnthvll.cdn.mangomolo.com/dubaisports/smil:dubaisports.smil/index.m3u8"
+   "https://dmitnthvll.cdn.mangomolo.com/dubaisports/smil:dubaisports.smil/index.m3u8",
+   "https://dmitnthfrta.cdn.mgmlcdn.com/dubaisports/smil:dubaisports.stream.smil/chunklist.m3u8",
+   "https://dmidspta.cdn.mgmlcdn.com/dubaisports/smil:dubaisports.stream.smil/index.m3u8",
+   "https://dmitnthfr.cdn.mgmlcdn.com/dubaisports/smil:dubaisports.stream.smil/playlist.m3u8"
   ],
   "Dubai Sports 2": [
    "https://dmitwlvvll.cdn.mgmlcdn.com/dubaisportshd/smil:dubaisportshd.smil/chunklist.m3u8",
    "https://dmitwlfr.cdn.mgmlcdn.com/dubaisportshd/smil:dubaisportshd.smil/playlist.m3u8",
-   "https://dmitwlvvll.cdn.mangomolo.com/dubaisportshd/smil:dubaisportshd.smil/index.m3u8"
+   "https://dmitwlvvll.cdn.mangomolo.com/dubaisportshd/smil:dubaisportshd.smil/index.m3u8",
+   "https://dmitwlvvll.cdn.mgmlcdn.com/dubaisportshd/smil:dubaisportshd.smil/index.m3u8",
+   "https://dmitwlvvll.cdn.mangomolo.com/dubaisportshd/smil:dubaisportshd.smil/chunklist.m3u8"
   ],
   "Dubai Sports 3": [
    "https://dmitwlvvll.cdn.mgmlcdn.com/dubaisportshd5/smil:dubaisportshd5.smil/chunklist.m3u8",
    "https://dmitwlfr.cdn.mgmlcdn.com/dubaisportshd5/smil:dubaisportshd5.smil/playlist.m3u8",
-   "https://dmitwlvvll.cdn.mangomolo.com/dubaisportshd5/smil:dubaisportshd5.smil/index.m3u8"
+   "https://dmitwlvvll.cdn.mangomolo.com/dubaisportshd5/smil:dubaisportshd5.smil/index.m3u8",
+   "https://dmitwlvvll.cdn.mgmlcdn.com/dubaisportshd5/smil:dubaisportshd5.smil/index.m3u8",
+   "https://dmitwlvvll.cdn.mangomolo.com/dubaisportshd5/smil:dubaisportshd5.smil/chunklist.m3u8"
   ],
   "Dubai Racing 1": [
    "https://dmisdracta.cdn.mgmlcdn.com/events/smil:events.stream.smil/chunklist.m3u8",
-   "https://dmisvthvll.cdn.mgmlcdn.com/events/smil:events.stream.smil/playlist.m3u8"
+   "https://dmisvthvll.cdn.mgmlcdn.com/events/smil:events.stream.smil/playlist.m3u8",
+   "https://dmisdracta.cdn.mgmlcdn.com/events/smil:events.stream.smil/index.m3u8"
   ],
   "Dubai Racing 2": [
    "https://dmithrvllta.cdn.mgmlcdn.com/dubairacing/smil:dubairacing.smil/chunklist.m3u8",
-   "https://dmithrvll.cdn.mangomolo.com/dubairacing/smil:dubairacing.smil/playlist.m3u8"
+   "https://dmithrvll.cdn.mangomolo.com/dubairacing/smil:dubairacing.smil/playlist.m3u8",
+   "https://dmithrvllta.cdn.mgmlcdn.com/dubairacing/smil:dubairacing.smil/index.m3u8"
   ],
   "Dubai Racing 3": [
    "https://dmithrvllta.cdn.mgmlcdn.com/dubaimubasher/smil:dubaimubasher.smil/chunklist.m3u8",
-   "https://dmithrvll.cdn.mangomolo.com/dubaimubasher/smil:dubaimubasher.smil/playlist.m3u8"
+   "https://dmithrvll.cdn.mangomolo.com/dubaimubasher/smil:dubaimubasher.smil/playlist.m3u8",
+   "https://dmithrvllta.cdn.mgmlcdn.com/dubaimubasher/smil:dubaimubasher.smil/index.m3u8"
   ],
   "AD Sports 3": [
    "https://admdn3.cdn.mangomolo.com/adsports3/smil:adsports3.stream.smil/playlist.m3u8"
   ],
   "AD Sports 4": [
+   "https://admdn4ta.cdn.mgmlcdn.com/adsports4/smil:adsports4.stream.smil/playlist.m3u8",
    "https://admdn4.cdn.mangomolo.com/adsports4/smil:adsports4.stream.smil/playlist.m3u8"
   ],
   "Yas TV": [
-   "https://admdn1.cdn.mangomolo.com/yastv/smil:yastv.stream.smil/playlist.m3u8"
+   "https://admdn1.cdn.mangomolo.com/yastv/smil:yastv.stream.smil/playlist.m3u8",
+   "https://vo-live-media.cdb.cdn.orange.com/Content/Channel/YASSportsChannel/HLS/index.m3u8",
+   "https://vo-live.cdb.cdn.orange.com/Content/Channel/YASSportsChannel/HLS/index.m3u8"
   ],
   "Sharjah Sports": [
    "https://svs.itworkscdn.net/smc4sportslive/smc4.smil/playlist.m3u8",
-   "https://svs.itworkscdn.net/smc4sportslive/smc4tv.smil/playlist.m3u8"
+   "https://svs.itworkscdn.net/smc4sportslive/smc4tv.smil/playlist.m3u8",
+   "https://svs.itworkscdn.net/smc4sportslive/smc4.smil/chunklist.m3u8",
+   "https://svs.itworkscdn.net/smc4sportslive/smc4tv.smil/smc4sportspublish/smc4tv_source/chunks.m3u8"
   ],
   "KTV Sport": [
    "https://kwtspta.cdn.mangomolo.com/sp/smil:sp.stream.smil/chunklist.m3u8",
@@ -228,6 +255,15 @@
   ],
   "MBC Persia": [
    "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-persia/818ee8e4b592dc497608f066d825bfb4/index.m3u8"
+  ],
+  "Alkass 7": [
+   "https://liveeu-gcp.alkassdigital.net/alkass7-p/main.m3u8"
+  ],
+  "Alkass Shoof 1": [
+   "https://liveeu-gcp.alkassdigital.net/shooflive/main.m3u8"
+  ],
+  "Alkass Shoof 2": [
+   "https://liveeu-gcp.alkassdigital.net/shooflive2/main.m3u8"
   ]
  },
  "names": [],
@@ -261,6 +297,9 @@
   "Alkass 4",
   "Alkass 5",
   "Alkass 6",
+  "Alkass 7",
+  "Alkass Shoof 1",
+  "Alkass Shoof 2",
   "KSA Sports 1",
   "KSA Sports 2",
   "KSA Sports 3",

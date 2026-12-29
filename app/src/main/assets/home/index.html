@@ -7098,6 +7098,11 @@ function ctxClose() { $('#ctx').classList.remove('on'); const b = CTX && CTX.b; 
 // 🌍 (asked 29 Dec) the sports channels their own broadcasters give openly (sources.json «open» and «direct»): a row of the home, none of them takes the subscription's place, and
 // each is also the last spare source of the same channel of your lists. Nothing is asked by itself: the first card tries them from this TV and puts those that answer first
 let OPENL = [], OPENOK = {}; try { OPENOK = JSON.parse(localStorage.openok || '{}') || {}; } catch (e) { OPENOK = {}; }
+let OPENX = { why: {}, as: {} }; try { OPENX = { why: {}, as: {}, ...JSON.parse(localStorage.openx || '{}') }; } catch (e) { swallow(e); }
+const openHdr = () => iptvHdrSend(Object.entries(OPENX.as).map(([url, ua]) => ({ url, ua })));
+setTimeout(openHdr, 500);
+/** why none of its links plays here: refused (its country only), moved, or no answer */
+const openWhy = c => { const v = [c.url, ...c.palts].map(u => OPENX.why[u] || 0); return v.some(x => x === 401 || x === 403 || x === 451) ? 'محجوبة هنا' : v.every(x => x === 404 || x === 410) ? 'رابطها تغيّر' : 'ما ترد'; };
 const openUrls = n => { const k = hk(n); if (!k) return []; const e = SRC.direct.find(x => hk(x[0]) === k); return e ? e[1].filter(u => OPENOK[u] === 1).concat(e[1].filter(u => OPENOK[u] !== 1)) : []; };
 const openSt = c => { const v = [c.url, ...c.palts].map(u => OPENOK[u]); return v.includes(1) ? 1 : v.every(x => x === 0) ? 0 : 2; };
 function openUi() {
@@ -7106,14 +7111,14 @@ function openUi() {
   const l = SRC.open.map(n => { const u = openUrls(n); return u.length ? { name: n, url: u[0], palts: u.slice(1), logo: '', pl: '🌍 رياضة مفتوحة', group: '🌍 رياضة مفتوحة', pub: 1 } : null; }).filter(Boolean), rk = c => [1, 2, 0].indexOf(openSt(c));
   OPENL = l.map((c, i) => [rk(c), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
   setRow(el, `<button class="gcard gupd f" data-act="opchk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></svg><b>افحصها من هنا</b><small>${esc(openCheck.say || 'OK: أي قناة تعمل عندك')}</small></button>`
-    + OPENL.map((c, i) => { const t = openSt(c); return `<button class="gcard gch f" data-ilist="open" data-i="${i}"${t === 0 ? ' style="opacity:.45"' : ''}>${t === 1 ? '<em class="glv" style="background:#1f9d55">تعمل</em>' : t === 0 ? '<em class="glv" style="background:#555">ما ترد</em>' : ''}${lgImg(c.name, '')}<span>${esc(c.name)}</span></button>`; }).join(''));
+    + OPENL.map((c, i) => { const t = openSt(c); return `<button class="gcard gch f" data-ilist="open" data-i="${i}"${t === 0 ? ' style="opacity:.45"' : ''}>${t === 1 ? '<em class="glv" style="background:#1f9d55">تعمل</em>' : t === 0 ? '<em class="glv" style="background:#555">' + openWhy(c) + '</em>' : ''}${lgImg(c.name, '')}<span>${esc(c.name)}</span></button>`; }).join(''));
 }
 async function openCheck() {
   if (openCheck.on) return toast('⏳ الفحص شغّال…', 2000); if (!TV.kick) return toast('الفحص يشتغل على التلفزيون فقط', 3000);
   const us = [...new Set(OPENL.flatMap(c => [c.url, ...c.palts]))].filter(u => !seat(u)), res = {}; let k = 0; openCheck.on = 1;
   const ask = l => new Promise(ok => { const n = '__cb' + (++cbN), t = setTimeout(() => { window[n] = () => { delete window[n]; }; ok({}); }, 90e3); window[n] = x => { clearTimeout(t); delete window[n]; try { ok(typeof x === 'string' ? JSON.parse(x) : x || {}); } catch (e) { ok({}); } }; TV.kick(JSON.stringify(l), n); });
-  try { for (; k < us.length; k += 12) { openCheck.say = `⏳ ${AR(k)} من ${AR(us.length)} رابط`; openUi(); Object.assign(res, await ask(us.slice(k, k + 12))); }
-    const got = Object.keys(res).length, any = Object.values(res).some(v => v); if (got && any) { for (const [u, v] of Object.entries(res)) OPENOK[u] = v ? 1 : 0; try { localStorage.openok = JSON.stringify(OPENOK); } catch (e) { swallow(e); } }
+  try { for (; k < us.length; k += 12) { openCheck.say = `⏳ ${AR(k)} من ${AR(us.length)} رابط`; openUi(); const r = await ask(us.slice(k, k + 12)), w = r._why || {}, a = r._as || {}; delete r._why; delete r._as; for (const u in r) { delete OPENX.why[u]; delete OPENX.as[u]; } Object.assign(OPENX.why, w); Object.assign(OPENX.as, a); Object.assign(res, r); }
+    const got = Object.keys(res).length, any = Object.values(res).some(v => v); if (got && any) { for (const [u, v] of Object.entries(res)) OPENOK[u] = v ? 1 : 0; try { localStorage.openok = JSON.stringify(OPENOK); localStorage.openx = JSON.stringify(OPENX); openHdr(); } catch (e) { swallow(e); } }
     openCheck.say = any ? `🟢 ${AR(OPENL.filter(c => openSt(c) === 1).length)} تعمل من ${AR(OPENL.length)}` : 'ما رد ولا رابط — تأكد من النت';
   } finally { openCheck.on = 0; openUi(); } toast(openCheck.say, 4000);
 }

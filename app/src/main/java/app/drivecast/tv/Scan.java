@@ -91,14 +91,14 @@ public class Scan {
     interface Done { void go(String json); }
     /** a few links looked at now, one after the other per server (0.5 s apart), 3 servers together; the server of the channel playing is left alone */
     static void kick(String urlsJson, Done cb) {
-        final java.util.Map<String, List<String>> by = new java.util.LinkedHashMap<>(); final JSONObject res = new JSONObject();
+        final java.util.Map<String, List<String>> by = new java.util.LinkedHashMap<>(); final JSONObject res = new JSONObject(), why = new JSONObject(), as = new JSONObject();
         String now = PlayerActivity.nowUrl(), busy = now == null ? "" : hostOf(now);
         try { JSONArray a = new JSONArray(urlsJson); for (int k = 0; k < a.length() && k < 40; k++) { String u = a.optString(k), h = hostOf(u); if (!u.startsWith("http") || Iptv.seat(u) || h.equals(busy)) continue; List<String> l = by.get(h); if (l == null) by.put(h, l = new ArrayList<>()); l.add(u); } } catch (Exception ignored) { }
         new Thread(() -> {
             ExecutorService pool = Executors.newFixedThreadPool(3);
-            for (final List<String> l : by.values()) pool.execute(() -> { for (String u : l) { boolean ok = false; try { ok = works(u); } catch (Throwable ignored) { } synchronized (res) { try { res.put(u, ok ? 1 : 0); } catch (Exception ignored) { } } try { Thread.sleep(500); } catch (InterruptedException e) { return; } } });
+            for (final List<String> l : by.values()) pool.execute(() -> { for (String u : l) { int n = tried(u, as); synchronized (res) { try { res.put(u, n == 200 ? 1 : 0); if (n != 200) why.put(u, n); } catch (Exception ignored) { } } try { Thread.sleep(500); } catch (InterruptedException e) { return; } } });
             pool.shutdown(); try { pool.awaitTermination(80, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) { }
-            pool.shutdownNow(); String r; synchronized (res) { r = res.toString(); } cb.go(r);
+            pool.shutdownNow(); String r; synchronized (res) { try { synchronized (as) { res.put("_why", why).put("_as", new JSONObject(as.toString())); } } catch (Exception ignored) { } r = res.toString(); } cb.go(r);
         }, "kick").start();
     }
 
@@ -118,7 +118,7 @@ public class Scan {
     private static HttpURLConnection open(String u) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
         c.setConnectTimeout(6000); c.setReadTimeout(7000); c.setInstanceFollowRedirects(true);
-        Iptv.apply(c, u);   // 📡 as the player asks: a channel that plays is found working
+        Iptv.apply(c, u); if (AS.get() != null) c.setRequestProperty("User-Agent", AS.get());   // 📡 as the player asks: a channel that plays is found working
         return c;
     }
 
@@ -170,13 +170,26 @@ public class Scan {
         } finally { c.disconnect(); }
     }
 
+    /** what the last address answered (0: nothing), and the player's name to ask with instead of the usual one */
+    private static final ThreadLocal<Integer> CODE = new ThreadLocal<>(); private static final ThreadLocal<String> AS = new ThreadLocal<>();
+    private static int code(HttpURLConnection c) throws java.io.IOException { CODE.set(0); int n = c.getResponseCode(); CODE.set(n); return n; }
+    /** a link that refuses is asked again as the other players do: the name that opened it is kept for the player too. → the answer's code (200: works) */
+    private static int tried(String u, JSONObject as) {
+        try {
+            CODE.set(0); if (works(u)) return 200;
+            Integer n = CODE.get(); int first = n == null || n == 200 ? 0 : n; if (first < 400 || first == 404 || first == 410 || first >= 500) return first;
+            String was = Iptv.uaFor(u);
+            for (String ua : new String[] { Iptv.VLC, HomeActivity.BROWSER, "Mozilla/5.0" }) { if (ua.equals(was)) continue; Thread.sleep(400); AS.set(ua); if (works(u)) { synchronized (as) { as.put(u, ua); } return 200; } }
+            return first;
+        } catch (Throwable t) { return 0; } finally { AS.remove(); }
+    }
     private static boolean works(String u) {
         if (Iptv.seat(u)) return false;   // 🪑 never an account's address
         HttpURLConnection c = null;
         try {
             boolean hls = u.toLowerCase().contains(".m3u8");
             c = open(u);
-            if (c.getResponseCode() != 200) return false;
+            if (code(c) != 200) return false;
             String type = String.valueOf(c.getContentType()).toLowerCase();
             if (!hls) {   // a plain stream (ts / mp4 / flv ...): some bytes come, and it is not a web page
                 if (type.contains("text/html")) return false;
@@ -193,7 +206,7 @@ public class Scan {
             c.disconnect();
             if (nu.toLowerCase().contains(".m3u8")) {
                 c = open(nu);
-                if (c.getResponseCode() != 200) return false;
+                if (code(c) != 200) return false;
                 String t2 = new String(head(c, 65536), "UTF-8");
                 if (!t2.contains("#EXTM3U")) return false;
                 URL b2 = c.getURL(); String seg = null;
@@ -203,7 +216,7 @@ public class Scan {
                 c.disconnect();
             }
             c = open(nu);
-            if (c.getResponseCode() != 200) return false;
+            if (code(c) != 200) return false;
             return head(c, 2048).length >= 512;
         } catch (Throwable e) {
             return false;
