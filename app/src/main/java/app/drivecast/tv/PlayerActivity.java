@@ -663,7 +663,7 @@ public class PlayerActivity extends Activity {
         if (in.getBooleanExtra("big", false) && PEND != null) { in.putExtras(PEND); PEND = null; }   // the list handed over in memory
         urls = in.getStringArrayExtra("urls"); names = in.getStringArrayExtra("names");
         logos = in.getStringArrayExtra("logos"); groups = in.getStringArrayExtra("groups"); ccs = in.getStringArrayExtra("ccs"); pls = in.getStringArrayExtra("pls"); tms = in.getStringArrayExtra("tms"); groupsLoad();
-        ring = in.getIntExtra("ring", 0); carr = "c".equals(in.getStringExtra("rk")); mts_ = in.getStringArrayExtra("mt"); mks = in.getStringArrayExtra("mk"); cms = in.getStringArrayExtra("cm");
+        ring = in.getIntExtra("ring", 0); mts_ = in.getStringArrayExtra("mt"); mks = in.getStringArrayExtra("mk"); cms = in.getStringArrayExtra("cm");
         i = in.getIntExtra("i", 0); starts = in.getLongArrayExtra("starts"); vods = in.getIntArrayExtra("vods");
         if (urls == null || urls.length == 0) { finish(); return; }
 
@@ -1287,19 +1287,30 @@ public class PlayerActivity extends Activity {
         int keep = pi, at = zp == null ? 0 : plists.indexOf(zp); pi = Math.max(0, at);
         try { java.util.List<Integer> v = viewOf(zg, false); return v.size() > 1 && v.contains(i) ? v : null; } finally { pi = keep; }
     }
-    // ⚽ «المباريات المباشرة»: the first `ring` channels are the matches on now, one each — ▲▼ go round them and nothing else; a channel picked in the lists leaves it
+    // ⚽ (asked 29 Dec) opened from a match: the first `ring` channels are the matches on now, each with the channels that carry it side by side. ▲▼ go from a match to the next,
+    //    ◀ ▶ through the channels of the one playing; a channel picked in the lists leaves them
     private int ring; private String[] mts_, mks, cms;
-    // ⚽ (asked 28 Dec) opened from a match's card: the ring is the channels that carry it, ▲▼ never leave them (▼ on the first one used to land on the last channel of the lists)
-    private boolean carr; private int ringBad;
+    private int ringBad; private final java.util.HashMap<String, Integer> ringAt = new java.util.HashMap<>();
+    private String mkOf(int k) { return mks != null && k >= 0 && k < mks.length && mks[k] != null ? mks[k] : ""; }
+    /** the playing match's channels: [first, how many] */
+    private int[] block(int k) { int a = k, b = k; String m = mkOf(k); while (a > 0 && mkOf(a - 1).equals(m)) a--; while (b + 1 < ring && mkOf(b + 1).equals(m)) b++; return new int[] { a, b - a + 1 }; }
+    /** how many matches, and the place of the playing one: [place, how many] */
+    private int[] matchNo() { int n = 0, at = 0; for (int k = 0; k < ring; k += block(k)[1]) { if (i >= k && i < k + block(k)[1]) at = n; n++; } return new int[] { at, n }; }
+    private void ringNote(String s) { setNote(s); showBar(2500); h.removeCallbacks(clearNote); h.postDelayed(clearNote, 2500); }
     private void zap(int d) {
         ringBad = 0;
-        if (carr && inRing() && ring == 1) { setNote("⚽ هذا الناقل الوحيد لهالمباراة في قوائمك · ▶ لبقية القنوات"); showBar(2500); h.removeCallbacks(clearNote); h.postDelayed(clearNote, 2500); return; }
+        if (inRing()) { int n = matchNo()[1], c = block(i)[1]; if (n < 2) { if (c < 2) { ringNote("⚽ ما فيه مباراة مباشرة ثانية في قوائمك · OK لبقية القنوات"); return; } carrier(d); return; } }   // one match only: ▲▼ go through its channels too
         i = nextOf(d); play();
+    }
+    /** ◀ ▶ : the next channel that carries this match */
+    private void carrier(int d) {
+        ringBad = 0; int[] b = block(i); if (b[1] < 2) { ringNote("⚽ هذا الناقل الوحيد لهالمباراة في قوائمك · ▲▼ لمباراة ثانية"); return; }
+        i = b[0] + ((i - b[0] + d) % b[1] + b[1]) % b[1]; ringAt.put(mkOf(i), i); play();
     }
     /** a match's channel is dead: its next carrier, each of them once; never a channel of something else */
     private boolean nextCarrier(String note) {
         if (!auto || urls.length < 2) return false; int to = (i + 1) % urls.length;
-        if (carr) { if (!inRing() || ring < 2 || ++ringBad >= ring) return false; to = nextOf(1); }
+        if (ring > 0) { if (!inRing()) return false; int[] b = block(i); if (b[1] < 2 || ++ringBad >= b[1]) return false; to = b[0] + (i - b[0] + 1) % b[1]; ringAt.put(mkOf(to), to); }
         setNote(note); showBar(3000); i = to; play(); return true;
     }
     private boolean inRing() { return ring > 0 && i < ring && mts_ != null && i < mts_.length && mts_[i] != null && !mts_[i].isEmpty(); }
@@ -1312,10 +1323,12 @@ public class PlayerActivity extends Activity {
     private void ringBar() {
         if (!inRing()) return; name.setText("⚽  " + ringTitle());
         String who = cms != null && i < cms.length && cms[i] != null ? cms[i] : "";
-        group.setText(nOf(i) + (who.isEmpty() ? "" : "  ·  🎙 " + who) + (ring > 1 ? (carr ? "  ·  ناقل " : "  ·  مباراة ") + (i + 1) + " من " + ring + "  ▲▼" : ""));
+        int[] b = block(i), n = matchNo(); group.setText(nOf(i) + (who.isEmpty() ? "" : "  ·  🎙 " + who) + (b[1] > 1 ? "  ·  ◀▶ ناقل " + (i - b[0] + 1) + " من " + b[1] : "") + (n[1] > 1 ? "  ·  ▲▼ مباراة " + (n[0] + 1) + " من " + n[1] : ""));
     }
     private int nextOf(int d) {
-        if (inRing() && ring > 1) return ((i + d) % ring + ring) % ring;
+        if (inRing()) {   // the next match, on the channel it was left on
+            int[] b = block(i); int k = d > 0 ? b[0] + b[1] : b[0] - 1; if (k >= ring) k = 0; if (k < 0) k = ring - 1; k = block(k)[0]; Integer at = ringAt.get(mkOf(k)); return at != null && at < ring && mkOf(at).equals(mkOf(k)) ? at : k;
+        }
         java.util.List<Integer> v = zapList(); int n = urls.length;
         if (v == null) return ((i + d) % n + n) % n;
         int m = v.size(); return v.get(((v.indexOf(i) + d) % m + m) % m);
@@ -1749,6 +1762,7 @@ public class PlayerActivity extends Activity {
             if (lrCode != 0 && code == lrCode) {
                 boolean held = lrHeld, right = code == KeyEvent.KEYCODE_DPAD_RIGHT; lrCode = 0; lrHeld = false;
                 if (held) return true;
+                if (!listOn && !guideOn && !menuOn && inRing()) { carrier(right ? 1 : -1); return true; }   // ⚽ a match: ◀ ▶ are its channels
                 if (listOn) { if (level == 0 && !right && lists.size() > 1) { li = (li - 1 + lists.size()) % lists.size(); listView(); sel = Math.max(0, posOf(cur)); listFill(); listMark(); } }
                 else if (!guideOn && !menuOn && tsRecOn(nOf(i).trim().toLowerCase(Locale.ROOT)) && tsWind(right)) { }   // a channel chosen for recording: ◀ ▶ are its winding first, even while the next-programmes box shows
                 else if (!guideOn && nextBox != null && nextBox.getVisibility() == View.VISIBLE) {
@@ -1941,7 +1955,7 @@ public class PlayerActivity extends Activity {
             boolean sw = decoder.startsWith("OMX.google") || decoder.startsWith("c2.android") || decoder.contains(".sw.");
             chip((sw ? "⚙ فك برمجي · " : "⚡ فك عتادي · ") + decoder.replaceAll("^(c2|OMX)\\.", "").replace(".decoder", ""), sw ? 0x33F2994A : 0x2EFFFFFF, 0xCCFFFFFF);
         }
-        hint.setText(vod() ? "◀ ▶ لف ١٠ ث (ضغطات متتابعة تزيد الخطوة)  ·  OK إيقاف / تشغيل  ·  ▲▼ الحلقة السابقة / التالية  ·  OK مطوّلاً ☰ الخيارات" : canWind() ? "▲▼ قناة  ·  ◀ ▶ لف ١٠ ث  ·  ⏪ ⏩ ٣٠ ث  ·  ⏯ إيقاف/تشغيل  ·  OK مطوّلاً ☰ الخيارات"
+        hint.setText(vod() ? "◀ ▶ لف ١٠ ث (ضغطات متتابعة تزيد الخطوة)  ·  OK إيقاف / تشغيل  ·  ▲▼ الحلقة السابقة / التالية  ·  OK مطوّلاً ☰ الخيارات" : inRing() ? "▲▼ مباراة ثانية  ·  ◀ ▶ القنوات الناقلة لهالمباراة  ·  OK قائمة القنوات  ·  OK مطوّلاً ☰ الخيارات" : canWind() ? "▲▼ قناة  ·  ◀ ▶ لف ١٠ ث  ·  ⏪ ⏩ ٣٠ ث  ·  ⏯ إيقاف/تشغيل  ·  OK مطوّلاً ☰ الخيارات"
             : "OK قائمة القنوات  ·  ▲▼ قناة  ·  ◀ ▶ دليل البرامج  ·  ◀ مطوّلاً القناة السابقة" + (prevI >= 0 && prevI < urls.length ? " (" + label(prevI) + ")" : "") + "  ·  ▶ مطوّلاً حجم الصورة  ·  OK مطوّلاً ☰ الخيارات");
         // the colour keys' guide: a coloured dot before each one's action (the Hisense remote's red / green / yellow / blue)
         {
@@ -2485,7 +2499,7 @@ public class PlayerActivity extends Activity {
         if (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT) {
             boolean right = code == KeyEvent.KEYCODE_DPAD_RIGHT;
             if (wind && vod()) { vodWind(right, e); return true; }
-            if (wind && !player.isCurrentMediaItemLive()) { wind((right ? 1 : -1) * (e.getRepeatCount() > 2 ? 30000L : 10000L)); return true; }   // a live channel's ◀ ▶ are the recording's (short, on release) and recall / picture size (held)
+            if (wind && !inRing() && !player.isCurrentMediaItemLive()) { wind((right ? 1 : -1) * (e.getRepeatCount() > 2 ? 30000L : 10000L)); return true; }   // a live channel's ◀ ▶ are the recording's (short, on release) and recall / picture size (held)
             if (e.getRepeatCount() == 0) { lrCode = code; lrHeld = false; return true; }   // short: the guide, on release
             if (!(e.getRepeatCount() == 4 || e.isLongPress()) || lrCode != code || lrHeld) return true;
             lrHeld = true;

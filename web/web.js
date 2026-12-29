@@ -229,9 +229,9 @@
     cb.style.cssText = 'position:absolute;left:0;right:0;bottom:0;padding:60px 26px 26px;background:linear-gradient(transparent,rgba(0,0,0,.88));transition:opacity .25s;color:#fff;font:600 clamp(16px,1.35vw,40px) system-ui,"SF Arabic",Tahoma,sans-serif';
     cb.innerHTML = `<div data-t style="font-size:1.4em;font-weight:700"></div><div data-s style="opacity:.78;margin-top:6px;min-height:1.4em"></div><div data-k dir="ltr" style="display:none;height:26px;margin-top:8px;cursor:pointer;position:relative"><i style="position:absolute;left:0;right:0;top:10px;height:6px;border-radius:6px;background:#ffffff38"></i><i data-w style="position:absolute;left:0;top:10px;height:6px;border-radius:6px;background:#3ddc97"></i></div>
       <div data-l style="display:flex;gap:10px;overflow-x:auto;margin-top:14px;scrollbar-width:none"></div>`;
-    const el = k => cb.querySelector(`[data-${k}]`), pl = () => ring || p.urls.map((_, k) => k);
+    const el = k => cb.querySelector(`[data-${k}]`), mkA = k => (items && items[k] && items[k].mk) || '', blk = () => ring && ring.includes(p.i) ? ring.filter(k => mkA(k) === mkA(p.i)) : null, heads = () => ring.filter((k, j) => !j || mkA(k) !== mkA(ring[j - 1])), pl = () => ring ? (blk() || ring) : p.urls.map((_, k) => k);
     p.info = () => { const x = it(), now = Date.now() / 1000, e = (x.epg || []).find(r => r[0] <= now && r[1] > now), d = v.duration, f = vod() && d > 0 && isFinite(d);
-      el('t').textContent = x.mt ? `${x.mt} · ${p.names[p.i]}` : p.names[p.i] || ''; const r = ring && ring.length > 1 ? `${x.rk ? 'ناقل' : 'مباراة'} ${AR(ring.indexOf(p.i) + 1)} من ${AR(ring.length)}` : '';
+      el('t').textContent = x.mt ? `${x.mt} · ${p.names[p.i]}` : p.names[p.i] || ''; const bk = blk(), hs = ring ? heads() : [], r = bk ? [bk.length > 1 ? `◀▶ ناقل ${AR(bk.indexOf(p.i) + 1)} من ${AR(bk.length)}` : '', hs.length > 1 ? `▲▼ مباراة ${AR(hs.indexOf(bk[0]) + 1)} من ${AR(hs.length)}` : ''].filter(Boolean).join('  ·  ') : '';
       el('s').textContent = f ? `${mm(p.wt ?? v.currentTime)} / ${mm(d)}` : [x.cm ? '🎙 ' + x.cm : '', e ? e[2] : '', r, v.videoHeight ? v.videoHeight + 'p' : ''].filter(Boolean).join('  ·  ');
       el('k').style.display = f ? '' : 'none'; if (f) el('w').style.width = 100 * (p.wt ?? v.currentTime) / d + '%'; };
     el('k').onclick = e => { const r = el('k').getBoundingClientRect(); v.currentTime = v.duration * (e.clientX - r.left) / r.width; p.showBar(); };
@@ -239,14 +239,15 @@
     let hideT = 0, drawn = -1; p.showBar = () => {
       cb.style.opacity = 1; cb.style.pointerEvents = 'auto'; p.querySelector('#wName').textContent = ''; p.info();
       if (drawn !== p.i) { drawn = p.i; const L0 = pl(), at = L0.indexOf(p.i), near = L0.slice(Math.max(0, at - 12), at + 13);   // (a list may hold thousands: the ones near this one)
-        el('l').innerHTML = near.length < 2 ? '' : near.map(k => `<button data-i="${k}" style="flex:none;border:0;border-radius:14px;padding:12px 18px;background:${k === p.i ? '#3ddc97' : 'rgba(255,255,255,.12)'};color:${k === p.i ? '#06281b' : '#fff'};font:600 .9em system-ui,'SF Arabic',Tahoma;cursor:pointer">${String((p.items && p.items[k] && p.items[k].mt) || p.names[k] || '').replace(/[<&]/g, '')}</button>`).join('');
+        el('l').innerHTML = near.length < 2 ? '' : near.map(k => `<button data-i="${k}" style="flex:none;border:0;border-radius:14px;padding:12px 18px;background:${k === p.i ? '#3ddc97' : 'rgba(255,255,255,.12)'};color:${k === p.i ? '#06281b' : '#fff'};font:600 .9em system-ui,'SF Arabic',Tahoma;cursor:pointer">${String(p.names[k] || '').replace(/[<&]/g, '')}</button>`).join('');
         const on = el('l').querySelector(`[data-i="${p.i}"]`); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); }
       clearTimeout(hideT); hideT = setTimeout(() => { if (v.paused && p.good) return; cb.style.opacity = 0; cb.style.pointerEvents = 'none'; }, 4500);
     };
     p.insertBefore(cb, p.querySelector('#wClose'));
     p.addEventListener('mousemove', p.showBar); p.addEventListener('touchstart', p.showBar, { passive: true });
     v.onclick = () => { if (v.paused) v.play().catch(() => {}); else if (matchMedia('(hover:hover)').matches) v.pause(); p.showBar(); };
-    p.zap = d => { const l = pl(); if (l.length < 2) return p.showBar(); p.save(); p.i = l[(l.indexOf(p.i) + d + l.length) % l.length]; go(); };
+    p.lr = d => { const l = blk(); if (!l) return false; if (l.length < 2) { p.showBar(); return true; } p.save(); p.i = l[(l.indexOf(p.i) + d + l.length) % l.length]; go(); return true; };   // ⚽ ◀ ▶: the match's channels
+    p.zap = d => { const bk = d && blk(), hs = bk ? heads() : []; if (hs.length > 1) { p.save(); p.i = hs[(hs.indexOf(bk[0]) + d + hs.length) % hs.length]; return go(); } const l = pl(); if (l.length < 2) return p.showBar(); p.save(); p.i = l[(l.indexOf(p.i) + d + l.length) % l.length]; go(); };
     p.wind = s => { if (!vod() || !v.duration) return p.showBar(); p.wt = Math.max(0, Math.min(v.duration - 3, (p.wt ?? v.currentTime) + s)); p.showBar(); clearTimeout(p.wtT); p.wtT = setTimeout(() => { v.currentTime = p.wt; p.wt = null; }, 350); };   // (the arrows add up, then one jump)
     p.vod = vod; p.go = go;
     // ⊞ two or four channels at once (asked 15 Dec; the computer's screen and processor are big enough): the list's next ones, each
@@ -301,7 +302,7 @@
     else if (player.zap && player.vod() && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) player.showBar();
     else if (e.key === 'Enter' && v && player.zap && !player.mv) { if (player.vod() || v.paused) { if (v.paused) v.play().catch(() => {}); else v.pause(); } player.showBar(); }
     else if (e.key === 'MediaPlayPause' && v) { if (v.paused) v.play(); else v.pause(); }
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (player.showBar) player.showBar(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (!player.mv && player.lr && player.lr(e.key === 'ArrowRight' ? 1 : -1)) { /* the match's next channel */ } else if (player.showBar) player.showBar(); }
     else if (e.key === 'Escape' || e.key === 'GoBack' || e.key === 'BrowserBack' || e.key === 'Backspace') { if (document.fullscreenElement) return; closePlayer(); }
     else if (player.zap && !player.mv && (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ChannelUp' || e.key === 'ChannelDown')) player.zap(/Up$/.test(e.key) ? 1 : -1);
     else if (k === 'm' && v) { if (player.mv) for (const x of player.mv.querySelectorAll('video')) x.muted = true; else v.muted = !v.muted; toast(v.muted ? '🔇' : '🔊'); }
