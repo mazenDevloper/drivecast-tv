@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30 00:30",
+ "updated": "2026-12-30 00:45",
  "about": "مصادر التطبيق الخارجية. أي تعديل هنا يوصل لكل التلفزيونات بدون تحديث (غيّر updated لتاريخ اليوم). moved: خدمة غيّرت عنوانها [القديم، الجديد] · index: فهرس القنوات المفتوحة · lists: قوائم مفتوحة إضافية (m3u أو json) · direct: روابط مباشرة لقناة باسمها الإنجليزي · names: اسم القناة وكل طرق كتابته (regex) · teams: أرقام الفرق في 365Scores · episodes: مصادر الحلقات الناقصة · open: قنوات صف «رياضة مفتوحة» في الرئيسية بالترتيب (كل اسم له روابط في direct) · #dcsite: صفحة البث في موقع القناة نفسها، تنفتح داخل المشغل إذا ما رد رابط (بعد = اسم الزر اللي ينضغط فيها، و@ يعني تختار أنت بالأسهم)",
  "moved": [],
  "index": "https://iptv-org.github.io/iptv/index.m3u",
@@ -109,7 +109,7 @@
    "https://dmitnthfrta.cdn.mgmlcdn.com/dubaisports/smil:dubaisports.stream.smil/chunklist.m3u8",
    "https://dmidspta.cdn.mgmlcdn.com/dubaisports/smil:dubaisports.stream.smil/index.m3u8",
    "https://dmitnthfr.cdn.mgmlcdn.com/dubaisports/smil:dubaisports.stream.smil/playlist.m3u8",
-   "https://www.dubaiplus.net/live_tv#dcsite=Dubai%20Sports%201"
+   "https://www.dubaiplus.net/live_tv?lang=en-US#dcsite=Live~%D9%85%D8%A8%D8%A7%D8%B4%D8%B1~%D8%A7%D9%84%D8%A8%D8%AB%20%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B4%D8%B1%3EDubai%20Sports%201~%D8%AF%D8%A8%D9%8A%20%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6%D9%8A%D8%A9%201"
   ],
   "Dubai Sports 2": [
    "https://dmitwlvvll.cdn.mgmlcdn.com/dubaisportshd/smil:dubaisportshd.smil/chunklist.m3u8",
@@ -117,7 +117,7 @@
    "https://dmitwlvvll.cdn.mangomolo.com/dubaisportshd/smil:dubaisportshd.smil/index.m3u8",
    "https://dmitwlvvll.cdn.mgmlcdn.com/dubaisportshd/smil:dubaisportshd.smil/index.m3u8",
    "https://dmitwlvvll.cdn.mangomolo.com/dubaisportshd/smil:dubaisportshd.smil/chunklist.m3u8",
-   "https://www.dubaiplus.net/live_tv#dcsite=Dubai%20Sports%202"
+   "https://www.dubaiplus.net/live_tv?lang=en-US#dcsite=Live~%D9%85%D8%A8%D8%A7%D8%B4%D8%B1~%D8%A7%D9%84%D8%A8%D8%AB%20%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B4%D8%B1%3EDubai%20Sports%202~%D8%AF%D8%A8%D9%8A%20%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6%D9%8A%D8%A9%202"
   ],
   "Dubai Sports 3": [
    "https://dmitwlvvll.cdn.mgmlcdn.com/dubaisportshd5/smil:dubaisportshd5.smil/chunklist.m3u8",
@@ -125,25 +125,25 @@
    "https://dmitwlvvll.cdn.mangomolo.com/dubaisportshd5/smil:dubaisportshd5.smil/index.m3u8",
    "https://dmitwlvvll.cdn.mgmlcdn.com/dubaisportshd5/smil:dubaisportshd5.smil/index.m3u8",
    "https://dmitwlvvll.cdn.mangomolo.com/dubaisportshd5/smil:dubaisportshd5.smil/chunklist.m3u8",
-   "https://www.dubaiplus.net/live_tv#dcsite=Dubai%20Sports%203"
+   "https://www.dubaiplus.net/live_tv?lang=en-US#dcsite=Live~%D9%85%D8%A8%D8%A7%D8%B4%D8%B1~%D8%A7%D9%84%D8%A8%D8%AB%20%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B4%D8%B1%3EDubai%20Sports%203~%D8%AF%D8%A8%D9%8A%20%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6%D9%8A%D8%A9%203"
   ],
   "Dubai Racing 1": [
    "https://dmisdracta.cdn.mgmlcdn.com/events/smil:events.stream.smil/chunklist.m3u8",
    "https://dmisvthvll.cdn.mgmlcdn.com/events/smil:events.stream.smil/playlist.m3u8",
    "https://dmisdracta.cdn.mgmlcdn.com/events/smil:events.stream.smil/index.m3u8",
-   "https://www.dubaiplus.net/live_tv#dcsite=Dubai%20Racing"
+   "https://www.dubaiplus.net/live_tv?lang=en-US#dcsite=Live~%D9%85%D8%A8%D8%A7%D8%B4%D8%B1~%D8%A7%D9%84%D8%A8%D8%AB%20%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B4%D8%B1%3EDubai%20Racing~%D8%AF%D8%A8%D9%8A%20%D8%B1%D9%8A%D8%B3%D9%86%D8%AC"
   ],
   "Dubai Racing 2": [
    "https://dmithrvllta.cdn.mgmlcdn.com/dubairacing/smil:dubairacing.smil/chunklist.m3u8",
    "https://dmithrvll.cdn.mangomolo.com/dubairacing/smil:dubairacing.smil/playlist.m3u8",
    "https://dmithrvllta.cdn.mgmlcdn.com/dubairacing/smil:dubairacing.smil/index.m3u8",
-   "https://www.dubaiplus.net/live_tv#dcsite=Dubai%20Racing%202"
+   "https://www.dubaiplus.net/live_tv?lang=en-US#dcsite=Live~%D9%85%D8%A8%D8%A7%D8%B4%D8%B1~%D8%A7%D9%84%D8%A8%D8%AB%20%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B4%D8%B1%3EDubai%20Racing%202~%D8%AF%D8%A8%D9%8A%20%D8%B1%D9%8A%D8%B3%D9%86%D8%AC%202"
   ],
   "Dubai Racing 3": [
    "https://dmithrvllta.cdn.mgmlcdn.com/dubaimubasher/smil:dubaimubasher.smil/chunklist.m3u8",
    "https://dmithrvll.cdn.mangomolo.com/dubaimubasher/smil:dubaimubasher.smil/playlist.m3u8",
    "https://dmithrvllta.cdn.mgmlcdn.com/dubaimubasher/smil:dubaimubasher.smil/index.m3u8",
-   "https://www.dubaiplus.net/live_tv#dcsite=Dubai%20Racing%203"
+   "https://www.dubaiplus.net/live_tv?lang=en-US#dcsite=Live~%D9%85%D8%A8%D8%A7%D8%B4%D8%B1~%D8%A7%D9%84%D8%A8%D8%AB%20%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B4%D8%B1%3EDubai%20Racing%203~%D8%AF%D8%A8%D9%8A%20%D8%B1%D9%8A%D8%B3%D9%86%D8%AC%203"
   ],
   "AD Sports 3": [
    "https://admdn3.cdn.mangomolo.com/adsports3/smil:adsports3.stream.smil/playlist.m3u8"
