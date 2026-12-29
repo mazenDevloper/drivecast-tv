@@ -19,6 +19,24 @@ final class Iptv {
     static final Map<String, String[]> HDR = new ConcurrentHashMap<>();
 
     private Iptv() { }
+    private static final java.util.regex.Pattern XT = java.util.regex.Pattern.compile("^(https?://[^/]+)/(?:live/)?([^/]+)/([^/]+)/\\d+(?:\\.\\w+)?(?:\\?.*)?$");
+    /** 🔎 what the list's server says of the account of this channel (no stream is opened), in a few words; "" when the address is not an account's. Not on the UI's thread */
+    static String account(String url) {
+        java.util.regex.Matcher m = XT.matcher(url == null ? "" : url); if (!m.find()) return "";
+        HttpURLConnection h = null;
+        try {
+            h = (HttpURLConnection) new java.net.URL(m.group(1) + "/player_api.php?username=" + m.group(2) + "&password=" + m.group(3)).openConnection();
+            h.setConnectTimeout(8000); h.setReadTimeout(8000); h.setRequestProperty("User-Agent", uaFor(url)); int code = h.getResponseCode(); if (code != 200) return "السيرفر رفض السؤال عن الحساب (رمز " + code + ")";
+            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[8192]; int n; try (java.io.InputStream in = h.getInputStream()) { while ((n = in.read(b)) > 0 && o.size() < 256 * 1024) o.write(b, 0, n); }
+            org.json.JSONObject u = new org.json.JSONObject(o.toString("UTF-8")).optJSONObject("user_info"); if (u == null) return "السيرفر ما عطى حالة الحساب";
+            String st = u.optString("status"); if (u.optInt("auth", 1) == 0) return "السيرفر ما يقبل هالحساب";
+            if (!st.isEmpty() && !"active".equalsIgnoreCase(st)) return "الاشتراك موقوف من السيرفر: " + ("expired".equalsIgnoreCase(st) ? "منتهي" : "banned".equalsIgnoreCase(st) ? "محظور" : "disabled".equalsIgnoreCase(st) ? "معطّل" : st);
+            int on = num(u.optString("active_cons")), max = num(u.optString("max_connections"));
+            if (max > 0 && on >= max) return "الحساب مستخدم الآن على " + on + " من " + max + " — أغلق الأجهزة الثانية";
+            return "الحساب شغّال" + (max > 0 ? " (" + on + " من " + max + ")" : "") + " — العطل من هالقناة";
+        } catch (Throwable t) { return "سيرفر القائمة ما يرد من نت البيت"; } finally { if (h != null) h.disconnect(); }
+    }
+    private static int num(String s) { try { return Integer.parseInt(s.trim()); } catch (Exception e) { return 0; } }
 
     static void init(Context c) { if (c != null) app = c.getApplicationContext(); }
 

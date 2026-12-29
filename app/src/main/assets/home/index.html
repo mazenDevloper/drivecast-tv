@@ -1030,6 +1030,7 @@ let SET = {};
 // 🧹 (asked 28 Dec) the clean-up, beside «تحديث التطبيق»: what it freed is written on it after
 const CLEANCARD = '<button class="gcard gupd f" data-act="gclean"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l-3 8"/><path d="M6.5 11h9l2 10h-13z"/><path d="M9 21v-4M13 21v-4"/></svg><b>تنظيف وتسريع</b><small id="gcleanS">OK: يفضّي الذاكرة</small></button>';
 const CHKCARD = '<button class="gcard gupd f" data-act="lgchk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></svg><b>فحص قنوات الدوريات</b><small>OK: أنا سوريا، السادسة…</small></button>';
+const ACCARD = '<button class="gcard gupd f" data-act="accts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg><b>حالة قوائمك</b><small>OK: الاشتراك والأجهزة المتصلة</small></button>';
 const SCRCARD = '<button class="gcard gupd f scrcard" data-act="screens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><b>الشاشات</b><small>OK: تلفزيونات البيت</small></button>';
 function loadSet() { setTimeout(() => window.DCW && DCW.refresh(), 0); setTimeout(() => document.body.classList.toggle('dev', S('dev', 'off') === 'on'), 0); setTimeout(() => document.documentElement.classList.toggle('noanim', S('anim', 'off') !== 'on'), 0); try { SET = JSON.parse(window.TV && TV.prefs ? TV.prefs() : (localStorage.set || '{}')) || {}; } catch (e) { SET = {}; } }
 let QMODE = ''; try { QMODE = new URLSearchParams(location.search).get('mode') || ''; } catch (e) { swallow(e); }   // ?mode=series (the web page): that mode, whatever the TV has
@@ -1440,7 +1441,7 @@ function gtvUi() {
   setRow($('#g-sxh'), GSXR.length || SXADD().length ? '' : `<h3 class="gh">Stremio</h3><div class="gempty">${SXHINT}</div>`);   // the first row above the apps
   setRow($('#g-sx'), SXR.map(r => sxRow(r, GSXR.indexOf(r))).join(''));
   { const g = $('#g-mt'); if (g) { g.style.display = 'none'; if (g.previousElementSibling) g.previousElementSibling.style.display = 'none'; } }
-  if (GTVH && !$('#g-upd').firstChild) $('#g-upd').innerHTML = `<button class="gcard gupd f" data-act="gupd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><b>تحديث التطبيق</b><small>OK: يجيب آخر نسخة</small></button>` + CLEANCARD + CHKCARD + SCRCARD;
+  if (GTVH && !$('#g-upd').firstChild) $('#g-upd').innerHTML = `<button class="gcard gupd f" data-act="gupd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg><b>تحديث التطبيق</b><small>OK: يجيب آخر نسخة</small></button>` + CLEANCARD + ACCARD + CHKCARD + SCRCARD;
   // 📺 the channels, all of them with no «المزيد»: the row grows by itself as the arrows near its end (homeGrow), so the Mi draws only what is near
   setRow($('#g-fav'), GTVF.slice(0, HOMEN).map(homeCard).join('') || '<div class="gempty">ما فيه قنوات بعد — أضف رابط قائمتك من القنوات</div>');
   if (GTVDEV()) setRow($('#g-grp'), rowSet($('#g-grp'), 'gg', GTVG.length, (a, b) => GTVG.slice(a, b).map((g, j) => { const i = a + j; return `<button class="gcard ggrp f" data-ggrp="${i}">${g.logo ? `<img src="${esc(g.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<em>${g.em ? esc(g.em) : (n => n === 1 ? 'قناة' : n === 2 ? 'قناتين' : AR(n) + (n > 10 ? ' قناة' : ' قنوات'))(g.n || g.chs.length)}</em><span>${esc(g.t)}</span></button>`; }).join('')) || '<div class="gempty">ما لقيت قنوات ألوان ولا الكاس ولا عمان ولا ثمانية في قوائمك</div>');
@@ -1606,7 +1607,7 @@ function couchRows() {
   { const h = mt && mt.querySelector('h2'); if (h) h.textContent = tom ? 'مباريات غداً' : 'مباريات اليوم'; } if (sb) sb.hidden = true;   // ⚽ one row: Stremio's Football joins the day's matches
   if (mt) { mt.style.display = S('c-mt', 'on') === 'off' ? 'none' : '';   // (never empty: «الشاشات» leads it)
     const cmH = liveCard1() + favCards() + cmS.slice(0, capN('cm')).map(c => c.html).join('') + (moreCard('cm', cmS.length - capN('cm')) || (cmS.length || FAVS.length ? '' : '<div class="gempty">ما فيه مباريات اليوم</div>'));
-    setRow($('#s-scr'), SCRCARD + CHKCARD);
+    setRow($('#s-scr'), SCRCARD + ACCARD + CHKCARD);
     // ⚡ not reordered under the arrows (a match going live would move the cards being walked): a moment after the last key
     if (cmH !== $('#s-cm').__h && busyKeys() && $('#s-cm').contains(document.activeElement) && !couchRows.now) { clearTimeout(couchRows.t); couchRows.t = setTimeout(couchRows, 4100); }
     else { couchRows.now = 0; setRow($('#s-cm'), cmH);
@@ -6371,6 +6372,7 @@ document.addEventListener('click', e => {
   if (b.dataset.act === 'screens') { try { TV.screens && TV.screens(); } catch (e) { swallow(e); } return; }
   if (b.dataset.act === 'gclean') return smartClean();
   if (b.dataset.act === 'lgchk') return lgCheck();
+  if (b.dataset.act === 'accts') return acctCheck();
   if (b.dataset.act === 'gupd') return updAuto999(true);   // ⚙ the device's own settings (long OK: DriveCast's)
   if (b.dataset.act === 'gsearch') { show('iptv'); setTimeout(() => { const q = $('#s-isearch'); if (q) { q.focus(); q.scrollIntoView({ block: 'center' }); } }, 300); return; }
   if (b.dataset.gch != null) return playChannel(GTVF, +b.dataset.gch);
@@ -7169,8 +7171,21 @@ async function lgCheck() {
     const r = await ask(l.map(c => c.url)); if (CTX !== me) return; const good = r && l.filter(c => r[c.url]), w = mineN ? 'من قائمتك' : 'من القنوات المفتوحة'; if (good && good.length) st[i].l = [...good, ...l.filter(c => !good.includes(c))];
     st[i].t = !r ? '📺 موجودة ' + w + ' · OK يجرّبها' : good.length ? '🟢 تعمل · ' + w : '🔴 موجودة ' + w + ' لكن الرابط ما يرد'; draw(); }
 }
+// 🔎 (29 Dec) every list's account as its own server tells it (no channel is opened): on or stopped, how many devices are on it now, and until when
+const XTU = /^(https?:\/\/[^/]+)\/(?:live\/)?([^/]+)\/([^/]+)\/\d+(?:\.\w+)?(?:\?.*)?$/;
+async function acctCheck() {
+  const me = CTX = { accts: 1, b: document.activeElement }; $('#ctxName').textContent = 'حالة قوائمك'; $('#ctxLogo').src = ''; const rows = [{ n: '⏳', t: 'أسأل السيرفرات…' }];
+  const draw = () => { if (CTX !== me) return; $('#ctxBody').innerHTML = rows.map((r, i) => `<button class="f" data-ctx="ac${i}"><i>${r.i || '📡'}</i>${esc(r.n)}<small style="display:block;opacity:.8;white-space:normal">${esc(r.t)}</small></button>`).join(''); $('#ctxBody .f')?.focus(); };
+  draw(); $('#ctx').classList.add('on'); if (!ILIST.length) try { await loadLists(); } catch (e) { swallow(e); }
+  const M = new Map(); for (const c of [...ILIST, ...STARL]) { if (!c.mine) continue; const x = XTU.exec(c.url || ''), k = x ? x[1] + '\n' + x[2] : ''; if (x && !M.has(k)) M.set(k, { n: (c.pl ? c.pl + ' · ' : '') + x[1].replace(/^https?:\/\//, ''), api: `${x[1]}/player_api.php?username=${encodeURIComponent(decodeURIComponent(x[2]))}&password=${encodeURIComponent(decodeURIComponent(x[3]))}` }); }
+  for (const b of xsBases()) if (![...M.values()].some(v => v.api === b.api)) M.set(b.api, { n: b.o.replace(/^https?:\/\//, ''), api: b.api });
+  rows.length = 0; if (!M.size) rows.push({ i: '⚪', n: 'قوائمك روابط عادية', t: 'ما فيها حساب ينسأل عنه السيرفر' }); draw();
+  for (const v of [...M.values()].slice(0, 8)) { const r = { n: v.n, t: '⏳' }; rows.push(r); draw(); const d = await getText1(v.api).catch(() => null); let u = null; try { u = d && JSON.parse(d).user_info; } catch (e) { swallow(e); }
+    if (!u) { r.i = '🔴'; r.t = d ? 'السيرفر رد، لكن بدون حالة الحساب' : 'السيرفر ما يرد من هالنت'; } else { const on = +u.active_cons || 0, max = +u.max_connections || 0, ex = +u.exp_date ? new Date(u.exp_date * 1000).toLocaleDateString('ar', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Muscat' }) : '', st = String(u.status || ''), good = +u.auth !== 0 && (!st || /^active$/i.test(st));
+      r.i = !good ? '⛔' : max && on >= max ? '🟠' : '🟢'; r.t = !good ? 'موقوف من السيرفر: ' + ({ expired: 'منتهي', banned: 'محظور', disabled: 'معطّل' }[st.toLowerCase()] || st || 'غير مقبول') : `شغّال · الأجهزة المتصلة الآن ${AR(on)}${max ? ' من ' + AR(max) : ''}` + (max && on >= max ? ' — الحساب ممتلئ، أغلق الأجهزة الثانية' : ''); if (ex) r.t += ' · ينتهي ' + ex; } draw(); }
+}
 async function ctxDo(k) {
-  const x = CTX; if (!x) return; if (x.lgchk) { const y = x.lgchk[+String(k).slice(2)]; if (!y || !y.l) return; ctxClose(); return playChannel(y.l, 0); } ctxClose();
+  const x = CTX; if (!x) return; if (x.accts) return ctxClose(); if (x.lgchk) { const y = x.lgchk[+String(k).slice(2)]; if (!y || !y.l) return; ctxClose(); return playChannel(y.l, 0); } ctxClose();
   if (x.news) return;
   if (x.num) { const n = +String(k).replace(/^n/, ''); if (n) x.num(n); return; }
   if (x.app) {

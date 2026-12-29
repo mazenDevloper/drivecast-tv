@@ -206,12 +206,12 @@ final class Recorder {
                         j.remove("note");
                         if (!d.mkdirs() && !d.isDirectory()) { j.put("st", "fail").put("note", "ما قدرت أكتب على القرص"); continue; }
                         j.put("dir", d.getAbsolutePath()).put("st", "rec");
-                        cap = new Cap(d, j.optString("url"), "buf".equals(kind)); RUN.put(id, cap); cap.start();
+                        cap = new Cap(d, j.optString("url"), "buf".equals(kind)); cap.waiting = held(cap.src, player, "buf".equals(kind)); RUN.put(id, cap); cap.start();
                     }
                     if (cap == null && !inWin && "buf".equals(kind)) gone.add(id);
                     else if (cap == null && now >= j.optLong("to") && "wait".equals(st)) j.put("st", "fail").put("note", rt == null ? "الـSSD ما كان موصول وقت البرنامج" : "التلفزيون كان مطفّي وقت البرنامج");
                     if (cap != null) {
-                        cap.waiting = clash(cap.src, player) || ("buf".equals(kind) && cap.src.equals(player));   // 🎞️ the channel on screen: not downloaded twice
+                        cap.waiting = held(cap.src, player, "buf".equals(kind));   // 🎞️ the channel on screen: not downloaded twice
                         if (free < MIN_FREE / 2) { cap.fail = "المساحة امتلأت"; cap.stop(); }
                     }
                 } catch (Throwable e) { Crash.note(app, "rec step: " + e); }
@@ -229,6 +229,9 @@ final class Recorder {
     // ---------- never take the player's connection: a subscription that allows one connection waits while its channel plays
     private static final Pattern XT = Pattern.compile("^(https?://[^/]+)/(?:live/)?([^/]+)/([^/]+)/\\d+(?:\\.\\w+)?$");
     private static final Map<String, long[]> CONS = new HashMap<>();   // host → {max connections, when asked}
+    /** (29 Dec) the goals' loop starts by itself, so it never takes a place of the subscription that another TV of the house may need: only with three connections or more
+     *  (it held the only one while the other TVs were refused every channel) */
+    private static boolean held(String rec, String player, boolean loop) { return clash(rec, player) || (loop && (rec.equals(player) || (XT.matcher(rec).find() && maxCons(rec) < 3))); }
     private static boolean clash(String rec, String player) {
         if (player == null || !player.startsWith("http")) return false;
         String h1 = host(rec), h2 = host(player); if (h1 == null || !h1.equals(h2)) return false;

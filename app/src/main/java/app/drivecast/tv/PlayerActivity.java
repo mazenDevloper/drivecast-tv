@@ -1906,7 +1906,7 @@ public class PlayerActivity extends Activity {
         if (id != null) { setNote("يوتيوب ما سمح بتشغيله هنا — أفتحه في تطبيق يوتيوب"); try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/watch?v=" + id))); } catch (Throwable ignored) { } }
     }
     private void open() {
-        lastSig = null; playedOnce = false; try { if (player == null) return;
+        lastSig = null; playedOnce = false; httpCode = 0; try { if (player == null) return;
         String yid = ytIdOf(urls[i]); if (yid != null) { ytPlay(yid); return; } ytHide();
         // 📡 as an IPTV player: the channel's own headers from its list (user agent, Referer, Origin), else its site's, else
         // the IPTV player's (setting «ua»)
@@ -2234,13 +2234,14 @@ public class PlayerActivity extends Activity {
         errors++;
         // 🛑 (29 Dec) a server that refuses or does not answer four times in a row is not asked again and again (that keeps the account shut): another server's source, the match's
         // next carrier, else a pause — then one try
-        String hb = hostOf(urls[i]); long now = System.currentTimeMillis(); long[] f = HFAIL.get(hb); if (f == null || now - f[1] > 120_000) HFAIL.put(hb, f = new long[] { 0, 0 }); f[0]++; f[1] = now;
+        String hb = hostOf(urls[i]); long now = System.currentTimeMillis(); long[] f = HFAIL.get(hb); if (f == null || now - f[1] > 120_000) HFAIL.put(hb, f = new long[] { 0, 0 }); if (httpCode == 0 || httpCode == 401 || httpCode == 403 || httpCode == 429 || (httpCode > 440 && httpCode < 500) || httpCode >= 500) { f[0]++; f[1] = now; }   // (a channel that is only missing says nothing of its server)
         if (f[0] >= 4 && urls[i] != null && urls[i].startsWith("http")) {
             if (nextSource(hb)) return;
             if (nextCarrier("القناة ما اشتغلت — الناقل التالي")) return;
             if (++cools > 4) { offerOtherPlayer(); return; }
             retryNote = true; int w = Math.min(60, 15 * cools); setNote("⛔ سيرفر القائمة ما يستجيب" + (httpCode > 0 ? " (رمز " + httpCode + ")" : "") + " — أجرّب بعد " + w + " ثانية"); showBar(0);
-            net.postDelayed(() -> { errors = 0; open(); }, w * 1000L); return;
+            net.postDelayed(() -> { errors = 0; String key = first.containsKey(i) ? first.get(i) : urls[i]; String[] a = ALTS.get(key); if (a != null && (altAt.containsKey(i) ? altAt.get(i) : 0) < a.length) nextSource(); else open(); }, w * 1000L);
+            final int at = i; final String u = urls[i]; new Thread(() -> { final String say = Iptv.account(u); if (!say.isEmpty()) runOnUiThread(() -> { if (!isFinishing() && i == at && u.equals(urls[i]) && errors > 0) { setNote("⛔ " + say + " · أجرّب بعد شوي"); showBar(0); } }); }, "acct").start(); return;
         }
         if (nextSource()) return;   // 🔁 one try on a source, then its other sources by name (asked 21 Dec: the wait was long)
         if (errors >= 3 && nextCarrier("القناة ما اشتغلت — الناقل التالي")) return;   // ⚽ a match: the next carrier by itself
