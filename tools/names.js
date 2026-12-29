@@ -18,10 +18,10 @@ const YT = '<script>var ytInitialData = ' + JSON.stringify({ c: V }) + ';</scrip
       const L = (name, country) => matchChannels({ name, country }, []); return { wrong, l: [L('الدوري السوري', 'syria'), L('الدوري الجزائري', 'algeria'), L('الدوري السوداني الممتاز', 'sudan')], ar: ['ANA SYRIA', 'ENTV 6', 'Sudan Sport'].map(n => arabSport({ name: n })) };
     });
     ok(!o.wrong.length, 'names: ' + o.wrong.join(' ؛ ')); ok(o.l[0][0] === 'Ana Syria' && o.l[1][0] === 'TV6 Algerie' && o.l[2][0] === 'Sudan Sport', 'leagues ' + JSON.stringify(o.l)); ok(o.ar.every(x => x === 1), 'arab sports ' + o.ar);
-    await p.evaluate(async () => { setPref('mode', 'series'); setPref('m3u', 'http://l.t/a.m3u'); uiApply(); homeLayout(); listsAt = 0; await loadLists(); await serSet(parseM3u((await getText('http://l.t/a.m3u')))); window.__y = []; TV.youtube = id => __y.push(id); });
+    await p.evaluate(async () => { setPref('mode', 'series'); setPref('m3u', 'http://l.t/a.m3u'); uiApply(); homeLayout(); listsAt = 0; await loadLists(); await serSet(parseM3u((await getText('http://l.t/a.m3u')))); window.__y = []; TV.youtube = id => __y.push('app:' + id); TV.watchFull = (j, i) => __y.push(JSON.parse(j)[i].url); });
     asked = 0; const s = await p.evaluate(async T => { const r = SER.find(x => x.title === T); if (!r) return null; SHC = null; serOpen(String(SER.indexOf(r))); await new Promise(z => setTimeout(z, 3500)); const x = r.eps.map(y => y.e + (y.yt ? 'y' : y.sh ? 's' : '')).join(); const bt = [...document.querySelectorAll('#serV [data-sep]')].find(b => /يوتيوب/.test(b.textContent)), h = (document.querySelector('#serV .serh small') || {}).innerText; if (bt) bt.click(); await new Promise(z => setTimeout(z, 200));
       shMerge(r, { sn: 1 }, [3, 4, 8].map(e => ({ e, u: 'https://shahid.mbc.net/' + e }))); const after = r.eps.map(y => y.e + (y.yt ? 'y' : y.sh ? 's' : '')).join(); return { x, h, y: window.__y, after }; }, T);
-    ok(s && s.x === '1,2,3y,5y,6' && s.y[0] === 'aaaaaaaaaa3' && s.after === '1,2,3y,4s,5y,6,8s', 'episodes ' + JSON.stringify(s)); ok(asked >= 1 && asked <= 5, 'searches ' + asked); console.log(q || 'full', JSON.stringify(s), asked);
+    ok(s && s.x === '1,2,3y,5y,6' && s.y.join() === 'https://www.youtube.com/watch?v=aaaaaaaaaa3' && s.after === '1,2,3y,4s,5y,6,8s', 'episodes ' + JSON.stringify(s)); ok(asked >= 1 && asked <= 5, 'searches ' + asked); console.log(q || 'full', JSON.stringify(s), asked);
   }
   await b.close(); if (bad.length) { console.log('❌ ' + bad.join('\n❌ ')); process.exit(1); } console.log('✅ names');
 })();
