@@ -1903,9 +1903,9 @@ public class PlayerActivity extends Activity {
         }
         long from = vod() && starts != null && i < starts.length ? starts[i] / 1000 : 0; if (from > 0) starts[i] = 0;
         ytNow = id; ytPos = from * 1000; ytDur = 0; ytPaused = false; ytTick = 0; reportUrl = urls[i]; yt.setVisibility(View.VISIBLE);
-        String html = "<!doctype html><html><head><meta name=viewport content='width=device-width,initial-scale=1'><style>html,body,#p{margin:0;width:100%;height:100%;background:#000;overflow:hidden}</style></head><body><div id=p></div>"
+        String html = "<!doctype html><html><head><meta name=viewport content='width=device-width,initial-scale=1'><meta name=referrer content='strict-origin-when-cross-origin'><style>html,body,#p{margin:0;width:100%;height:100%;background:#000;overflow:hidden}</style></head><body><div id=p></div>"
             + "<script src='https://www.youtube.com/iframe_api'></script><script>var P;function onYouTubeIframeAPIReady(){P=new YT.Player('p',{width:'100%',height:'100%',videoId:'" + id + "',"
-            + "playerVars:{autoplay:1,controls:0,rel:0,playsinline:1,modestbranding:1,iv_load_policy:3,fs:0,disablekb:1,cc_load_policy:0,start:" + from + "},"
+            + "playerVars:{autoplay:1,controls:0,rel:0,playsinline:1,modestbranding:1,iv_load_policy:3,fs:0,disablekb:1,cc_load_policy:0,origin:'https://mazendevloper.github.io',start:" + from + "},"
             + "events:{onReady:function(e){e.target.unMute();e.target.setVolume(100);e.target.playVideo();setInterval(function(){try{DC.at(P.getCurrentTime()||0,P.getDuration()||0,P.getPlayerState())}catch(x){}},1000)},onError:function(e){DC.err(String(e.data))},onStateChange:function(e){if(e.data==1)DC.ok();if(e.data===0)DC.end('" + id + "')}}})}</script></body></html>";
         yt.loadDataWithBaseURL("https://mazendevloper.github.io/drivecast-tv/", html, "text/html", "utf-8", null);
         h.removeCallbacks(ytSilent); h.postDelayed(ytSilent, 20000);
@@ -1920,7 +1920,7 @@ public class PlayerActivity extends Activity {
         String id = ytNow; boolean ep = vod(); ytHide();
         if (ep) {   // never sent to another app: the same episode from another uploader, else said
             String[] a = ALTS.get(first.containsKey(i) ? first.get(i) : urls[i]); if (a != null && (altAt.containsKey(i) ? altAt.get(i) : 0) < a.length && nextSource()) return;
-            setNote("⛔ صاحب هالحلقة ما يسمح تشغيلها هنا · ▲▼ حلقة ثانية"); showBar(0); return;
+            boolean own = "101".equals(why) || "150".equals(why); setNote((own ? "⛔ صاحب هالحلقة ما يسمح تشغيلها هنا" : "⛔ يوتيوب ما شغّل الحلقة") + ("silent".equals(why) ? " (ما رد)" : " (رمز " + why + ")") + " · ▲▼ حلقة ثانية"); showBar(0); return;
         }
         if (nextCarrier("بث يوتيوب ما اشتغل — الناقل التالي")) return;
         if (id != null) { setNote("يوتيوب ما سمح بتشغيله هنا — أفتحه في تطبيق يوتيوب"); try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/watch?v=" + id))); } catch (Throwable ignored) { } }
