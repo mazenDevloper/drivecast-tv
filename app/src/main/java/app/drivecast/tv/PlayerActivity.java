@@ -422,6 +422,15 @@ public class PlayerActivity extends Activity {
         } catch (Throwable ignored) { nowRow.setVisibility(View.GONE); }
     }
     /** a channel is playing here now (also in the corner) */
+    /** 🪑 one connection: the player on screen (or in the corner) lets its channel go at once — before anything else opens */
+    static void give() {
+        PlayerActivity p = live; if (p == null) return;
+        try { p.net.removeCallbacksAndMessages(null); p.h.removeCallbacksAndMessages(null); if (p.player != null) p.player.stop(); seatFree(); } catch (Throwable ignored) { }
+        p.finish();
+    }
+    // the account's place: taken while one of its channels is open; after it is let go the server gets a moment to see it, so the next channel is not counted as a second viewer
+    private static volatile boolean seatOn; private static volatile long seatEnd; private static final long SEAT_REST = 600;
+    static void seatFree() { if (seatOn) { seatOn = false; seatEnd = System.currentTimeMillis(); } }
     static boolean playing() { PlayerActivity p = live; try { return p != null && p.player != null && p.player.getPlayWhenReady(); } catch (Throwable t) { return false; } }
     /** 🕌 the adhan / iqamah sounds: the channel's own sound off until it ends (the picture goes on, nothing written over it) */
     private boolean hushed;
@@ -660,7 +669,7 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (live != null && live != this) live.finish();   // one player at a time (the one in the corner gives way)
+        if (live != null && live != this) give();   // one player at a time (the one in the corner gives way)
         live = this;
         HomeActivity.playing(true);   // 🎞️ the page holds its heavy work while this plays
         try { TRIES = Integer.parseInt(Access.set(this).getString("tries", "6")); } catch (Exception ignored) { }
@@ -1899,6 +1908,10 @@ public class PlayerActivity extends Activity {
     private void open() {
         lastSig = null; playedOnce = false; httpCode = 0; try { if (player == null) return;
         String yid = ytIdOf(urls[i]); if (yid != null) { ytPlay(yid); return; } ytHide();
+        if (Iptv.seat(urls[i])) {
+            if (seatOn) { player.stop(); seatFree(); }
+            long w = SEAT_REST - (System.currentTimeMillis() - seatEnd); if (w > 0) { net.postDelayed(this::open, Math.min(w, SEAT_REST)); return; }
+        }
         // 📡 as an IPTV player: the channel's own headers from its list (user agent, Referer, Origin), else its site's, else
         // the IPTV player's (setting «ua»)
         java.util.Map<String, String> hd = new java.util.HashMap<>();
@@ -1908,7 +1921,7 @@ public class PlayerActivity extends Activity {
         // a live channel plays ~20 s behind its edge (where the CDN allows): room in the buffer for the line's hiccups
         vodReport(); reportUrl = urls[i];
         long st0 = starts != null && i < starts.length ? starts[i] : 0; if (starts != null && i < starts.length) starts[i] = 0;
-        player.setMediaItem(new MediaItem.Builder().setUri(urls[i]).setLiveConfiguration(new MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(20_000).setMinPlaybackSpeed(0.98f).setMaxPlaybackSpeed(1.02f).build()).build(), st0 > 0 ? st0 : C.TIME_UNSET); player.prepare(); player.play(); } catch (Throwable t) { Crash.note(this, "player open: " + t); setNote("تعذّر تشغيل القناة · ↑↓ قناة ثانية"); } }
+        player.setMediaItem(new MediaItem.Builder().setUri(urls[i]).setLiveConfiguration(new MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(20_000).setMinPlaybackSpeed(0.98f).setMaxPlaybackSpeed(1.02f).build()).build(), st0 > 0 ? st0 : C.TIME_UNSET); seatFree(); seatOn = Iptv.seat(urls[i]); player.prepare(); player.play(); } catch (Throwable t) { Crash.note(this, "player open: " + t); setNote("تعذّر تشغيل القناة · ↑↓ قناة ثانية"); } }
     private boolean barDirty;
     void fill() { try { if (bar != null && bar.getAlpha() < 0.01f) { barDirty = true; return; } barDirty = false; progFill();
         // the chips are rebuilt only when something they show changed (a bar refreshed every few seconds used to rebuild ~15 views each time)
@@ -2207,7 +2220,7 @@ public class PlayerActivity extends Activity {
         showBar(5500);
         // zapping: the bar changes at once, the stream opens only once the remote rests (400 ms)
         vodReport();   // an episode left for another: where it stopped
-        player.stop();
+        player.stop(); seatFree();
         final int at = i;
         net.postDelayed(() -> { if (at != i) return; open(); }, 250);
     }
@@ -2505,18 +2518,17 @@ public class PlayerActivity extends Activity {
         java.util.LinkedHashSet<Integer> ks = new java.util.LinkedHashSet<>();
         ks.add(nextOf(1)); ks.add(nextOf(-1)); if (prevI >= 0 && prevI < urls.length) ks.add(prevI);
         ks.remove(i);
-        String host = hostOf(urls[i]); boolean xt = xtream(urls[i]);
+        String host = hostOf(urls[i]); boolean xt = Iptv.seat(urls[i]);
         for (int k : ks) {
             final String u = urls[k];
             if (u == null || !u.startsWith("http")) continue;
-            if ((xt || xtream(u)) && hostOf(u).equals(host)) continue;
+            if (Iptv.seat(u) || (xt && hostOf(u).equals(host))) continue;   // 🪑 an account's channel is never asked ahead, whatever its server
             Long at = WARM.get(u); if (at != null && System.currentTimeMillis() - at < 60_000) continue;
             WARM.put(u, System.currentTimeMillis());
             new Thread(() -> warm(u), "warm").start();
         }
     };
     private static String hostOf(String u) { try { return new java.net.URL(u).getHost(); } catch (Exception e) { return ""; } }
-    private static boolean xtream(String u) { return u != null && u.matches("(?i)https?://[^/]+/(live/)?[^/]+/[^/]+/\\d+(\\.(ts|m3u8))?(\\?.*)?$"); }
     private static void warm(String u) {
         try {
             java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
@@ -2549,7 +2561,7 @@ public class PlayerActivity extends Activity {
         net.removeCallbacksAndMessages(null); h.removeCallbacksAndMessages(null); zz.removeCallbacksAndMessages(null); cd.removeCallbacksAndMessages(null); sk.removeCallbacksAndMessages(null);
         Scan.paused = false;
         try { if (yt != null) { yt.loadUrl("about:blank"); yt.destroy(); yt = null; } } catch (Throwable ignored) { }
-        try { if (player != null) { player.release(); } } catch (Throwable ignored) { }
+        try { if (player != null) { player.release(); if (live == null) seatFree(); } } catch (Throwable ignored) { }
         player = null;
         finish();
     }

@@ -38,7 +38,7 @@ public class Scan {
         try {
             JSONArray a = new JSONArray(urlsJson);
             // a day's scan is done: only the channels it has not seen yet (the foreign lists load later) are tested, and join its results
-            for (int k = 0; k < a.length(); k++) { String u = a.optString(k); if (u.startsWith("http") && !urls.contains(u) && !(fresh && res.has(u))) urls.add(u); }
+            for (int k = 0; k < a.length(); k++) { String u = a.optString(k); if (u.startsWith("http") && !Iptv.seat(u) && !urls.contains(u) && !(fresh && res.has(u))) urls.add(u); }
         } catch (Exception e) { return false; }
         if (urls.isEmpty()) return false;
         final boolean top = fresh;
@@ -93,7 +93,7 @@ public class Scan {
     static void kick(String urlsJson, Done cb) {
         final java.util.Map<String, List<String>> by = new java.util.LinkedHashMap<>(); final JSONObject res = new JSONObject();
         String now = PlayerActivity.nowUrl(), busy = now == null ? "" : hostOf(now);
-        try { JSONArray a = new JSONArray(urlsJson); for (int k = 0; k < a.length() && k < 40; k++) { String u = a.optString(k), h = hostOf(u); if (!u.startsWith("http") || h.equals(busy)) continue; List<String> l = by.get(h); if (l == null) by.put(h, l = new ArrayList<>()); l.add(u); } } catch (Exception ignored) { }
+        try { JSONArray a = new JSONArray(urlsJson); for (int k = 0; k < a.length() && k < 40; k++) { String u = a.optString(k), h = hostOf(u); if (!u.startsWith("http") || Iptv.seat(u) || h.equals(busy)) continue; List<String> l = by.get(h); if (l == null) by.put(h, l = new ArrayList<>()); l.add(u); } } catch (Exception ignored) { }
         new Thread(() -> {
             ExecutorService pool = Executors.newFixedThreadPool(3);
             for (final List<String> l : by.values()) pool.execute(() -> { for (String u : l) { boolean ok = false; try { ok = works(u); } catch (Throwable ignored) { } synchronized (res) { try { res.put(u, ok ? 1 : 0); } catch (Exception ignored) { } } try { Thread.sleep(500); } catch (InterruptedException e) { return; } } });
@@ -171,6 +171,7 @@ public class Scan {
     }
 
     private static boolean works(String u) {
+        if (Iptv.seat(u)) return false;   // 🪑 never an account's address
         HttpURLConnection c = null;
         try {
             boolean hls = u.toLowerCase().contains(".m3u8");

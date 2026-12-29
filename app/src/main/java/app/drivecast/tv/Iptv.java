@@ -20,6 +20,10 @@ final class Iptv {
 
     private Iptv() { }
     private static final java.util.regex.Pattern XT = java.util.regex.Pattern.compile("^(https?://[^/]+)/(?:live/)?([^/]+)/([^/]+)/\\d+(?:\\.\\w+)?(?:\\?.*)?$");
+    private static final java.util.regex.Pattern SEATQ = java.util.regex.Pattern.compile("(?i)[?&](username|user|password|pass|mac|token)=");
+    /** 🪑 THE RULE (29 Dec, the owner's red line): a subscription is one person on one connection. An address that carries an account is opened only by the player, for the
+     *  channel being watched — never by a scan, a check, a warm-up or a second player. Anything that opens a channel's address asks here first */
+    static boolean seat(String url) { return url != null && url.startsWith("http") && (XT.matcher(url).find() || SEATQ.matcher(url).find()); }
     /** 🔎 what the list's server says of the account of this channel (no stream is opened), in a few words; "" when the address is not an account's. Not on the UI's thread */
     static String account(String url) {
         java.util.regex.Matcher m = XT.matcher(url == null ? "" : url); if (!m.find()) return "";

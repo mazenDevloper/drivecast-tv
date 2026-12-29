@@ -1580,23 +1580,6 @@ function favCard(m, i, kd = 'f') {
 // answers, so OK opens a picture. The server of a channel that is playing is left alone (an account may allow one connection)
 const KICK = new Map(), kOk = u => { const v = KICK.get(u); return v && Date.now() - v.t < 3 * 3600e3 ? v.ok : undefined; };
 const kDot = m => { if (!KICK.size || m.status === 'finished') return ''; const c = (matchLinks(m).find(x => x.c && !x.sx) || {}).c; return c && kOk(c.url) === 1 ? '<em class="kok" title="الرابط شغّال"></em>' : ''; };
-async function kickCheck(list) {
-  return;   // (29 Dec) no link is asked by itself any more: the lists' servers count each as one more viewer and refuse the account
-  if (!TV.kick || (LITE && SERIES()) || kickCheck.busy) return; const now = Date.now() / 1000, bells = REMIND();
-  const ms = list.filter(m => m && m.status !== 'finished' && now - m.timestamp > -60 && now - m.timestamp < 150).filter(m => { try { return !localStorage.getItem('kick:' + mKey(m) + m.timestamp); } catch (e) { return false; } })
-    .sort((a, b) => (b.mine || bells.includes(mKey(b)) ? 1 : 0) - (a.mine || bells.includes(mKey(a)) ? 1 : 0)).slice(0, 6); if (!ms.length) return;
-  kickCheck.busy = 1; try {
-    for (const k of Object.keys(localStorage)) if (k.startsWith('kick:') && +k.slice(-10) < now - 86400) localStorage.removeItem(k);
-    const cs = [], urls = []; for (const m of ms) { localStorage.setItem('kick:' + mKey(m) + m.timestamp, '1');
-      const ln = matchLinks(m).filter(x => x.c && !x.sx && /^https?:/.test(x.c.url || '')).map(x => x.c).slice(0, 2); if (GTVH) { const n = gtvName(m); if (n) try { const c = await gtvNamed(m, n, matchLinks(m).filter(x => x.c)); if (c && !ln.includes(c)) ln.unshift(c); } catch (e) { swallow(e); } }
-      for (const c of ln.slice(0, 2)) if (!cs.some(x => x[0] === c)) { const al = altsOf(c).slice(0, 4); cs.push([c, al]); for (const u of [c.url, ...al]) if (!urls.includes(u)) urls.push(u); } }
-    if (!urls.length) return;
-    const r = await new Promise(res => { const n = '__cb' + (++cbN), t = setTimeout(() => { window[n] = () => { delete window[n]; }; res({}); }, 90e3); window[n] = x => { clearTimeout(t); delete window[n]; try { res(typeof x === 'string' ? JSON.parse(x) : x || {}); } catch (e) { res({}); } }; TV.kick(JSON.stringify(urls.slice(0, 40)), n); });
-    for (const [u, v] of Object.entries(r)) KICK.set(u, { t: Date.now(), ok: v ? 1 : 0 });
-    for (const [c, al] of cs) if (kOk(c.url) === 0) { const g = al.find(u => kOk(u) === 1); if (g) { const n = c.name; c.url = g; srcWorked(n, g); } }
-    LKC.clear(); NAMEDC.clear(); cardsSoon();
-  } finally { kickCheck.busy = 0; }
-}
 function couchRows() {
   if (GTVH) try { if (busyKeys()) gtvSoon(); else gtvUi(); } catch (e) { swallow(e); }   // (never under the arrows: when they rest)
   if (typeof hlUi === 'function') try { hlUi(); } catch (e) { swallow(e); }
@@ -2980,6 +2963,9 @@ function filtUi() {
   const bd = $('#scanBadge'); if (bd) bd.textContent = SCANST.running && SCANST.total ? Math.round(100 * SCANST.done / SCANST.total) + '%' : '';
 }
 // 🩺 the manual scan: every channel the TV knows (and the list open in the M3U browser) tested again now, not from yesterday's results
+// 🪑 THE RULE (29 Dec, the owner's red line): a subscription is one person on one connection. An address that carries an account is opened only by the player, for the channel being
+// watched — never by a scan, a check or anything that runs by itself (Java: Iptv.seat; tools/seat.js keeps it so)
+const seat = u => /^https?:/i.test(u || '') && (XTU.test(u) || /[?&](username|user|password|pass|mac|token)=/i.test(u)), SEATSAY = '🔒 قنوات اشتراكك ما تنفحص: الفحص يفتحها، وهذا ياخذ اتصال حسابك';
 let SCANST = {}, SCANMAN = 0, SCANQ = null;
 const scanCount = () => { let ok = 0, bad = 0; for (const v of Object.values(SCAN)) { if (v === 0) bad++; else if (v === 1 || (v && typeof v === 'object')) ok++; } return { ok, bad }; };
 function scanLine() {
@@ -2989,8 +2975,8 @@ function scanLine() {
 }
 function scanList(list, what) {
   if (!window.TV || !TV.scanStart || TV === FAKE) { $('#m3uvSay').textContent = 'الفحص يشتغل على التلفزيون أو في نسخة الويب'; return; }
-  const urls = [...new Set(list.map(c => c && c.url).filter(u => /^https?:/i.test(u || '') && !/youtube\.com|youtu\.be/i.test(u)))].slice(0, 5000);
-  if (!urls.length) return;
+  const urls = [...new Set(list.map(c => c && c.url).filter(u => /^https?:/i.test(u || '') && !seat(u) && !/youtube\.com|youtu\.be/i.test(u)))].slice(0, 5000);
+  if (!urls.length) { $('#m3uvSay').textContent = SEATSAY; return; }
   const went = TV.scanStart(JSON.stringify(urls), true);
   SCANQ = went ? null : urls; SCANMAN = 1; SCANST = { running: true, done: 0, total: urls.length };
   window.__scanSay = went ? `⏳ أفحص ${what}: ${AR(urls.length)} قناة` : '⏳ فيه فحص شغّال — فحص القائمة يبدأ أول ما يخلص';
@@ -3000,8 +2986,8 @@ function scanList(list, what) {
 function m3uvRedraw() { if (M3UV.all.length) m3uvUi(); }
 function scanAll() {
   if (!window.TV || !TV.scanStart || TV === FAKE) { window.__scanSay = 'الفحص يشتغل على التلفزيون أو في نسخة الويب'; return filtUi(); }
-  const urls = [...new Set([...IFAV, ...ILIST, ...(SPORTS?.list || []), ...(MYFAV || []), ...M3UV.all.slice(0, 3000)].map(c => c && c.url).filter(u => /^https?:/i.test(u || '') && !/youtube\.com|youtu\.be/i.test(u)))];
-  if (!urls.length) { window.__scanSay = 'القنوات للحين تتحمّل — جرّب بعد شوي'; return filtUi(); }
+  const urls = [...new Set([...IFAV, ...ILIST, ...(SPORTS?.list || []), ...(MYFAV || []), ...M3UV.all.slice(0, 3000)].map(c => c && c.url).filter(u => /^https?:/i.test(u || '') && !seat(u) && !/youtube\.com|youtu\.be/i.test(u)))];
+  if (!urls.length) { window.__scanSay = ILIST.length ? SEATSAY : 'القنوات للحين تتحمّل — جرّب بعد شوي'; return filtUi(); }
   const went = TV.scanStart(JSON.stringify(urls), true);
   SCANQ = went ? null : urls;   // a scan of the day is running: the full one starts the moment it ends
   window.__scanSay = went ? `⏳ بدأ الفحص: ${AR(urls.length)} قناة` : '⏳ فيه فحص شغّال — الفحص الكامل يبدأ أول ما يخلص';
@@ -3043,19 +3029,10 @@ function scanNext() {
   if (!ILIST.length || !TV.scanStart || SCANPASS > 8 || !SCANT || Date.now() - SCANT > 23 * 3600e3) return false;
   bestApply();
   const todo = [];
-  for (const c of ILIST) { if (SCAN[c.url] !== 0) continue; const nx = srcOf(c).find(u => !(u in SCAN)); if (nx) todo.push(nx); }
+  for (const c of ILIST) { if (SCAN[c.url] !== 0) continue; const nx = srcOf(c).find(u => !(u in SCAN) && !seat(u)); if (nx) todo.push(nx); }
   if (!todo.length) { SCANPASS = 1; markScan(); return false; }
   const went = !!TV.scanStart(JSON.stringify([...new Set(todo)]), false); if (went) SCANPASS++;
   return went;
-}
-function homeScan() {
-  if (GTVH || !window.TV || !TV.scanStart || TV === FAKE) return;
-  try { if (Date.now() - (+localStorage.getItem('homeScanAt') || 0) < 12 * 3600e3) return; } catch (e) { swallow(e); }
-  const pool = [...STARL, ...ILIST, ...IFAV].filter(c => c && /^https?:/i.test(c.url) && !/youtu/i.test(c.url));
-  const urls = [...new Set(HOME_TOP.flatMap(re => pool.filter(c => re.test(c.name.replace(/^\s*\W+\s*/, ''))).slice(0, 6).map(c => c.url)))].slice(0, 90);
-  if (!urls.length || !TV.scanStart(JSON.stringify(urls), false)) return;
-  try { localStorage.setItem('homeScanAt', Date.now()); } catch (e) { swallow(e); }
-  setTimeout(function again() { if (typeof busyKeys === 'function' && busyKeys()) return setTimeout(again, 5000); scanPoll(); liveUi(); }, Math.max(60e3, urls.length * 1500));
 }
 function scanMaybe() {   // once a day: all the channels the TV knows (favourites, lists, sports, big five)
   if (!window.TV || !TV.scanStart || TV === FAKE) return;
@@ -3787,7 +3764,6 @@ async function loadLists0() {
   // each part of the page in its own turn
   try { await warmIdx(); await warmEpg(); } catch (e) { swallow(e); }
   for (const f of [() => GTVH || liveUi(), warmLinks, () => vodSet(vod), m3uUi, () => { if ($('#p-iptv').classList.contains('on')) iptvUi(); else HUBK = ''; }, mostUi, epgUi, scanMaybe, loadDyn, loadGarden, loadEpg, loadSpg, loadK4, loadLogos]) { await pace(); try { const r = f(); if (f === warmLinks) await r; } catch (e) { swallow(e); } }
-  setTimeout(homeScan, 20000);
   setTimeout(() => calm().then(() => { if (!$('#p-iptv').classList.contains('on')) { window.__iAt = Date.now(); loadIptv(); } }), 6000);   // ⚡ the channels page drawn ahead, hidden: the first visit is instant
   setTimeout(() => { try { loadYtLive().then(() => { if ($('#p-iptv').classList.contains('on')) iptvUi(); }); } catch (e) { swallow(e); } }, 15000);
 }
@@ -4658,7 +4634,7 @@ async function matchAlerts() {
     const d = await mFetch('all'), mine = await mFetch('mine');
     const list = [...((d && d.matches) || []), ...((mine && mine.matches) || [])];
     const mm = (mine && mine.matches) || []; list.forEach(m => { if (mm.some(y => mSame(m, y))) m.mine = 1; });
-    const now = Date.now() / 1000; kickCheck(list).catch(swallow);
+    const now = Date.now() / 1000;
     for (const m of list) {
       if (!m.mine || m.status === 'finished') continue;
       const left = m.timestamp - now; if (left > 330 || left < -120) continue;
@@ -7127,7 +7103,8 @@ async function lgCheck() {
     const own = [...HOMEC, ...(MYFAV || []), ...IFAV, ...ILIST].filter(c => c && /^https?:/.test(c.url || '') && hk(c.name) === hk(n) && !c.pub); l = own.length ? own : await wideFind(n).catch(() => []);
     l = [...new Map(l.map(c => [c.url, c])).values()].slice(0, 2); const mineN = l.some(c => !c.pub);
     if (!l.length) { st[i].t = '⚪ مو موجودة في قوائمك ولا في القنوات المفتوحة'; draw(); continue; } st[i].l = l; st[i].t = '⏳ لقيتها، أجرّب الرابط…'; draw();
-    const r = await ask(l.map(c => c.url)); if (CTX !== me) return; const good = r && l.filter(c => r[c.url]), w = mineN ? 'من قائمتك' : 'من القنوات المفتوحة'; if (good && good.length) st[i].l = [...good, ...l.filter(c => !good.includes(c))];
+    const pl = l.filter(c => !seat(c.url)); if (!pl.length) { st[i].t = '📺 موجودة من قائمتك · OK يشغّلها (ما أفتحها أنا، عشان ما آخذ اتصال حسابك)'; draw(); continue; }
+    const r = await ask(pl.map(c => c.url)); if (CTX !== me) return; const good = r && l.filter(c => r[c.url]), w = mineN ? 'من قائمتك' : 'من القنوات المفتوحة'; if (good && good.length) st[i].l = [...good, ...l.filter(c => !good.includes(c))];
     st[i].t = !r ? '📺 موجودة ' + w + ' · OK يجرّبها' : good.length ? '🟢 تعمل · ' + w : '🔴 موجودة ' + w + ' لكن الرابط ما يرد'; draw(); }
 }
 // 🔎 (29 Dec) every list's account as its own server tells it (no channel is opened): on or stopped, how many devices are on it now, and until when

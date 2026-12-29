@@ -29,16 +29,13 @@ const EPS = { success: true, productList: { hasMore: false, products: [1, 2, 3, 
       const last = q ? [...document.querySelectorAll('#gtv .grow, #g-upd')].filter(r => r.querySelector('.f')).pop() : document.querySelector('#s-scr');
       const out = { first: cards[0].dataset.act, html: row.innerHTML, scrIn: !!row.querySelector('.scrcard'), scrLast: !!(last && last.querySelector('.scrcard')) };
       cards[0].click(); await new Promise(z => setTimeout(z, 700)); const w = W.__w[0]; out.play = w && { i: w[1], l: w[0].slice(0, 3).map(x => [x.name, x.mt || '', x.cm || '', x.ring || 0, (x.alts || []).length]) };
-      // the start of the third match: its first link dead, the second answers (the first two started long ago: not looked at)
-      const asked = []; TV.kick = (j, n) => { const l = JSON.parse(j); asked.push(l); W[n](Object.fromEntries(l.map(u => [u, /h2\.t|h0\.t/.test(u) ? 0 : 1]))); };
-      ALT.set(chKey('beIN SPORTS 2 HD'), ['http://h2.t/live/2.ts', 'http://spare.t/2.ts']); MLIST[2].timestamp = T - 5; await kickCheck(MLIST); await kickCheck(MLIST);
-      const c = matchLinks(MLIST[2]).find(x => x.c); out.kick = { times: asked.length, urls: asked[0], now: c && c.c.url }; return out;
+      return out;
     }, { q, T, series });
     if (series) { ok(!o.err && o.eps.join() === '1:1,1:2,1:3,1:4s,1:5,1:6s,1:7s', 'series: episodes ' + JSON.stringify(o)); ok(o.vod === 4, 'series: the player got ' + o.vod + ' episodes, not the 4 of the list'); ok(/id-4$/.test(o.link || ''), 'series: episode 4 opened ' + o.link); console.log('series', o.eps.join(' '), '|', o.head); }
     else {
       const n = q || 'full'; ok(o.first === 'livem', n + ': first card is ' + o.first); ok(!o.scrIn && o.scrLast, n + ': «الشاشات» not in the last row'); ok(/علي سعيد الكعبي/.test(o.html) && /محمد بركات/.test(o.html), n + ': no commentator on the cards');
       ok(o.play && o.play.i === 0 && o.play.l[0][1] && o.play.l[1][1] && o.play.l[0][1] !== o.play.l[1][1], n + ': live list ' + JSON.stringify(o.play)); ok(o.play && o.play.l[0].join().includes('محمد') || o.play && o.play.l[0].join().includes('الكعبي'), n + ': no commentator in the player');
-      ok(o.kick.times === 0, n + ': a link asked by itself (29 Dec: never) ' + JSON.stringify(o.kick)); console.log(n, JSON.stringify(o.play), JSON.stringify(o.kick));
+      console.log(n, JSON.stringify(o.play));
     }
     if (process.env.SHOT) { await p.waitForTimeout(400); await p.screenshot({ path: process.env.SHOT + (q.replace(/\W/g, '') || 'full') + '.png' }); } await cx.close();
   }

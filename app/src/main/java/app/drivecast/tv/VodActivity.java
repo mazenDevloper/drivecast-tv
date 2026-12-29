@@ -45,7 +45,7 @@ public class VodActivity extends Activity {
     }
 
     @Override protected void onCreate(Bundle b) {
-        super.onCreate(b);
+        super.onCreate(b); PlayerActivity.give();   // 🪑 the channel on screen (or in the corner) lets its connection go before the film asks for one
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_FULLSCREEN);
         FrameLayout root = new FrameLayout(this); root.setBackgroundColor(Color.BLACK);
         view = new PlayerView(this);

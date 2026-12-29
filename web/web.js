@@ -271,11 +271,13 @@
       p.mvOff(); const main = v;
       if (n < 2 || p.urls.length < 2) { main.style.display = ''; go(); return; }
       p.n++; p.drop(); wait(false); main.style.display = 'none';
-      n = Math.min(n, p.urls.length);
+      const js = []; for (let k = 0, one = false; k < p.urls.length && js.length < n; k++) { const j = (p.i + k) % p.urls.length; if (seat(p.urls[j])) { if (one) continue; one = true; } js.push(j); }   // one of the account's channels at most
+      if (js.length < 2) { p.gridN = 1; main.style.display = ''; toast('🔒 اشتراكك لشاشة وحدة: ما أفتح قناتين منه مع بعض'); go(); return; }
+      n = js.length;
       const g = p.mv = document.createElement('div');
       g.style.cssText = `position:absolute;inset:0;display:grid;gap:4px;background:#000;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(${n > 2 ? 2 : 1},1fr)`;
       for (let k = 0; k < n; k++) {
-        const j = (p.i + k) % p.urls.length, t = document.createElement('div');
+        const j = js[k], t = document.createElement('div');
         t.style.cssText = 'position:relative;outline:3px solid transparent;outline-offset:-3px;cursor:pointer';
         t.innerHTML = `<video autoplay playsinline ${k ? 'muted' : ''} style="width:100%;height:100%;background:#000;object-fit:contain"></video><span style="position:absolute;top:8px;right:10px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:600 14px system-ui,'SF Arabic',Tahoma">${j + 1} · ${String(p.names[j] || '').replace(/[&<>]/g, '')}</span>`;
         const v = t.querySelector('video'); t.dataset.j = j;
@@ -363,9 +365,11 @@
       c.abort(); return { ok: 1 };   // a video / audio stream answered: it works (not downloaded)
     } catch (e) { return 0; } finally { clearTimeout(to); }
   }
+  // 🪑 (29 Dec, the owner's red line) one person, one connection: an account's address is never scanned, and never on two screens at once
+  const seat = u => /^https?:\/\/[^/]+\/(?:live\/)?[^/]+\/[^/]+\/\d+(?:\.\w+)?(?:\?.*)?$/.test(u || '') || /[?&](username|user|password|pass|mac|token)=/i.test(u || '');
   function scanStart(urlsJson, force) {
     if (SCN.running) return false;
-    let urls = []; try { urls = JSON.parse(urlsJson) || []; } catch (e) {}
+    let urls = []; try { urls = (JSON.parse(urlsJson) || []).filter(u => !seat(u)); } catch (e) {}
     const todo = force ? [...new Set(urls)] : urls.filter(u => !(u in SCN.r));   // the full scan once; then only the new ones (🩺 the manual scan: all again)
     if (!todo.length) return false;
     SCN.running = true; SCN.done = 0; SCN.total = todo.length;
