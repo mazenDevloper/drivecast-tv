@@ -548,28 +548,28 @@ html.gtv .gico svg{width:34px;height:34px}html.gtv .gico:focus{background:#e8eae
 #gtv .gcard:not(.gm){width:150px;height:150px;border-radius:50%;padding:0}#gtv .gcard:not(.gm)>img{object-fit:cover;padding:0;width:100%;height:100%}#gtv .gcard:not(.gm)>span{display:none}
 #gtv .gwide .gcard{width:352px;height:198px;border-radius:18px}.sxt{position:absolute;top:10px;left:10px;padding:4px 12px;border-radius:10px;background:rgba(0,0,0,.72);color:#fff;font:700 22px/1.2 inherit;font-style:normal}.sxt.live{background:#e5484d}.fbrow .sxt,#s-sxfb .sxt{font-size:36px;line-height:1.1;padding:5px 13px;border-radius:19px}   /* Football's times: 2× (a third less than 3×) */
 #gtv .gsq .gcard{border-radius:22px;background:#1d1a24}#gtv .gsq .gcard>img{object-fit:contain;padding:14px}   /* Football / Live Now: wide cards like the matches; Events: squares, the whole logo seen */   /* the Google TV home: channels round like the apps, the same size */
-#s-sxfb .gcard,:is(#s-cm,#g-cm) .gcard{width:332px;height:187px;border-radius:17px}:is(#s-cm,#g-cm) .gcard>img{object-fit:cover;padding:0;width:100%;height:100%}:is(#s-cm,#g-cm) .sxt{font-size:36px;line-height:1.1;padding:5px 13px;border-radius:19px}.sxs{position:absolute;bottom:10px;left:10px;padding:4px 14px;border-radius:16px;background:rgba(0,0,0,.78);color:#fff;font-weight:800;font-size:34px;line-height:1.15;font-style:normal;display:flex;gap:6px;direction:ltr}   /* ⚽ the day's row: Stremio's picture, the minute top left, the score bottom left */:is(#s-cm,#g-cm) .mpic{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;padding:0 18px 34px}:is(#s-cm,#g-cm) .mpic img{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.45))}
+#s-sxfb .gcard,:is(#s-cm,#g-cm,#s-my,#g-my) .gcard{width:332px;height:187px;border-radius:17px}:is(#s-cm,#g-cm,#s-my,#g-my) .gcard>img{object-fit:cover;padding:0;width:100%;height:100%}:is(#s-cm,#g-cm,#s-my,#g-my) .sxt{font-size:36px;line-height:1.1;padding:5px 13px;border-radius:19px}.sxs{position:absolute;bottom:10px;left:10px;padding:4px 14px;border-radius:16px;background:rgba(0,0,0,.78);color:#fff;font-weight:800;font-size:34px;line-height:1.15;font-style:normal;display:flex;gap:6px;direction:ltr}   /* ⚽ the day's row: Stremio's picture, the minute top left, the score bottom left */:is(#s-cm,#g-cm,#s-my,#g-my) .mpic{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;padding:0 18px 34px}:is(#s-cm,#g-cm,#s-my,#g-my) .mpic img{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.45))}
 /* 🔷 a league with no card of its own (the known ones have Stremio's): its league's deep gradient like beIN's cards, under the First Division poster's pattern (light and dark glass shapes) */
-:is(#s-cm,#g-cm) .mpic{--p:rgba(255,255,255,.24);--q:rgba(0,0,0,.24);background:linear-gradient(118deg,var(--p) 0 17%,transparent 17% 34%,var(--p) 34% 51%,transparent 51%) 0 0/100% 50% no-repeat,
+:is(#s-cm,#g-cm,#s-my,#g-my) .mpic{--p:rgba(255,255,255,.24);--q:rgba(0,0,0,.24);background:linear-gradient(118deg,var(--p) 0 17%,transparent 17% 34%,var(--p) 34% 51%,transparent 51%) 0 0/100% 50% no-repeat,
   radial-gradient(100% 100% at 0 100%,var(--q) 0 99%,transparent 100%) 100% 100%/28% 50% no-repeat,
   linear-gradient(118deg,transparent 0 22%,var(--q) 22% 44%,transparent 44%) 0 100%/64% 50% no-repeat,
   radial-gradient(120% 90% at 85% 0,rgba(255,255,255,.2),transparent 55%),linear-gradient(120deg,var(--b) 8%,var(--a) 92%)}
 /* 🏟 the leagues' cards (CSS only: no picture to load) */
-:is(#s-cm,#g-cm) .tp-pt{background:linear-gradient(118deg,#c8102e 0 13%,transparent 13% 15%,#c8102e 15% 19%,transparent 19% 81%,#c8102e 81% 85%,transparent 85% 87%,#c8102e 87%),linear-gradient(#0b1446,#0b1446)}
-:is(#s-cm,#g-cm) .tp-ci{background:linear-gradient(#d62d2d 0 0) 0 0/24% 9px no-repeat,linear-gradient(#21a39a 0 0) 50% 0/16% 9px no-repeat,linear-gradient(#d62d2d 0 0) 100% 0/24% 9px no-repeat,linear-gradient(#d62d2d 0 0) 0 100%/18% 9px no-repeat,linear-gradient(#d62d2d 0 0) 100% 100%/18% 9px no-repeat,#e6e6ea}
-:is(#s-cm,#g-cm) .tp-it{background:radial-gradient(circle at 80% 20%,#2f6bff55,transparent 45%),linear-gradient(135deg,#0a2a8a,#071a52)}
-:is(#s-cm,#g-cm) .tp-en{background:linear-gradient(120deg,transparent 62%,#00ff85 62% 66%,#e90052 66% 70%,transparent 70%),linear-gradient(#38003c,#38003c)}
-:is(#s-cm,#g-cm) .tp-es{background:repeating-linear-gradient(135deg,#ff4b44 0 10px,#ff6b3d 10px 20px)}
-:is(#s-cm,#g-cm) .tp-ucl{background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(1px 1px at 45% 75%,#fff,transparent),radial-gradient(1px 1px at 85% 65%,#fff,transparent),radial-gradient(circle at 50% 40%,#1a3a9a,#04102f 70%)}
-:is(#s-cm,#g-cm) .tp-de{background:linear-gradient(100deg,#d20515 0 30%,#111 30%)}
-:is(#s-cm,#g-cm) .tp-fr{background:linear-gradient(135deg,#091c3e,#1b3d7a 60%,#dae025 60% 63%,#091c3e 63%)}
-:is(#s-cm,#g-cm) .tp-om{background:linear-gradient(90deg,#db161b 0 28%,#fff 28% 36%,#008000 36%)}
-:is(#s-cm,#g-cm) .tp-acl{background:linear-gradient(140deg,#0b2b6b,#13306e 55%,#c9a24b 55% 58%,#0b2b6b 58%)}
-:is(#s-cm,#g-cm) .tp-ci .ml{background:rgba(255,255,255,.96);box-shadow:0 2px 10px rgba(0,0,0,.25)}
-:is(#s-cm,#g-cm) .mpic img.ml,:is(#s-cm,#g-cm) .mpic i{width:62px;height:62px;padding:6px;border-radius:50%;background:rgba(255,255,255,.92);box-sizing:border-box}:is(#s-cm,#g-cm) .mpic i{visibility:hidden}   /* 🏆 the league in the middle, as in the Saudi League's own cards */
+:is(#s-cm,#g-cm,#s-my,#g-my) .tp-pt{background:linear-gradient(118deg,#c8102e 0 13%,transparent 13% 15%,#c8102e 15% 19%,transparent 19% 81%,#c8102e 81% 85%,transparent 85% 87%,#c8102e 87%),linear-gradient(#0b1446,#0b1446)}
+:is(#s-cm,#g-cm,#s-my,#g-my) .tp-ci{background:linear-gradient(#d62d2d 0 0) 0 0/24% 9px no-repeat,linear-gradient(#21a39a 0 0) 50% 0/16% 9px no-repeat,linear-gradient(#d62d2d 0 0) 100% 0/24% 9px no-repeat,linear-gradient(#d62d2d 0 0) 0 100%/18% 9px no-repeat,linear-gradient(#d62d2d 0 0) 100% 100%/18% 9px no-repeat,#e6e6ea}
+:is(#s-cm,#g-cm,#s-my,#g-my) .tp-it{background:radial-gradient(circle at 80% 20%,#2f6bff55,transparent 45%),linear-gradient(135deg,#0a2a8a,#071a52)}
+:is(#s-cm,#g-cm,#s-my,#g-my) .tp-en{background:linear-gradient(120deg,transparent 62%,#00ff85 62% 66%,#e90052 66% 70%,transparent 70%),linear-gradient(#38003c,#38003c)}
+:is(#s-cm,#g-cm,#s-my,#g-my) .tp-es{background:repeating-linear-gradient(135deg,#ff4b44 0 10px,#ff6b3d 10px 20px)}
+:is(#s-cm,#g-cm,#s-my,#g-my) .tp-ucl{background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),radial-gradient(1px 1px at 45% 75%,#fff,transparent),radial-gradient(1px 1px at 85% 65%,#fff,transparent),radial-gradient(circle at 50% 40%,#1a3a9a,#04102f 70%)}
+:is(#s-cm,#g-cm,#s-my,#g-my) .tp-de{background:linear-gradient(100deg,#d20515 0 30%,#111 30%)}
+:is(#s-cm,#g-cm,#s-my,#g-my) .tp-fr{background:linear-gradient(135deg,#091c3e,#1b3d7a 60%,#dae025 60% 63%,#091c3e 63%)}
+:is(#s-cm,#g-cm,#s-my,#g-my) .tp-om{background:linear-gradient(90deg,#db161b 0 28%,#fff 28% 36%,#008000 36%)}
+:is(#s-cm,#g-cm,#s-my,#g-my) .tp-acl{background:linear-gradient(140deg,#0b2b6b,#13306e 55%,#c9a24b 55% 58%,#0b2b6b 58%)}
+:is(#s-cm,#g-cm,#s-my,#g-my) .tp-ci .ml{background:rgba(255,255,255,.96);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+:is(#s-cm,#g-cm,#s-my,#g-my) .mpic img.ml,:is(#s-cm,#g-cm,#s-my,#g-my) .mpic i{width:62px;height:62px;padding:6px;border-radius:50%;background:rgba(255,255,255,.92);box-sizing:border-box}:is(#s-cm,#g-cm,#s-my,#g-my) .mpic i{visibility:hidden}   /* 🏆 the league in the middle, as in the Saudi League's own cards */
 .gmore{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.08)!important}.gmore b{font-size:26px}.gmore small{opacity:.7}
-:is(#s-cm,#g-cm) .sxc{position:absolute;bottom:54px;left:50%;transform:translateX(-50%);max-width:92%;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 10px;border-radius:16px;background:rgba(0,0,0,.78);color:#fff;font-weight:800;font-size:20px;line-height:1.25;font-style:normal;white-space:nowrap;overflow:hidden}:is(#s-cm,#g-cm) .sxc img{flex:none;width:52px;height:52px;box-sizing:border-box;padding:5px;border-radius:13px;background:#fff;object-fit:contain;position:static}   /* 📺 the carrier (asked 21 Dec) */
-:is(#s-cm,#g-cm) .sxt,:is(#s-cm,#g-cm) .sxs{font-family:"Antonio",sans-serif;font-weight:400}   /* the glass cards' figures */
+:is(#s-cm,#g-cm,#s-my,#g-my) .sxc{position:absolute;bottom:54px;left:50%;transform:translateX(-50%);max-width:92%;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 10px;border-radius:16px;background:rgba(0,0,0,.78);color:#fff;font-weight:800;font-size:20px;line-height:1.25;font-style:normal;white-space:nowrap;overflow:hidden}:is(#s-cm,#g-cm,#s-my,#g-my) .sxc img{flex:none;width:52px;height:52px;box-sizing:border-box;padding:5px;border-radius:13px;background:#fff;object-fit:contain;position:static}   /* 📺 the carrier (asked 21 Dec) */
+:is(#s-cm,#g-cm,#s-my,#g-my) .sxt,:is(#s-cm,#g-cm,#s-my,#g-my) .sxs{font-family:"Antonio",sans-serif;font-weight:400}   /* the glass cards' figures */
 #s-sxfb .gcard>img{object-fit:cover;padding:0;width:100%;height:100%}   /* the full home's Football: 15% smaller */   /* the channel's picture covers the whole rounded card, 16:9 */
 .gapp{flex:none;width:150px;height:150px;border-radius:50%;border:0;background:#fff;padding:0;overflow:hidden}.gapp img{width:100%;height:100%;object-fit:cover}
 .gapp.ban img{object-fit:contain;padding:20px;box-sizing:border-box}
@@ -599,7 +599,7 @@ html.gtv #wall,html.gtv #wallBack,html.gtv #veil{display:none!important}
 #gtv #g-upd .gcard.gupd{width:270px;height:170px;border-radius:24px;padding:10px;gap:4px}#gtv #g-upd .gupd small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#gtv .gcard.gch{width:190px;position:relative}#gtv .gch .glv{position:absolute;top:8px;right:8px;background:#e5484d;color:#fff;font-size:17px;font-style:normal;font-weight:700;line-height:1;padding:5px 9px 6px;border-radius:9px}#gtv .gcard.gch>span{font-size:20px}#gtv .gcard.gch>img{height:76px;flex-basis:76px}
 #gtv .gcard.ggrp>em{position:static;order:2;background:none;padding:0;font-size:17px;line-height:1.2;color:#c4c7c5}
 .ggrp>img{padding:30px 60px 52px}.ggrp>span{font-size:var(--t2);font-weight:600}.ggrp>em{position:absolute;top:10px;inset-inline-start:12px;font-style:normal;font-size:var(--t1);color:#c4c7c5;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:999px}
-.sxb s{display:block;text-decoration:none;font-size:18px;line-height:1.3;color:#ffe2a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#s-cm .sxm{position:absolute;top:10px;right:10px;max-width:60%;padding:6px 12px;border-radius:14px;background:rgba(0,0,0,.72);color:#ffe2a3;font-style:normal;font-weight:700;font-size:19px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kok{flex:none;width:11px;height:11px;border-radius:50%;background:#36d399}:is(#s-cm,#g-cm) .gcard.favm{width:284px;background:linear-gradient(150deg,#23304f,#131a2c)}:is(#s-cm,#g-cm) .gcard.favm.td{background:linear-gradient(150deg,#0f6b4b,#0b2f2a)}:is(#s-cm,#g-cm) .gcard.favm.on{background:linear-gradient(150deg,#b3202c,#4a0f26)}.favm .fvt{position:absolute;inset:8px 10px 74px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff}.favm .fvt img,.favm .fvt>i{flex:none;width:66px;height:66px;object-fit:contain}.favm .fvt div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}.favm .fvt b{font-size:34px;line-height:1.15;font-weight:800;white-space:nowrap}.favm .fvt u{text-decoration:none;font-size:19px;line-height:1.3;font-weight:700;color:#ffe2a3;white-space:nowrap}.favm .sxb{padding-top:6px;background:rgba(0,0,0,.34);align-items:stretch}.livem{background:linear-gradient(150deg,#b3202c,#5a0f2a)!important;color:#fff}.livem small{color:#ffd9dc!important}.gupd{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:var(--s1)}.gupd b{font-size:var(--t2)}.gupd small{font-size:var(--t1);color:#9aa0a6}.gupd svg{width:56px;height:56px}html.lite .fullonly{display:none!important}
+.sxb s{display:block;text-decoration:none;font-size:18px;line-height:1.3;color:#ffe2a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#s-cm .sxm{position:absolute;top:10px;right:10px;max-width:60%;padding:6px 12px;border-radius:14px;background:rgba(0,0,0,.72);color:#ffe2a3;font-style:normal;font-weight:700;font-size:19px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kok{flex:none;width:11px;height:11px;border-radius:50%;background:#36d399}:is(#s-cm,#g-cm,#s-my,#g-my) .gcard.favm{width:284px;background:linear-gradient(150deg,#23304f,#131a2c)}:is(#s-cm,#g-cm,#s-my,#g-my) .gcard.favm.td{background:linear-gradient(150deg,#0f6b4b,#0b2f2a)}:is(#s-cm,#g-cm,#s-my,#g-my) .gcard.favm.on{background:linear-gradient(150deg,#b3202c,#4a0f26)}.favm .fvt{position:absolute;inset:8px 10px 74px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff}.favm .fvt img,.favm .fvt>i{flex:none;width:66px;height:66px;object-fit:contain}.favm .fvt div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}.favm .fvt b{font-size:34px;line-height:1.15;font-weight:800;white-space:nowrap}.favm .fvt u{text-decoration:none;font-size:19px;line-height:1.3;font-weight:700;color:#ffe2a3;white-space:nowrap}.favm .sxb{padding-top:6px;background:rgba(0,0,0,.34);align-items:stretch}#shMy{order:-2}#shMy .mrow{display:flex}.livem{background:linear-gradient(150deg,#b3202c,#5a0f2a)!important;color:#fff}.livem small{color:#ffd9dc!important}.gupd{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:var(--s1)}.gupd b{font-size:var(--t2)}.gupd small{font-size:var(--t1);color:#9aa0a6}.gupd svg{width:56px;height:56px}html.lite .fullonly{display:none!important}
 #s-radio .card{width:520px}
 html.noanim *,html.noanim *::before,html.noanim *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html.lite *,html.lite *::before,html.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important;transition-duration:0s!important}
@@ -780,7 +780,7 @@ body.couch.chome .cScene .gclock,body.couch.chome .cScene .cDate{display:none!im
 
   <div id="nightVeil"></div><div id="numIn"></div><div id="offline" role="status"></div>
   <section class="page on" id="p-home"><div class="scroll" id="homeScroll">
-    <div id="gtv"><h3 class="gh" id="g-favh">قنواتك المفضّلة</h3><div class="grow" id="g-fav"><div class="gempty">أجيب قنواتك…</div></div><h3 class="gh" id="g-grph" hidden>المجموعات</h3><div class="grow" id="g-grp" hidden></div><div class="gsx" id="g-sx1" hidden></div><h3 class="gh">تطبيقاتك</h3><div class="grow" id="g-apps"><div class="gempty">أجيب التطبيقات…</div></div><h3 class="gh">مباريات اليوم</h3><div class="grow" id="g-mt"><div class="gempty">أجيب مباريات اليوم…</div></div><div class="gsx" id="g-sx" hidden></div><h3 class="gh gdev" hidden>التطبيق</h3><div class="grow gdev" id="g-upd" hidden></div></div>
+    <div id="gtv"><h3 class="gh" id="g-myh" hidden>🔴 فرقك الآن</h3><div class="grow gwide" id="g-my" data-rk="my" hidden></div><h3 class="gh" id="g-favh">قنواتك المفضّلة</h3><div class="grow" id="g-fav"><div class="gempty">أجيب قنواتك…</div></div><h3 class="gh" id="g-grph" hidden>المجموعات</h3><div class="grow" id="g-grp" hidden></div><div class="gsx" id="g-sx1" hidden></div><h3 class="gh">تطبيقاتك</h3><div class="grow" id="g-apps"><div class="gempty">أجيب التطبيقات…</div></div><h3 class="gh">مباريات اليوم</h3><div class="grow" id="g-mt"><div class="gempty">أجيب مباريات اليوم…</div></div><div class="gsx" id="g-sx" hidden></div><h3 class="gh gdev" hidden>التطبيق</h3><div class="grow gdev" id="g-upd" hidden></div></div>
     <div class="heroRow">
       <div class="hero glass" id="heroP">
         <div class="l"><small id="heroSmall">الصلاة القادمة</small><h1 id="next">…</h1><p id="nextSub"></p></div>
@@ -790,6 +790,7 @@ body.couch.chome .cScene .gclock,body.couch.chome .cScene .cDate{display:none!im
     </div>
     <div class="ibada" id="ibada"></div>
     <div id="shQuran"><div class="qhead"><h2>القرآن والأذكار</h2><form class="ytbar" id="ytBar" autocomplete="off"><input class="f" id="ytQ" type="search" enterkeyhint="search" placeholder="ابحث في يوتيوب…" aria-label="ابحث في يوتيوب"><button class="f" id="ytGo" type="submit" aria-label="ابحث">🔎</button></form></div><div class="shelf" id="s-quran"></div></div>
+    <div id="shMy" style="display:none"><h2>🔴 فرقك الآن</h2><div class="mrow" id="s-my"></div></div>
     <div class="cRow" id="shMt"><h2>مباريات اليوم</h2><div class="mrow" id="s-cm"></div></div>
     <div id="shLive"><h2>قنوات مباشرة<span id="liveNote"></span></h2><div class="shelf" id="s-live"><div class="empty">جارٍ التحميل…</div></div></div>
     <div id="shSxfb" class="fullonly"><h2>⚽ Football · Stremio</h2><div class="shelf grow" id="s-sxfb"></div></div>
@@ -1296,7 +1297,7 @@ async function gtvNamed(m, n, links, say) {   // the channel of that name: found
   if (c) NAMEDC.set(k, { t: Date.now(), c }); return c || null;
 }
 // ⚡ resting on a match's card half a second: its channel is looked for already, so OK opens it at once
-document.addEventListener('focusin', e => { clearTimeout(gtvNamed.t); const b = e.target; if (!GTVH || !b.dataset || b.dataset.dm == null || !b.closest('#g-cm')) return;
+document.addEventListener('focusin', e => { clearTimeout(gtvNamed.t); const b = e.target; if (!GTVH || !b.dataset || b.dataset.dm == null || !b.closest('#g-cm,#g-my')) return;
   gtvNamed.t = setTimeout(() => { try { const m = MLIST[dmI(b.dataset.dm)], n = m && gtvName(m); if (n) gtvNamed(m, n, matchLinks(m).filter(x => x.c)); } catch (er) { swallow(er); } }, 500); });
 async function gtvMatchPlay(mi) {
   const m = MLIST[mi]; if (!m) return; const links = matchLinks(m).filter(x => x.c), n = gtvName(m) || (links.length ? '' : mChannels(m).filter(x => !NEWSCH.test(x))[0] || '');
@@ -1391,7 +1392,7 @@ function gtvUi() {
   const DC = dayCards(), mtH = liveCard1() + favCards() + rowSet($('#g-cm'), 'gm', DC.cmS.length, (a, b) => DC.cmS.slice(a, b).map(c => c.html).join('')) + (DC.cmS.length || FAVS.length ? '' : '<div class="gempty">ما فيه مباريات اليوم</div>');   // ⚽ as on the T6 (asked 21 Dec)
   const apps = gtvApps();
   gsxLoad();
-  const sig = 'S' + GSXR.map(r => r.t + r.l.length).join() + (GTVDEV() ? 'G' + GTVG.map(g => g.t + (g.n || g.chs.length) + (g.em || '') + g.logo).join() : '') + '|' + GTVF.map(favKey).join() + '|' + [...LIVEK].join() + '|' + apps.map(a => a.pkg).join() + '|' + mtH;
+  const sig = 'S' + GSXR.map(r => r.t + r.l.length).join() + (GTVDEV() ? 'G' + GTVG.map(g => g.t + (g.n || g.chs.length) + (g.em || '') + g.logo).join() : '') + '|' + GTVF.map(favKey).join() + '|' + [...LIVEK].join() + '|' + apps.map(a => a.pkg).join() + '|' + mtH + '|' + myCards();
   if (sig === GTVSIG) return; GTVSIG = sig;
   const had = document.activeElement, inG = had && had.closest && had.closest('#gtv'), hsel = inG && had.dataset.ggrp == null && !/^(gupd|gclean|screens)$/.test(had.dataset.act || '') ? (had.dataset.ilist ? `[data-ilist="gtv"][data-i="${had.dataset.i}"]` : had.dataset.dm != null ? `[data-dm="${had.dataset.dm}"]` : had.dataset.gsx != null ? `[data-gsx="${had.dataset.gsx}"]` : `[data-pkg="${CSS.escape(had.dataset.pkg || '')}"]`) : null;
   $('#g-favh').textContent = HOMEC.length ? 'القنوات' : 'قنواتك المفضّلة'; $('#g-grph').hidden = $('#g-grp').hidden = !GTVDEV();
@@ -1399,6 +1400,7 @@ function gtvUi() {
   document.querySelectorAll('#gtv .gsx').forEach(e => { e.hidden = !GTVH; });   // shown before any addon too: it says how to add one
   const sxRow = (r, ri) => `<h3 class="gh">${esc(r.t)}</h3><div class="grow ${/event/i.test(r.t) ? 'gsq' : 'gwide'}${/football/i.test(r.t) ? ' fbrow' : ''}" data-rk="sx${ri}">${rowSet(null, 'sx' + ri, r.l.length, (a, b) => r.l.slice(a, b).map((c, i) => sxCard(c, ri + ':' + (a + i))).join(''))}</div>`;
   const SXR = GSXR.filter(r => !/football/i.test(r.t));   // Football's cards are in today's row
+  myRow(1);
   if (!$('#g-cm')) $('#g-sx1').innerHTML = '<h3 class="gh" id="g-cmh"></h3><div class="grow gwide" id="g-cm" data-rk="gm"></div><div id="g-sxh"></div>';
   $('#g-cmh').textContent = DC.tom ? 'مباريات غداً' : 'مباريات اليوم'; morphRow($('#g-cm'), mtH);
   setRow($('#g-sxh'), GSXR.length || SXADD().length ? '' : `<h3 class="gh">Stremio</h3><div class="gempty">${SXHINT}</div>`);   // the first row above the apps
@@ -1441,7 +1443,7 @@ function dayCards() {
   if (MTAB !== 'all' && Date.now() - (DAYM.at || 0) > 60e3) loadDay();
   ROWL = MTAB === 'all' ? MLIST : DAYM;
   const keep = m => m.status === 'live' || (m.status !== 'finished' && Date.now() / 1000 - m.timestamp < 8100);
-  favNext(); const notFav = m => !m.__fn && !FAVS.some(x => m === x || mSame(m, x));   // (the ⭐ cards have it: not twice in the row)
+  favNext(); const notFav = m => !m.__fn && ![...FAVS, ...MYLIVE].some(x => m === x || mSame(m, x));   // (the ⭐ cards have it: not twice in the row)
   let ms = ROWL.map((m, i) => [m, 'd' + i]).filter(([m]) => keep(m) && notFav(m)).slice(0, GTVH ? 60 : 14);
   let rest = sxRest(0, ROWL), tom = false;
   if (!ms.length && !rest.length) {   // today is over: tomorrow's, under «مباريات غداً»
@@ -1516,20 +1518,34 @@ async function loadFnext() {
     }
   } catch (e) { swallow(e); } finally { loadFnext.busy = 0; }
 }
+// 🔴 (asked 29 Dec) a match of your teams (the server's «فرقي» and the clubs named above) on now: its card leaves the day's row for one of its own, above the channels
+const myM = m => !!(m && (m.mine || favTeam(m))); let MYLIVE = [];
+function myLive() {
+  const o = []; for (const m of [...(ROWL || []), ...(MLIST || []), ...(DAYM || [])]) if (m && !m.__fn && myM(m) && liveNow(m) && !o.some(x => x === m || mSame(x, m))) o.push(m);
+  return (MYLIVE = o.sort((a, b) => (favTeam(a) || 99) - (favTeam(b) || 99) || a.timestamp - b.timestamp).slice(0, 8));
+}
+const myCards = () => MYLIVE.map((m, i) => favCard(m, i, 'y')).join('');
+/** the row over the channels drawn, shown or gone; what the arrows are on stays in sight and keeps the focus */
+function myRow(gtv) {
+  const el = $(gtv ? '#g-my' : '#s-my'); if (!el) return; const h = !gtv && SERIES() ? '' : myCards(), was = !!el.firstChild, a = document.activeElement, inn = el.contains(a); if (h === (el.__my || '')) return; el.__my = h;
+  if (gtv) el.hidden = $('#g-myh').hidden = !h; else $('#shMy').style.display = h ? '' : 'none'; setRow(el, h);
+  if (inn && !h) { const n = $(gtv ? '#g-fav .f' : '#s-cm .f') || $('#p-home .f'); if (n) n.focus({ preventScroll: true }); }
+  if (was !== !!h) { const f = document.activeElement; if (f && f !== document.body && f.closest('#p-home')) f.scrollIntoView({ block: 'nearest' }); }
+}
 const dayNo = t => Math.floor((t + 4 * 3600) / 86400);   // the day in Muscat
 function favNext() {
-  loadFnext(); const now = Date.now() / 1000, on = m => m && (m.status === 'live' || (m.status !== 'finished' && now - m.timestamp < 8100));
+  loadFnext(); myLive(); const now = Date.now() / 1000, up = m => !MYLIVE.some(x => x === m || mSame(x, m)), on = m => m && (m.status === 'live' || (m.status !== 'finished' && now - m.timestamp < 8100));
   const day = [...(ROWL || []), ...(MLIST || []), ...(TOMM || [])].filter(m => m && !m.__fn && favTeam(m)), fx = FNEXT.l.filter(m => on(m) && !day.some(x => mSame(x, m)));   // (one the day's list calls finished is not taken again from the fixtures)
-  const l = [...day.filter(on), ...fx].sort((a, b) => (b.status === 'live' ? 1 : 0) - (a.status === 'live' ? 1 : 0) || a.timestamp - b.timestamp || favTeam(a) - favTeam(b)); FAVS = []; for (const m of l) if (FAVS.length < 2 && !FAVS.some(x => mSame(x, m))) FAVS.push(m);   // (29 Dec: two cards, the two nearest)
+  const l = [...day.filter(on), ...fx].filter(up).sort((a, b) => (b.status === 'live' ? 1 : 0) - (a.status === 'live' ? 1 : 0) || a.timestamp - b.timestamp || favTeam(a) - favTeam(b)); FAVS = []; for (const m of l) if (FAVS.length < 2 && !FAVS.some(x => mSame(x, m))) FAVS.push(m);   // (29 Dec: two cards, the two nearest)
   if (FAVS.some(m => m.__fn && dayNo(m.timestamp) === dayNo(now) + 1) && Date.now() - (TOMM.at || 0) > 3 * 3600e3) loadTom();   // tomorrow's: its channel comes with tomorrow's list
   return FAVS;
 }
-const favCards = () => FAVS.map(favCard).join('');
-function favCard(m, i) {
+const favCards = () => FAVS.map((m, i) => favCard(m, i)).join('');
+function favCard(m, i, kd = 'f') {
   const now = Date.now() / 1000, live = m.status === 'live', n = dayNo(m.timestamp) - dayNo(now), d = new Date(m.timestamp * 1000), f = o => d.toLocaleDateString('ar', { ...o, timeZone: 'Asia/Muscat' });
   const day = live ? 'الآن' : n <= 0 ? 'اليوم' : n === 1 ? 'غداً' : f({ weekday: 'long' }), hh = new Date((m.timestamp + 4 * 3600) * 1000).getUTCHours(), mn = mMin(m), t = live ? (mn != null ? mn + '′ · ' : '') + (m.score?.home ?? 0) + ' - ' + (m.score?.away ?? 0) : hmC(m.timestamp) + (hh < 12 ? ' ص' : ' م');
   const logo = x => x?.logo ? `<img src="${esc(x.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>', g0 = matchLinks(m).find(x => x.c) || {}, cn = m.__fn ? '' : g0.hand && g0.c ? g0.c.name : gtvName(m);
-  return `<button class="gcard f favm${live ? ' on' : n <= 0 ? ' td' : ''}" data-dm="f${i}"><div class="fvt">${logo(m.home)}<div><b>${day}</b>${n > 1 && !live ? `<u>${f({ day: 'numeric', month: 'long' })}</u>` : ''}<u dir="rtl">${t}</u></div>${logo(m.away)}</div><div class="sxb"><b>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</b><i>${cn ? lgImg(cn, (m.chl || {})[cn] || '') + `<u>${esc(chEn(cn))}</u>` + kDot(m) : `<u>${esc(m.league?.name || '')}</u>`}</i></div></button>`;
+  return `<button class="gcard f favm${live ? ' on' : n <= 0 ? ' td' : ''}" data-dm="${kd}${i}"><div class="fvt">${logo(m.home)}<div>${kd === 'y' ? `<b dir="rtl">${m.score?.home ?? 0} - ${m.score?.away ?? 0}</b><u>الآن${mn != null ? ' · ' + mn + '′' : ''}</u>` : `<b>${day}</b>`}${n > 1 && !live ? `<u>${f({ day: 'numeric', month: 'long' })}</u>` : ''}${kd === 'y' ? '' : `<u dir="rtl">${t}</u>`}</div>${logo(m.away)}</div><div class="sxb"><b>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</b><i>${cn ? lgImg(cn, (m.chl || {})[cn] || '') + `<u>${esc(chEn(cn))}</u>` + kDot(m) : `<u>${esc(m.league?.name || '')}</u>`}</i></div></button>`;
 }
 // 🔗 (asked 26 Dec) a match's links are looked at once, as it starts (never before, never again): a dead one gives its place to the first of its sources that
 // answers, so OK opens a picture. The server of a channel that is playing is left alone (an account may allow one connection)
@@ -1554,9 +1570,10 @@ async function kickCheck(list) {
 function couchRows() {
   if (GTVH) try { if (busyKeys()) gtvSoon(); else gtvUi(); } catch (e) { swallow(e); }   // (never under the arrows: when they rest)
   if (typeof hlUi === 'function') try { hlUi(); } catch (e) { swallow(e); }
-  if (!couchOn()) { const sb = $('#shSxfb'); if (sb) sb.hidden = false; return; }
+  const mine = () => { if (GTVH) return; if (busyKeys() && $('#p-home').contains(document.activeElement) && !couchRows.now) { clearTimeout(couchRows.m); couchRows.m = setTimeout(couchRows, 4100); } else myRow(0); };   // (never under the arrows)
+  if (!couchOn()) { const sb = $('#shSxfb'); if (sb) sb.hidden = false; if (!GTVH) { favNext(); mine(); } return; }
   const mt = $('#shMt'), vd = $('#shVod');
-  const { tom, cmS } = dayCards(), sb = $('#shSxfb');
+  const { tom, cmS } = dayCards(), sb = $('#shSxfb'); mine();
   { const h = mt && mt.querySelector('h2'); if (h) h.textContent = tom ? 'مباريات غداً' : 'مباريات اليوم'; } if (sb) sb.hidden = true;   // ⚽ one row: Stremio's Football joins the day's matches
   if (mt) { mt.style.display = S('c-mt', 'on') === 'off' ? 'none' : '';   // (never empty: «الشاشات» leads it)
     const cmH = liveCard1() + favCards() + cmS.slice(0, capN('cm')).map(c => c.html).join('') + (moreCard('cm', cmS.length - capN('cm')) || (cmS.length || FAVS.length ? '' : '<div class="gempty">ما فيه مباريات اليوم</div>'));
@@ -4458,7 +4475,7 @@ async function loadTom() {
 })();
 /** a row card's match, as an index of the schedule's list (added at its head when the schedule shows another tab) */
 function dmI(k) {
-  const m = (k[0] === 'f' ? FAVS : k[0] === 't' ? TOMM : ROWL)[+k.slice(1)]; if (!m) return 0;
+  const m = (k[0] === 'y' ? MYLIVE : k[0] === 'f' ? FAVS : k[0] === 't' ? TOMM : ROWL)[+k.slice(1)]; if (!m) return 0;
   let i = (MLIST || []).findIndex(x => mKey(x) === mKey(m)); if (i < 0) { MLIST = [m, ...(MLIST || [])]; i = 0; } return i;
 }
 const mCache = {};
@@ -4675,7 +4692,7 @@ async function matchAlerts() {
         return { k, b: REMIND().includes(mKey(m)) ? 1 : 0, t: `${m.mine ? '⭐ ' : ''}${m.home?.name} ${m.status === 'live' ? AR(m.score?.home ?? 0) + '-' + AR(m.score?.away ?? 0) : '×'} ${m.away?.name}${m.status === 'live' && m.elapsed != null ? ' · ' + AR(m.elapsed) + '′' : m.status !== 'live' ? ' · ' + hm(m.timestamp) : ''}`, lg: (m.league?.name || '') + (commOf(m, '') ? ' · 🎙 ' + commOf(m, '') : ''), ch: ln.map(x => ({ n: chEn(String(x.want).replace(/^🌍 /, '')), name: chEn(x.c.name), p: /^https?:/.test(x.c.url || '') ? { url: x.c.url, ua: x.c.ua || '', ref: x.c.ref || '', org: x.c.org || '', name: x.c.name, logo: x.c.logo || '', group: x.c.group || '', cc: ccOf(x.c), epg: epgRows(x.c).slice(0, 5), alts: altsOf(x.c) } : null })) }; })));
     } catch (e) { swallow(e); }
     // the bar's fallback list: as JSON with the logos (the same shape as the 🔔 scores), so the corner shows the logos, not only names
-    if (TV.setTicker) TV.setTicker(JSON.stringify(live.slice(0, 3).map(m => ({ hl: m.home?.logo || '', al: m.away?.logo || '', h: m.home?.name || '', a: m.away?.name || '', s: `${m.score?.home ?? 0} - ${m.score?.away ?? 0}`, t: m.elapsed != null ? AR(m.elapsed) + '′' : '', e: m.elapsed ?? 0, at: Date.now() }))));
+    if (TV.setTicker) TV.setTicker(JSON.stringify(live.filter(myM).slice(0, 3).map(m => ({ hl: m.home?.logo || '', al: m.away?.logo || '', h: m.home?.name || '', a: m.away?.name || '', s: `${m.score?.home ?? 0} - ${m.score?.away ?? 0}`, t: m.elapsed != null ? AR(m.elapsed) + '′' : '', e: m.elapsed ?? 0, at: Date.now() }))));
   } catch (e) { swallow(e); }
 }
 const MPL = new Map();
@@ -5479,19 +5496,20 @@ async function remindRun() {
   if (Date.now() - HUBAT > 18e3) { HUBAT = Date.now(); hubPoll(); }
   const rem = REMIND();
   if ((MLIST || []).length) bellSync(rem);
-  if (!rem.length) { if (TV.playerScoresClear) TV.playerScoresClear(); else if (TV.playerScores) TV.playerScores('[]'); return; }
+  // 🏝 (asked 29 Dec) the island at the bottom-left has your teams' matches only, with a bell or not; a bell on another match still tells its goals
+  const pool = [...(MLIST || []), ...(ROWL || [])].filter((m, i, a) => m && !m.bb && myM(m) && a.findIndex(x => x === m || mSame(x, m)) === i), near = m => m.status === 'live' || (m.status === 'upcoming' && Math.abs(m.timestamp - Date.now() / 1000) < 15 * 60) || (m.status === 'finished' && Date.now() / 1000 - m.timestamp < 3 * 3600);
+  const isle = pool.filter(near).slice(0, 8);
+  if (!rem.length && !isle.length) { if (TV.playerScoresClear) TV.playerScoresClear(); else if (TV.playerScores) TV.playerScores('[]'); return; }
   // the day's list: the matches as the home shows them (365's ids on them), winwin's when the list is not there yet
   if (!(MLIST || []).length && Date.now() - RWW.at > 60e3) { RWW = { at: Date.now(), d: await winwinDay(0).catch(() => null) }; }
   const list = (MLIST || []).length ? MLIST : (RWW.d?.matches || []);
   const watch = list.filter(m => rem.includes(mKey(m)) && (m.status === 'live' || (m.status === 'upcoming' && m.timestamp - Date.now() / 1000 < 15 * 60) || (m.status === 'finished' && Date.now() / 1000 - m.timestamp < 3 * 3600)));
-  const noId = watch.filter(m => !ID365(m) && m.status !== 'finished');
+  const all = [...watch, ...isle.filter(m => !watch.includes(m))], noId = all.filter(m => !ID365(m) && m.status !== 'finished');
   if (noId.length) await liveFix(noId).catch(() => {});   // its 365 id found by the teams (the live list), then its own page from now on
-  await Promise.all(watch.filter(m => ID365(m) && m.status !== 'finished').map(async m => { const x = await g365(ID365(m)); if (x) Object.assign(m, { status: x.status, elapsed: x.elapsed, elAt: Date.now(), score: x.score, st365: x.st }); }));
-  for (const m of watch) if (m.status === 'finished' && !m.finAt) m.finAt = Date.now();   // the moment it was seen finished: the corner keeps it 5 minutes (FT)
-  // 🔔 the setting «المباريات المجرّسة في مشغّل القنوات»: «all» = every bell match of the day stays in the corner (live first, then those to come by time, then the finished) — up to 5
-  const rk = m => liveNow(m) ? 0 : m.status === 'upcoming' ? 1 : 2, allBell = false;   // only the bell matches on now (the «all of today» choice removed, asked 22 Dec)
-  const bar = allBell ? list.filter(m => rem.includes(mKey(m)) && Math.abs(m.timestamp - Date.now() / 1000) < 20 * 3600).sort((x, y) => rk(x) - rk(y) || x.timestamp - y.timestamp).slice(0, 5)
-    : watch.filter(m => liveNow(m) || (m.status === 'finished' && m.finAt && Date.now() - m.finAt < 5 * 60e3)).slice(0, 3);
+  await Promise.all(all.filter(m => ID365(m) && m.status !== 'finished').map(async m => { const x = await g365(ID365(m)); if (x) Object.assign(m, { status: x.status, elapsed: x.elapsed, elAt: Date.now(), score: x.score, st365: x.st }); }));
+  for (const m of all) if (m.status === 'finished' && !m.finAt) m.finAt = Date.now();   // the moment it was seen finished: the corner keeps it 5 minutes (FT)
+  const bar = isle.filter(m => liveNow(m) || (m.status === 'finished' && m.finAt && Date.now() - m.finAt < 5 * 60e3)).sort((x, y) => (liveNow(y) ? 1 : 0) - (liveNow(x) ? 1 : 0) || (favTeam(x) || 99) - (favTeam(y) || 99)).slice(0, 3);
+  if (!bar.length && TV.playerScoresClear) TV.playerScoresClear(); else
   if (TV.playerScores) try { TV.playerScores(JSON.stringify(bar.map(m => ({
     hl: m.home?.logo || '', al: m.away?.logo || '', h: m.home?.name || '', a: m.away?.name || '', s: m.status === 'upcoming' ? '×' : `${m.score?.home ?? 0} - ${m.score?.away ?? 0}`,
     t: m.status === 'upcoming' ? hm24(m.timestamp) : m.status === 'finished' ? 'FT' : m.st365 && !/^\d/.test(m.st365) ? m.st365 : m.elapsed != null ? m.elapsed + '′' : '',

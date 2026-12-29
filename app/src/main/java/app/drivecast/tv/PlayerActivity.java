@@ -106,6 +106,16 @@ public class PlayerActivity extends Activity {
         SCORES = j;
         PlayerActivity p = live; if (p != null) p.scoresFill();
     }
+    /** the hub's minute push: the score and minute of a match the corner already has (same two names), nothing added */
+    static void hubScores(String json) {
+        try {
+            org.json.JSONArray in = new org.json.JSONArray(json), a = new org.json.JSONArray(SCORES); boolean hit = false;
+            for (int k = 0; k < a.length(); k++) { org.json.JSONObject o = a.optJSONObject(k); if (o == null) continue;
+                for (int j = 0; j < in.length(); j++) { org.json.JSONObject x = in.optJSONObject(j); if (x == null || !x.optString("h").equals(o.optString("h")) || !x.optString("a").equals(o.optString("a"))) continue;
+                    for (String f : new String[] { "s", "t", "e", "at" }) o.put(f, x.opt(f)); hit = true; } }
+            if (hit) scores(a.toString());
+        } catch (Exception ignored) { }
+    }
     static void clearScores() {
         scoresAt = 0; SCORES = "[]";
         PlayerActivity p = live; if (p != null) p.scoresFill();

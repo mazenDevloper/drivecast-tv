@@ -201,7 +201,7 @@ final class Remote {
                         .put("e", num ? el : 0).put("at", at));
                 }
                 final String sj = out.toString();
-                h.post(() -> PlayerActivity.scores(sj));
+                h.post(() -> PlayerActivity.hubScores(sj));   // (only the matches already there: which ones show is the page's word — your teams)
             } catch (Exception ignored) { }
             String js = "window.hubMatch && hubMatch(" + m + ")";
             h.post(() -> { HomeActivity a = HomeActivity.alive; if (a != null && a.web != null) a.web.evaluateJavascript(js, null); });
