@@ -1878,6 +1878,7 @@ public class PlayerActivity extends Activity {
     private volatile long ytPos, ytDur; private volatile boolean ytPaused; private int ytTick;
     private boolean ytVod() { return ytNow != null && vod(); }
     private void ytJs(String js) { try { if (yt != null) yt.evaluateJavascript("try{" + js + "}catch(e){}", null); } catch (Throwable ignored) { } }
+    private static void ytSay(String f, String id, String why) { try { HomeActivity a = HomeActivity.alive; if (a != null && id != null) a.run("window." + f + "&&" + f + "(" + org.json.JSONObject.quote(id) + "," + org.json.JSONObject.quote(String.valueOf(why)) + ")"); } catch (Throwable ignored) { } }
     private void ytSeek(long to) { long t = Math.max(0, ytDur > 0 ? Math.min(ytDur - 2000, to) : to); ytPos = t; ytJs("P.seekTo(" + (t / 1000) + ",true)"); flash("⏩ " + mmss(t) + (ytDur > 0 ? " / " + mmss(ytDur) : "")); }
     /** the episode is over: the next one, or the end said */
     private void vodEnd() {
@@ -1894,7 +1895,7 @@ public class PlayerActivity extends Activity {
             android.webkit.WebSettings ws = yt.getSettings();
             ws.setJavaScriptEnabled(true); ws.setDomStorageEnabled(true); ws.setMediaPlaybackRequiresUserGesture(false);
             yt.addJavascriptInterface(new Object() {
-                @android.webkit.JavascriptInterface public void ok() { runOnUiThread(() -> { h.removeCallbacks(ytSilent); errors = 0; ytPaused = false; setNote(null); }); }
+                @android.webkit.JavascriptInterface public void ok() { runOnUiThread(() -> { h.removeCallbacks(ytSilent); errors = 0; ytPaused = false; setNote(null); if (vod()) ytSay("ytGood", ytNow, ""); }); }
                 @android.webkit.JavascriptInterface public void at(double p, double d, int st) { if (d > 0) { ytPos = (long) (p * 1000); ytDur = (long) (d * 1000); } if (++ytTick % 15 == 0) runOnUiThread(() -> { if (ytVod()) vodReport(); }); }
                 @android.webkit.JavascriptInterface public void end(String id) { runOnUiThread(() -> { if (id.equals(ytNow) && vod()) { ytPos = ytDur; vodEnd(); } }); }
                 @android.webkit.JavascriptInterface public void err(String c) { runOnUiThread(() -> ytFail(c)); }
@@ -1918,7 +1919,7 @@ public class PlayerActivity extends Activity {
     }
     private void ytFail(String why) {
         String id = ytNow; boolean ep = vod(); ytHide();
-        if (ep) {   // never sent to another app: the same episode from another uploader, else said
+        if (ep) { ytSay("ytBad", id, why);   // never sent to another app: the same episode from another uploader, else said
             String[] a = ALTS.get(first.containsKey(i) ? first.get(i) : urls[i]); if (a != null && (altAt.containsKey(i) ? altAt.get(i) : 0) < a.length && nextSource()) return;
             boolean own = "101".equals(why) || "150".equals(why); setNote((own ? "⛔ صاحب هالحلقة ما يسمح تشغيلها هنا" : "⛔ يوتيوب ما شغّل الحلقة") + ("silent".equals(why) ? " (ما رد)" : " (رمز " + why + ")") + " · ▲▼ حلقة ثانية"); showBar(0); return;
         }

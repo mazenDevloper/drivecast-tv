@@ -366,7 +366,7 @@
     } catch (e) { return 0; } finally { clearTimeout(to); }
   }
   // 🪑 (29 Dec, the owner's red line) one person, one connection: an account's address is never scanned, and never on two screens at once
-  const seat = u => /^https?:\/\/[^/]+\/(?:live\/)?[^/]+\/[^/]+\/\d+(?:\.\w+)?(?:\?.*)?$/.test(u || '') || /[?&](username|user|password|pass|mac|token)=/i.test(u || '');
+  const seat = u => /^https?:\/\/[^/]+\/(?:(?:live|movie|series)\/)?[^/]+\/[^/]+\/\d+(?:\.\w+)?(?:\?.*)?$/.test(u || '') || /[?&](username|user|password|pass|mac|token)=/i.test(u || '');
   function scanStart(urlsJson, force) {
     if (SCN.running) return false;
     let urls = []; try { urls = (JSON.parse(urlsJson) || []).filter(u => !seat(u)); } catch (e) {}

@@ -118,7 +118,7 @@ public class Scan {
     private static HttpURLConnection open(String u) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
         c.setConnectTimeout(6000); c.setReadTimeout(7000); c.setInstanceFollowRedirects(true);
-        Iptv.apply(c, u); if (AS.get() != null) c.setRequestProperty("User-Agent", AS.get());   // 📡 as the player asks: a channel that plays is found working
+        String[] as = AS.get(); if (as == null) Iptv.apply(c, u); else { c.setRequestProperty("User-Agent", as[0]); if (!Iptv.NONE.equals(as[1])) { c.setRequestProperty("Referer", as[1]); c.setRequestProperty("Origin", as[2]); } }   // 📡 as the player asks: a channel that plays is found working
         return c;
     }
 
@@ -171,15 +171,19 @@ public class Scan {
     }
 
     /** what the last address answered (0: nothing), and the player's name to ask with instead of the usual one */
-    private static final ThreadLocal<Integer> CODE = new ThreadLocal<>(); private static final ThreadLocal<String> AS = new ThreadLocal<>();
+    private static final ThreadLocal<Integer> CODE = new ThreadLocal<>(); private static final ThreadLocal<String[]> AS = new ThreadLocal<>();
     private static int code(HttpURLConnection c) throws java.io.IOException { CODE.set(0); int n = c.getResponseCode(); CODE.set(n); return n; }
     /** a link that refuses is asked again as the other players do: the name that opened it is kept for the player too. → the answer's code (200: works) */
     private static int tried(String u, JSONObject as) {
         try {
             CODE.set(0); if (works(u)) return 200;
-            Integer n = CODE.get(); int first = n == null || n == 200 ? 0 : n; if (first < 400 || first == 404 || first == 410 || first >= 500) return first;
-            String was = Iptv.uaFor(u);
-            for (String ua : new String[] { Iptv.VLC, HomeActivity.BROWSER, "Mozilla/5.0" }) { if (ua.equals(was)) continue; Thread.sleep(400); AS.set(ua); if (works(u)) { synchronized (as) { as.put(u, ua); } return 200; } }
+            Integer n = CODE.get(); int first = n == null || n == 200 ? 0 : n; if (first < 400) return first;
+            String was = Iptv.uaFor(u), ref = Iptv.refererFor(u); String no = Iptv.NONE;
+            // the same address asked plainly (no site named), then as the other players do
+            for (String[] h : new String[][] { ref == null ? null : new String[] { was, no, no }, { Iptv.VLC, no, no }, { "Mozilla/5.0", no, no }, ref == null ? null : new String[] { Iptv.VLC, ref, Iptv.originFor(u) } }) {
+                if (h == null || (ref == null && h[0].equals(was))) continue; Thread.sleep(300); AS.set(h);
+                if (works(u)) { synchronized (as) { as.put(u, new JSONArray().put(h[0]).put(h[1]).put(h[2])); } return 200; }
+            }
             return first;
         } catch (Throwable t) { return 0; } finally { AS.remove(); }
     }

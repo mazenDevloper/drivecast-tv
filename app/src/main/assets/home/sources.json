@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29 22:20",
+ "updated": "2026-12-29 23:40",
  "about": "مصادر التطبيق الخارجية. أي تعديل هنا يوصل لكل التلفزيونات بدون تحديث (غيّر updated لتاريخ اليوم). moved: خدمة غيّرت عنوانها [القديم، الجديد] · index: فهرس القنوات المفتوحة · lists: قوائم مفتوحة إضافية (m3u أو json) · direct: روابط مباشرة لقناة باسمها الإنجليزي · names: اسم القناة وكل طرق كتابته (regex) · teams: أرقام الفرق في 365Scores · episodes: مصادر الحلقات الناقصة · open: قنوات صف «رياضة مفتوحة» في الرئيسية بالترتيب (كل اسم له روابط في direct)",
  "moved": [],
  "index": "https://iptv-org.github.io/iptv/index.m3u",
@@ -179,16 +179,20 @@
    "https://cdn02.hta.dz/abr_htatv/TV_6_HD/playlist.m3u8"
   ],
   "KSA Sports 1": [
-   "https://aloula-redirect.vercel.app/9/playlist.m3u8"
+   "https://aloula-redirect.vercel.app/9/playlist.m3u8",
+   "https://m3u8-byte.alwaysdata.net/live/9.m3u8"
   ],
   "KSA Sports 2": [
-   "https://aloula-redirect.vercel.app/10/playlist.m3u8"
+   "https://aloula-redirect.vercel.app/10/playlist.m3u8",
+   "https://m3u8-byte.alwaysdata.net/live/10.m3u8"
   ],
   "KSA Sports 3": [
-   "https://aloula-redirect.vercel.app/16/playlist.m3u8"
+   "https://aloula-redirect.vercel.app/16/playlist.m3u8",
+   "https://m3u8-byte.alwaysdata.net/live/16.m3u8"
   ],
   "KSA Sports 4": [
-   "https://aloula-redirect.vercel.app/17/playlist.m3u8"
+   "https://aloula-redirect.vercel.app/17/playlist.m3u8",
+   "https://m3u8-byte.alwaysdata.net/live/17.m3u8"
   ],
   "Al-Souriya TV": [
    "https://shd-gcp-live.edgenextcdn.net/live/bitmovin-al-souriya-tv/e3150760fa5fd62776225433b8c3d406/index.m3u8"

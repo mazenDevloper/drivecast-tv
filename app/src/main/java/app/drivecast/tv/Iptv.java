@@ -19,7 +19,7 @@ final class Iptv {
     static final Map<String, String[]> HDR = new ConcurrentHashMap<>();
 
     private Iptv() { }
-    private static final java.util.regex.Pattern XT = java.util.regex.Pattern.compile("^(https?://[^/]+)/(?:live/)?([^/]+)/([^/]+)/\\d+(?:\\.\\w+)?(?:\\?.*)?$");
+    private static final java.util.regex.Pattern XT = java.util.regex.Pattern.compile("^(https?://[^/]+)/(?:(?:live|movie|series)/)?([^/]+)/([^/]+)/\\d+(?:\\.\\w+)?(?:\\?.*)?$");
     private static final java.util.regex.Pattern SEATQ = java.util.regex.Pattern.compile("(?i)[?&](username|user|password|pass|mac|token)=");
     /** 🪑 THE RULE (29 Dec, the owner's red line): a subscription is one person on one connection. An address that carries an account is opened only by the player, for the
      *  channel being watched — never by a scan, a check, a warm-up or a second player. Anything that opens a channel's address asks here first */
@@ -59,15 +59,17 @@ final class Iptv {
         return HomeActivity.siteOf(url) != null ? HomeActivity.BROWSER : ua();
     }
 
+    /** in HDR: no Referer / Origin said at all (a server that turns away a site it no longer knows) */
+    static final String NONE = "-";
     /** Referer / Origin for this address (its list's own, else the channel's site); null when none */
     static String refererFor(String url) {
         String[] h = url == null ? null : HDR.get(url);
-        if (h != null && h[1] != null && !h[1].isEmpty()) return h[1];
+        if (h != null && h[1] != null && !h[1].isEmpty()) return NONE.equals(h[1]) ? null : h[1];
         String s = HomeActivity.siteOf(url); return s == null ? null : s + "/";
     }
     static String originFor(String url) {
         String[] h = url == null ? null : HDR.get(url);
-        if (h != null && h[2] != null && !h[2].isEmpty()) return h[2];
+        if (h != null && h[2] != null && !h[2].isEmpty()) return NONE.equals(h[2]) ? null : h[2];
         return HomeActivity.siteOf(url);
     }
 

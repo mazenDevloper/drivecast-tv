@@ -38,7 +38,7 @@ import java.util.List;
 public class VodActivity extends Activity {
     private ExoPlayer player; private PlayerView view; private TextView title;
     private final List<String> urls = new ArrayList<>(), names = new ArrayList<>();
-    private final Handler h = new Handler(Looper.getMainLooper());
+    private final Handler h = new Handler(Looper.getMainLooper()); private int again;
 
     static Intent of(Context c, String json, int index) {
         return new Intent(c, VodActivity.class).putExtra("items", json).putExtra("index", index).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -78,7 +78,14 @@ public class VodActivity extends Activity {
         player.setMediaItems(items, Math.max(0, Math.min(index, items.size() - 1)), start > 0 ? start : C.TIME_UNSET);
         player.addListener(new Player.Listener() {
             @Override public void onMediaItemTransition(MediaItem m, int why) { report(); showTitle(); nowSrc(); }
-            @Override public void onPlayerError(PlaybackException e) { title.setText("⚠️ ما اشتغلت هالحلقة — جرّب التالية (▼)"); title.setVisibility(View.VISIBLE); }
+            @Override public void onPlayerError(PlaybackException e) {
+                int code = 0; for (Throwable q = e; q != null; q = q.getCause()) if (q instanceof androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) { code = ((androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) q).responseCode; break; }
+                boolean net = e.errorCode >= PlaybackException.ERROR_CODE_IO_UNSPECIFIED && e.errorCode < PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED;
+                h.removeCallbacks(hideTitle); title.setVisibility(View.VISIBLE);
+                if (net && ++again <= 2 && code != 404) { title.setText("⏳ أعيد المحاولة…"); h.postDelayed(() -> { if (player != null) { player.prepare(); player.play(); } }, 1500L * again); return; }   // the server has not let the channel before go yet
+                title.setText("⚠️ ما اشتغلت هالحلقة (" + (code > 0 ? "رمز " + code : net ? "السيرفر ما رد" : "صيغة " + e.errorCode) + ") — جرّب التالية (▼)");
+            }
+            @Override public void onIsPlayingChanged(boolean on) { if (on) { again = 0; if (String.valueOf(title.getText()).startsWith("⏳")) showTitle(); } }
         });
         player.prepare(); player.play();
         showTitle();

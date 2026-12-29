@@ -50,6 +50,10 @@ sleep 14; shot 36-server-refuses; key KEYCODE_DPAD_UP 5; shot 37-other-server-pl
 for n in 1 2 3; do key KEYCODE_BACK 1; done; key KEYCODE_DPAD_CENTER 3
 js "TV.watchFull(JSON.stringify([{name:'EP 1',url:'https://www.youtube.com/watch?v=aqz-KE-bpKQ',group:'x',logo:'',vod:1,st:60000},{name:'EP 2',url:'http://10.0.2.2:8099/a.m3u8?g=ok',group:'x',logo:'',vod:1}]),0);1"
 sleep 5; shot 38a-youtube; sleep 9; shot 38b-youtube; key KEYCODE_DPAD_RIGHT 3; shot 38-youtube-episode; adb logcat -d | grep -iE 'chromium|youtube' | tail -25 > $O/yt.txt; curl -s -m 15 -o /dev/null -w 'yt embed %{http_code}\n' -e https://mazendevloper.github.io/ https://www.youtube.com/embed/aqz-KE-bpKQ >> $O/yt.txt; key KEYCODE_DPAD_CENTER 2; shot 39-youtube-paused; key KEYCODE_BACK 3
+# 🎞️ (29 Dec) an episode of the lists: the films' player, as before; then one whose server refuses (says why)
+js "TV.vod(JSON.stringify([{name:'OWN 1',url:'http://10.0.2.2:8099/a.m3u8?g=ep1',st:0},{name:'OWN 2',url:'http://10.0.2.2:8097/series/u/p/2.mp4',st:0}]),0);1"; sleep 8; shot 40-own-episode
+adb shell dumpsys activity activities | grep -m1 -E 'ResumedActivity' | grep -q VodActivity && say "✅ an own episode in the films' player" || say "❌ an own episode elsewhere"
+key KEYCODE_DPAD_DOWN 9; shot 41-own-refused; key KEYCODE_BACK 3
 for n in 1 2 3; do key KEYCODE_BACK 1; done; key KEYCODE_DPAD_CENTER 3; js "$MAT"; sleep 6; adb shell run-as $PKG id >/dev/null 2>&1; js "for(;;);" >/dev/null 2>&1 & sleep 3; key KEYCODE_BACK 5; shot 24-page-dead-guide; key KEYCODE_BACK 1.5; shot 25-page-dead-groups; adb shell am force-stop $PKG; sleep 1; adb shell am start -n $PKG/app.drivecast.tv.HomeActivity >/dev/null; sleep 14; js "$WATCH"; sleep 8
 key KEYCODE_BACK; key KEYCODE_BACK; key KEYCODE_BACK; key KEYCODE_DPAD_CENTER 3
 # the page's renderer stopped for memory while a channel plays (what a small box does)
