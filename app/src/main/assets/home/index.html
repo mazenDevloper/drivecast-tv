@@ -7102,32 +7102,33 @@ let OPENX = { why: {}, as: {} }; try { OPENX = { why: {}, as: {}, ...JSON.parse(
 const openHdr = () => iptvHdrSend(Object.entries(OPENX.as).map(([url, h]) => Array.isArray(h) ? { url, ua: h[0], ref: h[1], org: h[2] } : { url, ua: h }));
 setTimeout(openHdr, 500);
 /** why none of its links plays here: refused (its country only), moved, or no answer */
-const openWhy = c => { const v = [c.url, ...c.palts].map(u => OPENX.why[u] || 0); return v.some(x => x === 401 || x === 403 || x === 451) ? 'محجوبة هنا' : v.every(x => x === 404 || x === 410) ? 'رابطها تغيّر' : 'ما ترد'; };
-const openUrls = n => { const k = hk(n); if (!k) return []; const e = SRC.direct.find(x => hk(x[0]) === k); return e ? e[1].filter(u => OPENOK[u] === 1).concat(e[1].filter(u => OPENOK[u] !== 1)) : []; };
-const openSt = c => { const v = [c.url, ...c.palts].map(u => OPENOK[u]); return v.includes(1) ? 1 : v.every(x => x === 0) ? 0 : 2; };
+const openWhy = c => { const v = [c.url, ...c.palts].filter(u => !isSite(u)).map(u => OPENX.why[u] || 0); return v.some(x => x === 401 || x === 403 || x === 451) ? 'محجوبة هنا' : v.every(x => x === 404 || x === 410) ? 'رابطها تغيّر' : 'ما ترد'; };
+const isSite = u => /#dcsite/.test(u || '');   // 🌐 the broadcaster's own page, opened inside the player (PlayerActivity.sitePlay): after the links that may play, before those known not to
+const openUrls = n => { const k = hk(n); if (!k) return []; const e = SRC.direct.find(x => hk(x[0]) === k); return e ? e[1].map((u, i) => [OPENOK[u] === 1 ? 0 : isSite(u) ? 2 : OPENOK[u] === 0 ? 3 : 1, i, u]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]) : []; };
+const openSt = c => { const l = [c.url, ...c.palts], v = l.filter(u => !isSite(u)).map(u => OPENOK[u]); return v.includes(1) ? 1 : v.every(x => x === 0) ? (l.some(isSite) ? 3 : 0) : 2; };   // 1 plays · 3 from its site · 2 not checked · 0 nothing here
 function openUi() {
   const el = $(GTVH ? '#g-op' : '#s-op'), on = !SERIES() && SRC.open.length > 0; if (!el) return;
   if (GTVH) { el.hidden = $('#g-oph').hidden = !on; } else $('#shOpen').style.display = on ? '' : 'none'; if (!on) return;
-  const l = SRC.open.map(n => { const u = openUrls(n); return u.length ? { name: n, url: u[0], palts: u.slice(1), logo: '', pl: '🌍 رياضة مفتوحة', group: '🌍 رياضة مفتوحة', pub: 1 } : null; }).filter(Boolean), rk = c => [1, 2, 0].indexOf(openSt(c));
+  const l = SRC.open.map(n => { const u = openUrls(n); return u.length ? { name: n, url: u[0], palts: u.slice(1), logo: '', pl: '🌍 رياضة مفتوحة', group: '🌍 رياضة مفتوحة', pub: 1 } : null; }).filter(Boolean), rk = c => [1, 3, 2, 0].indexOf(openSt(c));
   const up = l.filter(c => openSt(c) === 1).length, hid = up ? l.filter(c => openSt(c) === 0).length : 0;   // checked: only those that play here are shown (the check asks them all again)
   OPENALL = l; OPENL = (up ? l.filter(c => openSt(c) !== 0) : l).map((c, i) => [rk(c), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
   setRow(el, `<button class="gcard gupd f" data-act="opchk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></svg><b>افحصها من هنا</b><small>${esc(openCheck.say || (hid ? AR(up) + ' تعمل · ' + AR(hid) + ' مخفية' : 'OK: أي قناة تعمل عندك'))}</small></button>`
-    + OPENL.map((c, i) => { const t = openSt(c); return `<button class="gcard gch f" data-ilist="open" data-i="${i}"${t === 0 ? ' style="opacity:.45"' : ''}>${t === 1 ? '<em class="glv" style="background:#1f9d55">تعمل</em>' : t === 0 ? '<em class="glv" style="background:#555">' + openWhy(c) + '</em>' : ''}${lgImg(c.name, '')}<span>${esc(c.name)}</span></button>`; }).join(''));
+    + OPENL.map((c, i) => { const t = openSt(c); return `<button class="gcard gch f" data-ilist="open" data-i="${i}"${t === 0 ? ' style="opacity:.45"' : ''}>${t === 1 ? '<em class="glv" style="background:#1f9d55">تعمل</em>' : t === 3 ? '<em class="glv" style="background:#2563eb">🌐 الموقع</em>' : t === 0 ? '<em class="glv" style="background:#555">' + openWhy(c) + '</em>' : ''}${lgImg(c.name, '')}<span>${esc(c.name)}</span></button>`; }).join(''));
 }
 /** the check's result on one screen, each reason with its channels (the server's own code beside them): enough to tell what to look for next */
 function openSay() {
-  const g = new Map(), code = c => [...new Set([c.url, ...c.palts].map(u => OPENX.why[u] || 0))].sort((a, b) => b - a).join('/'); for (const c of OPENALL) { const t = openSt(c), k = t === 1 ? 'تعمل' : t === 2 ? 'ما انفحصت' : openWhy(c); (g.get(k) || g.set(k, []).get(k)).push(c.name + (t ? '' : ' ' + code(c))); }
+  const g = new Map(), code = c => [...new Set([c.url, ...c.palts].filter(u => !isSite(u)).map(u => OPENX.why[u] || 0))].sort((a, b) => b - a).join('/'); for (const c of OPENALL) { const t = openSt(c), k = t === 1 ? 'تعمل' : t === 3 ? 'من الموقع الرسمي' : t === 2 ? 'ما انفحصت' : openWhy(c); (g.get(k) || g.set(k, []).get(k)).push(c.name + (t === 0 || t === 3 ? ' ' + code(c) : '')); }
   CTX = { accts: 1, b: document.activeElement }; $('#ctxName').textContent = 'نتيجة الفحص'; $('#ctxLogo').src = '';
-  $('#ctxBody').innerHTML = [['تعمل', '🟢'], ['محجوبة هنا', '⛔'], ['رابطها تغيّر', '🔗'], ['ما ترد', '🔴'], ['ما انفحصت', '⚪']].filter(x => g.has(x[0])).map(([k, i], n) => `<button class="f" data-ctx="ac${n}"><i>${i}</i>${k} · ${AR(g.get(k).length)}<small style="display:block;opacity:.8;white-space:normal;direction:ltr">${esc(g.get(k).join(' · '))}</small></button>`).join('');
+  $('#ctxBody').innerHTML = [['تعمل', '🟢'], ['من الموقع الرسمي', '🌐'], ['محجوبة هنا', '⛔'], ['رابطها تغيّر', '🔗'], ['ما ترد', '🔴'], ['ما انفحصت', '⚪']].filter(x => g.has(x[0])).map(([k, i], n) => `<button class="f" data-ctx="ac${n}"><i>${i}</i>${k} · ${AR(g.get(k).length)}<small style="display:block;opacity:.8;white-space:normal;direction:ltr">${esc(g.get(k).join(' · '))}</small></button>`).join('');
   $('#ctx').classList.add('on'); $('#ctxBody .f')?.focus();
 }
 async function openCheck() {
   if (openCheck.on) return toast('⏳ الفحص شغّال…', 2000); if (!TV.kick) return toast('الفحص يشتغل على التلفزيون فقط', 3000);
-  const us = [...new Set(OPENALL.flatMap(c => [c.url, ...c.palts]))].filter(u => !seat(u)), res = {}; let k = 0; openCheck.on = 1;
+  const us = [...new Set(OPENALL.flatMap(c => [c.url, ...c.palts]))].filter(u => !seat(u) && !isSite(u)), res = {}; let k = 0; openCheck.on = 1;
   const ask = l => new Promise(ok => { const n = '__cb' + (++cbN), t = setTimeout(() => { window[n] = () => { delete window[n]; }; ok({}); }, 90e3); window[n] = x => { clearTimeout(t); delete window[n]; try { ok(typeof x === 'string' ? JSON.parse(x) : x || {}); } catch (e) { ok({}); } }; TV.kick(JSON.stringify(l), n); });
   try { for (; k < us.length; k += 8) { openCheck.say = `⏳ ${AR(k)} من ${AR(us.length)} رابط`; openUi(); const r = await ask(us.slice(k, k + 8)), w = r._why || {}, a = r._as || {}; delete r._why; delete r._as; for (const u in r) { delete OPENX.why[u]; delete OPENX.as[u]; } Object.assign(OPENX.why, w); Object.assign(OPENX.as, a); Object.assign(res, r); }
     const got = Object.keys(res).length, any = Object.values(res).some(v => v); if (got && any) { for (const [u, v] of Object.entries(res)) OPENOK[u] = v ? 1 : 0; try { localStorage.openok = JSON.stringify(OPENOK); localStorage.openx = JSON.stringify(OPENX); openHdr(); } catch (e) { swallow(e); } }
-    const cl = OPENALL.filter(c => openSt(c) === 0), nw = w => cl.filter(c => openWhy(c) === w).length; openCheck.say = any ? `🟢 ${AR(OPENALL.filter(c => openSt(c) === 1).length)} تعمل · ⛔ ${AR(nw('محجوبة هنا'))} محجوبة · ${AR(nw('رابطها تغيّر'))} تغيّر رابطها · ${AR(nw('ما ترد'))} ما ترد` : 'ما رد ولا رابط — تأكد من النت';
+    const cl = OPENALL.filter(c => openSt(c) === 0), nw = w => cl.filter(c => openWhy(c) === w).length; openCheck.say = any ? `🟢 ${AR(OPENALL.filter(c => openSt(c) === 1).length)} تعمل · 🌐 ${AR(OPENALL.filter(c => openSt(c) === 3).length)} من الموقع · ⛔ ${AR(nw('محجوبة هنا'))} محجوبة · ${AR(nw('رابطها تغيّر'))} تغيّر رابطها · ${AR(nw('ما ترد'))} ما ترد` : 'ما رد ولا رابط — تأكد من النت';
   } finally { openCheck.on = 0; openUi(); } toast(openCheck.say, 4000); openSay();
 }
 setTimeout(() => { try { openUi(); } catch (e) { swallow(e); } }, 1500);

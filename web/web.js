@@ -215,6 +215,7 @@
       }, file);
     };
     const go = () => {
+      if (/#dcsite/.test(p.urls[p.i])) { open(p.urls[p.i].split('#')[0], '_blank'); p.drop(); wait(false); return toast('🌐 موقع القناة الرسمي انفتح في صفحة جديدة'); }
       const u = p.urls[p.i]; p.n = (p.n || 0) + 1; p.asked = 0; p.good = 0; p.tries = 0; p.seek = (it().st || 0) / 1000; p.drop(); wait(true); p.showBar();
       const id = (/(?:youtu\.be\/|[?&]v=|\/live\/|\/embed\/)([\w-]{11})/.exec(/youtu/.test(u) ? u : '') || [])[1]; if (id) { wait(false); const f = document.createElement('iframe'); f.allow = 'autoplay; fullscreen; encrypted-media'; f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0'; f.src = `https://www.youtube.com/embed/${id}?autoplay=1`; p.insertBefore(f, spin); return; }
       p.seen = new Set([u, ...(it().alts || [])]); p.q = [...p.seen].flatMap(x => ways(x).map(y => [...y, x]));

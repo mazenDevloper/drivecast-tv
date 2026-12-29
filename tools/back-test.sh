@@ -54,6 +54,12 @@ sleep 5; shot 38a-youtube; sleep 9; shot 38b-youtube; key KEYCODE_DPAD_RIGHT 3; 
 js "TV.vod(JSON.stringify([{name:'OWN 1',url:'http://10.0.2.2:8099/a.m3u8?g=ep1',st:0},{name:'OWN 2',url:'http://10.0.2.2:8097/series/u/p/2.mp4',st:0}]),0);1"; sleep 8; shot 40-own-episode
 adb shell dumpsys activity activities | grep -m1 -E 'ResumedActivity' | grep -q VodActivity && say "✅ an own episode in the films' player" || say "❌ an own episode elsewhere"
 key KEYCODE_DPAD_DOWN 9; shot 41-own-refused; key KEYCODE_BACK 3
+# 🌐 (29 Dec) the broadcasters' own pages inside the player (from another country some refuse their picture: what the page shows is looked at)
+site() { js "TV.watchFull(JSON.stringify([{name:'$1',url:'$2',group:'x',logo:''},{name:'NEXT',url:'http://10.0.2.2:8099/a.m3u8?g=ok',group:'x',logo:''}]),0);1"; sleep 24; shot $3; }
+site ALKASS 'https://shoof.alkass.net/live?ch=one#dcsite' 50-site-alkass; site SHARJAH 'https://maraya.sba.net.ae/live/2#dcsite' 51-site-sharjah; site KSA 'https://www.aloula.sa/live/ksa-sports1#dcsite' 52-site-ksa; site ARRYADIA 'https://snrtlive.ma/arryadia#dcsite' 53-site-arryadia
+site DUBAI 'https://www.dubaiplus.net/live_tv#dcsite=Dubai%20Sports%201' 54-site-dubai; site THMANYAH 'https://thmanyah.com/#dcsite=@' 55-site-thmanyah; site KTV 'https://www.media.gov.kw/LiveTV.aspx?PanChannel=KTVSports#dcsite' 56-site-ktv
+for u in 'https://shoof.alkass.net/live?ch=one' https://maraya.sba.net.ae/live/2 https://www.aloula.sa/live/ksa-sports1 https://snrtlive.ma/arryadia https://www.dubaiplus.net/live_tv https://thmanyah.com/ 'https://www.media.gov.kw/LiveTV.aspx?PanChannel=KTVSports'; do curl -sL -m 15 -o /dev/null -w "%{http_code} %{url_effective}\n" -A 'Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/124 Safari/537.36' "$u"; done > $O/sites.txt 2>&1
+key KEYCODE_BACK; key KEYCODE_BACK; for n in 1 2 3; do key KEYCODE_BACK 1; done; key KEYCODE_DPAD_CENTER 3
 for n in 1 2 3; do key KEYCODE_BACK 1; done; key KEYCODE_DPAD_CENTER 3; js "$MAT"; sleep 6; adb shell run-as $PKG id >/dev/null 2>&1; js "for(;;);" >/dev/null 2>&1 & sleep 3; key KEYCODE_BACK 5; shot 24-page-dead-guide; key KEYCODE_BACK 1.5; shot 25-page-dead-groups; adb shell am force-stop $PKG; sleep 1; adb shell am start -n $PKG/app.drivecast.tv.HomeActivity >/dev/null; sleep 14; js "$WATCH"; sleep 8
 key KEYCODE_BACK; key KEYCODE_BACK; key KEYCODE_BACK; key KEYCODE_DPAD_CENTER 3
 # the page's renderer stopped for memory while a channel plays (what a small box does)

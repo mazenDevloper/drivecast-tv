@@ -1887,8 +1887,7 @@ public class PlayerActivity extends Activity {
     }
     private final Runnable ytSilent = () -> ytFail("silent");
     @android.annotation.SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
-    private void ytPlay(String id) {
-        try { if (player != null) player.stop(); } catch (Throwable ignored) { }
+    private void webView() {
         if (yt == null) {
             yt = new android.webkit.WebView(this);
             yt.setBackgroundColor(0xFF000000); yt.setFocusable(false); yt.setFocusableInTouchMode(false); yt.setSoundEffectsEnabled(false);
@@ -1899,9 +1898,60 @@ public class PlayerActivity extends Activity {
                 @android.webkit.JavascriptInterface public void at(double p, double d, int st) { if (d > 0) { ytPos = (long) (p * 1000); ytDur = (long) (d * 1000); } if (++ytTick % 15 == 0) runOnUiThread(() -> { if (ytVod()) vodReport(); }); }
                 @android.webkit.JavascriptInterface public void end(String id) { runOnUiThread(() -> { if (id.equals(ytNow) && vod()) { ytPos = ytDur; vodEnd(); } }); }
                 @android.webkit.JavascriptInterface public void err(String c) { runOnUiThread(() -> ytFail(c)); }
+                @android.webkit.JavascriptInterface public void site(int what) { runOnUiThread(() -> siteUp(what)); }
             }, "DC");
+            siteUa = String.valueOf(ws.getUserAgentString());
+            ws.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+            try { android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(yt, true); } catch (Throwable ignored) { }
+            yt.setWebViewClient(new android.webkit.WebViewClient() {
+                @Override public void onPageFinished(android.webkit.WebView v, String u) { if (siteNow != null) v.evaluateJavascript(SITE_JS.replace("@PICK@", org.json.JSONObject.quote(sitePick)), null); }
+                @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView v, android.webkit.WebResourceRequest r) { String c = r.getUrl() == null ? "" : String.valueOf(r.getUrl().getScheme()); return !(c.equals("http") || c.equals("https") || c.equals("about")); }   // (a page never opens another app)
+            });
+            yt.setWebChromeClient(new android.webkit.WebChromeClient() {
+                @Override public void onPermissionRequest(android.webkit.PermissionRequest r) {   // the site's own player, as in any browser; nothing else is given (no camera, no microphone)
+                    for (String x : r.getResources()) if (android.webkit.PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID.equals(x)) { r.grant(new String[] { x }); return; } r.deny();
+                }
+                @Override public void onShowCustomView(View v, CustomViewCallback cb) { siteFull = v; siteFullCb = cb; rootF.addView(v, rootF.indexOfChild(yt) + 1, new FrameLayout.LayoutParams(-1, -1)); siteUp(1); }
+                @Override public void onHideCustomView() { siteFullOff(); }
+            });
             rootF.addView(yt, 1, new FrameLayout.LayoutParams(-1, -1)); if (brw != null && brw.on()) brw.frame();
         }
+    }
+    // 🌐 (asked 29 Dec: the free channels «by every way») a channel whose links do not answer here: its broadcaster's own page inside the player — the page's own player, played and
+    // made as big as the screen. The address is the page's with «#dcsite» («#dcsite=Dubai Sports 1»: what to press on it). A page that asks for a choice or a sign-in: the arrows are the page's, BACK gives them back
+    private String siteNow, sitePick = "", siteUa = ""; private boolean siteNav, sitePaused; private View siteFull; private android.webkit.WebChromeClient.CustomViewCallback siteFullCb;
+    static boolean isSite(String u) { return u != null && u.startsWith("http") && u.contains("#dcsite"); }
+    private static final String SITE_JS = "(function(){if(window.__dc)return;window.__dc=1;var pick=@PICK@,n=0,done=0,clicks=0,last=0,mv=0;"
+        + "function all(q){var o=[];(function w(d){try{[].push.apply(o,[].slice.call(d.querySelectorAll(q)));[].slice.call(d.querySelectorAll('iframe')).forEach(function(f){try{if(f.contentDocument)w(f.contentDocument)}catch(e){}})}catch(e){}})(document);return o}"
+        + "function area(e){try{var r=e.getBoundingClientRect();return r.width*r.height}catch(x){return 0}}"
+        + "function big(e){try{var d=e.ownerDocument,p,s;if(!d.getElementById('__dcs')){s=d.createElement('style');s.id='__dcs';s.textContent='.__dcv{position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;z-index:2147483647!important;background:#000!important;object-fit:contain!important}.__dca{transform:none!important;filter:none!important;perspective:none!important;contain:none!important;overflow:visible!important;clip-path:none!important;z-index:2147483646!important}';(d.head||d.documentElement).appendChild(s)}"
+        + "e.classList.add('__dcv');for(p=e.parentElement;p&&p!==d.documentElement;p=p.parentElement)p.classList.add('__dca');var w=d.defaultView;if(w&&w.frameElement)big(w.frameElement)}catch(x){}}"
+        + "function txt(e){return String(e.getAttribute('aria-label')||e.getAttribute('alt')||e.getAttribute('title')||(e.childElementCount?'':e.textContent)||'').replace(/\\s+/g,' ').trim().toLowerCase()}"
+        + "function press(e){var t=e.closest('a,button,[role=button]')||e;t.click()}"
+        + "setInterval(function(){try{n++;var v=all('video').sort(function(a,b){return area(b)-area(a)}),x=v.filter(function(k){return!k.paused&&k.readyState>2&&k.currentTime>0})[0]||v[0];"
+        + "if(pick&&pick!=='@'&&!done&&n<24&&n%2==0&&(!clicks||(clicks<2&&n>last+7&&!v.length))){var c=all('a,button,[role=button],img,h1,h2,h3,h4,p,span,div').filter(function(e){var t=txt(e);return t&&(t===pick.toLowerCase()||t===pick.toLowerCase()+' channel logo')&&area(e)>0})[0];if(c){clicks++;last=n;press(c);return}}if(pick&&pick!=='@'&&!clicks&&n<20)return;"
+        + "if(pick==='@'&&x&&!(x.duration===Infinity||x.duration>1500))return;"
+        + "if(x&&!x.paused&&x.readyState>2&&x.currentTime>0){if(!done){done=1;try{x.muted=false;x.volume=1}catch(e){}big(x);DC.site(1)}else if(!x.classList.contains('__dcv'))big(x);return}"
+        + "if(done||pick==='@')return;if(x&&x.paused&&n<40){try{var q=x.play();if(q&&q.catch)q.catch(function(){try{x.muted=true;x.play()}catch(e){}})}catch(e){}}"
+        + "if(n>3&&n%3==0&&n<40){var b=all('.vjs-big-play-button,.jw-icon-display,.plyr__control--overlaid,[class*=play-button],[class*=playButton],[class*=play_btn],button[aria-label*=play i],button[title*=play i],[aria-label=\\u062a\\u0634\\u063a\\u064a\\u0644]').filter(function(e){return area(e)>300})[0];if(b)press(b)}"
+        + "if(!mv&&!v.length&&n>10){var f=[].slice.call(document.querySelectorAll('iframe')).sort(function(a,b){return area(b)-area(a)})[0];if(f&&area(f)>innerWidth*innerHeight*.2){mv=1;done=1;big(f);DC.site(2)}}"
+        + "}catch(e){}},1500)})()";
+    private final Runnable siteSlow = () -> { if (siteNow == null) return; siteNav = true; yt.setFocusable(true); yt.setFocusableInTouchMode(true); yt.requestFocus(); setNote("🌐 موقع القناة مفتوح — تحرّك بالأسهم واختر البث · رجوع = المشغل"); showBar(9000); };
+    private void sitePlay(String u) {
+        try { if (player != null) player.stop(); } catch (Throwable ignored) { } seatFree();
+        ytHide(); webView(); int p = u.indexOf("#dcsite"); String k = u.substring(p + 7); sitePick = k.startsWith("=") ? android.net.Uri.decode(k.substring(1)) : "";
+        siteNow = u; siteNav = false; sitePaused = false; yt.setVisibility(View.VISIBLE); try { yt.getSettings().setUserAgentString(siteUa.replace("; wv", "").replace("Version/4.0 ", "")); } catch (Throwable ignored) { }
+        setNote("🌐 أفتح الموقع الرسمي للقناة…"); showBar(0); yt.loadUrl(u.substring(0, p)); h.removeCallbacks(siteSlow); h.postDelayed(siteSlow, "@".equals(sitePick) ? 6000 : 40000);
+    }
+    /** 1: its picture plays, 2: its player is another site's frame, made big (what it does inside is its own) */
+    private void siteUp(int what) { if (siteNow == null) return; h.removeCallbacks(siteSlow); siteNavOff(); errors = 0; playedOnce = true; setNote(what == 2 ? "🌐 من الموقع الرسمي · OK يشغّل" : "🌐 من الموقع الرسمي للقناة"); fill(); showBar(4000); h.removeCallbacks(clearNote); h.postDelayed(clearNote, 4000); if (what == 2) { siteNav = true; yt.setFocusable(true); yt.setFocusableInTouchMode(true); yt.requestFocus(); } }
+    private void siteNavOff() { siteNav = false; if (yt != null) { yt.clearFocus(); yt.setFocusable(false); yt.setFocusableInTouchMode(false); } }
+    private void siteFullOff() { if (siteFull != null) { rootF.removeView(siteFull); siteFull = null; } if (siteFullCb != null) { try { siteFullCb.onCustomViewHidden(); } catch (Throwable ignored) { } siteFullCb = null; } }
+    private void siteOff() { h.removeCallbacks(siteSlow); if (siteNow == null) return; siteFullOff(); siteNow = null; siteNavOff(); try { yt.getSettings().setUserAgentString(siteUa); } catch (Throwable ignored) { } }
+    private void ytPlay(String id) {
+        try { if (player != null) player.stop(); } catch (Throwable ignored) { }
+        webView(); siteOff();
+
         long from = vod() && starts != null && i < starts.length ? starts[i] / 1000 : 0; if (from > 0) starts[i] = 0;
         ytNow = id; ytPos = from * 1000; ytDur = 0; ytPaused = false; ytTick = 0; reportUrl = urls[i]; yt.setVisibility(View.VISIBLE);
         String html = "<!doctype html><html><head><meta name=viewport content='width=device-width,initial-scale=1'><meta name=referrer content='strict-origin-when-cross-origin'><style>html,body,#p{margin:0;width:100%;height:100%;background:#000;overflow:hidden}</style></head><body><div id=p></div>"
@@ -1913,7 +1963,7 @@ public class PlayerActivity extends Activity {
     }
     private void ytHide() {
         if (yt == null || yt.getVisibility() != View.VISIBLE) return;
-        h.removeCallbacks(ytSilent); ytNow = null;
+        h.removeCallbacks(ytSilent); ytNow = null; siteOff();
         try { yt.loadUrl("about:blank"); } catch (Throwable ignored) { }
         yt.setVisibility(View.GONE);
     }
@@ -1928,6 +1978,7 @@ public class PlayerActivity extends Activity {
     }
     private void open() {
         lastSig = null; playedOnce = false; httpCode = 0; try { if (player == null) return;
+        if (isSite(urls[i])) { sitePlay(urls[i]); return; }
         String yid = ytIdOf(urls[i]); if (yid != null) { ytPlay(yid); return; } ytHide();
         if (Iptv.seat(urls[i])) {
             if (seatOn) { player.stop(); seatFree(); }
@@ -1953,7 +2004,8 @@ public class PlayerActivity extends Activity {
         chips.removeAllViews(); chips2.removeAllViews(); row = chips;
         boolean ready = player.getPlaybackState() == Player.STATE_READY, paused = !player.getPlayWhenReady();
         long behind = behindLive();
-        if (ytNow != null) { if (ytPaused) chip("⏸ متوقف", 0xE6F2994A, 0xFF1A0E00); }
+        if (siteNow != null) { if (sitePaused) chip("⏸ متوقف", 0xE6F2994A, 0xFF1A0E00); else chip("🌐 الموقع الرسمي", 0x40FFFFFF, Color.WHITE); }
+        else if (ytNow != null) { if (ytPaused) chip("⏸ متوقف", 0xE6F2994A, 0xFF1A0E00); }
         else if (paused) chip("⏸ متوقف", 0xE6F2994A, 0xFF1A0E00);
         else if (!ready) chip("⏳ يتصل…", 0x40FFFFFF, Color.WHITE);
         else if (behind > 15000) chip("⏪ متأخر " + mmss(behind) + "  · ⏯ للمباشر", 0xE6F2994A, 0xFF1A0E00);
@@ -2134,6 +2186,7 @@ public class PlayerActivity extends Activity {
     /** ⏯ pause / go on; a live channel paused a while comes back at the live edge */
     private long pausedAt = 0;
     private void playPause(Boolean want) {
+        if (siteNow != null) { sitePaused = want != null ? !want : !sitePaused; ytJs("(function w(d){[].forEach.call(d.querySelectorAll('video.__dcv'),function(v){" + (sitePaused ? "v.pause()" : "v.play()") + "});[].forEach.call(d.querySelectorAll('iframe'),function(f){try{w(f.contentDocument)}catch(e){}})})(document)"); flash(sitePaused ? "⏸ متوقف · OK للمتابعة" : "▶ متابعة"); return; }
         if (ytNow != null) { ytPaused = want != null ? !want : !ytPaused; ytJs(ytPaused ? "P.pauseVideo()" : "P.playVideo()"); if (ytPaused) { setNote("⏸ متوقف مؤقتاً · ⏯ أو OK للمتابعة"); fill(); showBar(0); } else flash("▶ متابعة"); return; }
         boolean on = want != null ? want : !player.getPlayWhenReady();
         if (on) {
@@ -2446,6 +2499,10 @@ public class PlayerActivity extends Activity {
     private boolean key(int code, KeyEvent e) {
         if (numFor >= 0) return numKey(code);   // 🔢 the shortcut box takes every key while it is open
         if (gbox != null && gbox.getVisibility() == View.VISIBLE && (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_ESCAPE)) { h.removeCallbacks(goalHide); goalHide.run(); return true; }
+        if (siteNav) {   // 🌐 the page has the arrows: what it did not use is not a channel change
+            if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_ESCAPE) { if (siteFull != null) siteFullOff(); else if (yt.canGoBack()) yt.goBack(); else { siteNavOff(); setNote("🌐 الأسهم رجعت للمشغل"); showBar(3000); h.postDelayed(clearNote, 3000); } return true; }
+            if ((code >= KeyEvent.KEYCODE_DPAD_UP && code <= KeyEvent.KEYCODE_DPAD_CENTER) || code == KeyEvent.KEYCODE_ENTER) return true;
+        }
         if (code == KeyEvent.KEYCODE_SEARCH) { HomeActivity.voice(this, 78); return true; }   // 🎙️
         if (brw != null && brw.on() && brw.key(code, e)) return true;
         if (listOn && listKey(code, e)) return true;
@@ -2483,7 +2540,7 @@ public class PlayerActivity extends Activity {
         }
         if (ok && offered) { openOtherPlayer(); return true; }
         if (ok && ytNow == null && ytIdOf(urls[i]) != null) { errors = 0; setNote(null); open(); return true; }   // a YouTube episode that did not play: once more
-        if (ok && ytNow == null && !player.getPlayWhenReady()) { playPause(true); return true; }
+        if (ok && ytNow == null && siteNow == null && !player.getPlayWhenReady()) { playPause(true); return true; }
         if (ok && vod()) { playPause(null); return true; }   // an episode: OK pauses / plays (held: the options)
         boolean wind = canWind() || ytVod();
         // ◀ ▶ — a stream that can be wound: back / on 10 s (held: 30 s at a time). A plain live channel: ◀ the channel before

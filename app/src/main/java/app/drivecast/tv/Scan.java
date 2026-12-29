@@ -180,7 +180,8 @@ public class Scan {
             Integer n = CODE.get(); int first = n == null || n == 200 ? 0 : n; if (first < 400) return first;
             String was = Iptv.uaFor(u), ref = Iptv.refererFor(u); String no = Iptv.NONE;
             // the same address asked plainly (no site named), then as the other players do
-            for (String[] h : new String[][] { ref == null ? null : new String[] { was, no, no }, { Iptv.VLC, no, no }, { "Mozilla/5.0", no, no }, ref == null ? null : new String[] { Iptv.VLC, ref, Iptv.originFor(u) } }) {
+            String now = u.contains("mgmlcdn.com") || u.contains("mangomolo.com") ? "https://www.awaan.ae" : null; if (now != null && (now + "/").equals(ref)) now = null;
+            for (String[] h : new String[][] { ref == null ? null : new String[] { was, no, no }, now == null ? null : new String[] { was, now + "/", now }, { Iptv.VLC, no, no }, { "Mozilla/5.0", no, no }, ref == null ? null : new String[] { Iptv.VLC, ref, Iptv.originFor(u) } }) {
                 if (h == null || (ref == null && h[0].equals(was))) continue; Thread.sleep(300); AS.set(h);
                 if (works(u)) { synchronized (as) { as.put(u, new JSONArray().put(h[0]).put(h[1]).put(h[2])); } return 200; }
             }
@@ -188,7 +189,7 @@ public class Scan {
         } catch (Throwable t) { return 0; } finally { AS.remove(); }
     }
     private static boolean works(String u) {
-        if (Iptv.seat(u)) return false;   // 🪑 never an account's address
+        if (Iptv.seat(u) || PlayerActivity.isSite(u)) return false;   // 🪑 never an account's address
         HttpURLConnection c = null;
         try {
             boolean hls = u.toLowerCase().contains(".m3u8");
