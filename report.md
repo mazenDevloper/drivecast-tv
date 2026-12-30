@@ -1,0 +1,5 @@
+{"mouse":true,"enabled":true,"force":true,"home":true,"ip":"10.0.2.16","name":"AOSP TV on x86","id":"dctv-ay7pbe75","wv":"com.google.android.webview 90.0.4430.91","os":30,"lite":true}
+{"name":"SHARJAH","site":1,"siteOk":0,"note":"🌐 أفتح الموقع الرسمي للقناة…","seat":0,"raw":"https:\/\/maraya.sba.net.ae\/live\/2#dcsite","host":"maraya.sba.net.ae","frames":0,"dropped":0,"state":1,"playing":0,"pos":0,"buf":0,"w":0,"h":0}
+{"name":"SHARJAH","site":1,"siteOk":1,"note":"","seat":0,"raw":"https:\/\/maraya.sba.net.ae\/live\/2#dcsite","host":"maraya.sba.net.ae","frames":0,"dropped":0,"state":1,"playing":0,"pos":0,"buf":0,"w":0,"h":0}
+{"name":"SHARJAH","site":1,"siteOk":1,"note":"","seat":0,"raw":"https:\/\/maraya.sba.net.ae\/live\/2#dcsite","host":"maraya.sba.net.ae","frames":0,"dropped":0,"state":1,"playing":0,"pos":0,"buf":0,"w":0,"h":0}
+{"ok":32}
