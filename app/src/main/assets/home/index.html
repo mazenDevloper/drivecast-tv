@@ -1182,7 +1182,7 @@ function srcMake(j) {
   j = j || {}; const y = (j.episodes || {}).youtube || {}, arrS = x => Array.isArray(x) ? x : [];
   return { moved: arrS(j.moved).filter(x => Array.isArray(x) && rcUrl(x[0]) && rcUrl(x[1])), index: rcUrl(j.index) ? j.index : '', lists: arrS(j.lists).filter(rcUrl), teams: /^\d+(,\d+)*$/.test(j.teams || '') ? j.teams : '',
     direct: Object.entries(j.direct || {}).map(([n, l]) => [n, arrS(l).filter(rcUrl)]).filter(x => x[1].length), open: arrS(j.open).map(String), names: arrS(j.names).map(x => [String((x || [])[0] || ''), rcRe((x || [])[1]), (x || [])[1]]).filter(x => x[0] && x[1]),
-    sitev: Math.max(3, +j.siteplayer || 0), sites: arrS(j.sites).filter(x => x && x.k && x.re).map(x => ({ ...x, k: String(x.k), n: String(x.n || x.k), sn: String(x.sn || x.n || x.k), rx: rcRe(x.re), no: x.skip ? rcRe(x.skip) : null, card: arrS(x.card), yt: /^(@[\w.-]+|UC[\w-]{22})$/.test(x.yt || '') ? x.yt : '', ch: arrS(x.ch).filter(c => Array.isArray(c) && rcUrl(c[2])), list: x.list && rcUrl(x.url) ? String(x.list) : '' })).filter(x => x.rx && (x.yt || x.ch.length || x.list)),
+    sitev: Math.max(4, +j.siteplayer || 0), sites: arrS(j.sites).filter(x => x && x.k && x.re).map(x => ({ ...x, k: String(x.k), n: String(x.n || x.k), sn: String(x.sn || x.n || x.k), rx: rcRe(x.re), no: x.skip ? rcRe(x.skip) : null, card: arrS(x.card), yt: /^(@[\w.-]+|UC[\w-]{22})$/.test(x.yt || '') ? x.yt : '', ch: arrS(x.ch).filter(c => Array.isArray(c) && rcUrl(c[2])), list: x.list && rcUrl(x.url) ? String(x.list) : '' })).filter(x => x.rx && (x.yt || x.ch.length || x.list)),
     yt: { on: y.on !== false, first: String(y.first || 'مسلسل {name}{season} الحلقة كاملة'), one: String(y.one || 'مسلسل {name}{season} الحلقة {e}'), min: +y.minutes > 0 ? +y.minutes * 60 : 900, n: Math.min(10, y.tries >= 0 ? +y.tries : 4) }, shahid: ((j.episodes || {}).shahid || {}).on !== false };
 }
 var SRC = srcMake(rcRead('sources'));
@@ -7141,7 +7141,7 @@ function ownRow() {
 // 🏛️ (30 Dec: «حل كل المشاكل التي تغنيني عن قائمة m3u وديناميكيه») the broadcasters' own live pictures, from what is theirs: their YouTube channel while it is on the air (no account at all: Abu Dhabi
 // Sports shows the UAE league there round by round), and their own site in the site player (branch site-player), where he signs in once, himself. sources.json «sites» says who they are and where
 // they are asked; the match itself is looked for the moment it is opened, on the broadcaster's own page of the day. 🪑 No address of an account is ever here
-const OFFV = 3, offV = () => { try { return +(TV.siteVer && TV.siteVer()) || 0; } catch (e) { return 0; } }, offKeep = () => { try { localStorage.offok = JSON.stringify(OFFOK); } catch (e) { swallow(e); } };   // (the first site player that knows channels)
+const OFFV = 4, offV = () => { try { return +(TV.siteVer && TV.siteVer()) || 0; } catch (e) { return 0; } }, offKeep = () => { try { localStorage.offok = JSON.stringify(OFFOK); } catch (e) { swallow(e); } };   // (the first site player whose pages are light enough for a TV: Alkass's sign-in hung the test TV under the third)
 let OFFOK = {}; try { OFFOK = JSON.parse(localStorage.offok || '{}') || {}; } catch (e) { swallow(e); }   // per site: 1 it has played on this TV; else the last reason why not
 const offYtIn = () => !!(TV.watchFull && TV.ytIn && TV.ytIn()) || !!TV.webYt, offLate = (p, ms, d) => Promise.race([Promise.resolve(p).catch(() => d), new Promise(r => setTimeout(r, ms, d))]);
 /** a match's carriers that have a source of their own: [{s: the site, n: the channel's name}] */
@@ -7189,7 +7189,7 @@ window.siteGot = (st, pct, why) => {
 function offFresh() { try { if (offV() < OFFV || localStorage.offseen === String(offV())) return; localStorage.offseen = String(offV()); for (const u in OPENOK) if (isSite(u) && !OPENOK[u]) { delete OPENOK[u]; delete OPENX.why[u]; } localStorage.openok = JSON.stringify(OPENOK); localStorage.openx = JSON.stringify(OPENX); openUi(); } catch (e) { swallow(e); } }
 setTimeout(offFresh, 4000);
 // the site player already on this TV and older than sources.json's «siteplayer»: brought up to date by itself while the home is on the screen (never put on a TV that has none)
-function offAuto() { try { if (document.hidden || !TV.siteGet || !offV() || offV() >= SRC.sitev || offGet.on || Date.now() - (+localStorage.offup || 0) < 6 * 36e5) return; localStorage.offup = String(Date.now()); offGet(null); } catch (e) { swallow(e); } }
+function offAuto() { try { if (document.hidden || !TV.siteGet || !offV() || offV() >= SRC.sitev || offGet.on) return; const [v, at] = String(localStorage.offup || '').split('|'); if (+v === SRC.sitev && Date.now() - (+at || 0) < 6 * 36e5) return; localStorage.offup = SRC.sitev + '|' + Date.now(); offGet(null); } catch (e) { swallow(e); } }
 setTimeout(offAuto, 45e3); setInterval(offAuto, 30 * 60e3);
 /** a match from its broadcaster: its YouTube channel when it is on the air; its site once that has played on this TV, or when nothing of his own carries the match (asked for by name: at once). false = as before */
 async function offGo(m, asked) {
@@ -7622,7 +7622,7 @@ let SITEON; const siteOn = () => SITEON ?? (SITEON = !!(TV.siteOn && TV.siteOn()
 const shFree = y => { if (!shWeb() && !siteOn() && !shApp()) return ''; const u = !y || y.yt ? '' : y.shf || (y.sh && y.free ? y.sh : ''), id = (/\/id-(\d+)/.exec(u) || [])[1]; return id ? 'https://shahid.mbc.net/ar/player/episodes/x/id-' + id + '#dcsite' : ''; };
 function serPlay(r, x, st) {
   if (!x) return;
-  if (shFree(x) && !shWeb() && siteOn() && TV.siteGet && offV() < OFFV) return offGet(() => serPlay(r, x, st));   // (30 Dec: «يبدأ التشغيل صامت» — the site player before the third had no sound at the start)
+  if (shFree(x) && !shWeb() && siteOn() && TV.siteGet && offV() < 3) return offGet(() => serPlay(r, x, st));   // (30 Dec: «يبدأ التشغيل صامت» — the site player before the third had no sound at the start)
   if (shFree(x) && !shWeb() && !siteOn()) { if (SERV) serClose(); toast('📺 الحلقة ' + AR(x.e) + ' في تطبيق شاهد', 2500); return TV.link(x.shf || x.sh); }
   if (shFree(x) && (siteOn() || TV.watchFull)) {
     const l = r.eps.filter(shFree), k = l.indexOf(x), many = l.some(z => z.s > 1); if (SERV) serClose();

@@ -2056,7 +2056,7 @@ public class PlayerActivity extends Activity {
     }
     private void open() {
         lastSig = null; playedOnce = false; httpCode = 0; try { if (player == null) return;
-        if (PlayTest.on && Iptv.seat(urls[i])) { setNote("⛔ هذي من اشتراكك، التجربة ما تفتحها"); return; }   // 🪑
+        if (PlayTest.on && Iptv.seat(urls[i]) || Iptv.barred(urls[i])) { setNote("⛔ هذي من اشتراكك، التجربة ما تفتحها"); return; }   // 🪑
         if (isSite(urls[i])) { if (!vod() && siteOut()) return; sitePlay(urls[i]); return; }
         String yid = ytIdOf(urls[i]); if (yid != null) { ytPlay(yid); return; } ytHide();
         if (Iptv.seat(urls[i])) {

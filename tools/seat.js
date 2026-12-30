@@ -11,6 +11,7 @@ ok(players === 'PlayerActivity.java,VodActivity.java', 'only the two players may
 ok((P.match(/ExoPlayer\.Builder\(/g) || []).length === 1 && (V.match(/ExoPlayer\.Builder\(/g) || []).length === 1, 'one player each');
 ok(/live != this\) give\(\)/.test(P) && /super\.onCreate\(b\); PlayerActivity\.give\(\)/.test(V), 'a new player: the one before lets go first');
 ok((S.match(/Iptv\.seat\(u\)/g) || []).length >= 3, 'the scan leaves the accounts out');
+const I = J[dirs[0] + 'Iptv.java']; ok(/boolean EMU = .*ranchu/.test(I) && /boolean barred\(String url\) \{ return EMU && seat\(url\)/.test(I) && /m\.find\(\) \|\| barred\(url\)/.test(I) && /private void open\(\) \{[\s\S]{0,260}Iptv\.barred\(urls\[i\]\)/.test(P) && /Iptv\.barred\(/.test(V), 'the tests\' emulator (GitHub) never opens an account, nor asks its server');
 ok(/if \(Iptv\.seat\(u\) \|\|/.test(P.slice(P.indexOf('warmNext = () ->'), P.indexOf('void warm(String'))), 'nothing of an account is warmed ahead');
 for (const f in J) { ok(!/MediaRecorder|MediaMetadataRetriever|MediaExtractor|PreloadMediaSource|DownloadManager\.Request/.test(J[f]), f + ': opens media beside the player'); if (/Recorder\.java$/.test(f)) ok(!/openConnection|openStream|new URL\(/.test(J[f]), f + ' records again'); }
 // ---- the page: an account's list, everything that runs by itself, then every check by hand

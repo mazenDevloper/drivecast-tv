@@ -62,7 +62,7 @@ public class VodActivity extends Activity {
         try {
             JSONArray a = new JSONArray(getIntent().getStringExtra("items"));
             for (int k = 0; k < a.length(); k++) {
-                JSONObject o = a.getJSONObject(k);
+                JSONObject o = a.getJSONObject(k); if (Iptv.barred(o.optString("url"))) { finish(); return; }   // 🪑 (the tests' emulator)
                 urls.add(o.optString("url")); names.add(o.optString("name")); JSONArray al = o.optJSONArray("alts"); List<String> l = new ArrayList<>(); for (int q = 0; al != null && q < al.length() && q < 2; q++) if (al.optString(q).startsWith("http")) l.add(al.optString(q)); alts.add(l);
                 if (k == index) start = o.optLong("st", 0);
                 items.add(new MediaItem.Builder().setUri(o.optString("url"))

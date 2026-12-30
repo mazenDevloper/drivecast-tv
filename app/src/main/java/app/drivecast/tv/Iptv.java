@@ -24,9 +24,13 @@ final class Iptv {
     /** 🪑 THE RULE (29 Dec, the owner's red line): a subscription is one person on one connection. An address that carries an account is opened only by the player, for the
      *  channel being watched — never by a scan, a check, a warm-up or a second player. Anything that opens a channel's address asks here first */
     static boolean seat(String url) { return url != null && url.startsWith("http") && (XT.matcher(url).find() || SEATQ.matcher(url).find()); }
+    /** 🧪 (30 Dec) the tests' TV on GitHub is an emulator with the home of any TV, the owner's favourites in it: opening one there would be a second person on his account. An emulator never opens
+     *  an account's address and never asks its server (its own made-up server, 10.0.2.2, is what the tests of dead channels use) */
+    static final boolean EMU = android.os.Build.HARDWARE.matches("(?i).*(ranchu|goldfish).*");
+    static boolean barred(String url) { return EMU && seat(url) && !url.startsWith("http://10.0.2.2"); }
     /** 🔎 what the list's server says of the account of this channel (no stream is opened), in a few words; "" when the address is not an account's. Not on the UI's thread */
     static String account(String url) {
-        java.util.regex.Matcher m = XT.matcher(url == null ? "" : url); if (!m.find()) return "";
+        java.util.regex.Matcher m = XT.matcher(url == null ? "" : url); if (!m.find() || barred(url)) return "";
         HttpURLConnection h = null;
         try {
             h = (HttpURLConnection) new java.net.URL(m.group(1) + "/player_api.php?username=" + m.group(2) + "&password=" + m.group(3)).openConnection();
