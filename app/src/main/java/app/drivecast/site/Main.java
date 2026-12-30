@@ -54,6 +54,8 @@ public class Main extends Activity implements Hand.Page {
             RT = GeckoRuntime.create(getApplicationContext(), new GeckoRuntimeSettings.Builder().displayDensityOverride(Math.max(1f, w / 1280f)).build());
             // 🔊 a page may start with its sound here, as it does in a browser where the viewer allowed it
             try { GeckoPreferenceController.setGeckoPref("media.autoplay.default", 0, GeckoPreferenceController.PREF_BRANCH_USER); GeckoPreferenceController.setGeckoPref("media.autoplay.blocking_policy", 0, GeckoPreferenceController.PREF_BRANCH_USER); } catch (Throwable t) { log("pref " + t); }
+            // 🪶 a TV's small processor: no glass (blur behind boxes) and no moving decoration on the pages, which some sign-in pages are made of; the video itself is not touched
+            try { GeckoPreferenceController.setGeckoPref("layout.css.backdrop-filter.enabled", false, GeckoPreferenceController.PREF_BRANCH_USER); GeckoPreferenceController.setGeckoPref("ui.prefersReducedMotion", 1, GeckoPreferenceController.PREF_BRANCH_USER); } catch (Throwable t) { log("pref " + t); }
         }
         s = session(); s.open(RT); v.setSession(s);
         android.content.IntentFilter f = new android.content.IntentFilter("app.drivecast.SITE_DO"); if (Build.VERSION.SDK_INT >= 33) registerReceiver(phone, f, "app.drivecast.SITE", null, Context.RECEIVER_EXPORTED); else registerReceiver(phone, f, "app.drivecast.SITE", null); heardPhone = true;

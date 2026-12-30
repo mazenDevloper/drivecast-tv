@@ -29,6 +29,12 @@ elif [ "$2" = real ]; then
   go "KSA Sports 1" '[{"url":"https://www.aloula.sa/live/ksa-sports1","name":"السعودية الرياضية 1","live":1,"site":"ksa","sname":"الأولى","free":1}]'; sleep 34; shot v3-ksa; snd "ksa 34 s"; save
   go "Arryadia" '[{"url":"https://snrtlive.ma/arryadia","name":"الرياضية المغربية","live":1,"site":"snrt","sname":"SNRT","free":1}]'; sleep 34; shot v4-arryadia; snd "arryadia 34 s"; save
   go "Dubai Sports 1" '[{"url":"https://www.dubaiplus.net/epg?channel=702096936067","name":"دبي الرياضية 1","live":1,"site":"dubai","sname":"دبي+"},{"url":"https://www.dubaiplus.net/epg?channel=702096936079","name":"دبي الرياضية 2","live":1,"site":"dubai","sname":"دبي+"}]'; sleep 26; shot t1-dubai; key 23; sleep 4; shot t2-dubai-hand; save
+elif [ "$2" = enter ]; then   # the sign-in pages themselves, as he meets them: Google's own window behind a site's button (typed into from the phone, never sent), and Dubai+'s form
+  asked() { for _ in $(seq 1 45); do $A logcat -d -s DCS:I | tail -1 | grep -q "answer" && break; sleep 1; done; sleep 2; }
+  tel() { $A shell "am broadcast -a app.drivecast.SITE_DO --es do '$1'" >> $O/start.txt 2>&1; sleep 1; }
+  node tools/mock.mjs > $O/mock.txt 2>&1 & sleep 1
+  go "Google's window" '[{"url":"http://10.0.2.2:8123/g","name":"الرياضية 1","live":1,"site":"mock3","sname":"قناة التجربة"}]'; asked; key 23; sleep 3; key 23; sleep 14; tel "x someone@example.com"; sleep 2; shot x1-typed; save
+  go "Alkass: its sign-in page" '[{"url":"https://shoof.alkass.net/live-tv?ch=one","name":"الكأس 1","live":1,"site":"alkass","sname":"شووف الكأس"}]'; asked; key 23; sleep 8; shot x2-alkass; $A shell input tap 960 440; sleep 10; shot x3-alkass; save; sleep 8; shot x4-alkass; save
 elif [ "$2" = asks ]; then
   go "Alkass 1" '[{"url":"https://shoof.alkass.net/live-tv?ch=one","name":"الكأس 1","live":1,"site":"alkass","sname":"شووف الكأس"}]'; sleep 16; shot u1-alkass; save; key 23; sleep 5; shot u3-alkass-hand; $A shell input tap 960 470; sleep 3; shot u4-google; sleep 8; shot u5-google; save
   go "AD Sports" '[{"url":"https://starzplay.com/ar/live","name":"أبوظبي الرياضية 1","live":1,"site":"starz","sname":"ستارزبلاي","press":["أبو ?ظبي الرياضية ?1|AD Sports ?1"]}]'; sleep 16; shot u2-starz; save
