@@ -6,10 +6,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium && node tools/dc.test.mjs
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.13' }
       - run: gradle -q assembleRelease
-      - env: { GH_TOKEN: '${{ github.token }}' }
-        run: cp app/build/outputs/apk/release/app-release.apk DriveCastSite.apk && (gh release create site-player DriveCastSite.apk --prerelease --latest=false --target site-player -t "مشغّل شاهد لـ T6" -n "يفتحه DriveCast TV" || gh release upload site-player --clobber DriveCastSite.apk)
+      - env: { GH_TOKEN: '${{ github.token }}', N: '${{ github.run_number }}' }
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk DriveCastSite.apk
+          gh release upload site-player --clobber DriveCastSite.apk || gh release create site-player DriveCastSite.apk --prerelease --latest=false --target site-player -t "مشغّل المواقع" -n "-"
+          gh release edit site-player -t "مشغّل المواقع الرسمية · نسخة $N" -n "شاهد وقنوات المواقع الرسمية (دبي+ · الكأس · ستارزبلاي · ثمانية · الشارقة). DriveCast TV ينزّله ويركّبه بنفسه أول ما يحتاجه."
