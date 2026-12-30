@@ -86,5 +86,6 @@ dependencies {
     implementation 'com.google.android.gms:play-services-cronet:18.0.1'
     fullImplementation 'androidx.media3:media3-effect:1.4.1'   // 🔷 the picture enhancement (Up4K): full only, Lite has a stub
     // ⚡ the start: the app's code compiled ahead on install (baseline-prof.txt) instead of warming up on each boot
+    implementation 'androidx.webkit:webkit:1.11.0'   // the broadcasters' pages on an older TV's browser: what they miss is given before they start
     implementation 'androidx.profileinstaller:profileinstaller:1.3.1'
 }

@@ -252,6 +252,19 @@ public class PlayerActivity extends Activity {
     static volatile long replayAt;
     /** the channel (or episode) on screen now: the scan leaves its server alone */
     static String nowUrl() { PlayerActivity p = live; try { if (p != null && p.urls != null && p.i >= 0 && p.i < p.urls.length) return p.urls[p.i]; } catch (Throwable ignored) { } return VodActivity.playing; }
+    private boolean siteOk;
+    /** what the player does at this moment, asked from any thread: its channel, the pictures drawn so far, the page's own answer (the test, and /now) */
+    static org.json.JSONObject probe() {
+        final PlayerActivity p = live; if (p == null) return null; final org.json.JSONObject o = new org.json.JSONObject(); final java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
+        p.runOnUiThread(() -> { try { String u = p.urls[p.i]; o.put("name", p.names[p.i]).put("site", p.siteNow != null ? 1 : 0).put("siteOk", p.siteNow != null && p.siteOk ? 1 : 0).put("note", p.note.getVisibility() == View.VISIBLE ? String.valueOf(p.note.getText()) : "").put("seat", Iptv.seat(u) ? 1 : 0); if (!Iptv.seat(u)) o.put("raw", u); o.put("host", hostOf(u));
+            if (p.player != null) { androidx.media3.exoplayer.DecoderCounters d = p.player.getVideoDecoderCounters(); o.put("frames", d == null ? 0 : d.renderedOutputBufferCount).put("dropped", d == null ? 0 : d.droppedBufferCount).put("state", p.player.getPlaybackState()).put("playing", p.player.isPlaying() ? 1 : 0).put("pos", p.player.getCurrentPosition()).put("buf", p.player.getTotalBufferedDuration()).put("w", p.player.getVideoSize().width).put("h", p.player.getVideoSize().height); androidx.media3.common.PlaybackException e = p.player.getPlayerError(); if (e != null) o.put("err", e.getErrorCodeName()); } } catch (Throwable ignored) { } l.countDown(); });
+        try { l.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (InterruptedException ignored) { } return o;
+    }
+    /** the picture itself, small: the video's own surface, or the window where a page plays */
+    boolean shot(android.graphics.Bitmap b, java.util.function.Consumer<Boolean> done) {
+        android.view.PixelCopy.OnPixelCopyFinishedListener f = r -> done.accept(r == android.view.PixelCopy.SUCCESS); if (siteNow != null) { android.view.PixelCopy.request(getWindow(), null, b, f, h); return true; }
+        if (capTex != null && capOn) { capTex.getBitmap(b); done.accept(true); return true; } View v = view.getVideoSurfaceView(); if (!(v instanceof android.view.SurfaceView) || !((android.view.SurfaceView) v).getHolder().getSurface().isValid()) return false; android.view.PixelCopy.request((android.view.SurfaceView) v, b, f, h); return true;
+    }
     /** 📂 the next player that opens shows its side list at once, on the channel playing (Lite's group cards) */
     static volatile boolean listNext;
     static void replaySoon() { PlayerActivity p = live; if (p != null) p.h.postDelayed(p::replayTry, 2500); }
@@ -1907,9 +1920,11 @@ public class PlayerActivity extends Activity {
             ws.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
             try { android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(yt, true); } catch (Throwable ignored) { }
             yt.setWebViewClient(new android.webkit.WebViewClient() {
+                @Override public void onPageStarted(android.webkit.WebView v, String u, android.graphics.Bitmap b) { if (!newer) v.evaluateJavascript(NEWER, null); }
                 @Override public void onPageFinished(android.webkit.WebView v, String u) { if (siteNow != null) v.evaluateJavascript(SITE_JS.replace("@PATH@", org.json.JSONObject.quote(sitePath())).replace("@PICK@", org.json.JSONObject.quote(sitePick)), null); }
                 @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView v, android.webkit.WebResourceRequest r) { String c = r.getUrl() == null ? "" : String.valueOf(r.getUrl().getScheme()); return !(c.equals("http") || c.equals("https") || c.equals("about")); }   // (a page never opens another app)
             });
+            try { if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT)) { androidx.webkit.WebViewCompat.addDocumentStartJavaScript(yt, NEWER, java.util.Collections.singleton("*")); newer = true; } } catch (Throwable ignored) { }
             yt.setWebChromeClient(new android.webkit.WebChromeClient() {
                 @Override public void onPermissionRequest(android.webkit.PermissionRequest r) {   // the site's own player, as in any browser; nothing else is given (no camera, no microphone)
                     for (String x : r.getResources()) if (android.webkit.PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID.equals(x)) { r.grant(new String[] { x }); return; } r.deny();
@@ -1924,6 +1939,15 @@ public class PlayerActivity extends Activity {
     // made as big as the screen. The address is the page's with «#dcsite» («#dcsite=Live>Dubai Sports 1»: what to press on it, in turn; «~» between two writings). A page that asks for a sign-in is not for here: left at once
     private String siteNow, sitePick = "", siteUa = ""; private boolean sitePaused; private View siteFull; private android.webkit.WebChromeClient.CustomViewCallback siteFullCb;
     static boolean isSite(String u) { return u != null && u.startsWith("http") && u.contains("#dcsite"); }
+    /** (30 Dec, read from the T6 itself) what the browser of an older TV does not know yet and the broadcasters' pages ask for: Sharjah's page stood empty for the first of them alone. Given before the page's own code runs */
+    private static final String NEWER = "(function(){try{var d=function(o,k,f){if(o&&!o[k])Object.defineProperty(o,k,{value:f,writable:true,configurable:true})};"
+        + "if(window.AbortSignal){d(AbortSignal,'timeout',function(ms){var c=new AbortController();setTimeout(function(){c.abort()},ms);return c.signal});d(AbortSignal,'any',function(l){var c=new AbortController();[].forEach.call(l,function(s){if(s.aborted)c.abort();else s.addEventListener('abort',function(){c.abort()})});return c.signal})}"
+        + "var at=function(n){n=Math.trunc(n)||0;if(n<0)n+=this.length;return this[n]};d(Array.prototype,'at',at);d(String.prototype,'at',at);d(Object,'hasOwn',function(o,k){return Object.prototype.hasOwnProperty.call(o,k)});"
+        + "d(Array.prototype,'findLast',function(f,t){for(var i=this.length-1;i>=0;i--)if(f.call(t,this[i],i,this))return this[i]});d(Array.prototype,'findLastIndex',function(f,t){for(var i=this.length-1;i>=0;i--)if(f.call(t,this[i],i,this))return i;return -1});"
+        + "d(Array.prototype,'toSorted',function(f){return this.slice().sort(f)});d(Array.prototype,'toReversed',function(){return this.slice().reverse()});d(String.prototype,'replaceAll',function(a,b){return a instanceof RegExp?this.replace(a,b):this.split(a).join(b)});"
+        + "d(Promise,'withResolvers',function(){var r={};r.promise=new Promise(function(a,b){r.resolve=a;r.reject=b});return r});d(Object,'groupBy',function(l,f){var o={},i=0,x;for(x of l){var k=f(x,i++);(o[k]=o[k]||[]).push(x)}return o});"
+        + "d(window,'structuredClone',function(x){return x===undefined?x:JSON.parse(JSON.stringify(x))});if(window.crypto)d(crypto,'randomUUID',function(){var b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;return[].map.call(b,function(v,i){return(i==4||i==6||i==8||i==10?'-':'')+(v+256).toString(16).slice(1)}).join('')})}catch(e){}})()";
+    private boolean newer;
     private static final String SITE_JS = "(function(){if(window.__dc)return;window.__dc=1;var home=@PATH@,ad=0,pick=@PICK@,n=0,done=0,last=0,mv=0,lg=0,st=0,steps=pick?pick.split('>'):[];"
         + "function all(q){var o=[];(function w(d){try{[].push.apply(o,[].slice.call(d.querySelectorAll(q)));[].slice.call(d.querySelectorAll('iframe')).forEach(function(f){try{if(f.contentDocument)w(f.contentDocument)}catch(e){}})}catch(e){}})(document);return o}"
         + "function area(e){try{var r=e.getBoundingClientRect();return r.width*r.height}catch(x){return 0}}"
@@ -1961,19 +1985,19 @@ public class PlayerActivity extends Activity {
     private int siteEar; private final Runnable siteHear = this::siteListen;
     private void siteListen() {
         if (siteNow == null || !siteFrame) return; boolean on = false; try { on = ((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).isMusicActive(); } catch (Throwable ignored) { }
-        if (on) { ytSay("siteSaid", siteNow, "1"); return; }
+        if (on) { siteOk = true; ytSay("siteSaid", siteNow, "1"); return; }
         if (siteEar++ < 2) { siteTap(); h.postDelayed(siteHear, 6000); } else siteFail("ما شغّل البث", "0");
     }
     private void sitePlay(String u) {
         try { if (player != null) player.stop(); } catch (Throwable ignored) { } seatFree();
         ytHide(); webView(); int p = u.indexOf("#dcsite"); String k = u.substring(p + 7); sitePick = k.startsWith("=") ? android.net.Uri.decode(k.substring(1)) : "";
-        siteNow = u; siteFrame = false; sitePaused = false; yt.setVisibility(View.VISIBLE); try { java.util.regex.Matcher cv = java.util.regex.Pattern.compile("Chrome/[\\d.]+").matcher(siteUa); yt.getSettings().setUserAgentString("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) " + (cv.find() ? cv.group() : "Chrome/124.0.0.0") + " Safari/537.36"); /* «the computer's page»: a big screen, not a phone that is sent to an app */ } catch (Throwable ignored) { }
+        siteNow = u; siteOk = false; siteFrame = false; sitePaused = false; yt.setVisibility(View.VISIBLE); try { java.util.regex.Matcher cv = java.util.regex.Pattern.compile("Chrome/[\\d.]+").matcher(siteUa); yt.getSettings().setUserAgentString("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) " + (cv.find() ? cv.group() : "Chrome/124.0.0.0") + " Safari/537.36"); /* «the computer's page»: a big screen, not a phone that is sent to an app */ } catch (Throwable ignored) { }
         setNote("🌐 أفتح الموقع الرسمي للقناة…"); showBar(0); yt.loadUrl(u.substring(0, p)); h.removeCallbacks(siteSlow); h.postDelayed(siteSlow, sitePick.isEmpty() ? 30000 : 60000);
     }
     /** 1: its picture plays, 3: it asks for a sign-in, 2: its player is another site's frame, made big (what it does inside is its own) */
     private void siteUp(int what) {
         if (siteNow == null) return; if (what == 3) { siteFail("يطلب تسجيل دخول", "3"); return; } if (what == 4) { siteFail("يحوّل لصفحة ثانية", "4"); return; } if (what == 5) { siteFail("يعرض إعلان مو القناة", "5"); return; }
-        h.removeCallbacks(siteSlow); errors = 0; playedOnce = true; siteFrame = what == 2; if (what == 1) ytSay("siteSaid", siteNow, "1"); else { siteEar = 0; h.removeCallbacks(siteHear); h.postDelayed(siteHear, 6000); }
+        h.removeCallbacks(siteSlow); errors = 0; playedOnce = true; siteFrame = what == 2; siteOk = what == 1; if (what == 1) ytSay("siteSaid", siteNow, "1"); else { siteEar = 0; h.removeCallbacks(siteHear); h.postDelayed(siteHear, 6000); }
         setNote(what == 2 ? "🌐 من موقع القناة · OK يشغّل / يوقف" : "🌐 من موقع القناة"); fill(); showBar(4000); h.removeCallbacks(clearNote); h.postDelayed(clearNote, 4000);
     }
     private boolean siteFrame;
@@ -2009,6 +2033,7 @@ public class PlayerActivity extends Activity {
     }
     private void open() {
         lastSig = null; playedOnce = false; httpCode = 0; try { if (player == null) return;
+        if (PlayTest.on && Iptv.seat(urls[i])) { setNote("⛔ هذي من اشتراكك، التجربة ما تفتحها"); return; }   // 🪑
         if (isSite(urls[i])) { sitePlay(urls[i]); return; }
         String yid = ytIdOf(urls[i]); if (yid != null) { ytPlay(yid); return; } ytHide();
         if (Iptv.seat(urls[i])) {
@@ -2527,7 +2552,7 @@ public class PlayerActivity extends Activity {
     }
 
     @Override
-    public boolean onKeyDown(int code, KeyEvent e) { try { boolean w = zzWarned; sleepArm(); if (w && code != KeyEvent.KEYCODE_BACK) { showBar(3000); return true; } return key(code, e); } catch (Throwable t) { Crash.note(this, "player key: " + t); return true; } }
+    public boolean onKeyDown(int code, KeyEvent e) { PlayTest.halt(); try { boolean w = zzWarned; sleepArm(); if (w && code != KeyEvent.KEYCODE_BACK) { showBar(3000); return true; } return key(code, e); } catch (Throwable t) { Crash.note(this, "player key: " + t); return true; } }
     private boolean key(int code, KeyEvent e) {
         if (numFor >= 0) return numKey(code);   // 🔢 the shortcut box takes every key while it is open
         if (gbox != null && gbox.getVisibility() == View.VISIBLE && (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_ESCAPE)) { h.removeCallbacks(goalHide); goalHide.run(); return true; }

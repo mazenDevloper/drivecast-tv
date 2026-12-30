@@ -911,6 +911,8 @@ body.couch.chome .cScene .gclock,body.couch.chome .cScene .cDate{display:none!im
 <script src="cw/qr.js" defer></script>
 <script src="cw/widgets.js" defer></script>
 <script src="cw/dcw.js" defer></script>
+<script>if (window.AbortSignal && !AbortSignal.timeout) AbortSignal.timeout = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };   // the T6's browser is older than this one (the scorer never came on it)
+</script>
 <script>
 // 🧾 an error caught and let go is no longer lost: the last 50 are kept (window.__errs: time, message, where) for the crash report / DevTools
 const __errs = []; window.__errs = __errs;
@@ -4699,7 +4701,7 @@ async function matchPanel(i) {
   const el = $('#mDet'); if (!el || !CTX || CTX.mpanel !== m) return;
   if (!d) { el.textContent = m.status === 'upcoming' ? 'التشكيلة تظهر قبل المباراة بساعة تقريباً' : 'ما فيه تفاصيل لهالمباراة'; return; }
   const sc = (d.scorers || []).map(x => `${x.side === 'home' ? '🔵' : '🔴'} ${esc(x.player)} ${esc(x.minute || '')}${x.note ? ' (' + esc(x.note) + ')' : ''}`).join(' · ');
-  const lu = d.lineups && (d.lineups.home || d.lineups[0]) ? [d.lineups.home || d.lineups[0], d.lineups.away || d.lineups[1]].map((l, k) => `<b>${k ? m.away?.name : m.home?.name}${d.formations ? ' · ' + esc((k ? d.formations.away : d.formations.home) || '') : ''}</b>: ${esc((l.players || l || []).slice(0, 11).map(p => p.name || p).join('، '))}`).join('<br>') : '';
+  const lu = d.lineups && (d.lineups.home || d.lineups[0]) ? [d.lineups.home || d.lineups[0], d.lineups.away || d.lineups[1]].map((l, k) => `<b>${k ? m.away?.name : m.home?.name}${d.formations ? ' · ' + esc((k ? d.formations.away : d.formations.home) || '') : ''}</b>: ${esc(arr(l && l.players, l).slice(0, 11).map(p => p.name || p).join('، '))}`).join('<br>') : '';
   el.innerHTML = [sc ? '⚽ ' + sc : '', lu, [d.venue, d.referee ? 'الحكم: ' + d.referee : ''].filter(Boolean).map(esc).join(' · ')].filter(Boolean).join('<br>') || 'ما فيه أهداف ولا تشكيلة بعد';
 }
 // ---- 📺 the carrying channel of a match — the same rules as DriveCast's match-channels.ts (the league's rights holder in the
@@ -5578,6 +5580,8 @@ window.remoteCall = q => {
   switch (a.f) {
     case 'shorts': { const m = chNumMap(); return out({ l: Object.keys(m).filter(k => m[k] && m[k].name).sort((x, y) => x - y).map(k => ({ k, n: m[k].name })) }); }
     case 'shortgo': { shortcutGo(String(a.k || '')); return out({ ok: 1 }); }
+    case 'playtest': return out(a.go ? { ok: playTest() } : { t: TV.playState ? JSON.parse(TV.playState()) : null });
+    case 'accts': { const l = xsBases(); (async () => { ACCTS = []; for (const b of l) { const d = await getText1(b.api).catch(() => null); let u = null; try { u = JSON.parse(d).user_info; } catch (e) { swallow(e); } ACCTS.push({ h: b.o.replace(/^https?:\/\//, ''), ...(u ? acctSay(u) : { i: '🔴', t: d ? 'رد بدون حالة' : 'ما يرد' }) }); } })(); return out({ l: ACCTS }); }
     case 'hosttest': { if (a.t) hostTest(String(a.t)); return out({ on: HT.on, l: HT.l.map(r => ({ h: r.h, i: r.i, t: r.t, ok: r.ok || 0 })) }); }   // 🔑 many addresses of one account
     case 'hostuse': { const r = HT.l[+a.i]; if (CTX && CTX.hosts) ctxClose(); hostUse(r); return out({ ok: r && r.ok ? 1 : 0, h: r ? r.h : '' }); }
     case 'm3ust': { const u = String(a.u || ''); return out({ has: m3uList().includes(u) ? 1 : 0, n: M3UN[u] || 0, done: M3UN[u] != null || M3UE[u] ? 1 : 0, e: M3UE[u] && !M3UN[u] ? m3uWhy(M3UE[u]) : '', pl: plName(u) }); }   // 📂 how the list just added from the phone fares
@@ -6314,6 +6318,7 @@ document.addEventListener('click', e => {
   if (b.dataset.act === 'lgchk') return lgCheck();
   if (b.dataset.act === 'accts') return acctCheck();
   if (b.dataset.act === 'opchk') return openCheck();
+  if (b.dataset.act === 'optry') return playTest();
   if (b.dataset.act === 'gupd') return updAuto999(true);   // ⚙ the device's own settings (long OK: DriveCast's)
   if (b.dataset.act === 'gsearch') { show('iptv'); setTimeout(() => { const q = $('#s-isearch'); if (q) { q.focus(); q.scrollIntoView({ block: 'center' }); } }, 300); return; }
   if (b.dataset.gch != null) return playChannel(GTVF, +b.dataset.gch);
@@ -7121,6 +7126,7 @@ function openUi() {
   const up = l.filter(c => openSt(c) === 1).length, hid = up ? l.filter(c => openSt(c) === 0).length : 0;   // checked: only those that play here are shown (the check asks them all again)
   OPENALL = l; OPENL = (up ? l.filter(c => openSt(c) !== 0) : l).map((c, i) => [rk(c), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
   setRow(el, `<button class="gcard gupd f" data-act="opchk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></svg><b>افحصها من هنا</b><small>${esc(openCheck.say || (hid ? AR(up) + ' تعمل · ' + AR(hid) + ' مخفية' : 'OK: أي قناة تعمل عندك'))}</small></button>`
+    + (TV.playTest ? '<button class="gcard gupd f" data-act="optry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M10 8.5v5l4.5-2.5zM8 21h8"/></svg><b>جرّبها كلها</b><small>يشغّل كل قناة ثواني ويتأكد من صورتها</small></button>' : '')
     + OPENL.map((c, i) => { const t = openSt(c); return `<button class="gcard gch f" data-ilist="open" data-i="${i}"${t === 0 ? ' style="opacity:.45"' : ''}>${t === 1 ? '<em class="glv" style="background:#1f9d55">تعمل</em>' : t === 3 ? '<em class="glv" style="background:#2563eb">🌐 الموقع</em>' : t === 0 ? '<em class="glv" style="background:#555">' + openWhy(c) + '</em>' : ''}${lgImg(c.name, '')}<span>${esc(c.name)}</span></button>`; }).join(''));
 }
 /** the check's result on one screen, each reason with its channels (the server's own code beside them): enough to tell what to look for next */
@@ -7130,6 +7136,14 @@ function openSay() {
   $('#ctxBody').innerHTML = [['تعمل', '🟢'], ['من الموقع الرسمي', '🌐'], ...Object.values(SITEWHY).map(k => [k, '🔒']), ['محجوبة هنا', '⛔'], ['رابطها تغيّر', '🔗'], ['ما ترد', '🔴'], ['ما انفحصت', '⚪']].filter(x => g.has(x[0])).map(([k, i], n) => `<button class="f" data-ctx="ac${n}"><i>${i}</i>${k} · ${AR(g.get(k).length)}<small style="display:block;opacity:.8;white-space:normal;direction:ltr">${esc(g.get(k).join(' · '))}</small></button>`).join('');
   $('#ctx').classList.add('on'); $('#ctxBody .f')?.focus();
 }
+// ▶️ «جرّبها كلها»: every open channel played for real, a few seconds each (PlayTest.java): the picture is what counts, not the server's answer. Never an account's address
+const playList = () => { const m = new Map(); for (const c of OPENALL) m.set(hk(c.name), { n: c.name, u: [c.url, ...c.palts] }); for (const [n, l] of SRC.direct) if (!m.has(hk(n))) m.set(hk(n), { n, u: openUrls(n) }); return [...m.values()].map(x => ({ n: x.n, u: x.u.filter(u => /^https?:/.test(u) && !seat(u)) })).filter(x => x.u.length); };
+function playTest() { const l = playList(); if (!TV.playTest) return toast('التجربة على التلفزيون فقط', 3000); for (const u in OPENOK) if (isSite(u) && !OPENOK[u]) { delete OPENOK[u]; delete OPENX.why[u]; } if (!TV.playTest(JSON.stringify(l))) toast('⏳ التجربة شغّالة…', 2000); else toast('▶️ أجرّب ' + AR(l.length) + ' قناة — أي زر يوقفها', 5000); return l.length; }
+window.playSaid = (r, cut) => {
+  r = Array.isArray(r) ? r : []; const up = r.filter(x => x.ok), no = r.filter(x => !x.ok); if (up.length) { for (const x of up) { OPENOK[x.u] = 1; delete OPENX.why[x.u]; } for (const x of no) { const e = playList().find(y => y.n === x.n); for (const u of e ? e.u : []) if (!isSite(u) || OPENOK[u] === undefined) { OPENOK[u] = 0; if (isSite(u) && !OPENX.why[u]) OPENX.why[u] = 's0'; } } try { localStorage.openok = JSON.stringify(OPENOK); localStorage.openx = JSON.stringify(OPENX); } catch (e) { swallow(e); } }
+  openCheck.say = `🟢 ${AR(up.length)} طلعت صورتها · 🔴 ${AR(no.length)} ما طلعت`; openUi(); CTX = { accts: 1, b: document.activeElement }; $('#ctxName').textContent = cut ? 'التجربة وقفت بطلبك' : 'نتيجة التجربة'; $('#ctxLogo').src = '';
+  $('#ctxBody').innerHTML = [['🟢', 'طلعت صورتها', up], ['🔴', 'ما طلعت صورتها', no]].filter(x => x[2].length).map(([i, k, l], n) => `<button class="f" data-ctx="ac${n}"><i>${i}</i>${k} · ${AR(l.length)}<small style="display:block;opacity:.8;white-space:normal;direction:ltr">${esc(l.map(x => x.n).join(' · '))}</small></button>`).join(''); $('#ctx').classList.add('on'); $('#ctxBody .f')?.focus();
+};
 async function openCheck() {
   if (openCheck.on) return toast('⏳ الفحص شغّال…', 2000); if (!TV.kick) return toast('الفحص يشتغل على التلفزيون فقط', 3000);
   const us = [...new Set(OPENALL.flatMap(c => [c.url, ...c.palts]))].filter(u => !seat(u) && !isSite(u)), res = {}; let k = 0; openCheck.on = 1; for (const u in OPENOK) if (isSite(u) && !OPENOK[u]) { delete OPENOK[u]; delete OPENX.why[u]; }
@@ -7176,7 +7190,7 @@ function acctSay(u) {
 // 🔑 (asked 30 Dec: «اختبر يرد أم لا», eleven addresses of one account) several subscription links pasted together, on the TV or from the phone: each server asked about the account, one after the other —
 // never a channel, never the list —, how fast it answered, and OK takes one. An account stays once in the lists: the address taken stands in the place of its others
 const hostLinks = t => { const out = []; for (const m of String(t || '').split(/(?=https?:\/\/)/)) { const w = (/^https?:\/\/\S+/.exec(m) || [''])[0]; try { const x = new URL(w), un = x.searchParams.get('username'), pw = x.searchParams.get('password'); if (/get\.php|player_api/.test(x.pathname) && un && pw && !out.some(o => o.o === x.origin && o.un === un)) out.push({ u: w, o: x.origin, un, pw, h: x.host }); } catch (e) { swallow(e); } } return out.slice(0, 20); };
-const HT = { l: [], on: 0 };
+const HT = { l: [], on: 0 }; let ACCTS = [];
 async function hostTest(text, tv) {
   const l = hostLinks(text); if (HT.on || !l.length) return; HT.on = 1; HT.l = l.map(x => ({ ...x, i: '⏳', t: 'أسأله…' })); const me = CTX = { hosts: 1, b: document.activeElement }; $('#ctxName').textContent = 'أي رابط يرد؟'; $('#ctxLogo').src = '';
   const draw = () => { if (CTX !== me) return; const k = document.activeElement?.dataset?.ctx; $('#ctxBody').innerHTML = HT.l.map((r, i) => `<button class="f" data-ctx="ht${i}"><i>${r.i}</i>${AR(i + 1)} · <bdi>${esc(r.h)}</bdi><small style="display:block;opacity:.8;white-space:normal">${esc(r.t)}</small></button>`).join(''); ($(`#ctxBody [data-ctx="${k}"]`) || $('#ctxBody .f'))?.focus({ preventScroll: true }); };

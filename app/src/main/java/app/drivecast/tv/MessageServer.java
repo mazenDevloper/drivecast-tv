@@ -125,7 +125,7 @@ public class MessageServer extends Service {
             else if (first.startsWith("GET /adbsetup")) reply(s.getOutputStream(), "text/plain", SelfAdb.last);
             else if (first.startsWith("GET /regrant")) reply(s.getOutputStream(), "text/plain", Reminder.grantLast);   // 🔑 the last re-grant's report
             else if (first.startsWith("POST /regrant")) { Reminder.regrant(getApplicationContext(), true); reply(s.getOutputStream(), "text/plain", "ok"); }
-            else if (first.startsWith("GET /status")) reply(s.getOutputStream(), "application/json", "{\"mouse\":" + (MouseService.on != null) + ",\"enabled\":" + Access.enabled(this) + ",\"force\":" + Access.canForce(this) + ",\"home\":" + (HomeActivity.front != null) + ",\"ip\":\"" + HomeActivity.lanIp() + "\",\"name\":" + org.json.JSONObject.quote(tvName()) + ",\"id\":\"" + Remote.id(this) + "\",\"lite\":" + getPackageName().endsWith(".lite") + "}");
+            else if (first.startsWith("GET /status")) reply(s.getOutputStream(), "application/json", "{\"mouse\":" + (MouseService.on != null) + ",\"enabled\":" + Access.enabled(this) + ",\"force\":" + Access.canForce(this) + ",\"home\":" + (HomeActivity.front != null) + ",\"ip\":\"" + HomeActivity.lanIp() + "\",\"name\":" + org.json.JSONObject.quote(tvName()) + ",\"id\":\"" + Remote.id(this) + "\",\"wv\":\"" + wv() + "\",\"os\":" + android.os.Build.VERSION.SDK_INT + ",\"lite\":" + getPackageName().endsWith(".lite") + "}");
             else if (first.startsWith("GET /find")) reply(s.getOutputStream(), "application/json", find());   // 📺 the DriveCast TVs on the home network, for the phone's screens bar
             else if (first.startsWith("GET /apps")) reply(s.getOutputStream(), "application/json", appsJson());   // the phone's apps tab
             else if (first.startsWith("GET /pair")) pair(s.getOutputStream(), first);   // the web version pairs by the TV's address (home Wi-Fi)
@@ -152,6 +152,9 @@ public class MessageServer extends Service {
             else if (first.startsWith("GET /goalnow")) reply(s.getOutputStream(), "application/json", pageCall("window.remoteGoalNow ? remoteGoalNow() : '{\"g\":[]}'", true));   // ⚽ the last goals (🔔 matches)
             else if (first.startsWith("GET /goals")) reply(s.getOutputStream(), "application/json", pageCall("window.remoteGoals ? remoteGoals() : '{\"g\":[]}'", true));   // 🎬 the web remote's goals
             else if (first.startsWith("GET /madar")) reply(s.getOutputStream(), "text/plain", Access.set(this).getString("madarRelay", ""));   // the relay's code (sys-…)
+            else if (first.startsWith("GET /now")) { org.json.JSONObject o = PlayerActivity.probe(); if (o == null) o = VodActivity.probe(); reply(s.getOutputStream(), "application/json", o == null ? "{}" : o.toString()); }   // what plays and whether its picture moves (an account's address never in it)
+            else if (first.startsWith("GET /playtest.jpg")) { byte[] j = PlayTest.sheet(); replyBytes(s.getOutputStream(), j == null ? "text/plain" : "image/jpeg", j == null ? "none".getBytes(StandardCharsets.UTF_8) : j); }   // ▶️ the open channels' pictures from the last test
+            else if (first.startsWith("GET /playtest")) reply(s.getOutputStream(), "application/json", PlayTest.state());
             else if (first.startsWith("GET /crash")) reply(s.getOutputStream(), "text/plain", Crash.read(this));   // the last problems (Crash.java)
             else reply(s.getOutputStream(), "text/html", page());
             return;
@@ -359,6 +362,8 @@ public class MessageServer extends Service {
         return got == b.length ? b : java.util.Arrays.copyOf(b, got);
     }
 
+    /** the browser inside the TV (its age says which sites can open) */
+    private static String wv() { try { android.content.pm.PackageInfo p = android.webkit.WebView.getCurrentWebViewPackage(); return p == null ? "" : p.packageName + " " + p.versionName; } catch (Throwable t) { return ""; } }
     private static String readBody(InputStream in, String head) throws Exception {
         int len = 0;
         for (String line : head.split("\r\n")) {

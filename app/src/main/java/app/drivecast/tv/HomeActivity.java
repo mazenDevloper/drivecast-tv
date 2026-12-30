@@ -746,6 +746,9 @@ public class HomeActivity extends Activity {
 
         /** the daily channel scan: starts it when the last one is over a day old (or force), true if it started */
         /** 🔗 a match's links looked at once as it starts (page: kickCheck): cb({url: 1|0}); not kept with the daily scan */
+        /** ▶️ «جرّبها كلها»: every open channel for real, a few seconds each */
+        @JavascriptInterface public boolean playTest(String json) { return PlayTest.start(json); }
+        @JavascriptInterface public String playState() { return PlayTest.state(); }
         @JavascriptInterface public void kick(String urlsJson, String cb) { Scan.kick(urlsJson, r -> runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window." + cb + "&&" + cb + "(" + r + ")", null); })); }
         @JavascriptInterface
         public boolean scanStart(String urlsJson, boolean force) { return Scan.start(HomeActivity.this, urlsJson, force); }

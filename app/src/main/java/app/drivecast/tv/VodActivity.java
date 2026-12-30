@@ -128,9 +128,14 @@ public class VodActivity extends Activity {
     }
 
     /** ⏺ what plays here now (the recorder never takes this subscription's one connection) */
-    static volatile String playing;
+    static volatile String playing; static volatile VodActivity live;
+    static JSONObject probe() {
+        final VodActivity p = live; if (p == null) return null; final JSONObject o = new JSONObject(); final java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
+        p.runOnUiThread(() -> { try { int k = p.player.getCurrentMediaItemIndex(); o.put("vod", 1).put("name", p.names.get(k)).put("k", k).put("of", p.urls.size()).put("title", String.valueOf(p.title.getText())).put("seat", Iptv.seat(p.urls.get(k)) ? 1 : 0); androidx.media3.exoplayer.DecoderCounters d = p.player.getVideoDecoderCounters(); o.put("frames", d == null ? 0 : d.renderedOutputBufferCount).put("state", p.player.getPlaybackState()).put("playing", p.player.isPlaying() ? 1 : 0).put("pos", p.player.getCurrentPosition()).put("dur", p.player.getDuration()).put("w", p.player.getVideoSize().width).put("h", p.player.getVideoSize().height); if (p.player.getPlayerError() != null) o.put("err", p.player.getPlayerError().getErrorCodeName()); } catch (Throwable ignored) { } l.countDown(); });
+        try { l.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (InterruptedException ignored) { } return o;
+    }
     private void nowSrc() { try { int k = player == null ? -1 : player.getCurrentMediaItemIndex(); playing = k >= 0 && k < urls.size() ? urls.get(k) : null; } catch (Throwable t) { playing = null; } }
     @Override protected void onPause() { super.onPause(); report(); if (player != null) player.pause(); playing = null; HomeActivity.playing(false); }
-    @Override protected void onResume() { super.onResume(); if (player != null) player.play(); nowSrc(); HomeActivity.playing(true); }
-    @Override protected void onDestroy() { h.removeCallbacksAndMessages(null); report(); if (player != null) { player.release(); player = null; } super.onDestroy(); }
+    @Override protected void onResume() { super.onResume(); live = this; if (player != null) player.play(); nowSrc(); HomeActivity.playing(true); }
+    @Override protected void onDestroy() { if (live == this) live = null; h.removeCallbacksAndMessages(null); report(); if (player != null) { player.release(); player = null; } super.onDestroy(); }
 }
