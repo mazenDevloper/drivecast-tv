@@ -120,6 +120,31 @@ public class Update extends BroadcastReceiver {
             return f;
     }
 
+    // ---- 🏛️ the site player (branch site-player: its own app, its own release): fetched and put on the TV the same way, when it is first needed or is older than its release
+    static final String SITE = "app.drivecast.site", SITEREL = "https://github.com/mazenDevloper/drivecast-tv/releases/download/site-player/DriveCastSite.apk";
+    static void site(Context a, Progress p) {
+        File f = null;
+        try {
+            p.at("down", 0); File dir = a.getExternalFilesDir(null); if (dir == null) dir = a.getCacheDir(); f = new File(dir, "site.apk");
+            try { File dl = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), t = new File(dl, "drivecast-site.apk"); if (dl != null && (dl.isDirectory() || dl.mkdirs())) { new FileOutputStream(t).close(); f = t; } } catch (Exception ignored) { }   // (where the TV's debugging shell can read it: see download)
+            HttpURLConnection h = (HttpURLConnection) new URL(SITEREL + "?t=" + System.currentTimeMillis()).openConnection(); h.setInstanceFollowRedirects(true); h.setConnectTimeout(15000); h.setReadTimeout(30000); h.setRequestProperty("User-Agent", "DriveCastTV");
+            long len = h.getContentLengthLong(), got = 0; int last = -1;
+            try (InputStream in = h.getInputStream(); OutputStream out = new FileOutputStream(f)) { byte[] b = new byte[128 * 1024]; int n; while ((n = in.read(b)) > 0) { out.write(b, 0, n); got += n; int c = len > 0 ? (int) (got * 100 / len) : 0; if (c != last && c % 5 == 0) { last = c; p.at("down", c); } } }
+            if (len > 0 && got != len) throw new java.io.IOException("الملف ما وصل كامل");
+            // the right app, signed with our own key: nothing else is ever installed from here
+            android.content.pm.PackageManager pm = a.getPackageManager(); int fl = Build.VERSION.SDK_INT >= 28 ? android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES : android.content.pm.PackageManager.GET_SIGNATURES;
+            android.content.pm.PackageInfo pi = pm.getPackageArchiveInfo(f.getAbsolutePath(), fl), me = pm.getPackageInfo(a.getPackageName(), fl);
+            if (pi == null || !SITE.equals(pi.packageName)) throw new java.io.IOException("الملف مو مشغّل المواقع"); if (!java.util.Arrays.equals(signs(pi), signs(me))) throw new java.io.IOException("الملف مو بتوقيعنا");
+            p.at("install", 100); String q = f.getAbsolutePath().replace("'", ""), out;
+            try { out = SelfAdb.shell(a, "cp '" + q + "' /data/local/tmp/dcsite.apk && chmod 644 /data/local/tmp/dcsite.apk && pm install -r -d /data/local/tmp/dcsite.apk 2>&1; rm -f /data/local/tmp/dcsite.apk", 60000, 240000).trim(); if (out.contains("Success")) { f.delete(); p.at("done", 100); return; } Crash.note(a, "site player (pm): " + head(out)); } catch (Exception e) { Crash.note(a, "site player adb: " + e.getMessage()); }
+            if (Build.VERSION.SDK_INT >= 26 && !pm.canRequestPackageInstalls()) { p.at("error|اسمح لـ DriveCast TV بتثبيت التطبيقات من الشاشة اللي طلعت، ثم اضغط مرة ثانية", 0); a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; }
+            p.at("confirm", 100); long vc = Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode; commit(a, f, SITE);
+            for (int k = 0; k < 90; k++) { Thread.sleep(2000); try { android.content.pm.PackageInfo now = pm.getPackageInfo(SITE, 0); if ((Build.VERSION.SDK_INT >= 28 ? now.getLongVersionCode() : now.versionCode) >= vc) { f.delete(); p.at("done", 100); return; } } catch (Exception ignored) { } }
+            p.at("error|ما انوافق على التثبيت", 0);
+        } catch (Exception e) { Crash.note(a, "site player: " + e); p.at("error|" + (e instanceof java.io.IOException && e.getMessage() != null && e.getMessage().startsWith("الملف") ? e.getMessage() : "تأكد من النت والمساحة"), 0); }
+    }
+    @SuppressWarnings("deprecation") private static android.content.pm.Signature[] signs(android.content.pm.PackageInfo p) { return Build.VERSION.SDK_INT >= 28 ? (p.signingInfo == null ? new android.content.pm.Signature[0] : p.signingInfo.getApkContentsSigners()) : p.signatures; }
+
     /** Android's installer: on Android 12+ an app updating itself needs no confirm; older ones show the confirm screen */
     /** 📲 one part of the update file the phone sent (base64); the last part is installed (Android's installer, the same as «تحديث») */
     static synchronized String chunk(Context c, int i, int n, String b64) throws Exception {
@@ -133,10 +158,11 @@ public class Update extends BroadcastReceiver {
         return "installing";
     }
 
-    static void commit(Context a, File f) throws Exception {
+    static void commit(Context a, File f) throws Exception { commit(a, f, a.getPackageName()); }
+    static void commit(Context a, File f, String pkg) throws Exception {
             PackageInstaller pi = a.getPackageManager().getPackageInstaller();
             PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-            sp.setAppPackageName(a.getPackageName());
+            sp.setAppPackageName(pkg);
             if (Build.VERSION.SDK_INT >= 31) sp.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
             int id = pi.createSession(sp);
             try (PackageInstaller.Session s = pi.openSession(id)) {

@@ -79,7 +79,7 @@ public class HomeActivity extends Activity {
                 }
             };
             getApplicationContext().registerReceiver(waker, new android.content.IntentFilter(Intent.ACTION_SCREEN_ON));
-            getApplicationContext().registerReceiver(sitePos, new android.content.IntentFilter("app.drivecast.SITE_POS"), "app.drivecast.SITE", null, android.os.Build.VERSION.SDK_INT >= 33 ? 2 : 0);   // 2 = RECEIVER_EXPORTED: heard only from an app signed with our key
+            getApplicationContext().registerReceiver(sitePos, siteWords(), "app.drivecast.SITE", null, android.os.Build.VERSION.SDK_INT >= 33 ? 2 : 0);   // 2 = RECEIVER_EXPORTED: heard only from an app signed with our key
         }
     }
     static boolean booted; static String wake = ""; static android.content.BroadcastReceiver waker;
@@ -324,7 +324,7 @@ public class HomeActivity extends Activity {
         try {
             c.setInstanceFollowRedirects(false);
             c.setConnectTimeout(12000); c.setReadTimeout(30000);
-            if (url.contains("youtube.com/results")) {   // YouTube search: the normal page, in Arabic
+            if (url.contains("youtube.com/")) {   // YouTube (its search, a channel's «Live» tab): the normal page, in Arabic
                 c.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36");
                 c.setRequestProperty("Accept-Language", "ar,en;q=0.8"); c.setRequestProperty("Cookie", "CONSENT=YES+1; SOCS=CAI");
             } else if (url.contains("365scores.com")) {   // the fixtures API answers a browser
@@ -379,8 +379,15 @@ public class HomeActivity extends Activity {
     private final android.os.Handler h2 = new android.os.Handler(android.os.Looper.getMainLooper());
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); h2.removeCallbacks(watch); if (f) h2.postDelayed(watch, 20_000); }
     /** where an episode stopped in the Shahid player: kept like the lists' own (vodPos) */
+    /** the site player's words: where an episode stopped · what became of a channel · that it is the viewer's turn on the page (his phone may then be its pointer and keyboard) */
+    private static android.content.IntentFilter siteWords() { android.content.IntentFilter f = new android.content.IntentFilter("app.drivecast.SITE_POS"); f.addAction("app.drivecast.SITE_SAID"); f.addAction("app.drivecast.SITE_HAND"); return f; }
+    static volatile String siteHand = "{}"; static volatile long siteHandAt;
     private static final android.content.BroadcastReceiver sitePos = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent in) {
-        HomeActivity a = alive; String u = in.getStringExtra("url"); if (u == null) return; long p = in.getLongExtra("pos", 0), d = in.getLongExtra("dur", 0);
+        HomeActivity a = alive; String act = String.valueOf(in.getAction());
+        if (act.endsWith("SITE_HAND")) { try { siteHand = new JSONObject().put("on", in.getIntExtra("on", 0)).put("field", in.getIntExtra("field", 0)).put("pw", in.getIntExtra("pw", 0)).put("site", in.getStringExtra("site")).toString(); siteHandAt = System.currentTimeMillis(); } catch (org.json.JSONException ignored) { } return; }
+        if (act.endsWith("SITE_SAID")) { String l = in.getStringExtra("log"); if (l != null) for (String x : l.split("\n")) if (!x.isEmpty()) PlayerActivity.siteLog("· " + x);
+            if (a != null) a.run("window.siteTold && siteTold(" + JSONObject.quote(String.valueOf(in.getStringExtra("site"))) + "," + JSONObject.quote(String.valueOf(in.getStringExtra("name"))) + "," + JSONObject.quote(String.valueOf(in.getStringExtra("code"))) + "," + (in.getIntExtra("back", 0) == 1) + ")"); return; }
+        String u = in.getStringExtra("url"); if (u == null) return; long p = in.getLongExtra("pos", 0), d = in.getLongExtra("dur", 0);
         try { Access.set(c).edit().putString("sitelast", new JSONObject().put("url", u).put("pos", p).put("dur", d).put("at", System.currentTimeMillis()).toString()).apply(); } catch (org.json.JSONException ignored) { }   // the page may be away (the TV took its memory): it reads this when it is back
         if (a != null) a.run("window.vodPos && vodPos(" + JSONObject.quote(u) + "," + p + "," + d + ")");
     } };
@@ -632,6 +639,17 @@ public class HomeActivity extends Activity {
         /** 🦊 Shahid's free episodes where this TV's own browser is too old for Shahid: DriveCast's Shahid player (branch site-player), when installed */
         @JavascriptInterface
         public boolean siteOn() { try { getPackageManager().getPackageInfo("app.drivecast.site", 0); return true; } catch (Exception e) { return false; } }
+        /** 🏛️ its version here (0: none): from 3 on it opens channels and matches too, not only Shahid's episodes */
+        @JavascriptInterface
+        public int siteVer() { try { android.content.pm.PackageInfo p = getPackageManager().getPackageInfo("app.drivecast.site", 0); return (int) (android.os.Build.VERSION.SDK_INT >= 28 ? p.getLongVersionCode() : p.versionCode); } catch (Exception e) { return 0; } }
+        /** channels and matches on their broadcasters' own sites; back = 1: when the site does not play it says so, and the page plays his own source (siteTold) */
+        @JavascriptInterface
+        public void siteOpen(String itemsJson, int index, int back) {
+            runOnUiThread(() -> { try { PlayerActivity.give(); startActivity(new Intent().setClassName("app.drivecast.site", "app.drivecast.site.Main").putExtra("eps", itemsJson).putExtra("i", index).putExtra("fb", back)); } catch (Exception e) { Crash.note(HomeActivity.this, "site: " + e); run("window.toast && toast('⛔ مشغّل المواقع ما انفتح')"); } });
+        }
+        /** the site player from its own release on GitHub, put on this TV as the app's own updates are (siteGot hears how it goes) */
+        @JavascriptInterface
+        public void siteGet() { new Thread(() -> Update.site(getApplicationContext(), (st, pct) -> { String[] w = st.split("\\|", 2); HomeActivity h = alive; if (h != null) h.run("window.siteGot && siteGot(" + JSONObject.quote(w[0]) + "," + pct + "," + JSONObject.quote(w.length > 1 ? w[1] : "") + ")"); }), "site-get").start(); }
         @JavascriptInterface
         public void sitePlay(String itemsJson, int index) {
             runOnUiThread(() -> { try { PlayerActivity.give(); startActivity(new Intent().setClassName("app.drivecast.site", "app.drivecast.site.Main").putExtra("eps", itemsJson).putExtra("i", index)); } catch (Exception e) { Crash.note(HomeActivity.this, "site: " + e); run("window.toast && toast('⛔ مشغّل شاهد ما انفتح')"); } });

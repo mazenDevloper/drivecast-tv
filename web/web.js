@@ -410,6 +410,8 @@
     watchFull: (j, i) => { const a = JSON.parse(j); return onTv() ? send('watchFull', [j, i], '📺 يشتغل على التلفزيون') : playHere(a.map(x => x.url), a.map(x => x.name), i, a); },
     watch: (u, n, i) => onTv() ? send('watch', [u, n, i], '📺 يشتغل على التلفزيون') : playHere(JSON.parse(u), JSON.parse(n), i),
     external: url => open(url, '_blank'),
+    // 🏛️ the broadcasters' own sources here: YouTube in the page's player, their site in a tab of its own (where he is signed in already) — or on the TV's site player, when the TV is the target
+    webYt: 1, siteVer: () => 3, siteOpen: (j, i) => onTv() ? send('siteOpen', [j, i, 0], '📺 ينفتح على التلفزيون') : open(JSON.parse(j)[i].url.replace(/#dcsite.*/, ''), '_blank'),
     prayers: () => S.prayers || '',
     setCity: (a, b, c, d) => send('setCity', [a, b, c, d]).then(() => setTimeout(async () => { try { S.prayers = await L.call('prayers'); window.loadPrayers && loadPrayers(); } catch (e) {} }, 1500)),
     phoneUrl: () => C ? location.href.split(/[?#]/)[0] : new URL('remote/', location.href).href,

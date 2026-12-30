@@ -1975,7 +1975,7 @@ public class PlayerActivity extends Activity {
         // 🎞️ an episode (vod): the long video is it (what is short is the page's advertisement: left to play, never wound), from where it stopped, its time told, its end said once
         + "if(vod&&x&&x.duration>300){if(!um&&!x.paused){um=1;x.muted=false;x.volume=1;all('video.__dcv').forEach(function(k){if(k!==x)k.classList.remove('__dcv')});if(from>0)x.currentTime=from}DC.at(x.currentTime,x.duration,1);if(!fin&&um&&(x.ended||x.duration-x.currentTime<3)){fin=1;x.pause();DC.end('site');return}}"
         + "if(!vod&&x&&!x.paused&&x.readyState>2&&x.currentTime>0&&!done&&!live(x)){if(++ad>11){done=1;DC.site(5)}return}"   // a clip of a fixed length: a promo, not a channel
-        + "if(x&&!x.paused&&x.readyState>2&&x.currentTime>0){if(!done){done=1;try{x.muted=false;x.volume=1}catch(e){}big(x);DC.site(1)}else if(!x.classList.contains('__dcv'))big(x);return}"
+        + "if(x&&!x.paused&&x.readyState>2&&x.currentTime>0){try{if(x.muted)x.muted=false;if(x.volume<1)x.volume=1}catch(e){}if(!done){done=1;big(x);DC.site(1)}else if(!x.classList.contains('__dcv'))big(x);return}"   // (30 Dec: the sound at every look, not once: a page puts its own «muted» back after each part)
         + "if(done)return;if(x&&x.paused&&n<40){try{var q=x.play();if(q&&q.catch)q.catch(function(){try{x.muted=true;x.play()}catch(e){}})}catch(e){}}"
         + "if(n>3&&n%3==0&&n<40){var b=all('.vjs-big-play-button,.jw-icon-display,.plyr__control--overlaid,[class*=play-button],[class*=playButton],[class*=play_btn],button[aria-label*=play i],button[title*=play i],[aria-label=\\u062a\\u0634\\u063a\\u064a\\u0644]').filter(function(e){return area(e)>300})[0];if(b)press(b)}"
         + "if(!mv&&!v.length&&n>10){var f=[].slice.call(document.querySelectorAll('iframe')).sort(function(a,b){return area(b)-area(a)})[0];if(f&&area(f)>innerWidth*innerHeight*.2){mv=1;done=1;big(f);DC.site(2)}}"
@@ -2001,6 +2001,14 @@ public class PlayerActivity extends Activity {
         if (siteNow == null || !siteFrame) return; boolean on = false; try { on = ((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).isMusicActive(); } catch (Throwable ignored) { }
         if (on) { siteOk = true; ytSay("siteSaid", siteNow, "1"); return; }
         if (siteEar++ < 2) { siteTap(); h.postDelayed(siteHear, 6000); } else siteFail("ما شغّل البث", "0");
+    }
+    /** 🏛️ the site player (its own app, a current engine) shows the channels' own pages when this TV has it: an old TV's browser could not play them. This player steps aside */
+    private boolean siteOut() {
+        try {
+            android.content.pm.PackageInfo p = getPackageManager().getPackageInfo("app.drivecast.site", 0); if ((android.os.Build.VERSION.SDK_INT >= 28 ? p.getLongVersionCode() : p.versionCode) < 3) return false;
+            org.json.JSONArray l = new org.json.JSONArray(); int at = 0; for (int k = 0; k < urls.length; k++) if (isSite(urls[k])) { if (k == i) at = l.length(); l.put(new org.json.JSONObject().put("live", 1).put("free", 1).put("site", "open").put("sname", "الموقع الرسمي").put("url", urls[k]).put("name", label(k))); }
+            try { if (player != null) player.stop(); } catch (Throwable ignored) { } seatFree(); startActivity(new Intent().setClassName("app.drivecast.site", "app.drivecast.site.Main").putExtra("eps", l.toString()).putExtra("i", at)); finish(); return true;
+        } catch (Throwable t) { return false; }
     }
     private void sitePlay(String u) {
         try { if (player != null) player.stop(); } catch (Throwable ignored) { } seatFree();
@@ -2049,7 +2057,7 @@ public class PlayerActivity extends Activity {
     private void open() {
         lastSig = null; playedOnce = false; httpCode = 0; try { if (player == null) return;
         if (PlayTest.on && Iptv.seat(urls[i])) { setNote("⛔ هذي من اشتراكك، التجربة ما تفتحها"); return; }   // 🪑
-        if (isSite(urls[i])) { sitePlay(urls[i]); return; }
+        if (isSite(urls[i])) { if (!vod() && siteOut()) return; sitePlay(urls[i]); return; }
         String yid = ytIdOf(urls[i]); if (yid != null) { ytPlay(yid); return; } ytHide();
         if (Iptv.seat(urls[i])) {
             if (seatOn) { player.stop(); seatFree(); }

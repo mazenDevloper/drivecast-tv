@@ -121,6 +121,7 @@ public class MessageServer extends Service {
             else if (first.startsWith("GET /phrase")) reply(s.getOutputStream(), "text/plain", getSharedPreferences("ui", MODE_PRIVATE).getString("phrase", ""));
             else if (first.startsWith("GET /cloudkey")) reply(s.getOutputStream(), "application/json", "{\"tv\":\"" + Remote.id(this) + "\",\"key\":\"" + Remote.key(this) + "\"}");   // for the phone page's upload of an M3U file to the hub
             else if (first.startsWith("GET /matches")) { String r = pageAsk("window.remoteMatches ? remoteMatches() : '{}'", 6); if (r == null) r = RC_CACHE.get("matches"); if (r == null) r = HomeActivity.alive == null ? "{\"m\":[],\"off\":true}" : "{\"busy\":1}"; else if (r.length() > 20) RC_CACHE.put("matches", r); reply(s.getOutputStream(), "application/json", r); }
+            else if (first.startsWith("GET /sitehand")) reply(s.getOutputStream(), "application/json", System.currentTimeMillis() - HomeActivity.siteHandAt < 30 * 60_000L ? HomeActivity.siteHand : "{}");   // 🔑 is it the viewer's turn on a site's page (signing in)?
             else if (first.startsWith("GET /update")) reply(s.getOutputStream(), "application/json", Update.status(this));
             else if (first.startsWith("GET /adbsetup")) reply(s.getOutputStream(), "text/plain", SelfAdb.last);
             else if (first.startsWith("GET /regrant")) reply(s.getOutputStream(), "text/plain", Reminder.grantLast);   // 🔑 the last re-grant's report
@@ -275,6 +276,8 @@ public class MessageServer extends Service {
         } else if (first.startsWith("POST /pmode")) {   // ⚽ the picture mode, from the phone remote
             String pm = body.trim();
             main.post(() -> PlayerActivity.pictureSet(this, pm));
+        } else if (first.startsWith("POST /sitehand")) {   // 📱 the phone as the pointer and the keyboard of that page: from the home's own network only (never through the hub: what is typed may be a password), handed on at once and kept nowhere
+            if (!s.getInetAddress().isLoopbackAddress() && body.length() < 2000 && HomeActivity.siteHand.contains("\"on\":1")) sendBroadcast(new Intent("app.drivecast.SITE_DO").setPackage("app.drivecast.site").putExtra("do", body), "app.drivecast.SITE");
         } else if (first.startsWith("POST /key")) {
             String k = body.trim();
             main.post(() -> key(k));
