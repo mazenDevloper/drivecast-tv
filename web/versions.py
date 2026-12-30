@@ -5,7 +5,7 @@ import json, os, pathlib, shutil, subprocess, tempfile
 from datetime import datetime, timedelta
 
 root = pathlib.Path(__file__).resolve().parent.parent
-site = root / '_site'; REPO = os.environ.get('GITHUB_REPOSITORY', 'mazenDevloper/drivecast-tv'); FIRST, LAST = 466, 16   # always 466, and the newest sixteen
+site = root / '_site'; REPO = os.environ.get('GITHUB_REPOSITORY', 'mazenDevloper/drivecast-tv'); FIRST, LAST = 466, 40   # 466 and everything after it (the newest forty, then 466 alone)
 sh = lambda *a, **k: subprocess.run(a, capture_output=True, text=True, **k)
 r = sh('gh', 'run', 'list', '-R', REPO, '-w', 'APK', '-b', 'main', '-L', '80', '--json', 'number,headSha,conclusion,createdAt')
 runs = [x for x in (json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else []) if x['conclusion'] == 'success' and x['number'] >= FIRST]
