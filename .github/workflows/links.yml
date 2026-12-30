@@ -1,0 +1,17 @@
+name: SiteLinks
+on: { push: { branches: [site-links] } }
+permissions: { contents: write }
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node links.mjs
+      - if: always()
+        run: |
+          mkdir -p out && cd out && git init -q -b site-linked && git add -A
+          git -c user.name=site-links -c user.email=site-links@users.noreply.github.com commit -qm "Site links ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" site-linked
