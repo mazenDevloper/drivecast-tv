@@ -1972,7 +1972,7 @@ public class PlayerActivity extends Activity {
         + "if(st<steps.length&&!done&&n<34){if(n%2==0&&n>last+1){var c=find(steps[st]);if(c){st++;last=n;press(c)}}return}"
         + "if(!vod&&!done&&!steps.length&&n>3&&home.length>1&&location.pathname.toLowerCase().indexOf(home)<0){done=1;DC.site(4);return}"   // sent to another page (the front page, with a film's promo that plays by itself): not the channel
         + "if(!done&&n>5&&!(x&&live(x))&&all('input[type=email],input[type=tel]').some(function(e){return area(e)>0})){lg=1;done=1;DC.site(3);return}"
-        + // 🎞️ an episode (vod): the long video is it (what is short is the page's advertisement: left to play, never wound), from where it stopped, its time told, its end said once
+        // 🎞️ an episode (vod): the long video is it (what is short is the page's advertisement: left to play, never wound), from where it stopped, its time told, its end said once
         + "if(vod&&x&&x.duration>300){if(!um&&!x.paused){um=1;x.muted=false;x.volume=1;all('video.__dcv').forEach(function(k){if(k!==x)k.classList.remove('__dcv')});if(from>0)x.currentTime=from}DC.at(x.currentTime,x.duration,1);if(!fin&&um&&(x.ended||x.duration-x.currentTime<3)){fin=1;x.pause();DC.end('site');return}}"
         + "if(!vod&&x&&!x.paused&&x.readyState>2&&x.currentTime>0&&!done&&!live(x)){if(++ad>11){done=1;DC.site(5)}return}"   // a clip of a fixed length: a promo, not a channel
         + "if(x&&!x.paused&&x.readyState>2&&x.currentTime>0){if(!done){done=1;try{x.muted=false;x.volume=1}catch(e){}big(x);DC.site(1)}else if(!x.classList.contains('__dcv'))big(x);return}"

@@ -7535,9 +7535,13 @@ function serSeasons(focusX) {
   if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); }
 }
 /** 📺 (30 Dec: «كل الحلقات المجانية تجلب من شاهد») the address of an episode Shahid gives free: its own page there, opened inside the player; '' when it has none */
-const shFree = y => { const u = !y || y.yt ? '' : y.shf || (y.sh && y.free ? y.sh : ''), id = (/\/id-(\d+)/.exec(u) || [])[1]; return id ? 'https://shahid.mbc.net/ar/player/episodes/x/id-' + id + '#dcsite' : ''; };
+// Shahid's page plays only in a browser newer than Chrome 142 (its own rule; an older TV like the T6 has 91): there its app is opened, when it is installed
+function shWeb() { return +(/Chrome\/(\d+)/.exec(navigator.userAgent) || [])[1] > 142; }
+const shApp = () => APPS.some(a => /shahid/i.test(a.pkg + ' ' + a.label));
+const shFree = y => { if (!shWeb() && !shApp()) return ''; const u = !y || y.yt ? '' : y.shf || (y.sh && y.free ? y.sh : ''), id = (/\/id-(\d+)/.exec(u) || [])[1]; return id ? 'https://shahid.mbc.net/ar/player/episodes/x/id-' + id + '#dcsite' : ''; };
 function serPlay(r, x, st) {
   if (!x) return;
+  if (shFree(x) && !shWeb()) { if (SERV) serClose(); toast('📺 الحلقة ' + AR(x.e) + ' في تطبيق شاهد', 2500); return TV.link(x.shf || x.sh); }
   if (shFree(x) && TV.watchFull) {
     const l = r.eps.filter(shFree), k = l.indexOf(x), many = l.some(z => z.s > 1); if (SERV) serClose();
     return TV.watchFull(JSON.stringify(l.map((y, j) => { const url = shFree(y); SERIDX.set(url, { r, x: y }); return { url, name: r.title + ' · ' + (many ? 'م' + AR(y.s) + ' ' : '') + 'ح' + AR(y.e), logo: r.logo || '', vod: 1, group: r.title, pl: '', st: j === k ? (st || 0) : 0, alts: y.sh ? [] : [y.c.url, ...(y.alts || [])] }; })), k);
