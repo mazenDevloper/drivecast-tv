@@ -380,7 +380,9 @@ public class HomeActivity extends Activity {
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); h2.removeCallbacks(watch); if (f) h2.postDelayed(watch, 20_000); }
     /** where an episode stopped in the Shahid player: kept like the lists' own (vodPos) */
     private static final android.content.BroadcastReceiver sitePos = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent in) {
-        HomeActivity a = alive; String u = in.getStringExtra("url"); if (a != null && u != null) a.run("window.vodPos && vodPos(" + JSONObject.quote(u) + "," + in.getLongExtra("pos", 0) + "," + in.getLongExtra("dur", 0) + ")");
+        HomeActivity a = alive; String u = in.getStringExtra("url"); if (u == null) return; long p = in.getLongExtra("pos", 0), d = in.getLongExtra("dur", 0);
+        try { Access.set(c).edit().putString("sitelast", new JSONObject().put("url", u).put("pos", p).put("dur", d).put("at", System.currentTimeMillis()).toString()).apply(); } catch (org.json.JSONException ignored) { }   // the page may be away (the TV took its memory): it reads this when it is back
+        if (a != null) a.run("window.vodPos && vodPos(" + JSONObject.quote(u) + "," + p + "," + d + ")");
     } };
     void run(String js) { if (web != null) web.evaluateJavascript(js, null); }
     /** a list read from its server into its store when nothing is kept or it is due (the page's m3uBuild, the player's search of sources); what went wrong, "" = nothing */

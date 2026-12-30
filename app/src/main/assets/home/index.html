@@ -7454,6 +7454,8 @@ function epOf(c) {
 }
 let SER = [], SERIDX = new Map(), SERV = null, SERW = {};
 try { SERW = JSON.parse(S('serw', '{}')) || {}; } catch (e) { swallow(e); }
+// the Shahid player takes the memory of a small TV and this page is put away meanwhile: whose episode each address is, kept for when it is back
+let SITEW = {}; try { SITEW = JSON.parse(S('sitew', '{}')) || {}; } catch (e) { swallow(e); }
 async function serSet(l) {
   const M = new Map(), seen = new Set(), IX = new Map();   // (built aside, then shown whole)
   await eachP(l, (c, k) => { if (!c || !/^https?:/.test(c.url) || seen.has(c.url)) return; seen.add(c.url); const x = epOf(c); if (!x || !x.key) return;
@@ -7547,7 +7549,9 @@ function serPlay(r, x, st) {
   if (shFree(x) && (siteOn() || TV.watchFull)) {
     const l = r.eps.filter(shFree), k = l.indexOf(x), many = l.some(z => z.s > 1); if (SERV) serClose();
     const js = JSON.stringify(l.map((y, j) => { const url = shFree(y); SERIDX.set(url, { r, x: y }); return { url, name: r.title + ' · ' + (many ? 'م' + AR(y.s) + ' ' : '') + 'ح' + AR(y.e), logo: r.logo || '', vod: 1, group: r.title, pl: '', st: j === k ? (st || 0) : 0, alts: y.sh ? [] : [y.c.url, ...(y.alts || [])] }; }));
-    return !shWeb() && siteOn() ? TV.sitePlay(js, k) : TV.watchFull(js, k);
+    if (shWeb() || !siteOn()) return TV.watchFull(js, k);
+    SITEW = Object.fromEntries(l.map(y => [shFree(y), { r: { key: r.key, title: r.title, logo: r.logo }, x: { s: y.s, e: y.e } }])); setPref('sitew', JSON.stringify(SITEW));
+    return TV.sitePlay(js, k);
   } if (x.sh && !x.yt) return shGo(r, x); const list = r.eps.filter(x.yt ? y => y.yt : y => !y.sh), k = list.indexOf(x);   // (29 Dec: one YouTube episode among them moved the lists' own ones to another player — each kind keeps its own)
   const items = list.map((y, j) => ({ url: y.c.url, name: r.title + ' · ' + (list.some(z => z.s > 1) ? 'م' + AR(y.s) + ' ' : '') + 'ح' + AR(y.e), logo: r.logo || y.c.logo || '', vod: 1, group: r.title, pl: y.c.pl || '', ua: y.c.ua || '', ref: y.c.ref || '', org: y.c.org || '', ...(y.alts ? { alts: y.alts } : {}), st: j === k ? (st || 0) : 0 }));
   if (SERV) serClose();
@@ -7823,13 +7827,15 @@ async function mbcLoad() { if (!SERIES() && !couchOn()) return; await Promise.al
 setTimeout(mbcLoad, 8000); setInterval(() => { if (SERIES() || couchOn()) mbcLoad(); }, 10 * 60e3);
 // the player says where it stopped (its pause, back, or another episode): kept per series, so «كمّل المشاهدة» starts there
 window.vodAlt = (url, now) => { const h = SERIDX.get(url); if (!h || h.x.sh) return; h.x.alts = [...(h.x.alts || []).filter(u => u !== now), url].slice(0, 3); h.x.c = { ...h.x.c, url: now }; SERIDX.set(now, h); };   // the address that played is the episode's from now on
-window.vodPos = (url, pos, dur) => {
-  const h = SERIDX.get(url); if (!h || !(dur > 60e3)) return;
+window.vodPos = (url, pos, dur, at) => {
+  const h = SERIDX.get(url) || SITEW[url]; if (!h || !(dur > 60e3) || (at && at <= ((SERW[h.r.key] || {}).at || 0))) return;
   const { r, x } = h, old = SERW[r.key] || {}, done = { ...(old.done || {}) }; if (pos / dur >= 0.92) done[x.s + ':' + x.e] = 1;
-  SERW[r.key] = { key: r.key, title: r.title, logo: r.logo, s: x.s, e: x.e, url, pos, dur, at: Date.now(), done };
+  SERW[r.key] = { key: r.key, title: r.title, logo: r.logo, s: x.s, e: x.e, url, pos, dur, at: at || Date.now(), done };
   const keep = Object.values(SERW).sort((a, b) => b.at - a.at).slice(0, 30); SERW = Object.fromEntries(keep.map(w => [w.key, w]));
   setPref('serw', JSON.stringify(SERW)); serUi();
 };
+const siteLast = () => { try { const l = JSON.parse(S('sitelast', 'null')); if (l) vodPos(l.url, l.pos, l.dur, l.at); } catch (e) { swallow(e); } };   // what the Shahid player said while this page was away
+setTimeout(siteLast, 1500);
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-ser],[data-ses],[data-sep],[data-snew]'); if (!b) return;
   if (b.dataset.ser != null) return serOpen(b.dataset.ser);
