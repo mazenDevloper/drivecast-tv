@@ -7526,16 +7526,22 @@ function serGrow(r) {
 }
 function serSeasons(focusX) {
   const r = SERV.r, ss = [...new Set(r.eps.map(x => x.s))], w = SERW[r.key], sm = serSmart(r);
-  const head = `<div class="serh">${r.logo ? `<img src="${esc(r.logo)}" alt="">` : ''}<div><b>${esc(r.title)}</b><small>${AR(r.eps.length)} حلقة${(n => n ? ' · منها ' + AR(n) + ' في يوتيوب' : '')(r.eps.filter(x => x.yt).length)}${(n => n ? ' · ' + AR(n) + ' محمية في شاهد' : '')(r.eps.filter(x => x.sh && !x.yt).length)}${w ? ' · وقفت عند ' + (ss.length > 1 ? 'الموسم ' + AR(w.s) + ' ' : '') + 'الحلقة ' + AR(w.e) : ''}</small></div></div>`;
+  const head = `<div class="serh">${r.logo ? `<img src="${esc(r.logo)}" alt="">` : ''}<div><b>${esc(r.title)}</b><small>${AR(r.eps.length)} حلقة${(n => n ? ' · منها ' + AR(n) + ' في يوتيوب' : '')(r.eps.filter(x => x.yt).length)}${(n => n ? ' · ' + AR(n) + ' محمية في شاهد' : '')(r.eps.filter(x => x.sh && !x.yt && !shFree(x)).length)}${w ? ' · وقفت عند ' + (ss.length > 1 ? 'الموسم ' + AR(w.s) + ' ' : '') + 'الحلقة ' + AR(w.e) : ''}</small></div></div>`;
   const tabs = ss.length > 1 ? `<div class="sert">${ss.map(n => `<button class="f ${n === SERV.s ? 'on' : ''}" data-ses="${n}">الموسم ${AR(n)}</button>`).join('')}</div>` : '';
   const eps = r.eps.filter(x => x.s === SERV.s);
   const body = `<div class="sere">${eps.map(x => { const q = x.s + ':' + x.e, d = serDone(w, q) || (w && w.s === x.s && w.e === x.e && w.dur && w.pos / w.dur >= 0.92), cur = w && w.s === x.s && w.e === x.e && !d, nx = sm.x === x && !(w && w.s === x.s && w.e === x.e && !d);
-    return `<button class="f ${d ? 'dn' : ''} ${nx ? 'nx' : ''}" data-sep="${r.eps.indexOf(x)}">${d ? '✓ ' : ''}الحلقة ${AR(x.e)}${x.yt ? '<small class="shs">يوتيوب</small>' : x.sh ? `<small class="shs">${x.no ? 'مو متوفرة هنا' : 'أدوّر لها'}</small>` : nx ? '<small>التالية</small>' : cur ? '<small>كمّل</small>' : ''}${cur ? `<i><u style="width:${serPct(w)}%"></u></i>` : ''}</button>`; }).join('')}</div>`;
+    return `<button class="f ${d ? 'dn' : ''} ${nx ? 'nx' : ''}" data-sep="${r.eps.indexOf(x)}">${d ? '✓ ' : ''}الحلقة ${AR(x.e)}${x.yt ? '<small class="shs">يوتيوب</small>' : shFree(x) ? '<small class="shs">شاهد · مجاناً</small>' : x.sh ? `<small class="shs">${x.no ? 'مو متوفرة هنا' : 'أدوّر لها'}</small>` : nx ? '<small>التالية</small>' : cur ? '<small>كمّل</small>' : ''}${cur ? `<i><u style="width:${serPct(w)}%"></u></i>` : ''}</button>`; }).join('')}</div>`;
   const v = serShell(head, tabs + body), f = (focusX && v.querySelector(`[data-sep="${r.eps.indexOf(focusX)}"]`)) || v.querySelector('.sere button');
   if (f) { f.focus(); f.scrollIntoView({ block: 'center' }); }
 }
+/** 📺 (30 Dec: «كل الحلقات المجانية تجلب من شاهد») the address of an episode Shahid gives free: its own page there, opened inside the player; '' when it has none */
+const shFree = y => { const u = !y || y.yt ? '' : y.shf || (y.sh && y.free ? y.sh : ''), id = (/\/id-(\d+)/.exec(u) || [])[1]; return id ? 'https://shahid.mbc.net/ar/player/episodes/x/id-' + id + '#dcsite' : ''; };
 function serPlay(r, x, st) {
-  if (!x) return; if (x.sh && !x.yt) return shGo(r, x); const list = r.eps.filter(x.yt ? y => y.yt : y => !y.sh), k = list.indexOf(x);   // (29 Dec: one YouTube episode among them moved the lists' own ones to another player — each kind keeps its own)
+  if (!x) return;
+  if (shFree(x) && TV.watchFull) {
+    const l = r.eps.filter(shFree), k = l.indexOf(x), many = l.some(z => z.s > 1); if (SERV) serClose();
+    return TV.watchFull(JSON.stringify(l.map((y, j) => { const url = shFree(y); SERIDX.set(url, { r, x: y }); return { url, name: r.title + ' · ' + (many ? 'م' + AR(y.s) + ' ' : '') + 'ح' + AR(y.e), logo: r.logo || '', vod: 1, group: r.title, pl: '', st: j === k ? (st || 0) : 0, alts: y.sh ? [] : [y.c.url, ...(y.alts || [])] }; })), k);
+  } if (x.sh && !x.yt) return shGo(r, x); const list = r.eps.filter(x.yt ? y => y.yt : y => !y.sh), k = list.indexOf(x);   // (29 Dec: one YouTube episode among them moved the lists' own ones to another player — each kind keeps its own)
   const items = list.map((y, j) => ({ url: y.c.url, name: r.title + ' · ' + (list.some(z => z.s > 1) ? 'م' + AR(y.s) + ' ' : '') + 'ح' + AR(y.e), logo: r.logo || y.c.logo || '', vod: 1, group: r.title, pl: y.c.pl || '', ua: y.c.ua || '', ref: y.c.ref || '', org: y.c.org || '', ...(y.alts ? { alts: y.alts } : {}), st: j === k ? (st || 0) : 0 }));
   if (SERV) serClose();
   for (const y of list) if (y.yt) for (const u of [y.c.url, ...(y.alts || [])]) SERIDX.set(u, { r, x: y });   // (where it stopped is kept for these too)
@@ -7579,6 +7585,7 @@ function shMerge(r, x, l) {
   if (!l.length) return false; const own = r.eps.filter(y => !y.sh), ss = [...new Set(own.map(y => y.s))];
   const s = ss.length === 1 && own.every(y => y.ns) ? ss[0] : x.sn;   // a list that never says the season: its episodes are the season on now
   const have = new Set(r.eps.map(y => y.s + ':' + y.e)), add = [];
+  for (const y of l) if (y.free) { const o = own.find(z => z.s === s && z.e === y.e); if (o) o.shf = y.u; }   // 📺 free in Shahid: played from there, the list's address behind it
   for (const y of l) { const q = s + ':' + y.e; if (have.has(q)) continue; have.add(q); add.push({ s, e: y.e, sh: y.u, free: y.free, c: { url: 'shahid:' + y.u, name: r.title + ' ' + y.e, logo: r.logo } }); }
   if (!add.length) return false; r.eps = [...r.eps, ...add].sort((a, b) => a.s - b.s || a.e - b.e); return true;
 }
