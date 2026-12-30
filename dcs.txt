@@ -1,0 +1,12 @@
+--------- beginning of main
+12-30 17:05:05.518  3726  3726 I DCS     : open 10.0.2.2/g
+12-30 17:05:27.731  3726  3726 I DCS     : page: {"k":"why","code":"sign","path":"10.0.2.2:8123\/g","title":"قناة التجربة","words":"تسجيل الدخول Sign in with Google","buttons":["Sign in with Google"]}
+12-30 17:05:27.731  3726  3726 I DCS     : answer sign
+12-30 17:05:30.245  3726  3726 I DCS     : signing in
+12-30 17:05:33.378  3726  3726 I DCS     : window accounts.google.com/
+12-30 17:05:51.945  6572  6572 I DCS     : === Alkass: its sign-in page
+12-30 17:05:53.545  6579  6579 I DCS     : open shoof.alkass.net/live-tv
+12-30 17:06:00.368  6579  6579 I DCS     : page: {"k":"why","code":"sign","path":"shoof.alkass.net\/login","title":"تسجيل الدخول — شوف","words":"تسجيل الدخول استمتع بالأفلام والمسلسلات والرياضة والبث المباشر. Sign in with Google المتابعة باستخدام Apple أو البريد الإلكتروني كلمة المرور نسيت كلمة المرور؟ دخول إنشاء حساب جديد","buttons":["Shoof","Sign in with Google","Sign in with Google. Opens in new tab","المتابعة باستخدام Apple","نسيت كلمة المرور؟","دخول","إنشاء حساب جديد"]}
+12-30 17:06:00.376  6579  6579 I DCS     : answer sign
+12-30 17:06:02.660  6579  6579 I DCS     : signing in
+12-30 17:06:12.009  6579  6579 I DCS     : window accounts.google.com/o/oauth2/v2/auth
