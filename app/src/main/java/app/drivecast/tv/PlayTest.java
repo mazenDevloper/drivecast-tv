@@ -42,7 +42,7 @@ final class PlayTest {
         final JSONArray list = new JSONArray().put(new JSONObject().put("name", shown).put("url", u.get(0)).put("alts", alts).put("group", "🧪 تجربة القنوات المفتوحة").put("logo", ""));
         final HomeActivity a = HomeActivity.alive; if (a == null) { stop = true; return; }
         H.post(() -> { try { a.startActivity(HomeActivity.playerIntent(a, list, 0)); } catch (Exception ignored) { } });
-        boolean site = false; for (int q = 0; q < u.length(); q++) site |= PlayerActivity.isSite(u.getString(q)); long t0 = System.currentTimeMillis(), lim = Math.min(42000, 13000 + Math.min(4, alts.length()) * 5000 + (site ? 24000 : 0)), first = 0; int f0 = 0, gone = 0; boolean ok = false; JSONObject p = null;
+        boolean site = false; for (int q = 0; q < u.length(); q++) site |= PlayerActivity.isSite(u.getString(q)); long t0 = System.currentTimeMillis(), lim = Math.min(60000, 13000 + Math.min(4, alts.length()) * 5000 + (site ? 40000 : 0)), first = 0; int f0 = 0, gone = 0; boolean ok = false; JSONObject p = null;
         while (System.currentTimeMillis() - t0 < lim && !stop) {
             Thread.sleep(500); JSONObject x = PlayerActivity.probe(); if (x == null) { if (System.currentTimeMillis() - t0 > 5000 && ++gone > 6) { stop = true; return; } continue; } gone = 0; if (!shown.equals(x.optString("name"))) continue; p = x;
             int f = x.optInt("frames"); if (x.optInt("siteOk") == 1) { if (first == 0) first = System.currentTimeMillis(); else if (System.currentTimeMillis() - first > 3000) { ok = true; break; } continue; }

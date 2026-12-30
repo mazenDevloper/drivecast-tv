@@ -609,6 +609,7 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onUserLeaveHint() {
         super.onUserLeaveHint();
+        if (PlayTest.on) return;   // the test opens the next channel itself: no small window
         leftAt = android.os.SystemClock.elapsedRealtime();
         try {
             if (!"on".equals(Access.set(this).getString("pip", "on")) || player == null || !player.getPlayWhenReady()) return;
@@ -1926,6 +1927,7 @@ public class PlayerActivity extends Activity {
             });
             try { if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT)) { androidx.webkit.WebViewCompat.addDocumentStartJavaScript(yt, NEWER, java.util.Collections.singleton("*")); newer = true; } } catch (Throwable ignored) { }
             yt.setWebChromeClient(new android.webkit.WebChromeClient() {
+                @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage m) { if (siteNow != null && m.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) siteLog("page: " + m.message() + " @" + m.sourceId().replaceAll("^.*/", "") + ":" + m.lineNumber()); return true; }
                 @Override public void onPermissionRequest(android.webkit.PermissionRequest r) {   // the site's own player, as in any browser; nothing else is given (no camera, no microphone)
                     for (String x : r.getResources()) if (android.webkit.PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID.equals(x)) { r.grant(new String[] { x }); return; } r.deny();
                 }
@@ -1948,6 +1950,13 @@ public class PlayerActivity extends Activity {
         + "d(Promise,'withResolvers',function(){var r={};r.promise=new Promise(function(a,b){r.resolve=a;r.reject=b});return r});d(Object,'groupBy',function(l,f){var o={},i=0,x;for(x of l){var k=f(x,i++);(o[k]=o[k]||[]).push(x)}return o});"
         + "d(window,'structuredClone',function(x){return x===undefined?x:JSON.parse(JSON.stringify(x))});if(window.crypto)d(crypto,'randomUUID',function(){var b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;return[].map.call(b,function(v,i){return(i==4||i==6||i==8||i==10?'-':'')+(v+256).toString(16).slice(1)}).join('')})}catch(e){}})()";
     private boolean newer;
+    /** 📝 what a channel's page said and did here, for /sitelog (the last pages only) */
+    private static final java.util.ArrayDeque<String> SLOG = new java.util.ArrayDeque<>();
+    static void siteLog(String t) { synchronized (SLOG) { String x = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(new java.util.Date()) + " " + (t.length() > 400 ? t.substring(0, 400) : t); SLOG.add(x); while (SLOG.size() > 60) SLOG.poll(); } }
+    static String siteLogs() { synchronized (SLOG) { return String.join("\n", SLOG); } }
+    private static final String SITE_ASK = "(function(){try{var v=[].slice.call(document.querySelectorAll('video')).map(function(x){return[Math.round(x.currentTime*10)/10,String(x.duration),x.readyState,x.networkState,x.paused?'paused':'on',x.videoWidth,x.error?x.error.code+' '+x.error.message:'',(x.currentSrc||'').slice(0,60)].join('/')});var t=function(c){try{return window.MediaSource&&MediaSource.isTypeSupported(c)?1:0}catch(e){return'x'}};"
+        + "return location.pathname+' | '+document.readyState+' | video '+v.join(' ; ')+' | h264 '+t('video/mp4; codecs=\"avc1.4d401f\"')+' aac '+t('audio/mp4; codecs=\"mp4a.40.2\"')+' | frames '+document.querySelectorAll('iframe').length+' | '+performance.getEntriesByType('resource').filter(function(r){return/m3u8|\\.ts|\\.m4s|\\.mp4/.test(r.name)}).slice(-4).map(function(r){return r.name.split('?')[0].slice(0,90)+' '+Math.round(r.duration)}).join(' , ')+' | '+document.body.innerText.replace(/\\s+/g,' ').slice(0,140)}catch(e){return'ask: '+e}})()";
+    private final Runnable siteWatch = new Runnable() { @Override public void run() { if (siteNow == null || siteOk) return; yt.evaluateJavascript(SITE_ASK, r -> siteLog("state: " + r)); h.postDelayed(this, 8000); } };
     private static final String SITE_JS = "(function(){if(window.__dc)return;window.__dc=1;var home=@PATH@,ad=0,pick=@PICK@,n=0,done=0,last=0,mv=0,lg=0,st=0,steps=pick?pick.split('>'):[];"
         + "function all(q){var o=[];(function w(d){try{[].push.apply(o,[].slice.call(d.querySelectorAll(q)));[].slice.call(d.querySelectorAll('iframe')).forEach(function(f){try{if(f.contentDocument)w(f.contentDocument)}catch(e){}})}catch(e){}})(document);return o}"
         + "function area(e){try{var r=e.getBoundingClientRect();return r.width*r.height}catch(x){return 0}}"
@@ -1992,17 +2001,17 @@ public class PlayerActivity extends Activity {
         try { if (player != null) player.stop(); } catch (Throwable ignored) { } seatFree();
         ytHide(); webView(); int p = u.indexOf("#dcsite"); String k = u.substring(p + 7); sitePick = k.startsWith("=") ? android.net.Uri.decode(k.substring(1)) : "";
         siteNow = u; siteOk = false; siteFrame = false; sitePaused = false; yt.setVisibility(View.VISIBLE); try { java.util.regex.Matcher cv = java.util.regex.Pattern.compile("Chrome/[\\d.]+").matcher(siteUa); yt.getSettings().setUserAgentString("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) " + (cv.find() ? cv.group() : "Chrome/124.0.0.0") + " Safari/537.36"); /* «the computer's page»: a big screen, not a phone that is sent to an app */ } catch (Throwable ignored) { }
-        setNote("🌐 أفتح الموقع الرسمي للقناة…"); showBar(0); yt.loadUrl(u.substring(0, p)); h.removeCallbacks(siteSlow); h.postDelayed(siteSlow, sitePick.isEmpty() ? 30000 : 60000);
+        setNote("🌐 أفتح الموقع الرسمي للقناة…"); showBar(0); yt.loadUrl(u.substring(0, p)); h.removeCallbacks(siteSlow); h.postDelayed(siteSlow, sitePick.isEmpty() ? 45000 : 70000); siteLog("open " + u); h.removeCallbacks(siteWatch); h.postDelayed(siteWatch, 6000);   // an older box needs longer for a page
     }
     /** 1: its picture plays, 3: it asks for a sign-in, 2: its player is another site's frame, made big (what it does inside is its own) */
     private void siteUp(int what) {
-        if (siteNow == null) return; if (what == 3) { siteFail("يطلب تسجيل دخول", "3"); return; } if (what == 4) { siteFail("يحوّل لصفحة ثانية", "4"); return; } if (what == 5) { siteFail("يعرض إعلان مو القناة", "5"); return; }
+        if (siteNow == null) return; siteLog("answer " + what); if (what == 3) { siteFail("يطلب تسجيل دخول", "3"); return; } if (what == 4) { siteFail("يحوّل لصفحة ثانية", "4"); return; } if (what == 5) { siteFail("يعرض إعلان مو القناة", "5"); return; }
         h.removeCallbacks(siteSlow); errors = 0; playedOnce = true; siteFrame = what == 2; siteOk = what == 1; if (what == 1) ytSay("siteSaid", siteNow, "1"); else { siteEar = 0; h.removeCallbacks(siteHear); h.postDelayed(siteHear, 6000); }
         setNote(what == 2 ? "🌐 من موقع القناة · OK يشغّل / يوقف" : "🌐 من موقع القناة"); fill(); showBar(4000); h.removeCallbacks(clearNote); h.postDelayed(clearNote, 4000);
     }
     private boolean siteFrame;
     private void siteFullOff() { if (siteFull != null) { rootF.removeView(siteFull); siteFull = null; } if (siteFullCb != null) { try { siteFullCb.onCustomViewHidden(); } catch (Throwable ignored) { } siteFullCb = null; } }
-    private void siteOff() { h.removeCallbacks(siteSlow); h.removeCallbacks(siteHear); if (siteNow == null) return; siteFullOff(); siteNow = null; siteFrame = false; try { yt.getSettings().setUserAgentString(siteUa); } catch (Throwable ignored) { } }
+    private void siteOff() { h.removeCallbacks(siteSlow); h.removeCallbacks(siteWatch); h.removeCallbacks(siteHear); if (siteNow == null) return; siteFullOff(); siteNow = null; siteFrame = false; try { yt.getSettings().setUserAgentString(siteUa); } catch (Throwable ignored) { } }
     private void ytPlay(String id) {
         try { if (player != null) player.stop(); } catch (Throwable ignored) { }
         webView(); siteOff();
