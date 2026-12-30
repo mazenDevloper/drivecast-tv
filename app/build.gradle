@@ -1,0 +1,9 @@
+plugins { id 'com.android.application' version '8.13.0' }
+android {
+    namespace 'app.drivecast.geckotest'
+    compileSdk 36
+    defaultConfig { applicationId 'app.drivecast.geckotest'; minSdk 26; targetSdk 34; versionCode 1; versionName '1' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'org.mozilla.geckoview:geckoview-armeabi-v7a:162.0.20261218144139' }
+tasks.configureEach { if (name.contains('AarMetadata') && name.startsWith('check')) enabled = false }

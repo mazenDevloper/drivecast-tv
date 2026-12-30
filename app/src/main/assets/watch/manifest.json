@@ -1,0 +1,1 @@
+{"manifest_version":2,"name":"watch","version":"1.0","browser_specific_settings":{"gecko":{"id":"watch@drivecast.app"}},"content_scripts":[{"matches":["https://shahid.mbc.net/*"],"js":["w.js"],"run_at":"document_idle"}]}

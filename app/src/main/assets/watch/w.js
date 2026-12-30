@@ -1,0 +1,3 @@
+let n = 0; setInterval(() => { const v = [...document.querySelectorAll('video')];
+  if (++n < 30) for (const x of v) if (x.paused && !x.ended) x.play().catch(() => { x.muted = true; x.play().catch(() => {}); });
+  console.log('GKT ' + JSON.stringify({ n, ua: navigator.userAgent.slice(-30), v: v.map(x => { const q = x.getVideoPlaybackQuality(); return [Math.round(x.currentTime), Math.round(x.duration), x.paused, x.readyState, x.videoWidth, x.muted, !!x.mediaKeys, q.totalVideoFrames, q.droppedVideoFrames, x.error && x.error.message]; }), sorry: (document.body.innerText.match(/عذراً[^\n]{0,90}/) || [''])[0] })); }, 3000);
