@@ -280,7 +280,7 @@ body.simple .kids{display:grid}
   <div class="row" style="flex-wrap:wrap"><button data-ib="p0">الفجر</button><button data-ib="p1">الظهر</button><button data-ib="p2">العصر</button><button data-ib="p3">المغرب</button><button data-ib="p4">العشاء</button><button data-ib="am">أذكار الصباح</button><button data-ib="pm">أذكار المساء</button><button data-ib="wird">الورد</button></div>
   <label>📂 قائمة قنوات خاصة — ارفع ملف M3U من جوالك (ينحفظ في السحابة) أو الصق رابطها · 🎬 أو رابط إضافة Stremio (ينتهي بـ manifest.json) ثم «📺 افتح»</label>
   <input type="file" id="m3uFile" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl" style="margin:6px 0;color:var(--dim)">
-  <div class="row"><input id="m3u" type="url" inputmode="url" placeholder="https://…/list.m3u" style="flex:1;min-width:0"><button id="m3uOpen">📺 افتح</button><button id="m3uGo">أضف</button></div>
+  <div class="row"><textarea id="m3u" rows="1" inputmode="url" dir="ltr" placeholder="https://…/list.m3u" style="flex:1;min-width:0;resize:none"></textarea><button id="m3uOpen">📺 افتح</button><button id="m3uGo">أضف</button></div>
 </section>
 
 <section id="b" class="hide">
@@ -901,8 +901,11 @@ $('m3uFile').onchange = async e => {
     $('s').textContent = `☁️ انحفظت في السحابة (${r.channels} قناة) وانضافت للتلفزيون`;
   } catch (x) { $('s').textContent = 'ما انرفع — تأكد من الإنترنت'; }
 };
-$('m3uOpen').onclick = () => { const u = $('m3u').value.trim(); if (!/^https?:\/\/\S{6,}/.test(u)) { $('s').textContent = 'اكتب رابط يبدأ بـ http'; return; } post('/m3uopen', u); $('s').textContent = '📺 انفتحت على التلفزيون — تصفّحها وفلترها هناك (ما تنحفظ إلا إذا ضغطت «أضف»)'; };
-$('m3uGo').onclick = () => { const u = $('m3u').value.trim(); if (!/^https?:\/\/\S{6,}/.test(u)) { $('s').textContent = 'اكتب رابط يبدأ بـ http'; return; } $('m3u').value = ''; $('s').textContent = '⏳ أضيف القائمة وأحمّلها على التلفزيون…';
+$('m3uOpen').onclick = () => { const u = $('m3u').value.trim(); if ((u.match(/https?:\/\/\S*username=/g) || []).length > 1) return hostsGo(u); if (!/^https?:\/\/\S{6,}/.test(u)) { $('s').textContent = 'اكتب رابط يبدأ بـ http'; return; } post('/m3uopen', u); $('s').textContent = '📺 انفتحت على التلفزيون — تصفّحها وفلترها هناك (ما تنحفظ إلا إذا ضغطت «أضف»)'; };
+// 🔑 several links of a subscription pasted together: the TV asks each server, the phone shows who answered, a press takes one
+const hostsGo = async t => { $('m3u').value = ''; const n = $('s'), draw = j => { n.textContent = j.on ? '⏳ التلفزيون يسأل كل سيرفر… (ما يفتح أي قناة)' : 'خلص الفحص — اضغط على الرابط اللي تبيه:'; j.l.forEach((r, i) => { const b = document.createElement('button'); b.style.cssText = 'display:block;width:100%;margin:6px 0;text-align:start;white-space:normal'; b.textContent = `${r.i} ${i + 1} · ${r.h} — ${r.t}`; b.disabled = !!j.on || !r.ok; b.onclick = async () => { const k = await rc({ f: 'hostuse', i }).catch(() => ({})); n.textContent = k.ok ? '✅ صار رابط اشتراكك: ' + k.h : 'ما انحفظ — جرّب مرة ثانية'; }; n.appendChild(b); }); };
+  try { let j = await rc({ f: 'hosttest', t }); draw(j); for (let k = 0; j.on && k < 150; k++) { await new Promise(z => setTimeout(z, 1500)); j = await rc({ f: 'hosttest' }); draw(j); } } catch (e) { n.textContent = 'التلفزيون ما رد — افتح DriveCast عليه وجرّب'; } };
+$('m3uGo').onclick = () => { const u = $('m3u').value.trim(); if ((u.match(/https?:\/\/\S*username=/g) || []).length > 1) return hostsGo(u); if (!/^https?:\/\/\S{6,}/.test(u)) { $('s').textContent = 'اكتب رابط يبدأ بـ http'; return; } $('m3u').value = ''; $('s').textContent = '⏳ أضيف القائمة وأحمّلها على التلفزيون…';
   // what really became of it: the TV is asked until the list has loaded or failed («انضافت» was said before anything was known)
   post('/m3u', u).then(r => { if (!r) return; let k = 0; const ask = async () => { let j = {}; try { j = await rc({ f: 'm3ust', u }); } catch (e) {}
     if (j.has && j.n) { $('s').textContent = `✅ انضافت «${j.pl}»: ${j.n} قناة`; if (!PL.path.length && PL.loaded) plGo([]); return; }

@@ -1907,7 +1907,7 @@ public class PlayerActivity extends Activity {
             ws.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
             try { android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(yt, true); } catch (Throwable ignored) { }
             yt.setWebViewClient(new android.webkit.WebViewClient() {
-                @Override public void onPageFinished(android.webkit.WebView v, String u) { if (siteNow != null) v.evaluateJavascript(SITE_JS.replace("@PICK@", org.json.JSONObject.quote(sitePick)), null); }
+                @Override public void onPageFinished(android.webkit.WebView v, String u) { if (siteNow != null) v.evaluateJavascript(SITE_JS.replace("@PATH@", org.json.JSONObject.quote(sitePath())).replace("@PICK@", org.json.JSONObject.quote(sitePick)), null); }
                 @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView v, android.webkit.WebResourceRequest r) { String c = r.getUrl() == null ? "" : String.valueOf(r.getUrl().getScheme()); return !(c.equals("http") || c.equals("https") || c.equals("about")); }   // (a page never opens another app)
             });
             yt.setWebChromeClient(new android.webkit.WebChromeClient() {
@@ -1924,25 +1924,30 @@ public class PlayerActivity extends Activity {
     // made as big as the screen. The address is the page's with «#dcsite» («#dcsite=Live>Dubai Sports 1»: what to press on it, in turn; «~» between two writings). A page that asks for a sign-in is not for here: left at once
     private String siteNow, sitePick = "", siteUa = ""; private boolean sitePaused; private View siteFull; private android.webkit.WebChromeClient.CustomViewCallback siteFullCb;
     static boolean isSite(String u) { return u != null && u.startsWith("http") && u.contains("#dcsite"); }
-    private static final String SITE_JS = "(function(){if(window.__dc)return;window.__dc=1;var pick=@PICK@,n=0,done=0,last=0,mv=0,lg=0,st=0,steps=pick?pick.split('>'):[];"
+    private static final String SITE_JS = "(function(){if(window.__dc)return;window.__dc=1;var home=@PATH@,ad=0,pick=@PICK@,n=0,done=0,last=0,mv=0,lg=0,st=0,steps=pick?pick.split('>'):[];"
         + "function all(q){var o=[];(function w(d){try{[].push.apply(o,[].slice.call(d.querySelectorAll(q)));[].slice.call(d.querySelectorAll('iframe')).forEach(function(f){try{if(f.contentDocument)w(f.contentDocument)}catch(e){}})}catch(e){}})(document);return o}"
         + "function area(e){try{var r=e.getBoundingClientRect();return r.width*r.height}catch(x){return 0}}"
         + "function big(e){try{var d=e.ownerDocument,p,s;if(!d.getElementById('__dcs')){s=d.createElement('style');s.id='__dcs';s.textContent='.__dcv{position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;z-index:2147483647!important;background:#000!important;object-fit:contain!important}.__dca{transform:none!important;filter:none!important;perspective:none!important;contain:none!important;overflow:visible!important;clip-path:none!important;z-index:2147483646!important}';(d.head||d.documentElement).appendChild(s)}"
         + "e.classList.add('__dcv');for(p=e.parentElement;p&&p!==d.documentElement;p=p.parentElement)p.classList.add('__dca');var w=d.defaultView;if(w&&w.frameElement)big(w.frameElement)}catch(x){}}"
         + "function txt(e){return String(e.getAttribute('aria-label')||e.getAttribute('alt')||e.getAttribute('title')||(e.childElementCount?'':e.textContent)||'').replace(/\\s+/g,' ').trim().toLowerCase()}"
         + "function find(p){var w=p.toLowerCase().split('~'),l=all('a,button,[role=button],img,h1,h2,h3,h4,p,span,div').filter(function(e){return area(e)>0}),k=function(f){return l.filter(function(e){var t=txt(e);return t&&w.some(function(q){return f(t,q)})})[0]};return k(function(t,q){return t===q||t===q+' channel logo'||t==='watch '+q+' live'})||k(function(t,q){return t.length<60&&t.indexOf(q+' ')===0&&!/^\\d/.test(t.slice(q.length+1))})}"
+        + "function live(x){var d=x.duration;if(d!==d||d===Infinity||d>1e6)return true;if(x.__d0===undefined)x.__d0=d;return d>x.__d0+1}"   // no end, or an end that moves on
         + "function press(e){var t=e.closest('a,button,[role=button]')||e;t.click()}"
         + "setInterval(function(){try{n++;var ck=document.querySelector('#onetrust-reject-all-handler')||all('button').filter(function(e){return/^(reject all|\\u0631\\u0641\\u0636 \\u0627\\u0644\\u0643\\u0644)$/.test(txt(e))})[0];if(ck&&area(ck)>0)ck.click();var ml=all('button,a,[role=button],span,div,p').filter(function(e){return/^(maybe later|not now|continue in browser|\\u0644\\u0627\\u062d\\u0642\\u0627\\u064b?|\\u0631\\u0628\\u0645\\u0627 \\u0644\\u0627\\u062d\\u0642\\u0627\\u064b?|\\u0644\\u064a\\u0633 \\u0627\\u0644\\u0622\\u0646)$/.test(txt(e))&&area(e)>0})[0];if(ml&&!done){press(ml);last=n;return}if(!lg&&!done&&n>2&&(all('input[type=password]').some(function(e){return area(e)>0})||all('h1,h2,h3,h4,p,div,span').some(function(e){return area(e)>0&&/^(create an account or log in|log ?in to (continue|watch)|sign in to (continue|watch))/.test(txt(e))}))){lg=1;DC.site(3);return}var v=all('video').sort(function(a,b){return area(b)-area(a)}),x=v.filter(function(k){return!k.paused&&k.readyState>2&&k.currentTime>0})[0]||v[0];"
         + "if(st<steps.length&&!done&&n<34){if(n%2==0&&n>last+1){var c=find(steps[st]);if(c){st++;last=n;press(c)}}return}"
+        + "if(!done&&!steps.length&&n>3&&home.length>1&&location.pathname.toLowerCase().indexOf(home)<0){done=1;DC.site(4);return}"   // sent to another page (the front page, with a film's promo that plays by itself): not the channel
+        + "if(!done&&n>5&&!(x&&live(x))&&all('input[type=email],input[type=tel]').some(function(e){return area(e)>0})){lg=1;done=1;DC.site(3);return}"
+        + "if(x&&!x.paused&&x.readyState>2&&x.currentTime>0&&!done&&!live(x)){if(++ad>11){done=1;DC.site(5)}return}"   // a clip of a fixed length: a promo, not a channel
         + "if(x&&!x.paused&&x.readyState>2&&x.currentTime>0){if(!done){done=1;try{x.muted=false;x.volume=1}catch(e){}big(x);DC.site(1)}else if(!x.classList.contains('__dcv'))big(x);return}"
         + "if(done)return;if(x&&x.paused&&n<40){try{var q=x.play();if(q&&q.catch)q.catch(function(){try{x.muted=true;x.play()}catch(e){}})}catch(e){}}"
         + "if(n>3&&n%3==0&&n<40){var b=all('.vjs-big-play-button,.jw-icon-display,.plyr__control--overlaid,[class*=play-button],[class*=playButton],[class*=play_btn],button[aria-label*=play i],button[title*=play i],[aria-label=\\u062a\\u0634\\u063a\\u064a\\u0644]').filter(function(e){return area(e)>300})[0];if(b)press(b)}"
         + "if(!mv&&!v.length&&n>10){var f=[].slice.call(document.querySelectorAll('iframe')).sort(function(a,b){return area(b)-area(a)})[0];if(f&&area(f)>innerWidth*innerHeight*.2){mv=1;done=1;big(f);DC.site(2)}}"
         + "}catch(e){}},1500)})()";
-    private final Runnable siteSlow = () -> siteFail("ما شغّل البث");
+    private String sitePath() { try { String p = android.net.Uri.parse(siteNow).getPath(); return p == null ? "" : p.toLowerCase().replaceAll("/+$", ""); } catch (Throwable t) { return ""; } }
+    private final Runnable siteSlow = () -> siteFail("ما شغّل البث", "0");
     /** (asked 30 Dec: «لا أريد أن ينتقل تركيز مؤشر الريموت») the page never gets the remote: it plays by itself or it is left at once, and the home does not offer it again */
-    private void siteFail(String why) {
-        String u = siteNow; if (u == null) return; ytSay("siteSaid", u, "0"); ytHide();
+    private void siteFail(String why, String code) {   // code: 0 nothing played · 3 a sign-in · 4 sent to another page · 5 a promo, not the channel
+        String u = siteNow; if (u == null) return; ytSay("siteSaid", u, code); ytHide();
         String[] a = ALTS.get(first.containsKey(i) ? first.get(i) : urls[i]); if (a != null && (altAt.containsKey(i) ? altAt.get(i) : 0) < a.length && nextSource()) return;
         if (nextCarrier("موقع القناة " + why + " — الناقل التالي")) return;
         setNote("⛔ موقع القناة " + why + " هنا · ▲▼ قناة ثانية"); showBar(0);
@@ -1957,7 +1962,7 @@ public class PlayerActivity extends Activity {
     private void siteListen() {
         if (siteNow == null || !siteFrame) return; boolean on = false; try { on = ((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).isMusicActive(); } catch (Throwable ignored) { }
         if (on) { ytSay("siteSaid", siteNow, "1"); return; }
-        if (siteEar++ < 2) { siteTap(); h.postDelayed(siteHear, 6000); } else siteFail("ما شغّل البث");
+        if (siteEar++ < 2) { siteTap(); h.postDelayed(siteHear, 6000); } else siteFail("ما شغّل البث", "0");
     }
     private void sitePlay(String u) {
         try { if (player != null) player.stop(); } catch (Throwable ignored) { } seatFree();
@@ -1967,7 +1972,7 @@ public class PlayerActivity extends Activity {
     }
     /** 1: its picture plays, 3: it asks for a sign-in, 2: its player is another site's frame, made big (what it does inside is its own) */
     private void siteUp(int what) {
-        if (siteNow == null) return; if (what == 3) { siteFail("يطلب تسجيل دخول"); return; }
+        if (siteNow == null) return; if (what == 3) { siteFail("يطلب تسجيل دخول", "3"); return; } if (what == 4) { siteFail("يحوّل لصفحة ثانية", "4"); return; } if (what == 5) { siteFail("يعرض إعلان مو القناة", "5"); return; }
         h.removeCallbacks(siteSlow); errors = 0; playedOnce = true; siteFrame = what == 2; if (what == 1) ytSay("siteSaid", siteNow, "1"); else { siteEar = 0; h.removeCallbacks(siteHear); h.postDelayed(siteHear, 6000); }
         setNote(what == 2 ? "🌐 من موقع القناة · OK يشغّل / يوقف" : "🌐 من موقع القناة"); fill(); showBar(4000); h.removeCallbacks(clearNote); h.postDelayed(clearNote, 4000);
     }
