@@ -794,7 +794,7 @@ body.couch.chome .cScene .gclock,body.couch.chome .cScene .cDate{display:none!im
     <div id="shMy" style="display:none"><h2>🔴 فرقك الآن</h2><div class="mrow" id="s-my"></div></div>
     <div class="cRow" id="shMt"><h2>مباريات اليوم</h2><div class="mrow" id="s-cm"></div></div>
     <div id="shLive"><h2>قنوات مباشرة<span id="liveNote"></span></h2><div class="shelf" id="s-live"><div class="empty">جارٍ التحميل…</div></div></div>
-    <div id="shOpen" style="display:none"><h2>🌍 رياضة مفتوحة <small style="opacity:.6;font-size:.6em">من مواقع القنوات · ما تاخذ من اشتراكك</small></h2><div class="shelf grow" id="s-op"></div></div>
+    <div id="shOpen" style="display:none"><h2>🌍 رياضة مفتوحة <small style="opacity:.6;font-size:.6em">من مواقع القنوات · «اشتراكك» من قائمتك أنت</small></h2><div class="shelf grow" id="s-op"></div></div>
     <div id="shSxfb" class="fullonly"><h2>⚽ Football · Stremio</h2><div class="shelf grow" id="s-sxfb"></div></div>
     <div id="shSer" hidden><h2>🎞️ المسلسلات</h2><div class="serrow" id="s-ser"></div></div>
     <div id="shMbc" hidden><h2>📺 مسلسلات وبرامج وأفلام MBC <small style="opacity:.6;font-size:.6em">من شاهد</small></h2><div class="serrow" id="s-mbc"></div></div>
@@ -3760,7 +3760,7 @@ async function loadLists0() {
   if (gone) SL = SL.filter(c => !chGone(c));
   // ▶️ the leagues' own YouTube channels, always listed (OK opens whatever they stream live then)
   keep.push(...YTLG.map(([name, h]) => ({ name: name + ' · YouTube', url: 'yt-live:' + h, logo: '', group: '▶️ دوريات على يوتيوب', pl: 'يوتيوب' })));
-  ILIST = keep; ALT = AL; STARL = SL; BAKAT = 0; MIDX = null; LIDX = null; LISTSIG = sig;
+  ILIST = keep; ALT = AL; STARL = SL; BAKAT = 0; MIDX = null; LIDX = null; LISTSIG = sig; setTimeout(() => { try { OWNSIG = ''; openUi(); } catch (e) { swallow(e); } }, 1200);
   IFAV.forEach(c => { const b = BEST[chKey(c.name)]; if (b && b !== c.url && (GTVH || (ALT.get(chKey(c.name)) || []).includes(b))) c.url = b; });
   favBack(); LISTSOK = Date.now(); if (GTVH) { setTimeout(bakLoad, 60e3); setTimeout(fullAll, 1500); }
   iptvHdrSend(ILIST);
@@ -7118,19 +7118,32 @@ setTimeout(openHdr, 500);
 const openWhy = c => { const z = [c.url, ...c.palts].filter(u => isSite(u) && OPENOK[u] === 0).map(u => SITEWHY[String(OPENX.why[u] || 's0').slice(1)])[0]; if (z) return z; const v = [c.url, ...c.palts].filter(u => !isSite(u)).map(u => OPENX.why[u] || 0); return v.some(x => x === 401 || x === 403 || x === 451) ? 'محجوبة هنا' : v.every(x => x === 404 || x === 410) ? 'رابطها تغيّر' : 'ما ترد'; };
 const isSite = u => /#dcsite/.test(u || '');   // 🌐 the broadcaster's own page, opened inside the player (PlayerActivity.sitePlay): after the links that may play, before those known not to
 const openUrls = n => { const k = hk(n); if (!k) return []; const e = SRC.direct.find(x => hk(x[0]) === k); return e ? e[1].map((u, i) => [OPENOK[u] === 1 ? 0 : OPENOK[u] === 0 ? 3 : isSite(u) ? 2 : 1, i, u]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]) : []; };
-const openSt = c => { const l = [c.url, ...c.palts], v = l.filter(u => !isSite(u)).map(u => OPENOK[u]); return v.includes(1) || l.some(u => isSite(u) && OPENOK[u] === 1) ? 1 : v.every(x => x === 0) ? (l.some(u => isSite(u) && OPENOK[u] !== 0) ? 3 : 0) : 2; };
+const openSt = c => { if (c.own) return 4; const l = [c.url, ...c.palts], v = l.filter(u => !isSite(u)).map(u => OPENOK[u]); return v.includes(1) || l.some(u => isSite(u) && OPENOK[u] === 1) ? 1 : v.every(x => x === 0) ? (l.some(u => isSite(u) && OPENOK[u] !== 0) ? 3 : 0) : 2; };
 // what the page of a channel did in the player on this TV: it played, or it is not offered again (until the check is pressed)
 const SITEWHY = { 0: 'الموقع ما شغّل البث', 3: 'الموقع يطلب حساب', 4: 'الموقع يحوّل لصفحة ثانية', 5: 'الموقع يعرض إعلان' };   // what the page turned out to be
 window.siteSaid = (u, v) => { OPENOK[u] = v === '1' || v === 1 ? 1 : 0; if (OPENOK[u]) delete OPENX.why[u]; else OPENX.why[u] = 's' + v; try { localStorage.openok = JSON.stringify(OPENOK); localStorage.openx = JSON.stringify(OPENX); } catch (e) { swallow(e); } try { openUi(); } catch (e) { swallow(e); } };   // 1 plays · 3 from its site · 2 not checked · 0 nothing here
+// 📂 (30 Dec: «قنوات مثل الكأس وأبوظبي الرياضية ودبي لم تظهر») those have no open stream any more: the row shows them from the owner's own lists, beside the open ones. 🪑 Only a card: nothing asks their address,
+// the player opens the one that is pressed — they are in neither the check nor «جرّبها كلها»
+const OWNW = new Map([...[1, 2, 3].map(i => 'Dubai Sports ' + i), ...[1, 2, 3, 4].map(i => 'AD Sports ' + i), ...[1, 2, 3, 4, 5, 6].map(i => 'Alkass ' + i), ...[1, 2, 3].map(i => 'Thmanyah ' + i)].map(n => [k1N(n), n]));
+let OWNR = [], OWNSIG = '';
+function ownPick(l) {
+  const by = new Map(), q = n => /\bfhd\b/i.test(n) ? 0 : /4k|uhd|hevc|h ?265/i.test(n) ? 3 : /\bsd\b|low|backup/i.test(n) ? 4 : /\bhd\b/i.test(n) ? 1 : 2; for (const c of l) { if (!c.mine || !/^https?:/.test(c.url || '')) continue; const k = k1N(c.name); if (OWNW.has(k)) (by.get(k) || by.set(k, []).get(k)).push(c); }
+  return [...OWNW].filter(([k]) => by.has(k)).map(([k, n]) => { const x = by.get(k).sort((a, b) => q(a.name) - q(b.name)); return { ...x[0], name: n, palts: [...new Set(x.slice(1).map(c => c.url))].filter(u => u !== x[0].url).slice(0, 6), own: 1 }; });
+}
+function ownRow() {
+  const sig = ILIST.length + '|' + listsAt; if (sig === OWNSIG) return OWNR; OWNSIG = sig; OWNR = ownPick(ILIST);
+  if (!OWNR.length && GTVH && TV.m3uFind) storeFind(/dubai|دبي|kass|الكأس|الكاس|thmanyah|ثمانية|abu ?dhabi|أبو ?ظبي|ابو ?ظبي|\bad ?sport/i, 400).then(l => { const o = ownPick(l.map(c => ({ ...c, mine: 1 }))); if (o.length) { OWNR = o; openUi(); } }).catch(swallow);   // Mi: its lists stay in the app's store
+  return OWNR;
+}
 function openUi() {
   const el = $(GTVH ? '#g-op' : '#s-op'), on = !SERIES() && SRC.open.length > 0; if (!el) return;
   if (GTVH) { el.hidden = $('#g-oph').hidden = !on; } else $('#shOpen').style.display = on ? '' : 'none'; if (!on) return;
   const l = SRC.open.map(n => { const u = openUrls(n); return u.length ? { name: n, url: u[0], palts: u.slice(1), logo: '', pl: '🌍 رياضة مفتوحة', group: '🌍 رياضة مفتوحة', pub: 1 } : null; }).filter(Boolean), rk = c => [1, 3, 2, 0].indexOf(openSt(c));
   const up = l.filter(c => openSt(c) === 1).length, hid = up ? l.filter(c => openSt(c) === 0).length : 0;   // checked: only those that play here are shown (the check asks them all again)
-  OPENALL = l; OPENL = (up ? l.filter(c => openSt(c) !== 0) : l).map((c, i) => [rk(c), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+  OPENALL = l; OPENL = (up ? l.filter(c => openSt(c) !== 0) : l).map((c, i) => [rk(c), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]).concat(ownRow());
   setRow(el, `<button class="gcard gupd f" data-act="opchk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></svg><b>افحصها من هنا</b><small>${esc(openCheck.say || (hid ? AR(up) + ' تعمل · ' + AR(hid) + ' مخفية' : 'OK: أي قناة تعمل عندك'))}</small></button>`
     + (TV.playTest ? '<button class="gcard gupd f" data-act="optry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M10 8.5v5l4.5-2.5zM8 21h8"/></svg><b>جرّبها كلها</b><small>يشغّل كل قناة ثواني ويتأكد من صورتها</small></button>' : '')
-    + OPENL.map((c, i) => { const t = openSt(c); return `<button class="gcard gch f" data-ilist="open" data-i="${i}"${t === 0 ? ' style="opacity:.45"' : ''}>${t === 1 ? '<em class="glv" style="background:#1f9d55">تعمل</em>' : t === 3 ? '<em class="glv" style="background:#2563eb">🌐 الموقع</em>' : t === 0 ? '<em class="glv" style="background:#555">' + openWhy(c) + '</em>' : ''}${lgImg(c.name, '')}<span>${esc(c.name)}</span></button>`; }).join(''));
+    + OPENL.map((c, i) => { const t = openSt(c); return `<button class="gcard gch f" data-ilist="open" data-i="${i}"${t === 0 ? ' style="opacity:.45"' : ''}>${t === 4 ? '<em class="glv" style="background:#7c5cff">اشتراكك</em>' : t === 1 ? '<em class="glv" style="background:#1f9d55">تعمل</em>' : t === 3 ? '<em class="glv" style="background:#2563eb">🌐 الموقع</em>' : t === 0 ? '<em class="glv" style="background:#555">' + openWhy(c) + '</em>' : ''}${lgImg(c.name, '')}<span>${esc(c.name)}</span></button>`; }).join(''));
 }
 /** the check's result on one screen, each reason with its channels (the server's own code beside them): enough to tell what to look for next */
 function openSay() {

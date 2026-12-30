@@ -9,6 +9,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read   # the builds' numbers, for the earlier versions
 concurrency:
   group: pages
   cancel-in-progress: true
@@ -18,8 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - run: npm i --prefix vendor --no-save --silent hls.js@1.5.15 mpegts.js@1.7.3   # the light web version's players
       - run: python3 web/build.py
+      - name: The earlier versions, each at its own link (/v/466/ …)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: python3 web/versions.py
       - name: The release's APKs for the remote's update (same site, so the phone can fetch them)
         env: { GH_TOKEN: '${{ github.token }}' }
         run: mkdir -p _site/apk && gh release download latest -p 'DriveCastTV*.apk' -D _site/apk || true
