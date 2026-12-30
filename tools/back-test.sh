@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ⏪ BACK from the player in three steps, and no black screen on the way home (an emulator with the Lite edition): screenshots in ./back-test/
-set -u
+set -u; case "$(git log -1 --format=%s)" in *try-links*) exec bash tools/try-links.sh "$1";; esac
 case "$(git log -1 --format=%s)" in *play-all*) exec bash tools/play-all.sh "$1";; esac   # every open channel for real, instead of this walk
 PKG=app.drivecast.tv.lite; O=back-test; mkdir -p $O; : > $O/report.md
 key() { adb shell input keyevent "$1"; sleep "${2:-0.8}"; }; shot() { adb exec-out screencap -p > "$O/$1.png"; }
