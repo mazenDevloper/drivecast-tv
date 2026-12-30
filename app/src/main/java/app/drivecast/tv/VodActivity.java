@@ -71,7 +71,8 @@ public class VodActivity extends Activity {
         } catch (Exception e) { finish(); return; }
         if (items.isEmpty()) { finish(); return; }
 
-        Net.Http http = new Net.Http("Mozilla/5.0 (Linux; Android 12) DriveCastTV", 15000, 20000);   // 🌐 Cronet when ready (see Net)
+        final boolean mine = !urls.isEmpty() && Iptv.seat(urls.get(0)); final String was = "Mozilla/5.0 (Linux; Android 12) DriveCastTV";   // 🪪 the lists' own episodes are asked under the name their channels are (a server may turn an unknown one away with 404); refused, once under the other
+        Net.Http http = new Net.Http(mine ? Iptv.uaFor(urls.get(0)) : was, 15000, 20000);   // 🌐 Cronet when ready (see Net)
         player = new ExoPlayer.Builder(this).setMediaSourceFactory(new DefaultMediaSourceFactory(new androidx.media3.datasource.DefaultDataSource.Factory(this, http)))   // http, and the TV's own recordings (file://)
             .setSeekBackIncrementMs(10_000).setSeekForwardIncrementMs(10_000).build();
         view.setPlayer(player);
@@ -83,7 +84,7 @@ public class VodActivity extends Activity {
                 boolean net = e.errorCode >= PlaybackException.ERROR_CODE_IO_UNSPECIFIED && e.errorCode < PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED;
                 h.removeCallbacks(hideTitle); title.setVisibility(View.VISIBLE);
                 final int k = player == null ? -1 : player.getCurrentMediaItemIndex(); if (k < 0 || k >= urls.size()) return; final long at = Math.max(0, player.getCurrentPosition());
-                if (net && ++again == 1) { title.setText("⏳ أعيد المحاولة…"); h.postDelayed(() -> { if (player != null) { player.prepare(); player.play(); } }, 2500); return; }   // the server has not let the channel before go yet (some say so with 404)
+                if (net && ++again == 1) { title.setText("⏳ أعيد المحاولة…"); if (mine && code >= 400) http.setUserAgent(was); h.postDelayed(() -> { if (player != null) { player.prepare(); player.play(); } }, 2500); return; }   // the server has not let the channel before go yet (some say so with 404)
                 if (net && !alts.get(k).isEmpty()) {   // 🔁 the server gave its episodes new numbers: the address it gives now, then the same episode in another of your lists (one after the other, never two together)
                     altOn = alts.get(k).remove(0); title.setText("⏳ أجيب الرابط الجديد للحلقة…"); player.replaceMediaItem(k, new MediaItem.Builder().setUri(altOn).setMediaMetadata(new MediaMetadata.Builder().setTitle(names.get(k)).build()).build());
                     h.postDelayed(() -> { if (player != null) { player.seekTo(k, at); player.prepare(); player.play(); } }, PlayerActivity.SEAT_REST); return; }

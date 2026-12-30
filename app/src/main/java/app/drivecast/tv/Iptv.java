@@ -40,6 +40,17 @@ final class Iptv {
             return "الحساب شغّال" + (max > 0 ? " (" + on + " من " + max + ")" : "") + " — العطل من هالقناة";
         } catch (Throwable t) { return "سيرفر القائمة ما يرد من نت البيت"; } finally { if (h != null) h.disconnect(); }
     }
+    /** 🔎 (30 Dec: the T6's two servers «ما يرد») the account's own page (player_api: no channel), with what the server answered: its code, how fast, and to which client name. Asked as an IPTV player,
+     *  and when that is refused once more as a browser. {code, ms, ua, body} — code 0: no answer, `err` says how */
+    static String ask(String api) {
+        org.json.JSONObject o = new org.json.JSONObject(); if (api == null || !api.matches("https?://[^/\\s]+/player_api\\.php\\?\\S+") || api.contains("action=")) return "{}";
+        for (String a : new String[] { ua(), HomeActivity.BROWSER }) { HttpURLConnection h = null; long t = System.currentTimeMillis();
+            try { h = (HttpURLConnection) new java.net.URL(api).openConnection(); h.setConnectTimeout(7000); h.setReadTimeout(8000); h.setRequestProperty("User-Agent", a); h.setRequestProperty("Accept", "*/*"); int code = h.getResponseCode(); o.put("code", code).put("ua", a.equals(HomeActivity.BROWSER) ? "browser" : "player").put("server", String.valueOf(h.getHeaderField("Server"))).put("ms", System.currentTimeMillis() - t); o.remove("err");
+                if (code == 200) { java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream(); byte[] x = new byte[8192]; int n; try (java.io.InputStream in = h.getInputStream()) { while ((n = in.read(x)) > 0 && b.size() < 256 * 1024) b.write(x, 0, n); } o.put("body", b.toString("UTF-8")); break; }
+            } catch (Throwable e) { try { if (o.optInt("code") == 0) o.put("code", 0).put("err", e.getClass().getSimpleName() + ": " + String.valueOf(e.getMessage()).replaceAll("(username|password)=[^&\\s]+", "$1=***")).put("ms", System.currentTimeMillis() - t); } catch (Exception ignored) { } if (o.optInt("code") == 0) break; } finally { if (h != null) h.disconnect(); }
+        }
+        return o.toString();
+    }
     private static int num(String s) { try { return Integer.parseInt(s.trim()); } catch (Exception e) { return 0; } }
 
     static void init(Context c) { if (c != null) app = c.getApplicationContext(); }

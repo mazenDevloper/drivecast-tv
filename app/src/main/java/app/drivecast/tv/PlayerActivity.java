@@ -1921,13 +1921,15 @@ public class PlayerActivity extends Activity {
             ws.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
             try { android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(yt, true); } catch (Throwable ignored) { }
             yt.setWebViewClient(new android.webkit.WebViewClient() {
+                @Override public void onReceivedHttpError(android.webkit.WebView v, android.webkit.WebResourceRequest q, android.webkit.WebResourceResponse r) { if (siteNow != null) siteLog("http " + r.getStatusCode() + " " + q.getUrl().getHost() + q.getUrl().getPath()); }
+                @Override public void onReceivedError(android.webkit.WebView v, android.webkit.WebResourceRequest q, android.webkit.WebResourceError r) { if (siteNow != null) siteLog("net " + r.getDescription() + " " + q.getUrl().getHost() + q.getUrl().getPath()); }
                 @Override public void onPageStarted(android.webkit.WebView v, String u, android.graphics.Bitmap b) { if (!newer) v.evaluateJavascript(NEWER, null); }
                 @Override public void onPageFinished(android.webkit.WebView v, String u) { if (siteNow != null) v.evaluateJavascript(SITE_JS.replace("@PATH@", org.json.JSONObject.quote(sitePath())).replace("@PICK@", org.json.JSONObject.quote(sitePick)), null); }
                 @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView v, android.webkit.WebResourceRequest r) { String c = r.getUrl() == null ? "" : String.valueOf(r.getUrl().getScheme()); return !(c.equals("http") || c.equals("https") || c.equals("about")); }   // (a page never opens another app)
             });
             try { if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT)) { androidx.webkit.WebViewCompat.addDocumentStartJavaScript(yt, NEWER, java.util.Collections.singleton("*")); newer = true; } } catch (Throwable ignored) { }
             yt.setWebChromeClient(new android.webkit.WebChromeClient() {
-                @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage m) { if (siteNow != null && m.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) siteLog("page: " + m.message() + " @" + m.sourceId().replaceAll("^.*/", "") + ":" + m.lineNumber()); return true; }
+                @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage m) { if (siteNow != null && !m.message().startsWith("[Report Only]") && m.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR) siteLog("page: " + m.message() + " @" + m.sourceId().replaceAll("^.*/", "") + ":" + m.lineNumber()); return true; }
                 @Override public void onPermissionRequest(android.webkit.PermissionRequest r) {   // the site's own player, as in any browser; nothing else is given (no camera, no microphone)
                     for (String x : r.getResources()) if (android.webkit.PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID.equals(x)) { r.grant(new String[] { x }); return; } r.deny();
                 }

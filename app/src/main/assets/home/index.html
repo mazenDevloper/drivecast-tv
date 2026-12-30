@@ -5581,11 +5581,11 @@ window.remoteCall = q => {
     case 'shorts': { const m = chNumMap(); return out({ l: Object.keys(m).filter(k => m[k] && m[k].name).sort((x, y) => x - y).map(k => ({ k, n: m[k].name })) }); }
     case 'shortgo': { shortcutGo(String(a.k || '')); return out({ ok: 1 }); }
     case 'playtest': return out(a.go ? { ok: playTest() } : { t: TV.playState ? JSON.parse(TV.playState()) : null });
-    case 'accts': { if (a.go) (async () => { ACCTS = null; const o = []; for (const b of xsBases()) { const d = await getText1(b.api).catch(() => null); let u = null; try { u = JSON.parse(d).user_info; } catch (e) { swallow(e); } o.push({ h: b.o.replace(/^https?:\/\//, ''), ...(u ? { ...acctSay(u), on: +u.active_cons || 0, max: +u.max_connections || 0 } : { i: '🔴', t: d ? 'رد بدون حالة' : 'ما يرد' }) }); } ACCTS = o; })(); return out({ l: ACCTS }); }   // 🔎 «حالة قوائمك» for the phone
+    case 'accts': { if (a.go) (async () => { ACCTS = null; const o = []; for (const b of xsBases()) { const { u, code, ms, say, err, ua } = await acctAsk(b.api); o.push({ h: b.o.replace(/^https?:\/\//, ''), code, ms, err, ua, ...(u ? { ...acctSay(u), on: +u.active_cons || 0, max: +u.max_connections || 0 } : { i: '🔴', t: say }) }); } ACCTS = o; })(); return out({ l: ACCTS }); }   // 🔎 «حالة قوائمك» for the phone
     case 'open1': { const c = playList().find(x => x.n === a.n); if (!c) return out({ ok: 0 }); playChannel([{ name: c.n, url: c.u[0], alts: c.u.slice(1), palts: c.u.slice(1), logo: '', group: '🌍 رياضة مفتوحة', pub: 1 }], 0); return out({ ok: 1 }); }   // 🌍 one open channel, from the phone
     case 'series': return out({ l: SER.slice(0, 60).map((r, i) => ({ i, n: r.title, c: r.eps.length, seat: r.eps.some(y => y.c && seat(y.c.url || '')) ? 1 : 0 })) });   // 🎬 the series of the lists, from the phone: their names, and one episode played as OK does
     case 'serplay': { const r = SER[+a.i], x = r && r.eps[+a.e || 0]; if (!x || r.title !== a.n) return out({ ok: 0 }); serPlay(r, x, 0); return out({ ok: 1, s: x.s, e: x.e, alts: (x.alts || []).length }); }
-    case 'hosttest': { if (a.t) hostTest(String(a.t)); return out({ on: HT.on, l: HT.l.map(r => ({ h: r.h, i: r.i, t: r.t, ok: r.ok || 0 })) }); }   // 🔑 many addresses of one account
+    case 'hosttest': { if (a.t) hostTest(String(a.t)); else if (Array.isArray(a.hosts)) { const b = xsBases()[0]; if (b) hostTest(a.hosts.filter(h => /^[a-z0-9.-]+(:\d+)?$/i.test(h)).map(h => `http://${h}/get.php?username=${encodeURIComponent(b.un)}&password=${encodeURIComponent(b.pw)}&type=m3u_plus&output=ts`).join('\n')); } return out({ on: HT.on, l: HT.l.map(r => ({ h: r.h, i: r.i, t: r.t, ok: r.ok || 0, code: r.code, ms: r.ms, err: r.err || '' })) }); }   // 🔑 many addresses of one account
     case 'hostuse': { const r = HT.l[+a.i]; if (CTX && CTX.hosts) ctxClose(); hostUse(r); return out({ ok: r && r.ok ? 1 : 0, h: r ? r.h : '' }); }
     case 'm3ust': { const u = String(a.u || ''); return out({ has: m3uList().includes(u) ? 1 : 0, n: M3UN[u] || 0, done: M3UN[u] != null || M3UE[u] ? 1 : 0, e: M3UE[u] && !M3UN[u] ? m3uWhy(M3UE[u]) : '', pl: plName(u) }); }   // 📂 how the list just added from the phone fares
     case 'playlists': { const m = new Map();
@@ -7195,8 +7195,15 @@ async function acctCheck() {
   const M = new Map(); for (const c of [...ILIST, ...STARL]) { if (!c.mine) continue; const x = XTU.exec(c.url || ''), k = x ? x[1] + '\n' + x[2] : ''; if (x && !M.has(k)) M.set(k, { n: (c.pl ? c.pl + ' · ' : '') + x[1].replace(/^https?:\/\//, ''), api: `${x[1]}/player_api.php?username=${encodeURIComponent(decodeURIComponent(x[2]))}&password=${encodeURIComponent(decodeURIComponent(x[3]))}` }); }
   for (const b of xsBases()) if (![...M.values()].some(v => v.api === b.api)) M.set(b.api, { n: b.o.replace(/^https?:\/\//, ''), api: b.api });
   rows.length = 0; if (!M.size) rows.push({ i: '⚪', n: 'قوائمك روابط عادية', t: 'ما فيها حساب ينسأل عنه السيرفر' }); draw();
-  for (const v of [...M.values()].slice(0, 8)) { const r = { n: v.n, t: '⏳' }; rows.push(r); draw(); const d = await getText1(v.api).catch(() => null); let u = null; try { u = d && JSON.parse(d).user_info; } catch (e) { swallow(e); }
-    if (!u) { r.i = '🔴'; r.t = d ? 'السيرفر رد، لكن بدون حالة الحساب' : 'السيرفر ما يرد من هالنت'; } else { const a = acctSay(u); r.i = a.i; r.t = a.t; } draw(); }
+  for (const v of [...M.values()].slice(0, 8)) { const r = { n: v.n, t: '⏳' }; rows.push(r); draw(); const { u, code, say } = await acctAsk(v.api);
+    if (!u) { r.i = '🔴'; r.t = code === 200 ? 'السيرفر رد، لكن بدون حالة الحساب' : code ? say : 'السيرفر ما يرد من هالنت'; } else { const a = acctSay(u); r.i = a.i; r.t = a.t; } draw(); }
+}
+/** 🔎 the account's page and what became of the question: {u: user_info, code, ms, say}. No channel is opened */
+async function acctAsk(api) {
+  const t0 = Date.now(); let r = null; if (TV.ask && TV !== FAKE) r = await new Promise(ok => { const n = '__cb' + (++cbN), t = setTimeout(() => { window[n] = () => { delete window[n]; }; ok({}); }, 34e3); window[n] = x => { clearTimeout(t); delete window[n]; try { ok(JSON.parse(x)); } catch (e) { ok({}); } }; TV.ask(api, n); });
+  else { const d = await Promise.race([getText1(api).catch(() => null), new Promise(z => setTimeout(z, 9000, null))]); r = { code: d ? 200 : 0, body: d, ms: Date.now() - t0 }; }
+  let u = null; try { u = r.body && JSON.parse(r.body).user_info; } catch (e) { swallow(e); }
+  return { u: u || null, code: r.code || 0, ms: r.ms || Date.now() - t0, ua: r.ua || '', err: r.err || '', say: u ? '' : r.code === 200 ? 'رد، لكن مو سيرفر اشتراك' : r.code ? 'السيرفر رفض (رمز ' + r.code + ')' : 'ما يرد من هالنت' };
 }
 /** what a server says of an account: on or stopped, how many devices are on it, until when */
 function acctSay(u) {
@@ -7211,8 +7218,7 @@ async function hostTest(text, tv) {
   const l = hostLinks(text); if (HT.on || !l.length) return; HT.on = 1; HT.l = l.map(x => ({ ...x, i: '⏳', t: 'أسأله…' })); const me = CTX = { hosts: 1, b: document.activeElement }; $('#ctxName').textContent = 'أي رابط يرد؟'; $('#ctxLogo').src = '';
   const draw = () => { if (CTX !== me) return; const k = document.activeElement?.dataset?.ctx; $('#ctxBody').innerHTML = HT.l.map((r, i) => `<button class="f" data-ctx="ht${i}"><i>${r.i}</i>${AR(i + 1)} · <bdi>${esc(r.h)}</bdi><small style="display:block;opacity:.8;white-space:normal">${esc(r.t)}</small></button>`).join(''); ($(`#ctxBody [data-ctx="${k}"]`) || $('#ctxBody .f'))?.focus({ preventScroll: true }); };
   draw(); $('#ctx').classList.add('on'); draw();
-  try { for (const r of HT.l) { const t0 = Date.now(), d = await Promise.race([getText1(`${r.o}/player_api.php?username=${encodeURIComponent(r.un)}&password=${encodeURIComponent(r.pw)}`).catch(() => null), new Promise(z => setTimeout(z, 9000, null))]); r.ms = Date.now() - t0; let u = null; try { u = d && JSON.parse(d).user_info; } catch (e) { swallow(e); }
-      if (!u) { r.i = '🔴'; r.t = d ? 'رد، لكن مو سيرفر اشتراك' : 'ما يرد من هالنت'; } else { const s = acctSay(u); r.ok = s.good ? 1 : 0; r.i = s.i; r.t = `رد خلال ${(r.ms / 1000).toFixed(1)} ث · ` + s.t; } draw(); }
+  try { for (const r of HT.l) { const { u, code, ms, say, err } = await acctAsk(`${r.o}/player_api.php?username=${encodeURIComponent(r.un)}&password=${encodeURIComponent(r.pw)}`); r.ms = ms; r.code = code; r.err = err; if (!u) { r.i = '🔴'; r.t = say; } else { const s = acctSay(u); r.ok = s.good ? 1 : 0; r.i = s.i; r.t = `رد خلال ${(r.ms / 1000).toFixed(1)} ث · ` + s.t; } draw(); }
     const b = HT.l.filter(r => r.ok).sort((a, c) => a.ms - c.ms)[0]; if (b) { b.t = '⚡ الأسرع · ' + b.t; draw(); } } finally { HT.on = 0; }
 }
 function hostUse(r) {

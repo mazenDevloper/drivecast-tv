@@ -746,6 +746,8 @@ public class HomeActivity extends Activity {
 
         /** the daily channel scan: starts it when the last one is over a day old (or force), true if it started */
         /** 🔗 a match's links looked at once as it starts (page: kickCheck): cb({url: 1|0}); not kept with the daily scan */
+        /** 🔎 an account's own page with the server's exact answer (Iptv.ask) */
+        @JavascriptInterface public void ask(String api, String cb) { new Thread(() -> { String r = Iptv.ask(api); runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window." + cb + "&&" + cb + "(" + JSONObject.quote(r) + ")", null); }); }, "acct-ask").start(); }
         /** ▶️ «جرّبها كلها»: every open channel for real, a few seconds each */
         @JavascriptInterface public boolean playTest(String json) { return PlayTest.start(json); }
         @JavascriptInterface public String playState() { return PlayTest.state(); }
