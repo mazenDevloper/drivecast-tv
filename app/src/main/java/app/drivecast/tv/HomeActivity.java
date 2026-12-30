@@ -79,6 +79,7 @@ public class HomeActivity extends Activity {
                 }
             };
             getApplicationContext().registerReceiver(waker, new android.content.IntentFilter(Intent.ACTION_SCREEN_ON));
+            getApplicationContext().registerReceiver(sitePos, new android.content.IntentFilter("app.drivecast.SITE_POS"), "app.drivecast.SITE", null, android.os.Build.VERSION.SDK_INT >= 33 ? 2 : 0);   // 2 = RECEIVER_EXPORTED: heard only from an app signed with our key
         }
     }
     static boolean booted; static String wake = ""; static android.content.BroadcastReceiver waker;
@@ -377,6 +378,10 @@ public class HomeActivity extends Activity {
     }
     private final android.os.Handler h2 = new android.os.Handler(android.os.Looper.getMainLooper());
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); h2.removeCallbacks(watch); if (f) h2.postDelayed(watch, 20_000); }
+    /** where an episode stopped in the Shahid player: kept like the lists' own (vodPos) */
+    private static final android.content.BroadcastReceiver sitePos = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent in) {
+        HomeActivity a = alive; String u = in.getStringExtra("url"); if (a != null && u != null) a.run("window.vodPos && vodPos(" + JSONObject.quote(u) + "," + in.getLongExtra("pos", 0) + "," + in.getLongExtra("dur", 0) + ")");
+    } };
     void run(String js) { if (web != null) web.evaluateJavascript(js, null); }
     /** a list read from its server into its store when nothing is kept or it is due (the page's m3uBuild, the player's search of sources); what went wrong, "" = nothing */
     static String m3uPull(java.io.File d, String file) {
@@ -621,6 +626,14 @@ public class HomeActivity extends Activity {
         /** 🎞️ episodes and films in the media player (VodActivity), not the channels' player: [{url,name,st}] */
         @JavascriptInterface
         public void vod(String itemsJson, int index) { try { startActivity(VodActivity.of(HomeActivity.this, itemsJson, index)); } catch (Exception e) { Crash.note(HomeActivity.this, "vod: " + e); } }
+
+        /** 🦊 Shahid's free episodes where this TV's own browser is too old for Shahid: DriveCast's Shahid player (branch site-player), when installed */
+        @JavascriptInterface
+        public boolean siteOn() { try { getPackageManager().getPackageInfo("app.drivecast.site", 0); return true; } catch (Exception e) { return false; } }
+        @JavascriptInterface
+        public void sitePlay(String itemsJson, int index) {
+            runOnUiThread(() -> { try { PlayerActivity.give(); startActivity(new Intent().setClassName("app.drivecast.site", "app.drivecast.site.Main").putExtra("eps", itemsJson).putExtra("i", index)); } catch (Exception e) { Crash.note(HomeActivity.this, "site: " + e); run("window.toast && toast('⛔ مشغّل شاهد ما انفتح')"); } });
+        }
 
         /** IPTV with each channel's logo and group too (the player's info bar): [{url,name,logo,group}] */
         @JavascriptInterface

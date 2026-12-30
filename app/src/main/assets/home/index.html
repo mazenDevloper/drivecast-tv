@@ -7538,13 +7538,16 @@ function serSeasons(focusX) {
 // Shahid's page plays only in a browser newer than Chrome 142 (its own rule; an older TV like the T6 has 91): there its app is opened, when it is installed
 function shWeb() { return +(/Chrome\/(\d+)/.exec(navigator.userAgent) || [])[1] > 142; }
 const shApp = () => APPS.some(a => /shahid/i.test(a.pkg + ' ' + a.label));
-const shFree = y => { if (!shWeb() && !shApp()) return ''; const u = !y || y.yt ? '' : y.shf || (y.sh && y.free ? y.sh : ''), id = (/\/id-(\d+)/.exec(u) || [])[1]; return id ? 'https://shahid.mbc.net/ar/player/episodes/x/id-' + id + '#dcsite' : ''; };
+// 🦊 (30 Dec: «بدون تطبيق للحلقات المجانية») or DriveCast's own Shahid player (branch site-player: Shahid's page in a current engine), when it is on this TV
+let SITEON; const siteOn = () => SITEON ?? (SITEON = !!(TV.siteOn && TV.siteOn()));
+const shFree = y => { if (!shWeb() && !siteOn() && !shApp()) return ''; const u = !y || y.yt ? '' : y.shf || (y.sh && y.free ? y.sh : ''), id = (/\/id-(\d+)/.exec(u) || [])[1]; return id ? 'https://shahid.mbc.net/ar/player/episodes/x/id-' + id + '#dcsite' : ''; };
 function serPlay(r, x, st) {
   if (!x) return;
-  if (shFree(x) && !shWeb()) { if (SERV) serClose(); toast('📺 الحلقة ' + AR(x.e) + ' في تطبيق شاهد', 2500); return TV.link(x.shf || x.sh); }
-  if (shFree(x) && TV.watchFull) {
+  if (shFree(x) && !shWeb() && !siteOn()) { if (SERV) serClose(); toast('📺 الحلقة ' + AR(x.e) + ' في تطبيق شاهد', 2500); return TV.link(x.shf || x.sh); }
+  if (shFree(x) && (siteOn() || TV.watchFull)) {
     const l = r.eps.filter(shFree), k = l.indexOf(x), many = l.some(z => z.s > 1); if (SERV) serClose();
-    return TV.watchFull(JSON.stringify(l.map((y, j) => { const url = shFree(y); SERIDX.set(url, { r, x: y }); return { url, name: r.title + ' · ' + (many ? 'م' + AR(y.s) + ' ' : '') + 'ح' + AR(y.e), logo: r.logo || '', vod: 1, group: r.title, pl: '', st: j === k ? (st || 0) : 0, alts: y.sh ? [] : [y.c.url, ...(y.alts || [])] }; })), k);
+    const js = JSON.stringify(l.map((y, j) => { const url = shFree(y); SERIDX.set(url, { r, x: y }); return { url, name: r.title + ' · ' + (many ? 'م' + AR(y.s) + ' ' : '') + 'ح' + AR(y.e), logo: r.logo || '', vod: 1, group: r.title, pl: '', st: j === k ? (st || 0) : 0, alts: y.sh ? [] : [y.c.url, ...(y.alts || [])] }; }));
+    return !shWeb() && siteOn() ? TV.sitePlay(js, k) : TV.watchFull(js, k);
   } if (x.sh && !x.yt) return shGo(r, x); const list = r.eps.filter(x.yt ? y => y.yt : y => !y.sh), k = list.indexOf(x);   // (29 Dec: one YouTube episode among them moved the lists' own ones to another player — each kind keeps its own)
   const items = list.map((y, j) => ({ url: y.c.url, name: r.title + ' · ' + (list.some(z => z.s > 1) ? 'م' + AR(y.s) + ' ' : '') + 'ح' + AR(y.e), logo: r.logo || y.c.logo || '', vod: 1, group: r.title, pl: y.c.pl || '', ua: y.c.ua || '', ref: y.c.ref || '', org: y.c.org || '', ...(y.alts ? { alts: y.alts } : {}), st: j === k ? (st || 0) : 0 }));
   if (SERV) serClose();
