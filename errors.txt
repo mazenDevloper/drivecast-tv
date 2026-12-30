@@ -1,0 +1,45 @@
+12-30 16:30:23.113  2929  2957 I GeckoSession: zerdatime 55720 - chrome startup finished
+12-30 16:30:23.326  2929  2929 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@f0ab757
+12-30 16:30:25.457  2929  2929 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://shoof.alkass.net/live-tv?ch=one
+12-30 16:30:28.207  2929  2929 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://shoof.alkass.net/login?returnUrl=%2Flive-tv%3Fch%3Done
+12-30 16:30:28.649  2929  2929 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://accounts.google.com/gsi/button?theme=filled_black&size=large&shape=pill&width=320&is_fedcm_supported=false&ux_mode=popup&fedcm_button=false&client_id=853296030946-655lchn7onc9sekdgr8bbhhafk7g82rq.apps.googleusercontent.com&iframe_id=gsi_228267_811546&cas=Rrp1WUVGSI5vi6ERDiquvISWzWGpzIWhMAzHwUB7a58
+12-30 16:30:34.463  2929  2957 E GeckoConsole: [JavaScript Error: "TypeError: can't access property "WindowEventDispatcher", win is null" {file: "resource://gre/modules/GeckoViewSessionStore.sys.mjs" line: 149}]
+12-30 16:30:34.741  3377  3465 E Isolated Web Content: [JavaScript Error: "The resource at “https://play.google.com/log?format=json&hasfast=true&authuser=0” was blocked due to its Cross-Origin-Resource-Policy header (or lack thereof). See https://developer.mozilla.org/docs/Web/HTTP/Cross-Origin_Resource_Policy_(CORP)#" {file: "https://accounts.google.com/gsi/button?theme=filled_black&size=large&shape=pill&width=320&is_fedcm_supported=false&ux_mode=popup&fedcm_button=false&client_id=853296030946-655lchn7onc9sekdgr8bbhhafk7g82rq.apps.googleusercontent.com&iframe_id=gsi_228267_811546&cas=Rrp1WUVGSI5vi6ERDiquvISWzWGpzIWhMAzHwUB7a58" line: 0}]
+12-30 16:30:38.708  2929  2929 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+12-30 16:31:04.192  2929  2929 D GeckoSession: handleMessage GeckoView:OnLoadRequest uri=https://accounts.google.com/o/oauth2/v2/auth?as=xgMMb_5YVItLE_mdS-7Zl7OXrMdYVQuDWltr6Dzo1NE&client_id=853296030946-655lchn7onc9sekdgr8bbhhafk7g82rq.apps.googleusercontent.com&scope=openid%20email%20profile&response_type=id_token&gsiwebsdk=gis_attributes&redirect_uri=gis_transform&response_mode=form_post&origin=https%3A%2F%2Fshoof.alkass.net&display=popup&prompt=select_account&gis_params=GAcqK3hnTU1iXzVZVkl0TEVfbWRTLTdabDdPWHJNZFlWUXVEV2x0cjZEem8xTkU4AUJANDNjYTYxNDFjNGE5NGNlMGFlNGQ3YmNhM2M5MmY2ZjBmNjMwMDc5MzczZDEwMWMxZGJlM2RlNDRlZDU4OGViMw&gislp=1&upstream_experiment_id=117788636
+12-30 16:31:04.195  2929  2929 D GeckoSession: handleMessage GeckoView:OnNewSession uri=https://accounts.google.com/o/oauth2/v2/auth?as=xgMMb_5YVItLE_mdS-7Zl7OXrMdYVQuDWltr6Dzo1NE&client_id=853296030946-655lchn7onc9sekdgr8bbhhafk7g82rq.apps.googleusercontent.com&scope=openid%20email%20profile&response_type=id_token&gsiwebsdk=gis_attributes&redirect_uri=gis_transform&response_mode=form_post&origin=https%3A%2F%2Fshoof.alkass.net&display=popup&prompt=select_account&gis_params=GAcqK3hnTU1iXzVZVkl0TEVfbWRTLTdabDdPWHJNZFlWUXVEV2x0cjZEem8xTkU4AUJANDNjYTYxNDFjNGE5NGNlMGFlNGQ3YmNhM2M5MmY2ZjBmNjMwMDc5MzczZDEwMWMxZGJlM2RlNDRlZDU4OGViMw&gislp=1&upstream_experiment_id=117788636
+12-30 16:31:14.257  2929  2929 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+12-30 16:31:14.267  2929  2957 E GeckoConsole: [JavaScript Error: "TypeError: can't access property "WindowEventDispatcher", win is null" {file: "resource://gre/modules/GeckoViewSessionStore.sys.mjs" line: 149}]
+12-30 16:31:38.837  5518  5539 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 16:34:54.969  5461  5494 E AndroidRuntime: FATAL EXCEPTION: GoogleApiHandler
+12-30 16:34:54.969  5461  5494 E AndroidRuntime: Process: com.google.android.apps.maps, PID: 5461
+12-30 16:34:54.969  5461  5494 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-30 16:34:54.991  1056  2656 E AndroidRuntime: FATAL EXCEPTION: netscheduler-queue-handler
+12-30 16:34:54.991  1056  2656 E AndroidRuntime: Process: com.google.android.gms.persistent, PID: 1056
+12-30 16:34:54.991  1056  2656 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-30 16:34:55.966  5941  5961 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 5961 (Gecko), pid 5941 (.drivecast.site)
+12-30 16:34:56.971  5415  5533 E AndroidRuntime: FATAL EXCEPTION: SettingsIntelligenceLogWriter
+12-30 16:34:56.971  5415  5533 E AndroidRuntime: Process: com.android.settings, PID: 5415
+12-30 16:34:56.971  5415  5533 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-30 16:34:56.980  1627  1627 D AndroidRuntime: Shutting down VM
+12-30 16:34:56.980  1627  1627 E AndroidRuntime: FATAL EXCEPTION: main
+12-30 16:34:56.980  1627  1627 E AndroidRuntime: Process: com.android.dialer, PID: 1627
+12-30 16:34:56.980  1627  1627 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-30 16:34:56.980  1144  2286 E AndroidRuntime: FATAL EXCEPTION: [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] idle
+12-30 16:34:56.980  1144  2286 E AndroidRuntime: Process: com.google.android.gms, PID: 1144
+12-30 16:34:56.980  1144  2286 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-30 16:34:56.981  5545  5545 D AndroidRuntime: Shutting down VM
+12-30 16:34:56.981  5545  5545 E AndroidRuntime: FATAL EXCEPTION: main
+12-30 16:34:56.981  5545  5545 E AndroidRuntime: Process: com.google.android.apps.messaging, PID: 5545
+12-30 16:34:56.981  5545  5545 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-30 16:34:56.984  1144  1144 D AndroidRuntime: Shutting down VM
+12-30 16:34:56.984  1144  1144 E AndroidRuntime: FATAL EXCEPTION: main
+12-30 16:34:56.984  1144  1144 E AndroidRuntime: Process: com.google.android.gms, PID: 1144
+12-30 16:34:56.984  1144  1144 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-30 16:34:57.979   955   955 D AndroidRuntime: Shutting down VM
+12-30 16:34:57.979   955   955 E AndroidRuntime: FATAL EXCEPTION: main
+12-30 16:34:57.979   955   955 E AndroidRuntime: Process: com.android.phone, PID: 955
+12-30 16:34:57.979   955   955 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+12-30 16:35:04.999  6111  6111 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-30 16:35:05.001  6111  6111 I AndroidRuntime: Using default boot image
+12-30 16:35:05.001  6111  6111 I AndroidRuntime: Leaving lock profiling enabled

@@ -1,0 +1,9 @@
+--------- beginning of main
+12-30 16:30:19.000  2913  2913 I DCS     : === Alkass 1
+12-30 16:30:23.337  2929  2929 I DCS     : open shoof.alkass.net/live-tv
+12-30 16:30:34.429  2929  2929 I DCS     : page: {"k":"why","code":"sign","path":"shoof.alkass.net\/login","title":"تسجيل الدخول — شوف","words":"تسجيل الدخول استمتع بالأفلام والمسلسلات والرياضة والبث المباشر. Sign in with Google المتابعة باستخدام Apple أو البريد الإلكتروني كلمة المرور نسيت كلمة المرور؟ دخول إنشاء حساب جديد","buttons":["Shoof","Sign in with Google","Sign in with Google. Opens in new tab","المتابعة باستخدام Apple","نسيت كلمة المرور؟","دخول","إنشاء حساب جديد"]}
+12-30 16:30:34.430  2929  2929 I DCS     : answer sign
+12-30 16:30:38.671  2929  2929 I DCS     : signing in
+12-30 16:31:04.195  2929  2929 I DCS     : window accounts.google.com/o/oauth2/v2/auth
+12-30 16:32:00.078  5934  5934 I DCS     : === AD Sports
+12-30 16:33:16.982  6040  6040 I DCS     : === Thmanyah, as the engine itself
