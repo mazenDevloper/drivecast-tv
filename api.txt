@@ -1,0 +1,369 @@
+== GeckoPreferenceController
+Compiled from "GeckoPreferenceController.java"
+public class org.mozilla.geckoview.GeckoPreferenceController {
+  public static final int PREF_TYPE_INVALID;
+  public static final int PREF_TYPE_STRING;
+  public static final int PREF_TYPE_INT;
+  public static final int PREF_TYPE_BOOL;
+  public static final int PREF_BRANCH_USER;
+  public static final int PREF_BRANCH_DEFAULT;
+  public org.mozilla.geckoview.GeckoPreferenceController();
+  public static org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoPreferenceController$GeckoPreference<?>> getGeckoPref(java.lang.String);
+  public static org.mozilla.geckoview.GeckoResult<java.util.List<org.mozilla.geckoview.GeckoPreferenceController$GeckoPreference<?>>> getGeckoPrefs(java.util.List<java.lang.String>);
+  public static org.mozilla.geckoview.GeckoResult<java.lang.Void> setGeckoPref(java.lang.String, java.lang.String, int);
+  public static org.mozilla.geckoview.GeckoResult<java.lang.Void> setGeckoPref(java.lang.String, java.lang.Integer, int);
+  public static org.mozilla.geckoview.GeckoResult<java.lang.Void> setGeckoPref(java.lang.String, java.lang.Boolean, int);
+  public static org.mozilla.geckoview.GeckoResult<java.util.Map<java.lang.String, java.lang.Boolean>> setGeckoPrefs(java.util.List<org.mozilla.geckoview.GeckoPreferenceController$SetGeckoPreference<?>>);
+  public static org.mozilla.geckoview.GeckoResult<java.lang.Void> clearGeckoUserPref(java.lang.String);
+  static java.lang.String toTypeString(int);
+  static java.lang.String toBranchString(int);
+}
+== GeckoRuntimeSettings$Builder
+Compiled from "GeckoRuntimeSettings.java"
+public final class org.mozilla.geckoview.GeckoRuntimeSettings$Builder extends org.mozilla.geckoview.RuntimeSettings$Builder<org.mozilla.geckoview.GeckoRuntimeSettings> {
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder();
+  protected org.mozilla.geckoview.GeckoRuntimeSettings newSettings(org.mozilla.geckoview.GeckoRuntimeSettings);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder arguments(java.lang.String[]);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder extras(android.os.Bundle);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder configFilePath(java.lang.String);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder proguardUuid(java.lang.String);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder extensionsProcessEnabled(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder extensionsProcessCrashThreshold(java.lang.Integer);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder extensionsProcessCrashTimeframe(java.lang.Long);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder javaScriptEnabled(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder globalPrivacyControlEnabled(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder remoteDebuggingEnabled(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder webFontsEnabled(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder pauseForDebugger(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder useMaxScreenDepth(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder webManifest(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder consoleOutput(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder automaticFontSizeAdjustment(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder fontSizeFactor(float);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder enterpriseRootsEnabled(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder fontInflation(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder displayDensityOverride(float);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder displayDpiOverride(int);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder screenSizeOverride(int, int);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder loginAutofillEnabled(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder creditCardSecurityCodeEnabled(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder fissionEnabled(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder translationsOfferPopup(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder crashPullNeverShowAgain(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder crashHandler(java.lang.Class<? extends android.app.Service>);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder locales(java.lang.String[]);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder contentBlocking(org.mozilla.geckoview.ContentBlocking$Settings);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder preferredColorScheme(int);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder inputAutoZoomEnabled(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder doubleTapZoomingEnabled(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder glMsaaLevel(int);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder experimentDelegate(org.mozilla.geckoview.ExperimentDelegate);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder debugLogging(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder aboutConfigEnabled(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder forceUserScalableEnabled(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder allowInsecureConnections(int);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder extensionsWebAPIEnabled(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder setLnaBlocking(java.lang.Boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder setLnaBlockTrackers(java.lang.Boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder setLnaEnabled(java.lang.Boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder trustedRecursiveResolverMode(int);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder trustedRecursiveResolverUri(java.lang.String);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder defaultRecursiveResolverUri(java.lang.String);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder largeKeepaliveFactor(int);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder lowMemoryDetection(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder setSameDocumentNavigationOverridesLoadType(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder setSameDocumentNavigationOverridesLoadTypeForceDisable(java.lang.String);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder isolatedProcessEnabled(boolean);
+  public org.mozilla.geckoview.GeckoRuntimeSettings$Builder appZygoteProcessEnabled(boolean);
+  protected org.mozilla.geckoview.RuntimeSettings newSettings(org.mozilla.geckoview.RuntimeSettings);
+}
+== PanZoomController
+Compiled from "PanZoomController.java"
+public class org.mozilla.geckoview.PanZoomController {
+  public static final int SCROLL_BEHAVIOR_SMOOTH;
+  public static final int SCROLL_BEHAVIOR_AUTO;
+  public static final int INPUT_RESULT_UNHANDLED;
+  public static final int INPUT_RESULT_HANDLED;
+  public static final int INPUT_RESULT_HANDLED_CONTENT;
+  public static final int INPUT_RESULT_IGNORED;
+  public static final int SCROLLABLE_FLAG_NONE;
+  public static final int SCROLLABLE_FLAG_TOP;
+  public static final int SCROLLABLE_FLAG_RIGHT;
+  public static final int SCROLLABLE_FLAG_BOTTOM;
+  public static final int SCROLLABLE_FLAG_LEFT;
+  public static final int OVERSCROLL_FLAG_NONE;
+  public static final int OVERSCROLL_FLAG_HORIZONTAL;
+  public static final int OVERSCROLL_FLAG_VERTICAL;
+  final org.mozilla.geckoview.PanZoomController$NativeProvider mNative;
+  protected org.mozilla.geckoview.PanZoomController(org.mozilla.geckoview.GeckoSession);
+  public void setScrollFactor(float);
+  public float getScrollFactor();
+  public void onTouchEvent(android.view.MotionEvent);
+  public org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.PanZoomController$InputResultDetail> onTouchEventForDetailResult(android.view.MotionEvent);
+  public void onMouseEvent(android.view.MotionEvent);
+  protected void finalize() throws java.lang.Throwable;
+  public void onMotionEvent(android.view.MotionEvent);
+  public boolean onDragEvent(android.view.DragEvent);
+  public void setIsLongpressEnabled(boolean);
+  public void scrollBy(org.mozilla.geckoview.ScreenLength, org.mozilla.geckoview.ScreenLength);
+  public void scrollBy(org.mozilla.geckoview.ScreenLength, org.mozilla.geckoview.ScreenLength, int);
+  public void scrollTo(org.mozilla.geckoview.ScreenLength, org.mozilla.geckoview.ScreenLength);
+  public void scrollTo(org.mozilla.geckoview.ScreenLength, org.mozilla.geckoview.ScreenLength, int);
+  public void scrollToTop();
+  public void scrollToBottom();
+  static {};
+}
+== GeckoSession$PermissionDelegate
+Compiled from "GeckoSession.java"
+public interface org.mozilla.geckoview.GeckoSession$PermissionDelegate {
+  public static final int PERMISSION_GEOLOCATION;
+  public static final int PERMISSION_DESKTOP_NOTIFICATION;
+  public static final int PERMISSION_PERSISTENT_STORAGE;
+  public static final int PERMISSION_XR;
+  public static final int PERMISSION_AUTOPLAY_INAUDIBLE;
+  public static final int PERMISSION_AUTOPLAY_AUDIBLE;
+  public static final int PERMISSION_MEDIA_KEY_SYSTEM_ACCESS;
+  public static final int PERMISSION_TRACKING;
+  public static final int PERMISSION_STORAGE_ACCESS;
+  public static final int PERMISSION_LOCAL_DEVICE_ACCESS;
+  public static final int PERMISSION_LOCAL_NETWORK_ACCESS;
+  public default void onAndroidPermissionsRequest(org.mozilla.geckoview.GeckoSession, java.lang.String[], org.mozilla.geckoview.GeckoSession$PermissionDelegate$Callback);
+  public default org.mozilla.geckoview.GeckoResult<java.lang.Integer> onContentPermissionRequest(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PermissionDelegate$ContentPermission);
+  public default void onMediaPermissionRequest(org.mozilla.geckoview.GeckoSession, java.lang.String, org.mozilla.geckoview.GeckoSession$PermissionDelegate$MediaSource[], org.mozilla.geckoview.GeckoSession$PermissionDelegate$MediaSource[], org.mozilla.geckoview.GeckoSession$PermissionDelegate$MediaCallback);
+}
+== SessionTextInput
+Compiled from "SessionTextInput.java"
+public final class org.mozilla.geckoview.SessionTextInput {
+  static final java.lang.String LOGTAG;
+  org.mozilla.geckoview.SessionTextInput(org.mozilla.geckoview.GeckoSession, org.mozilla.gecko.NativeQueue);
+  void onWindowChanged(org.mozilla.geckoview.GeckoSession$Window);
+  public synchronized android.os.Handler getHandler(android.os.Handler);
+  public android.view.View getView();
+  public synchronized void setView(android.view.View);
+  public synchronized android.view.inputmethod.InputConnection onCreateInputConnection(android.view.inputmethod.EditorInfo);
+  public boolean onKeyPreIme(int, android.view.KeyEvent);
+  public boolean onKeyDown(int, android.view.KeyEvent);
+  public boolean onKeyUp(int, android.view.KeyEvent);
+  public boolean onKeyLongPress(int, android.view.KeyEvent);
+  public boolean onKeyMultiple(int, int, android.view.KeyEvent);
+  public void setDelegate(org.mozilla.geckoview.GeckoSession$TextInputDelegate);
+  public org.mozilla.geckoview.GeckoSession$TextInputDelegate getDelegate();
+}
+== GeckoView
+Compiled from "GeckoView.java"
+public class org.mozilla.geckoview.GeckoView extends android.widget.FrameLayout implements org.mozilla.geckoview.GeckoDisplay$NewSurfaceProvider {
+  protected final org.mozilla.geckoview.GeckoView$Display mDisplay;
+  protected org.mozilla.geckoview.GeckoSession mSession;
+  java.lang.ref.WeakReference<org.mozilla.geckoview.Autofill$Session> mAutofillSession;
+  public static final int BACKEND_SURFACE_VIEW;
+  public static final int BACKEND_TEXTURE_VIEW;
+  static final int DEFAULT_DARK_COLOR;
+  public org.mozilla.geckoview.GeckoView(android.content.Context);
+  public org.mozilla.geckoview.GeckoView(android.content.Context, android.util.AttributeSet);
+  public void coverUntilFirstPaint(int);
+  public void setViewBackend(int);
+  public boolean shouldPinOnScreen();
+  public void setVerticalClipping(int);
+  public void setDynamicToolbarMaxHeight(int);
+  void maybeSetActive(boolean);
+  public org.mozilla.geckoview.GeckoSession releaseSession();
+  public void setSession(org.mozilla.geckoview.GeckoSession);
+  public org.mozilla.geckoview.GeckoSession getSession();
+  org.mozilla.gecko.EventDispatcher getEventDispatcher();
+  public org.mozilla.geckoview.PanZoomController getPanZoomController();
+  public void addWindowInsetsListener(java.lang.String, androidx.core.view.OnApplyWindowInsetsListener);
+  public void removeWindowInsetsListener(java.lang.String);
+  public void onAttachedToWindow();
+  public void onDetachedFromWindow();
+  protected void onConfigurationChanged(android.content.res.Configuration);
+  public boolean gatherTransparentRegion(android.graphics.Region);
+  public void onWindowFocusChanged(boolean);
+  protected void onWindowVisibilityChanged(int);
+  protected void onFocusChanged(boolean, int, android.graphics.Rect);
+  public android.os.Handler getHandler();
+  public android.view.inputmethod.InputConnection onCreateInputConnection(android.view.inputmethod.EditorInfo);
+  public boolean onKeyPreIme(int, android.view.KeyEvent);
+  public boolean onKeyUp(int, android.view.KeyEvent);
+  public boolean onKeyDown(int, android.view.KeyEvent);
+  public boolean onKeyLongPress(int, android.view.KeyEvent);
+  public boolean onKeyMultiple(int, int, android.view.KeyEvent);
+  public void dispatchDraw(android.graphics.Canvas);
+  public boolean onTouchEvent(android.view.MotionEvent);
+  public org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.PanZoomController$InputResultDetail> onTouchEventForDetailResult(android.view.MotionEvent);
+  public boolean onGenericMotionEvent(android.view.MotionEvent);
+  public void onProvideAutofillVirtualStructure(android.view.ViewStructure, int);
+  public void autofill(android.util.SparseArray<android.view.autofill.AutofillValue>);
+  public boolean isVisibleToUserForAutofill(int);
+  public org.mozilla.geckoview.GeckoResult<android.graphics.Bitmap> capturePixels();
+  public org.mozilla.geckoview.GeckoResult<android.graphics.Bitmap> captureFullPage();
+  public void setAutofillEnabled(boolean);
+  public boolean getAutofillEnabled();
+  public void setActivityContextDelegate(org.mozilla.geckoview.GeckoView$ActivityContextDelegate);
+  public org.mozilla.geckoview.GeckoView$ActivityContextDelegate getActivityContextDelegate();
+  public org.mozilla.geckoview.GeckoSession$PrintDelegate getPrintDelegate();
+  public void getPrintDelegate(org.mozilla.geckoview.GeckoSession$PrintDelegate);
+  public void requestNewSurface();
+  public boolean onDragEvent(android.view.DragEvent);
+}
+== WebExtension$Port
+Compiled from "WebExtension.java"
+public class org.mozilla.geckoview.WebExtension$Port {
+  final long id;
+  org.mozilla.geckoview.WebExtension$PortDelegate delegate;
+  boolean disconnected;
+  final org.mozilla.gecko.EventDispatcher mEventDispatcher;
+  boolean mListenersRegistered;
+  public final org.mozilla.geckoview.WebExtension$MessageSender sender;
+  public final java.lang.String name;
+  protected org.mozilla.geckoview.WebExtension$Port();
+  org.mozilla.geckoview.WebExtension$Port(java.lang.String, long, org.mozilla.geckoview.WebExtension$MessageSender);
+  public void postMessage(org.json.JSONObject);
+  public void disconnect();
+  public void setDelegate(org.mozilla.geckoview.WebExtension$PortDelegate);
+}
+== StorageController
+Compiled from "StorageController.java"
+public final class org.mozilla.geckoview.StorageController {
+  public org.mozilla.geckoview.StorageController();
+  public org.mozilla.geckoview.GeckoResult<java.lang.Void> clearData(long);
+  public org.mozilla.geckoview.GeckoResult<java.lang.Void> clearDataFromHost(java.lang.String, long);
+  public org.mozilla.geckoview.GeckoResult<java.lang.Void> clearDataFromBaseDomain(java.lang.String, long);
+  public void clearDataForSessionContext(java.lang.String);
+  static java.lang.String createSafeSessionContextId(java.lang.String);
+  static java.lang.String retrieveUnsafeSessionContextId(java.lang.String);
+  public org.mozilla.geckoview.GeckoResult<java.util.List<org.mozilla.geckoview.GeckoSession$PermissionDelegate$ContentPermission>> getAllPermissions();
+  public org.mozilla.geckoview.GeckoResult<java.util.List<org.mozilla.geckoview.GeckoSession$PermissionDelegate$ContentPermission>> getPermissions(java.lang.String);
+  public org.mozilla.geckoview.GeckoResult<java.util.List<org.mozilla.geckoview.GeckoSession$PermissionDelegate$ContentPermission>> getPermissions(java.lang.String, boolean);
+  public org.mozilla.geckoview.GeckoResult<java.util.List<org.mozilla.geckoview.GeckoSession$PermissionDelegate$ContentPermission>> getPermissions(java.lang.String, java.lang.String, boolean);
+  public void setPermission(org.mozilla.geckoview.GeckoSession$PermissionDelegate$ContentPermission, int);
+  public void setPrivateBrowsingPermanentPermission(org.mozilla.geckoview.GeckoSession$PermissionDelegate$ContentPermission, int);
+}
+== ContentBlocking
+Compiled from "ContentBlocking.java"
+public class org.mozilla.geckoview.ContentBlocking {
+  public static final org.mozilla.geckoview.ContentBlocking$SafeBrowsingProvider GOOGLE_LEGACY_SAFE_BROWSING_PROVIDER;
+  public static final org.mozilla.geckoview.ContentBlocking$SafeBrowsingProvider GOOGLE_SAFE_BROWSING_PROVIDER;
+  public static final org.mozilla.geckoview.ContentBlocking$SafeBrowsingProvider GOOGLE_SAFE_BROWSING_V5_PROVIDER;
+  protected org.mozilla.geckoview.ContentBlocking();
+  static int sbMalwareToSbCat(boolean);
+  static int sbPhishingToSbCat(boolean);
+  static int sbHarmfulAddonToSbCat(boolean);
+  static boolean catToSbMalware(int);
+  static boolean catToSbPhishing(int);
+  static boolean catToSbHarmfulAddon(int);
+  static java.lang.String catToAtPref(int);
+  static boolean catToCmPref(int);
+  static java.lang.String catToCmListPref(int);
+  static boolean catToFpPref(int);
+  static java.lang.String catToFpListPref(int);
+  static int fpListToAtCat(java.lang.String);
+  static boolean catToStPref(int);
+  static boolean catToEtbPref(int);
+  static java.lang.String catToPref(int, int, java.lang.String);
+  static int atListToAtCat(java.lang.String);
+  static int cmListToAtCat(java.lang.String);
+  static int stListToAtCat(java.lang.String);
+  static int etbListToAtCat(java.lang.String);
+  static int errorToSbCat(long);
+  static boolean isBlockingGeckoCbCat(long);
+  static int geckoCatToCbCat(long);
+  static {};
+}
+== ContentBlocking$Settings$Builder
+Compiled from "ContentBlocking.java"
+public class org.mozilla.geckoview.ContentBlocking$Settings$Builder extends org.mozilla.geckoview.RuntimeSettings$Builder<org.mozilla.geckoview.ContentBlocking$Settings> {
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder();
+  protected org.mozilla.geckoview.ContentBlocking$Settings newSettings(org.mozilla.geckoview.ContentBlocking$Settings);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder safeBrowsingProviders(org.mozilla.geckoview.ContentBlocking$SafeBrowsingProvider...);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder safeBrowsingPhishingTable(java.lang.String[]);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder safeBrowsingMalwareTable(java.lang.String[]);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder antiTracking(int);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder safeBrowsing(int);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder cookieBehavior(int);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder cookieBehaviorPrivateMode(int);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder enhancedTrackingProtectionLevel(int);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder enhancedTrackingProtectionCategory(int);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder emailTrackerBlockingPrivateMode(boolean);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder strictSocialTrackingProtection(boolean);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder cookiePurging(boolean);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder queryParameterStrippingEnabled(boolean);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder queryParameterStrippingPrivateBrowsingEnabled(boolean);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder queryParameterStrippingAllowList(java.lang.String...);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder queryParameterStrippingStripList(java.lang.String...);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder bounceTrackingProtectionMode(int);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder allowListBaselineTrackingProtection(boolean);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder allowListConvenienceTrackingProtection(boolean);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder contentBlockingDatabase(boolean);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder safeBrowsingGlobalCacheEnabled(boolean);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder safeBrowsingRealTimeEnabled(boolean);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder safeBrowsingRealTimeSimulationEnabled(boolean);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder safeBrowsingRealTimeSimulationHitProbability(int);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder safeBrowsingRealTimeSimulationCacheTTLSec(int);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder safeBrowsingRealTimeSimulationNegativeCacheEnabled(boolean);
+  public org.mozilla.geckoview.ContentBlocking$Settings$Builder safeBrowsingRealTimeSimulationNegativeCacheTTLSec(int);
+  protected org.mozilla.geckoview.RuntimeSettings newSettings(org.mozilla.geckoview.RuntimeSettings);
+}
+== GeckoSession$PromptDelegate
+Compiled from "GeckoSession.java"
+public interface org.mozilla.geckoview.GeckoSession$PromptDelegate {
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onAlertPrompt(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$AlertPrompt);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onBeforeUnloadPrompt(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$BeforeUnloadPrompt);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onRepostConfirmPrompt(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$RepostConfirmPrompt);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onButtonPrompt(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$ButtonPrompt);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onFolderUploadPrompt(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$FolderUploadPrompt);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onWebAuthnRelatedOriginPrompt(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$WebAuthnRelatedOriginPrompt);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onTextPrompt(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$TextPrompt);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onAuthPrompt(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$AuthPrompt);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onChoicePrompt(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$ChoicePrompt);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onColorPrompt(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$ColorPrompt);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onDateTimePrompt(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$DateTimePrompt);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onFilePrompt(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$FilePrompt);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onPopupPrompt(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$PopupPrompt);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onRedirectPrompt(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$RedirectPrompt);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onSharePrompt(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$SharePrompt);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onLoginSave(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$AutocompleteRequest<org.mozilla.geckoview.Autocomplete$LoginSaveOption>);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onAddressSave(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$AutocompleteRequest<org.mozilla.geckoview.Autocomplete$AddressSaveOption>);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onRequestCertificate(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$CertificateRequest);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onCreditCardSave(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$AutocompleteRequest<org.mozilla.geckoview.Autocomplete$CreditCardSaveOption>);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onLoginSelect(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$AutocompleteRequest<org.mozilla.geckoview.Autocomplete$LoginSelectOption>);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onSelectIdentityCredentialProvider(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$IdentityCredential$ProviderSelectorPrompt);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onSelectIdentityCredentialAccount(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$IdentityCredential$AccountSelectorPrompt);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onShowPrivacyPolicyIdentityCredential(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$IdentityCredential$PrivacyPolicyPrompt);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onCreditCardSelect(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$AutocompleteRequest<org.mozilla.geckoview.Autocomplete$CreditCardSelectOption>);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession$PromptDelegate$PromptResponse> onAddressSelect(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$PromptDelegate$AutocompleteRequest<org.mozilla.geckoview.Autocomplete$AddressSelectOption>);
+}
+== GeckoSession$NavigationDelegate
+Compiled from "GeckoSession.java"
+public interface org.mozilla.geckoview.GeckoSession$NavigationDelegate {
+  public static final int TARGET_WINDOW_NONE;
+  public static final int TARGET_WINDOW_CURRENT;
+  public static final int TARGET_WINDOW_NEW;
+  public static final int LOAD_REQUEST_IS_REDIRECT;
+  public default void onLocationChange(org.mozilla.geckoview.GeckoSession, java.lang.String, java.util.List<org.mozilla.geckoview.GeckoSession$PermissionDelegate$ContentPermission>, java.lang.Boolean);
+  public default void onCanGoBack(org.mozilla.geckoview.GeckoSession, boolean);
+  public default void onCanGoForward(org.mozilla.geckoview.GeckoSession, boolean);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.AllowOrDeny> onLoadRequest(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$NavigationDelegate$LoadRequest);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.AllowOrDeny> onSubframeLoadRequest(org.mozilla.geckoview.GeckoSession, org.mozilla.geckoview.GeckoSession$NavigationDelegate$LoadRequest);
+  public default org.mozilla.geckoview.GeckoResult<org.mozilla.geckoview.GeckoSession> onNewSession(org.mozilla.geckoview.GeckoSession, java.lang.String);
+  public default org.mozilla.geckoview.GeckoResult<java.lang.String> onLoadError(org.mozilla.geckoview.GeckoSession, java.lang.String, org.mozilla.geckoview.WebRequestError);
+}
+== GeckoSessionSettings$Builder
+Compiled from "GeckoSessionSettings.java"
+public final class org.mozilla.geckoview.GeckoSessionSettings$Builder {
+  public org.mozilla.geckoview.GeckoSessionSettings$Builder();
+  public org.mozilla.geckoview.GeckoSessionSettings$Builder(org.mozilla.geckoview.GeckoSessionSettings);
+  public org.mozilla.geckoview.GeckoSessionSettings build();
+  public org.mozilla.geckoview.GeckoSessionSettings$Builder chromeUri(java.lang.String);
+  public org.mozilla.geckoview.GeckoSessionSettings$Builder screenId(int);
+  public org.mozilla.geckoview.GeckoSessionSettings$Builder usePrivateMode(boolean);
+  public org.mozilla.geckoview.GeckoSessionSettings$Builder contextId(java.lang.String);
+  public org.mozilla.geckoview.GeckoSessionSettings$Builder useTrackingProtection(boolean);
+  public org.mozilla.geckoview.GeckoSessionSettings$Builder userAgentMode(int);
+  public org.mozilla.geckoview.GeckoSessionSettings$Builder userAgentOverride(java.lang.String);
+  public org.mozilla.geckoview.GeckoSessionSettings$Builder displayMode(int);
+  public org.mozilla.geckoview.GeckoSessionSettings$Builder suspendMediaWhenInactive(boolean);
+  public org.mozilla.geckoview.GeckoSessionSettings$Builder allowJavascript(boolean);
+  public org.mozilla.geckoview.GeckoSessionSettings$Builder fullAccessibilityTree(boolean);
+  public org.mozilla.geckoview.GeckoSessionSettings$Builder viewportMode(int);
+  public org.mozilla.geckoview.GeckoSessionSettings$Builder pictureInPictureToken(java.lang.String);
+}
