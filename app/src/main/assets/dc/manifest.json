@@ -1,0 +1,1 @@
+{"manifest_version":2,"name":"dc","version":"1.0","browser_specific_settings":{"gecko":{"id":"dc@drivecast.app"}},"permissions":["nativeMessaging","nativeMessagingFromContent","geckoViewAddons"],"content_scripts":[{"matches":["https://shahid.mbc.net/*"],"js":["dc.js"],"run_at":"document_idle"}]}

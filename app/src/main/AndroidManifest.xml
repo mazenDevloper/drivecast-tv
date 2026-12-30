@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <permission android:name="app.drivecast.SITE" android:protectionLevel="signature" />
+    <uses-permission android:name="app.drivecast.SITE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <!-- no launcher icon: DriveCast TV opens it -->
+    <application android:label="DriveCast · شاهد" android:hardwareAccelerated="true" android:largeHeap="true" android:allowBackup="false">
+        <activity android:name=".Main" android:exported="true" android:permission="app.drivecast.SITE" android:excludeFromRecents="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|uiMode|density" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+    </application>
+</manifest>
