@@ -35,6 +35,25 @@ elif [ "$2" = enter ]; then   # the sign-in pages themselves, as he meets them: 
   node tools/mock.mjs > $O/mock.txt 2>&1 & sleep 1
   go "Google's window" '[{"url":"http://10.0.2.2:8123/g","name":"الرياضية 1","live":1,"site":"mock3","sname":"قناة التجربة"}]'; asked; key 23; sleep 3; key 23; sleep 14; tel "x someone@example.com"; sleep 2; shot x1-typed; save
   go "Alkass: its sign-in page" '[{"url":"https://shoof.alkass.net/live-tv?ch=one","name":"الكأس 1","live":1,"site":"alkass","sname":"شووف الكأس"}]'; asked; key 23; sleep 8; shot x2-alkass; $A shell input tap 960 440; sleep 10; shot x3-alkass; save; sleep 8; shot x4-alkass; save
+elif [ "$2" = paid ]; then   # a service one pays for (made up): his account linked once, from the phone; then a match on its own page, by its two sides; its address changed since: looked for
+  node tools/mock.mjs > $O/mock.txt 2>&1 & sleep 1; M=http://10.0.2.2:8123; LS='"list":"a[href*=\"/sports/\"][href*=\"-vs-\"]"'; R=/ar/sports/football/premier-league/regular-season
+  tel() { $A shell "am broadcast -a app.drivecast.SITE_DO --es do '$1'" >> $O/start.txt 2>&1; sleep 1; }
+  go "his account linked" '[{"url":"'$M'/ar","page":"'$M'/ar/sports/football","name":"ربط الحساب","live":1,"link":1,"site":"tod","sname":"قناة الدفع",'"$LS"',"want":[]}]'; sleep 18; shot p1-link; key 23; sleep 2; shot p2-form; tel "m 0 -330"; tel t; sleep 1; tel "x someone@example.com"; tel tab; tel "x 123456"; sleep 1; shot p3-typed; tel enter; sleep 9; shot p4-in; sleep 9; shot p5-check; sleep 14; shot p6-done; save
+  IT() { echo '[{"url":"'$1'","page":"'$M'/ar/sports/football","direct":1,"name":"فولهام × أرسنال","live":1,"site":"tod","sname":"قناة الدفع",'"$LS"',"want":[["فولهام","Fulham"],["آرسنال","Arsenal"]]}]'; }
+  go "a match on its own page" "$(IT $M$R/fulham-vs-arsenal-5051592)"; sleep 24; shot q1-match; snd "its match"; save
+  go "its address changed" "$(IT $M/gone/x-vs-y-1)"; sleep 58; shot q2-found; snd "found again"; save
+  N='[{"url":"'$M$R'/nottingham-forest-vs-wolverhampton-wanderers-5051700","page":"'$M'/ar/sports/football","direct":1,"name":"نوتنجهام × ولفرهامبتون","live":1,"site":"tod3","sname":"قناة الدفع","wait":24,'"$LS"',"want":[["نوتنجهام فورست"],["ولفرهامبتون"]]}]'
+  go "a «watch» of its own words: by hand, once (his list behind)" "$N" 0 1; sleep 34; shot s1-ask; key 23; sleep 2; shot s2-hand; key 23; sleep 11; shot s3-his; snd "by hand"; save
+  go "then by itself" "$N" 0 1; sleep 22; shot s4-learnt; snd "learnt"; save
+elif [ "$2" = theirs ]; then   # TOD and Thmanyah as they answer the test's network (the United States): what is said to him, and what the list gives
+  go "TOD" '[{"url":"https://www.tod.tv/ar/sports/football","name":"TOD","live":1,"site":"tod","sname":"TOD","list":"a[href*=\"/sports/\"][href*=\"-vs-\"]","want":[]}]'; sleep 24; shot r1-tod; save
+  go "Thmanyah" '[{"url":"https://app.thmanyah.com/ar","name":"ثمانية","live":1,"site":"thmanyah","sname":"ثمانية","ua":"own","list":"a[href*=\"/live/\"]","want":[["كذا"],["كذا كذا"]]}]'; sleep 40; shot r2-thmanyah; save
+  go "Thmanyah: linking" '[{"url":"https://app.thmanyah.com/ar","page":"https://app.thmanyah.com/ar","name":"ثمانية","live":1,"link":1,"site":"thmanyah","sname":"ثمانية","ua":"own","list":"a[href*=\"/live/\"]","want":[]}]'; sleep 26; shot r3-thmanyah-link; sleep 6; shot r4-thmanyah-link; save
+elif [ "${2%-*}" = tod ]; then   # TOD's own pages as a visitor meets them (no account, nothing sent): its sign-in, a match before its hour, its channels
+  LS='"list":"a[href*=\"/sports/\"][href*=\"-vs-\"]"'; tel() { $A shell "am broadcast -a app.drivecast.SITE_DO --es do '$1'" >> $O/start.txt 2>&1; sleep 1; }
+  go "TOD: a match of tomorrow" '[{"url":"https://www.tod.tv/ar/sports/football","page":"https://www.tod.tv/ar/sports/football","name":"ليدز × إيفرتون","live":1,"site":"tod","sname":"TOD","wait":26,'"$LS"',"want":[["ليدز يونايتد","Leeds United"],["إيفرتون","Everton"]]}]'; sleep 32; shot r1-match; sleep 24; shot r2-match; save
+  go "TOD: its sign-in" '[{"url":"https://www.tod.tv/ar/sign-in","page":"https://www.tod.tv/ar/sports/football","name":"ربط","live":1,"link":1,"site":"tod","sname":"TOD",'"$LS"',"want":[]}]'; sleep 22; shot r3-signin; tel "x someone@example.com"; sleep 2; shot r4-typed; save
+  go "TOD: its channels" '[{"url":"https://www.tod.tv/ar/live","name":"قنوات","live":1,"site":"tod2","sname":"TOD","wait":20}]'; sleep 34; shot r5-live; save
 elif [ "$2" = asks ]; then
   go "Alkass 1" '[{"url":"https://shoof.alkass.net/live-tv?ch=one","name":"الكأس 1","live":1,"site":"alkass","sname":"شووف الكأس"}]'; sleep 16; shot u1-alkass; save; key 23; sleep 5; shot u3-alkass-hand; $A shell input tap 960 470; sleep 3; shot u4-google; sleep 8; shot u5-google; save
   go "AD Sports" '[{"url":"https://starzplay.com/ar/live","name":"أبوظبي الرياضية 1","live":1,"site":"starz","sname":"ستارزبلاي","press":["أبو ?ظبي الرياضية ?1|AD Sports ?1"]}]'; sleep 16; shot u2-starz; save

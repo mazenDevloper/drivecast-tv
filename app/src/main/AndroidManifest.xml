@@ -3,6 +3,7 @@
     <uses-permission android:name="app.drivecast.SITE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <queries><package android:name="com.todtv.tod" /><package android:name="com.parsifal.starz" /></queries>
     <!-- no launcher icon: DriveCast TV opens it -->
     <application android:label="DriveCast · مشغّل المواقع" android:hardwareAccelerated="true" android:largeHeap="true" android:allowBackup="false" android:supportsRtl="true">
         <!-- singleTask: a task of its own. The T6 (Allwinner awbms) lets only the front task's own app start processes; inside DriveCast's task the engine was refused -->
