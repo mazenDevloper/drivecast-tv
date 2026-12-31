@@ -3,15 +3,16 @@
 // account; what is done here is what he would do with a mouse: choose the channel, press play, turn the sound on, fill the screen. Advertisements are left as they are.
 // Nothing the viewer types is read here, and a page's check of the visitor is left to the page and to him.
 const TOP = window === window.top;
-let port = null, C = null, x = null, n = 0, begun = 0, hold = 0, end = 0, last = 0, clip = 0, still = 0, fixes = 0, fit = 0, quiet = 0, looked = 0, done = 0, up = 0, calm = 0, idle = 0, sent = '', maps = '', pressed = [], frame = null;
+let port = null, C = null, x = null, n = 0, begun = 0, hold = 0, end = 0, last = 0, clip = 0, still = 0, fixes = 0, fit = 0, quiet = 0, looked = 0, done = 0, up = 0, calm = 0, idle = 0, sent = '', maps = '', pressed = [], signs = [], frame = null;
 const say = m => { try { if (port) port.postMessage(m); } catch (e) { port = null; } };
 function link() {
   port = browser.runtime.connectNative('dc');
   port.onMessage.addListener(m => {
-    if (m.conf) { C = { press: [], step: 0, ...m.conf }; if (C.host && C.mode !== 'vod' && browser.runtime.sendMessage) browser.runtime.sendMessage({ keep: C.host }).catch(() => {}); n = last = clip = still = done = up = calm = idle = begun = 0; sent = maps = ''; if (C.mode === 'hand') { big(false); wide(null); } return; }
+    if (m.conf) { const at = x; C = { press: [], step: 0, ...m.conf }; if (C.stay) { if (at) at.muted = true; big(false); clean(false); wide(null); x = null; } if (C.host && C.mode !== 'vod' && browser.runtime.sendMessage) browser.runtime.sendMessage({ keep: C.host }).catch(() => {}); n = last = clip = still = done = up = calm = idle = begun = 0; sent = maps = ''; C.t0 = performance.now(); dirty = 1; signs = []; if (C.mode === 'hand') { big(false); wide(null); } return; }
     if (m.frame) return wide([...document.querySelectorAll('iframe')].sort((a, b) => (b.src === m.frame) - (a.src === m.frame) || area(b) - area(a))[0]);   // the player stands in another site's frame: that frame fills the screen
     if (m.ins) { const f = document.activeElement; if (f && C && C.mode === 'hand') document.execCommand('insertText', false, m.ins); return; }   // letters that have no key (Arabic), from his phone
     if ('fit' in m) { fit = m.fit; if (x && x.classList.contains('__dcv')) shape(x); }
+    if ('fin' in m) { if (C) { C.fin = 1; look(); } return; }
     if ('hush' in m) { quiet = m.hush; if (x) quiet ? x.muted = true : loud(x); }   // the adhan: silent until it ends
     if (!x) return;
     if ('to' in m) goal(m.to);
@@ -31,6 +32,28 @@ const seen = e => area(e) > 16 && getComputedStyle(e).visibility !== 'hidden';
 const shown = e => { const r = e.getBoundingClientRect(), a = (r.left + r.right) / 2, b = (r.top + r.bottom) / 2; if (a < 0 || b < 0 || a > innerWidth || b > innerHeight) return false; for (let p = e; p && p !== document.body; p = p.parentElement) if (+getComputedStyle(p).opacity < .1) return false; const t = document.elementFromPoint(a, b); return !t || t === e || e.contains(t) || t.contains(e); };
 const text = e => String(e.getAttribute('aria-label') || e.innerText || e.getAttribute('alt') || e.getAttribute('title') || '').replace(/\s+/g, ' ').trim();
 const all = q => [...document.querySelectorAll(q)];
+// 🪶 (1 Jan: «بطء في التحميل») a TV's processor has the page itself to run: its words are read once for all that is asked of them, without laying anything out, and again only when it has changed. What is
+// found so is then looked at on the screen (seen), so that a word out of sight stays unseen
+let dirty = 1, said = [], top0 = ''; const HIT = 'a,button,[role=button],[role=tab],[role=link],[role=menuitem],li,h1,h2,h3,h4,h5';
+new MutationObserver(() => { dirty = 1; }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['aria-label', 'alt', 'title', 'class', 'style', 'hidden'] });
+const tidy = t => String(t || '').replace(/\s+/g, ' ').trim();
+/** «…/logos/AD_Sports-1HD.png?w=200» → «AD Sports 1 HD» */
+const file = i => { let u = i.currentSrc || i.src || ''; if (!/^https?:/.test(u)) return ''; try { const q = /[?&]url=([^&]+)/.exec(u); if (q) u = decodeURIComponent(q[1]); u = decodeURIComponent(u.replace(/[?#].*$/, '').replace(/^.*\//, '')); } catch (e) { return ''; } return u.replace(/\.\w{3,4}$/, '').replace(/[_\-.+]+/g, ' ').replace(/([a-z])(\d)/gi, '$1 $2').replace(/(\d)([a-z])/gi, '$1 $2').trim().slice(0, 80); };
+/** [its words, the element]: every short text on the page, and what its buttons, links and pictures are called */
+function words() {
+  if (!dirty) return said; dirty = 0; said = []; top0 = ''; if (!document.body) return said; const own = new Set();
+  for (const e of all(HIT + ',img,[aria-label],[title]')) { let t = e.getAttribute('aria-label') || (e.tagName === 'IMG' ? '' : e.textContent); if (t && t.length > 400) continue; t = tidy(t || e.getAttribute('alt') || e.getAttribute('title')); if (t && t.length < 121) { said.push([t, e]); own.add(e); } if (e.tagName === 'IMG') { const f = file(e); if (f) said.push([f, e, 1]); } }
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let q = w.nextNode(); q; q = w.nextNode()) { const v = q.nodeValue; if (v.length > 400 || !/\S/.test(v)) continue; let e = q.parentElement; if (!e || own.has(e) || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|OPTION)$/.test(e.tagName)) continue; own.add(e); let t = tidy(e.childElementCount ? (e.childElementCount < 4 && e.textContent.length < 200 ? e.textContent : v) : e.textContent); if (t && t.length < 121) said.push([t, e]); }
+  return said;
+}
+/** the first words one reads on the page (and only those: reading them all lays the whole page out) */
+function head() {
+  words(); if (top0) return top0; const w = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT); let o = '', k = 0;
+  for (let q = w.nextNode(); q && o.length < 700 && k < 400; q = w.nextNode()) { if (!/\S/.test(q.nodeValue)) continue; const e = q.parentElement; if (!e || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(e.tagName)) continue; k++; if (e.getClientRects().length) o += tidy(q.nodeValue) + ' '; }
+  return top0 = o || ' ';
+}
+/** how much there is to read on it (an empty shell, or a page) */
+const much = () => { let n = 0; for (const [t] of words()) if ((n += t.length) > 900) break; return n; };
 const deep = q => { const out = [], walk = r => { out.push(...r.querySelectorAll(q)); for (const e of r.querySelectorAll('*')) { const s = e.openOrClosedShadowRoot || e.shadowRoot; if (s) walk(s); } }; walk(document); return out; };
 const videos = () => { const l = all('video'); return l.length || n % 3 ? l : deep('video'); };
 const wide = e => { if (frame && frame !== e) frame.classList.remove('__dcv'); frame = e || null; if (e) { e.classList.add('__dcv'); lift(e); } };
@@ -44,6 +67,13 @@ const big = on => {
   if (on && x && !x.classList.contains('__dcv')) { x.classList.add('__dcv'); shape(x); lift(x); }
 };
 const press = e => (e.closest('a,button,[role=button],[role=tab],[role=link]') || e).click();
+/** as a hand does it: brought into view, then the TV itself touches that very place (Main.tap), whatever the page is made with: a guide's channels are often not links nor buttons. Covered, or not heard: the element's own click */
+const hits = (t, e) => !!t && (t === e || e.contains(t) || t.contains(e));
+function touch(e) {
+  const b = e.closest('a,button,[role=button],[role=tab],[role=link]') || e; let r = b.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth) { b.scrollIntoView({ block: 'center', inline: 'center' }); r = b.getBoundingClientRect(); }
+  const q = e.getBoundingClientRect(), z = q.width * q.height > 16 && q.width <= r.width + 1 ? q : r, a = z.left + z.width / 2, c = z.top + z.height / 2, w = window.visualViewport || { offsetLeft: 0, offsetTop: 0, width: innerWidth };
+  if (a > 0 && c > 0 && a < innerWidth && c < innerHeight && hits(document.elementFromPoint(a, c), b)) { if (C.mark) C.mark.tap = b; return say({ k: 'tap', x: (a - w.offsetLeft) / w.width, y: (c - w.offsetTop) / w.width }); } press(e);
+}
 const plays = v => !v.paused && v.readyState > 2 && v.currentTime > 0;
 // no end, or an end that moves on: a live picture. A clip of a fixed length is a promo or an advertisement; a very long one is a match shown again
 const endless = v => { const d = v.duration; if (d === Infinity || d > 2e5) return true; if (d !== d) return false; if (v.__d0 === undefined) v.__d0 = d; return d > v.__d0 + 1; };
@@ -53,24 +83,40 @@ const endless = v => { const d = v.duration; if (d === Infinity || d > 2e5) retu
 const loud = v => { if (quiet) { v.muted = true; return; } if (v.muted) { v.muted = false; fixes++; } if (v.defaultMuted) v.defaultMuted = false; if (v.volume < 1) v.volume = 1; if (fixes === 4) { fixes++; clean(false); const b = find('^(unmute|turn sound on|إلغاء كتم الصوت|إلغاء الكتم|تشغيل الصوت)$'); if (b) press(b); } };
 document.addEventListener('volumechange', e => { if (e.target === x && begun && !hold && (x.muted || x.volume < 1) && fixes < 60) loud(x); }, true);
 
+/** what he pressed himself, so that it is known again: its words, its picture's file, its place among its like */
+const like = e => { const p = e.parentElement; return p ? [...document.querySelectorAll(e.tagName + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).slice(0, 2).map(CSS.escape).join('.') : ''))].filter(seen) : [e]; };
+function sign(e) {
+  const b = e.closest('a,button,[role=button],[role=tab],[role=link],li') || e, i = b.tagName === 'IMG' ? b : b.querySelector('img') || (e.tagName !== 'IMG' && e.parentElement && area(e.parentElement) < innerWidth * innerHeight * .15 ? e.parentElement.querySelector('img') : null), t = tidy(text(b)).slice(0, 60), l = like(b);
+  return { t: t.length < 60 ? t : '', f: i ? (i.currentSrc || i.src || '').replace(/^https?:\/\/[^/]+|[?#].*$/g, '').slice(-90) : '', h: b.getAttribute('href') || '', d: b.id || b.getAttribute('data-testid') || '', g: b.tagName, n: l.indexOf(b), m: l.length };
+}
+function kept(j) {
+  let k; try { k = JSON.parse(j); } catch (e) { return null; } const up = i => i.closest('a,button,[role=button],[role=tab],[role=link],li') || i;
+  if (k.h && k.h.length > 1 && !/^(#|javascript)/.test(k.h)) { const e = all('a[href]').find(a => a.getAttribute('href') === k.h && seen(a)); if (e) return e; }
+  if (k.f && k.f.length > 5) { const e = all('img').find(i => (i.currentSrc || i.src || '').includes(k.f) && seen(i)); if (e) return up(e); }
+  if (k.t) { const e = words().filter(w => w[0] === k.t && seen(w[1])).map(w => w[1]).sort((a, b) => (b.tagName === k.g) - (a.tagName === k.g) || area(a) - area(b))[0]; if (e) return e; }
+  if (k.d) { const e = document.getElementById(k.d) || all('[data-testid]').find(q => q.getAttribute('data-testid') === k.d && seen(q)); if (e && seen(e)) return e; } return null;
+}
 /** the smallest thing on the page that says this: exactly first, then as a part of a short text. Channels are often pictures: their alt or title says it */
 function find(re, ok) {
-  if (/^img:/.test(re)) { const w = re.slice(4), i = all('img').filter(e => (e.currentSrc || e.src).includes(w) && seen(e)).sort((a, b) => area(a) - area(b))[0]; return i || null; }   // a channel known by its picture's file only
+  if (/^sig:/.test(re)) return kept(re.slice(4)); if (/^img:/.test(re)) {   // a channel known by its picture's file only. The same picture may stand elsewhere too (under the player, on its programmes): the one meant stands in a line of other channels' pictures
+    const w = re.slice(4), l = all('img').filter(seen), src = e => e.currentSrc || e.src, c = l.filter(e => src(e).includes(w)); if (c.length < 2) return c[0] || null; const box = new Map(l.map(e => [e, e.getBoundingClientRect()]));
+    const line = e => { const r = box.get(e); return new Set(l.filter(o => { const q = box.get(o); return Math.abs(q.width - r.width) < 4 && (Math.abs(q.left - r.left) < 4 || Math.abs(q.top - r.top) < 4); }).map(src)).size; }; return c.map(e => [line(e), area(e), e]).sort((p, q) => q[0] - p[0] || p[1] - q[1])[0][2];
+  }
   let R; try { R = new RegExp(re, 'i'); } catch (e) { return null; } let best = null, bs = 1e9;
-  for (const e of all('a,button,[role=button],[role=tab],[role=link],[role=menuitem],li,img,h1,h2,h3,h4,h5,p,span,div')) {
-    const t = text(e); if (!t || t.length > 70 || !R.test(t) || !seen(e) || (ok && !ok(e)) || (C && C.picked && C.list && e.closest(C.list))) continue;
-    const m = R.exec(t)[0], s = (t.length - m.length) * 10 + e.getElementsByTagName('*').length + (e.closest('a,button,[role=button],[role=tab],[role=link]') ? 0 : 5); if (s < bs) { bs = s; best = e; }
+  for (const [t, e, pic] of words()) {
+    if (t.length > 70 || !R.test(t) || !seen(e) || (ok && !ok(e)) || (C && C.picked && C.list && e.closest(C.list))) continue;
+    const m = R.exec(t)[0], s = (pic ? 300 : 0) + (t.length - m.length) * 10 + e.getElementsByTagName('*').length + (e.closest('a,button,[role=button],[role=tab],[role=link]') ? 0 : 5); if (s < bs) { bs = s; best = e; }
   }
   return best;
 }
 // the cookies question: refused where the page offers it, else put out of sight — never accepted: that is the viewer's to give
 function cookies() {
-  const no = document.getElementById('onetrust-reject-all-handler') || all('button').find(b => /^(reject all( cookies)?|decline( all)?|رفض الكل|رفض الجميع)$/i.test(text(b))); if (no && seen(no)) return no.click();
-  for (const b of all('button')) if (/^(حسناً|حسنا|OK|Okay|موافق|قبول الكل|accept( all)?( cookies)?)$/i.test(text(b))) for (let p = b.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).position === 'fixed' && /خصوصيتك|ملفات تعريف|الكوكيز|privacy|cookie/i.test(p.textContent) && !p.querySelector('video,input')) { p.style.setProperty('display', 'none', 'important'); return; }
+  const bs = words().filter(x => x[1].tagName === 'BUTTON' && x[0].length < 40), no = document.getElementById('onetrust-reject-all-handler') || (bs.find(b => /^(reject all( cookies)?|decline( all)?|رفض الكل|رفض الجميع)$/i.test(b[0])) || [])[1]; if (no && seen(no)) return no.click();
+  for (const [t, b] of bs) if (/^(حسناً|حسنا|OK|Okay|موافق|قبول الكل|accept( all)?( cookies)?)$/i.test(t)) for (let p = b.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).position === 'fixed' && /خصوصيتك|ملفات تعريف|الكوكيز|privacy|cookie/i.test(p.textContent) && !p.querySelector('video,input')) { p.style.setProperty('display', 'none', 'important'); return; }
 }
 // what a page asks before it lets one watch, answered «not now»; and an advertisement's own «skip», once it may be pressed
 const LATER = /^(maybe later|not now|no,? thanks|continue in browser|continue on web|لاحق[اً]*|ربما لاحق[اً]*|ليس الآن|المتابعة في المتصفح|لا،? شكر[اً]*)$/i, SKIP = /^(skip( the)?( ads?)?|تخط[يّى]+( ال[إا]علان(ات)?)?)[\s»›>]*$/i;
-const small = re => { for (const e of all('button,a,[role=button],div,span')) if (e.childElementCount < 4 && re.test(text(e)) && seen(e)) return e; return null; };
+const small = re => { for (const [t, e] of words()) if (t.length < 60 && e.childElementCount < 4 && re.test(t) && !/^(IMG|LI|H\d|P)$/.test(e.tagName) && seen(e)) return e; return null; };
 
 const LOGIN = '^(log ?in|sign ?in|login|(log|sign) ?in ?/ ?(sign ?up|register)|تسجيل (ال)?دخول( ?/ ?إنشاء حساب)?|سج[ّ]?ل (ال)?دخول(ك)?|(ال)?دخول)$';
 const OUT = '^((log|sign) ?out|تسجيل (ال)?خروج|سج[ّ]?ل خروج(ك)?|(ال)?خروج)$';   // said only to one who is signed in
@@ -78,7 +124,7 @@ const SIGN = /^(create an account or log ?in|(please )?(log|sign) ?in to (contin
 const field = e => /^(text|email|tel|password|number|)$/.test(e.getAttribute('type') || '') && e.type !== 'search' && !/search|بحث/i.test([e.name, e.id, e.placeholder, e.getAttribute('aria-label')].join(' ')) && seen(e);
 const mid = e => { const r = e.getBoundingClientRect(), a = (r.left + r.right) / 2 / innerWidth, b = (r.top + r.bottom) / 2 / innerHeight; return a > .15 && a < .85 && b > .1 && b < .95; };
 /** does the page ask who is watching? fields to fill, or its words in the middle of the screen; and when nothing plays for long, its «log in» button is enough */
-const asks = head => all('input').some(e => (e.type === 'password' || e.type === 'email' || e.type === 'tel') && seen(e)) || all('h1,h2,h3,h4,h5,p,span,div,button').some(e => e.childElementCount < 3 && SIGN.test(text(e)) && text(e).length < 120 && seen(e) && mid(e))
+const asks = head => all('input').some(e => (e.type === 'password' || e.type === 'email' || e.type === 'tel') && seen(e)) || words().some(([t, e]) => e.childElementCount < 3 && /^(H\d|P|SPAN|DIV|BUTTON)$/.test(e.tagName) && SIGN.test(t) && seen(e) && mid(e))
   || (head !== 0 && n > 20 && !C.free && !C.mine && !!find(LOGIN, shown) && !find(OUT));   // (C.mine: his account is linked here: a word in a corner is not enough)
 /** what the page looks like when a channel was not found on it: its own words, for the log (never what is in a field) */
 const looks = () => ({ path: location.host + location.pathname, title: document.title.slice(0, 90), words: (document.body ? document.body.innerText : '').replace(/\s+/g, ' ').slice(0, 400), buttons: [...new Set(all('a,button,[role=button],img[alt]').filter(seen).map(e => text(e).slice(0, 40)).filter(Boolean))].slice(0, 60), links: [...new Set(all('a[href]').map(a => { try { return new URL(a.href).pathname; } catch (e) { return ''; } }).filter(x => x.length > 1))].slice(0, 70), video: videos().map(v => [v.readyState, v.paused ? 1 : 0, Math.round(area(v) / 1000), v.error ? v.error.code : 0].join('/')) });   // (words, not a list in a list: the engine drops the whole message for one)
@@ -139,8 +185,8 @@ function vod() {
   if (!begun && (n === 20 || n === 45)) { const o = looks(); say({ k: 'log', t: 'not begun at ' + n + ' s · video ' + (o.video.join(' ') || 'none') + ' · «' + o.words.slice(0, 200) + '»' }); }
   // not the episode's page any more: whatever plays there is not it. The site went on to the next one by itself (ours has ended), or sent us to its front page (it does not give it here)
   const away = !!C.id && !location.pathname.includes(C.id) && !(begun && x && Math.abs(x.duration - C.long) < 2); if (away) { x = null; big(false); if (begun) { if (!end) { end = 1; say({ t: C.long | 0, d: C.long | 0, end: true }); } return; } }
-  if (!x && !begun && n > 2) { const t = document.body ? document.body.innerText : '', w = VIP.test(t) ? 'vip' : away || REFUSED.test(document.title + ' · ' + t.slice(0, 500)) ? 'geo' : ''; C.no = w && w === C.was ? (C.no || 0) + 1 : 0; C.was = w; if (C.no === 2) say({ k: w }); }   // the page's own «no», seen three times running: said at once, not after a minute
-  if (away) return; if (!x && n > 5 && n % 5 === 0 && VPN.test(document.body ? document.body.innerText : '')) return say({ k: 'vpn' });
+  if (!x && !begun && n > 2) { const t = words().map(q => q[0]).join(' · '), w = VIP.test(t) ? 'vip' : away || REFUSED.test(document.title + ' · ' + t.slice(0, 500)) ? 'geo' : ''; C.no = w && w === C.was ? (C.no || 0) + 1 : 0; C.was = w; if (C.no === 2) say({ k: w }); }   // the page's own «no», seen three times running: said at once, not after a minute
+  if (away) return; if (!x && n > 5 && n % 5 === 0 && words().some(q => VPN.test(q[0]) && seen(q[1]))) return say({ k: 'vpn' });
   if (!x) return say({ ad: l.some(v => !v.paused && v.currentTime > 0 && v.duration > 0) });
   // an advertisement: another picture plays, or the page has stopped the episode for one. Stopped for nothing we can see, it is asked to go on; still so after a while, the page is shown as it is
   const other = l.some(v => v !== x && plays(v)), halt = !!begun && x.paused && !hold && !end && !x.ended; C.halt = halt && !other ? (C.halt || 0) + 1 : 0; if (C.halt === 6 || C.halt === 14) x.play().catch(() => {});
@@ -163,7 +209,8 @@ const picture0 = () => begun || videos().some(plays);
 function picture() {
   const vs = videos(), on = vs.filter(plays), m = on.filter(endless).sort((a, b) => area(b) - area(a))[0] || on.find(v => v.duration > 1200);
   if (m) {
-    if (m !== x) { big(false); x = m; } if (!begun) { begun = 1; hold = 0; say({ k: 'up', w: m.videoWidth }); } clip = still = 0; loud(m); big(true); clean(true);
+    const k = C.mark; if (!begun && k && ((k.tap && !k.heard) || (k.old === m && !k.moved && m.currentSrc === k.src && performance.now() - k.t < 10000))) return true;
+    if (m !== x) { big(false); x = m; } if (!begun) { begun = 1; hold = 0; say({ k: 'up', w: m.videoWidth, s: Math.round((performance.now() - C.t0) / 100) / 10 }); } clip = still = 0; loud(m); big(true); clean(true);
     say({ k: 'at', t: m.currentTime | 0, d: isFinite(m.duration) && !endless(m) ? m.duration | 0 : 0, p: false, m: m.muted, h: m.videoHeight }); return true;
   }
   if (begun && x && hold) { say({ k: 'at', t: x.currentTime | 0, d: 0, p: true, h: x.videoHeight }); return true; }
@@ -173,56 +220,98 @@ function picture() {
 }
 // a page that waits to be told «watch»: its own words for it, one after the other (and what sources.json adds for that site)
 const WATCH = ['^[▶►⏵ ]*(شاهد|مشاهدة|تابع) (الآن|المباراة|البث|البث المباشر|مباشر|مباشرة|القناة)( الآن)?$', '^[▶►⏵ ]*(watch|play)( now| live| live now| match| channel)?$', '^[▶►⏵ ]*(شاهد|مشاهدة|تشغيل|ابدأ المشاهدة|(استمر في|أكمل|متابعة) المشاهدة|البث المباشر|start watching|resume)$'];
+// ⚡ (1 Jan: «بطء في التحميل») until it plays: what is waited for is pressed as soon as it stands on the page (and has stood there a moment: a page is drawn before it listens), not at some second of a count
+let load = -1e9; const busy = () => performance.now() - load < 5000 || videos().some(v => !v.paused && !v.ended && area(v) > 900);   // (one that stands there paused, ready or not, waits to be told)
+/** on the page itself: not in its menus, nor a link that leads to another page of it (Alkass: «البث المباشر» at its top is no «watch» button) */
+const here = e => { if (e.closest('nav,header,footer,[role=navigation],[role=menubar],[class*=navbar i],[class*=sidebar i],[class*=topbar i]')) return false; const a = e.closest('a[href]'); try { return !a || /^#/.test(a.getAttribute('href')) || new URL(a.href).href.replace(/#.*/, '') !== location.href.replace(/#.*/, ''); } catch (x) { return true; } }, stays = e => { const a = e.closest('a[href]'); try { return here(e) && (!a || new URL(a.href).pathname === location.pathname); } catch (x) { return false; } };
+/** the big round «play» in the middle of a player that waits to be told (Dubai+). Its classes say nothing of what it is: it is known by its place */
+function middle() {
+  const W = innerWidth * innerHeight; for (const e of all('svg,button,[role=button],img')) {
+    const r = e.getBoundingClientRect(), a = r.left + r.width / 2, c = r.top + r.height / 2; if (r.width < 34 || r.width > 230 || Math.abs(r.width - r.height) > r.width * .35 || a < 0 || c < 0 || a > innerWidth || c > innerHeight) continue; if (/spin|load|buffer/i.test(e.outerHTML.slice(0, 400)) || getComputedStyle(e).animationName !== 'none') continue;
+    for (let p = e.parentElement, k = 0; p && k < 7; p = p.parentElement, k++) { const q = p.getBoundingClientRect(); if (q.width * q.height < W * .12) continue; if (q.width / q.height > 1.4 && q.width / q.height < 2.2 && Math.abs(q.left + q.width / 2 - a) < q.width * .06 && Math.abs(q.top + q.height / 2 - c) < q.height * .1 && hits(document.elementFromPoint(a, c), e.parentElement)) return e; break; }
+  } return null;
+}
+/** the channel asked for is not among what the guide shows (it draws only what is near the screen): its sports tab once, then it is gone through a screen at a time, and round again */
+function hunt() {
+  if (!C.tab) { C.tab = 1; const e = find(C.tabs || '^((القنوات )?(ال)?رياض(ات|ة|ية|ي)|قنوات رياضية|sports?( channels)?)$', stays); if (e) { say({ k: 'log', t: 'its tab «' + text(e).slice(0, 30) + '»' }); return touch(e); } }
+  if (!C.box || !C.box.isConnected) { C.box = null; let bs = 0; for (const e of all('div,ul,section,main,aside')) { if (e.scrollHeight - e.clientHeight < 60 || e.clientHeight < 150 || !/auto|scroll/.test(getComputedStyle(e).overflowY)) continue; const q = e.clientHeight * Math.min(e.clientWidth, 900); if (q > bs) { bs = q; C.box = e; } } }
+  const b = C.box || document.scrollingElement; if (b) b.scrollTop = b.scrollTop + b.clientHeight >= b.scrollHeight - 4 ? 0 : b.scrollTop + b.clientHeight * .75;
+}
+/** how the guide is made, for the report: its pictures (file, words, place), and what one of them stands in */
+function guide() {
+  const l = all('img').filter(i => { const r = i.getBoundingClientRect(); return r.width > 30 && r.height > 16 && r.height < 200; }), up = e => { const o = []; for (let k = 0; e && k < 6; e = e.parentElement, k++) o.push(e.tagName.toLowerCase() + (e.dataset && e.dataset.testid ? '#' + e.dataset.testid : '') + '.' + String(e.className || '').slice(0, 26) + (getComputedStyle(e).cursor === 'pointer' ? '*' : '')); return o.join(' < '); };
+  say({ k: 'log', raw: 1, t: 'guide: ' + l.slice(0, 40).map(i => { const r = i.getBoundingClientRect(); return (i.currentSrc || i.src).replace(/[?#].*$/, '').split('/').pop().slice(-26) + (i.alt ? '|' + i.alt.slice(0, 18) : '') + ' (' + Math.round(r.left) + ' ' + Math.round(r.top) + ')'; }).join(' ') }); if (l[3]) say({ k: 'log', raw: 1, t: 'one of them: ' + up(l[3]) }); say({ k: 'log', t: 'its words: ' + words().filter(q => q[0].length < 26 && seen(q[1])).map(q => q[0]).filter((q, k, z) => z.indexOf(q) === k).slice(0, 90).join(' · ') });
+}
+/** pressed, and what follows is watched: another picture that starts (moved) is the one asked for; the one that played before is not */
+function act(e, t, how) { const old = videos().find(plays) || null; C.eye = 0; last = n; C.acts = (C.acts || 0) + 1; C.mark = { t: performance.now(), e, old, src: old ? old.currentSrc : '' }; say({ k: 'log', t: (how ? 'clicked' : 'pressed') + ' «' + (t || file(e.tagName === 'IMG' ? e : e.querySelector('img') || e) || e.tagName).slice(0, 50) + '»' }); how ? press(e) : touch(e); }
+for (const q of ['loadstart', 'emptied', 'playing']) document.addEventListener(q, e => { if (q === 'loadstart' && C && C.mark && area(e.target) > 900) load = performance.now(); if (C && C.mark && e.target.tagName === 'VIDEO' && (q !== 'playing' || e.target !== C.mark.old)) C.mark.moved = 1; }, true);
+addEventListener('click', e => { if (C && C.mark && C.mark.tap && e.isTrusted && hits(e.target, C.mark.tap)) C.mark.heard = 1; }, true);
+const stood = (e, ms) => { const now = performance.now(); if (C.eyed !== e || !C.eye) { C.eyed = e; C.eye = now; return false; } return now - C.eye >= ms; };
+function quick() {
+  if (!C || C.mode !== 'live' || C.link || done || begun || hold || (C.list && !C.picked) || !document.body) return; const now = performance.now(), m = C.mark; if (!C.full && (much() > 150 || (now - C.t0 > 4000 && document.readyState === 'complete' && much() > 8))) { C.full = now; say({ k: 'log', t: 'its words are here after ' + ((now - C.t0) / 1000).toFixed(1) + ' s' }); }
+  if (m && m.tap && !m.heard && now - m.t > 1300) { const b = m.tap; m.tap = null; m.t = now; if (b.isConnected) { say({ k: 'log', t: 'that touch was not heard: its own click' }); return press(b); } } if (now < (C.next || 0)) return;
+  if (C.step < C.press.length) {   // what is asked for by name (a channel of the guide): «?…» is pressed when it is there, and passed by when it is not
+    const bare = z => z[0] === '?' ? z.slice(1) : z, q = C.press[C.step], opt = q[0] === '?'; if (opt && find(bare(C.press[C.press.length - 1]))) { C.step = C.press.length - 1; return; }   // (the channel itself is in sight: nothing need be pressed before it)
+    const e = find(bare(q)); if (e) { if (!stood(e, 350)) return; const t = text(e).slice(0, 50) || file(e.tagName === 'IMG' ? e : e.querySelector('img') || e); act(e, t); C.step++; C.next = now + (opt ? 1800 : 1200); return say({ k: 'step', n: C.step, t }); }
+    C.eye = 0; if (C.stay && now - C.t0 > 7000) { done = 1; return say({ k: 'anew' }); } if (opt && C.full && now - Math.max(C.full, C.passed || 0) > 5000) { C.passed = now; C.step++; say({ k: 'step', n: C.step, t: '(not there)' }); } return;
+  }
+  if (m && !m.moved && now - m.t < 3800) return; if (m && !m.moved && m.old && plays(m.old)) { if (!m.again && now - m.t < 10000) { act(m.e, '', 1); C.mark.again = 1; } return; }   // (what played before still plays: that press was not heard)
+  if (busy()) { C.eye = 0; return; } if ((C.acts || 0) > 7 || !C.full) return;
+  if (m && !m.moved && !m.again && m.e.isConnected && seen(m.e) && C.step) { act(m.e, '', 1); C.mark.again = 1; C.next = now + 4000; return; }
+  const p = middle(); if (p) { if (!stood(p, 700)) return; act(p, 'play', (C.mids = (C.mids || 0) + 1) % 2 === 0); C.next = now + 14000; return; }
+  let e = null, k = 0; for (const q of C.nudge || []) if ((e = find(q))) { k = 1; break; } if (!e && (C.direct || C.picked) && n > 1) for (const q of WATCH) if ((e = find(q, here))) break;
+  if (!e) { C.eye = 0; return; } if (!stood(e, k ? 2500 : 800)) return; C.at0 = 1; act(e, text(e).slice(0, 50), k && (C.nuds = (C.nuds || 0) + 1) % 2 === 0); C.next = now + (k ? 12000 : 7000);
+}
 /** does this page speak of the match asked for? */
 const named = () => { const t = ' ' + flat(document.title + ' ' + all('h1,h2').map(text).join(' ')) + ' '; return (C.want || []).some(s => String(s).split('|').map(flat).some(q => q.length > 2 && t.includes(q))); };
 function start() {   // asked to play, as a press on its play button would
   const v = videos().filter(seen).sort((a, b) => area(b) - area(a))[0]; if (v && v.paused && n % 3 === 0) v.play().catch(() => {});
-  if (n > last + 7 && n > 9) { const l = [...(C.nudge || []), ...WATCH], k = (C.turn = (C.turn === undefined ? -1 : C.turn) + 1) % (l.length + 1), e = k < l.length ? find(l[k]) : null; if (e) { last = n; C.at0 = 1; say({ k: 'log', t: 'asked it to play: «' + text(e).slice(0, 40) + '»' }); return press(e); } }
-  if (n % 4 === 3) { const b = all('.vjs-big-play-button,.jw-icon-display,.plyr__control--overlaid,[class*=play-button],[class*=playButton],[class*=play_btn],[class*=PlayButton],button[aria-label*=play i],button[title*=play i],[aria-label="تشغيل"]').filter(e => area(e) > 300 && seen(e))[0]; if (b) press(b); }
+  if (TOP && n > last + 7 && n > 12 && !busy()) { const k = (C.turn = (C.turn === undefined ? -1 : C.turn) + 1) % (WATCH.length + 1), e = k < WATCH.length ? find(WATCH[k], here) : null; if (e) { last = n; C.at0 = 1; say({ k: 'log', t: 'asked it to play: «' + text(e).slice(0, 40) + '»' }); return press(e); } }
+  if (n % 4 === 3 && n > last + 5 && !busy()) { const b = all('.vjs-big-play-button,.jw-icon-display,.plyr__control--overlaid,[class*=play-button],[class*=playButton],[class*=play_btn],[class*=PlayButton],button[aria-label*=play i],button[title*=play i],[aria-label="تشغيل"]').filter(e => area(e) > 300 && seen(e))[0]; if (b) { last = n; press(b); } }
 }
 // «who is watching?»: the first of his own profiles, as he would (never a new one, never the children's)
 const WHO = /(^|[\s.·|])(من (الذي )?(يشاهد|سيشاهد)|اختر (ال)?ملف(ك)?( الشخصي)?|who[’']?s watching|(choose|select) (a |your )?profile)/i;
 function profile() {
-  if (!WHO.test(document.body ? document.body.innerText.slice(0, 700) : '')) return null;
+  if (!WHO.test(head())) return null;
   const good = e => seen(e) && area(e) > 2500 && area(e) < innerWidth * innerHeight * .2 && (e.querySelector('img,svg,picture') || e.tagName === 'IMG') && !/إضافة|أضف|جديد|إدارة|تعديل|أطفال|add|new|manage|edit|kids|sign ?out|خروج/i.test(text(e)), at = (a, b) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return Math.abs(p.top - q.top) > 40 ? p.top - q.top : document.documentElement.dir === 'rtl' ? q.right - p.right : p.left - q.left; };
   const l = all('a,button,[role=button]').filter(good); return (l.length ? l : all('li,[class*=profile i],[class*=avatar i]').filter(good)).sort(at)[0] || null;
 }
 function live() {
-  if (done) return; cookies(); if (C.list && (n === 7 || n === 16 || n === 40 || (begun && n % 300 === 0))) { clean(false); mapped(); } const b = small(LATER) || small(SKIP); if (b && n > last + 1) { last = n; press(b); }
-  const t = document.title + ' · ' + (document.body ? document.body.innerText.slice(0, 500) : ''); if (/not-?allowed-?countr|geo-?(block|restrict)|unavailable-?(in-?)?(region|countr)/i.test(location.pathname)) return why('geo');
+  if (done) return; const told = C.list && (n === 7 || n === 16 || n === 40 || (begun && n % 300 === 0)); if (begun && !still && n % 5 && !told && x && plays(x)) return void picture(); cookies(); if (told) { clean(false); mapped(); } const b = small(LATER) || small(SKIP); if (b && n > last + 1) { last = n; press(b); }
+  const t = document.title + ' · ' + head(); if (/not-?allowed-?countr|geo-?(block|restrict)|unavailable-?(in-?)?(region|countr)/i.test(location.pathname)) return why('geo');
   if (REFUSED.test(t)) return why('geo');
   if (n > 4 && VPN.test(t)) return why('vpn'); if (/failed to verify your browser/i.test(t)) return why('check');
   if (n > 2 && n > last + 3 && !picture0()) { const p = profile(); if (p) { last = n; say({ k: 'log', t: 'chose the first profile' }); return press(p); } }
   if (/security checkpoint|just a moment\.\.\.|verifying (you are human|your browser)|checking your browser/i.test(t)) { if (n > 40) why('check'); return; }   // the page's own look at its visitor: left to finish by itself
   if (C.link) {   // 🔑 his account: does the site's own page know him? «Sign out» on it, or no «log in» on the screen for a while (a page may say «log in» until it has looked: it is given its time). Not sure: he is asked, who knows
-    if (n % 4 === 3) mapped(); const form = n > 3 && asks(0), his = !form && !!find(OUT), word = !form && !his && !!find(LOGIN, shown); C.yes = !form && !word && document.body.innerText.length > 120 ? (C.yes || 0) + 1 : 0;
-    if (his && n > 3) return why('linked', { by: 'out' }); if (C.yes > 4 && n > (maps || !C.list ? 8 : 15)) return why('linked'); if (n > 26) why(form ? 'sign' : 'unsure', { by: form ? 'form' : word ? 'word' : 'empty' }); return;
+    if (n % 4 === 3) mapped(); const form = n > 3 && asks(0), his = !form && !!find(OUT), word = !form && !his && !!find(LOGIN, shown); C.yes = !form && !word && much() > 120 ? (C.yes || 0) + 1 : 0;
+    if (his && n > 3) return why('linked', { by: 'out' }); if (C.yes > 4 && n > (maps || !C.list ? 8 : 15)) return why('linked'); if (n > (form || much() > 120 ? 26 : 55)) why(form ? 'sign' : 'unsure', { by: form ? 'form' : word ? 'word' : 'empty' }); return;
   }
   if (C.list && !C.picked) {
     const l = links(), s = JSON.stringify(l); if (l.length && s !== sent) { sent = s; say({ k: 'list', l }); } const o = l.length && n > 3 ? pick(l) : null; if (o) { mapped(); C.picked = 1; done = 1; return say({ k: 'go', u: o.u, t: o.t }); }
     if (n > 8 && asks()) return why('sign'); if (n > (l.length ? 14 : 40)) why(l.length ? 'choose' : 'lost'); return;
   }
   if (C.step < C.press.length) {
-    if (n > last + 1) { const e = find(C.press[C.step]); if (e) { C.step++; last = n; say({ k: 'step', n: C.step, t: text(e).slice(0, 60) }); return press(e); } }
-    if (n > last + 7 && asks()) return why('sign'); if (n > last + 30) why('lost'); return;
+    if (C.full && (C.fulls = (C.fulls || 0) + 1) > 3 && n % 2 === 0 && n > last + 2) hunt();
+    if (n > last + 7 && asks()) return why('sign'); if ((C.fulls || 0) > 27 || n > 85) { guide(); why('lost'); } return;
   }
   if (picture()) return; if (n > 4 && asks()) return why('sign');
-  start(); const w = C.wait || 60; if (n > w) return why('none');
+  start(); const w = C.wait || 60; if (n > w) { guide(); return why('none'); }
   if (C.at0 === undefined && !videos().length) { if (C.direct && n > 20 && !named()) return why('lost'); if (n > 38) why('none'); }   // nothing to play and nothing it could press: an address that is no more this match's (it is looked for on the site), or a page to be shown once how
 }
 
 // 👆 the viewer's turn: he signs in, or presses the channel himself. Seen here only: the last thing he pressed (its words, never a field), and when he is through
-addEventListener('click', e => { if (C && C.mode === 'hand' && e.isTrusted && e.target.closest && !e.target.closest('input,textarea,select,form')) { const p = e.target.closest('a,button,[role=button],[role=tab],[role=link],li') || e.target, t = text(p) || (p.querySelector('img') || {}).alt || ''; pressed = [...pressed, t.length < 60 ? t : ''].slice(-6); } }, true);
+addEventListener('click', e => { if (C && C.mode === 'hand' && e.isTrusted && e.target.closest && !e.target.closest('input,textarea,select,form')) { const p = e.target.closest('a,button,[role=button],[role=tab],[role=link],li') || e.target, t = text(p) || (p.querySelector('img') || {}).alt || ''; pressed = [...pressed, t.length < 60 ? t : ''].slice(-6); const g = sign(e.target); signs = [...signs, JSON.stringify(g)].slice(-4); C.pick = { t: performance.now(), pic: g.f ? 1 : 0 }; } }, true);
 addEventListener('focusin', e => { const f = e.target; if (C && C.mode === 'hand' && f && ((f.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|range|file|color|image|reset|hidden)$/.test(f.type)) || f.tagName === 'TEXTAREA' || f.isContentEditable)) { const r = f.getBoundingClientRect(); say({ k: 'field', on: 1, pw: f.type === 'password', low: r.top + r.height / 2 > innerHeight * .5 }); } }, true);
 addEventListener('focusout', () => { if (C && C.mode === 'hand') say({ k: 'field', on: 0 }); }, true);
 const GATE = () => /(^|[\/_-])(sign-?in|log-?in|sign-?up|auth|otp|verify)([\/_-]|$)/i.test(location.pathname);
 function hand() {
-  cookies(); const v = videos().filter(v => plays(v) && endless(v) && area(v) > innerWidth * innerHeight * .1)[0]; up = v ? up + 1 : 0; if (up === 4 && !C.link) return say({ k: 'his', u: location.href, press: pressed[pressed.length - 1] || '', all: pressed.filter(Boolean) });
+  cookies(); const v = videos().filter(v => plays(v) && endless(v) && area(v) > innerWidth * innerHeight * .1)[0]; up = v ? up + 1 : 0; if (!C.link && v && (C.fin || (up >= 4 && signs.length && performance.now() - C.pick.t > (C.pick.pic ? 4000 : 14000)))) return say({ k: 'his', u: location.href, press: pressed[pressed.length - 1] || '', all: pressed.filter(Boolean), sg: signs }); if (C.fin) { C.fin = 0; return say({ k: 'quit' }); }
   const open = all('input').some(field), here = !C.host || location.hostname === C.host || location.hostname.endsWith('.' + C.host), quiet = here && !document.hidden && document.readyState === 'complete' && !open && !GATE() && !asks();
-  if (C.link && n > 3 && !open && document.body.innerText.length < 600 && REFUSED.test(document.title + ' · ' + document.body.innerText)) return why('geo');
+  if (C.link && n > 3 && !open && much() < 600 && REFUSED.test(document.title + ' · ' + head())) return why('geo');
   if (C.link && !C.typed && here && !open) {   // he came to link his account: the page's own «log in» is pressed for him, once. A page with no such word, and nothing to fill, knows him already
     if (n > 2 && n < 40 && !C.led && !GATE()) { const e = find(LOGIN, shown) || find(LOGIN); if (e && !find(OUT)) { C.led = 1; idle = 0; say({ k: 'led' }); return press(e); } }
-    idle = quiet && (WHO.test(document.body.innerText.slice(0, 700)) || ((!!find(OUT) || !find(LOGIN, shown)) && document.body.innerText.length > 250)) ? idle + 1 : 0;   // («who is watching?» is asked of one who is signed in)
+    idle = quiet && (WHO.test(head()) || ((!!find(OUT) || !find(LOGIN, shown)) && much() > 250)) ? idle + 1 : 0;   // («who is watching?» is asked of one who is signed in)
     if (idle === (C.led ? 14 : 8)) return say({ k: 'signed', was: 1 });
   }
   if (C.sign && C.typed && here) { /* on the site itself: a page of Google's that waits for his phone is not the end */ calm = quiet ? calm + 1 : 0; if (calm === 6) say({ k: 'signed' }); }
@@ -236,5 +325,6 @@ function inside() {
 if (TOP) link();
 const look = () => { try { if (!TOP) return inside(); if (!C) return; C.mode === 'vod' ? vod() : C.mode === 'hand' ? hand() : live(); } catch (e) { say({ k: 'log', t: String(e) }); } };
 setInterval(() => { n++; look(); }, 1000);
+if (TOP) setInterval(() => { try { quick(); } catch (e) { say({ k: 'log', t: String(e) }); } }, 300);
 // the moment a picture starts it is on the screen, not at the next look
 document.addEventListener('playing', () => { if (begun || !C || C.mode === 'hand' || Date.now() - looked < 200) return; looked = Date.now(); setTimeout(look, 30); }, true);
