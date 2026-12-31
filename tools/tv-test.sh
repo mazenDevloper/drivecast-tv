@@ -54,7 +54,7 @@ curl -fsS -m 10 -X POST --data 'ambient' http://127.0.0.1:18080/key >/dev/null
 curl -fsS -m 10 -X POST --data 'd7 18' http://127.0.0.1:18080/quran >/dev/null; sleep 6; shot 09-quran "phone: Al-Kahf, Mishary"
 a shell dumpsys audio | grep -q 'state:started' && ok "audio is playing" || echo "- ⚠️ no started audio player seen (emulator audio may be off)" >> "$OUT/report.md"
 curl -fsS -m 10 -X POST --data 'stop' http://127.0.0.1:18080/key >/dev/null
-# the adhan and the iqamah through the real alarm (as at a prayer time), with the box's volume muted first: it must be raised and heard
+# the adhan and the iqamah through the real alarm (as at a prayer time), with the box's volume muted first: the adhan is silent on purpose (its banner only, since 11 Dec), the iqamah must raise the volume and be heard
 a shell input keyevent KEYCODE_HOME; sleep 2
 a shell media volume --stream 3 --set 0 >/dev/null 2>&1
 for k in $(seq 1 30); do curl -fsS -m 5 http://127.0.0.1:18080/adhan-log 2>/dev/null | grep -q . && break; sleep 2; done
@@ -62,14 +62,13 @@ curl -fsS -m 10 -X POST --data 'alarm' http://127.0.0.1:18080/adhan >/dev/null
 # (a busy emulator delivers the alarm some seconds late: wait for it, up to a minute, instead of a fixed time)
 for k in $(seq 1 30); do curl -fsS -m 5 http://127.0.0.1:18080/adhan-log 2>/dev/null | grep -q 'adhan المغرب' && break; sleep 2; done; sleep 3
 curl -fsS -m 10 http://127.0.0.1:18080/adhan-log > "$OUT/adhan-log.txt"
-grep -q 'adhan المغرب — adhan' "$OUT/adhan-log.txt" && ok "adhan at its alarm: the Haram adhan played" || bad "adhan: $(head -4 "$OUT/adhan-log.txt" | tr '\n' ' ')"
-a shell dumpsys audio | grep -q 'state:started' && ok "adhan audible (a player started)" || echo "- ⚠️ adhan: no started audio player seen" >> "$OUT/report.md"
-v=$(grep -o 'volume [0-9]*/[0-9]*' "$OUT/adhan-log.txt" | head -1); case "$v" in "volume 0/"*|"") bad "adhan volume: ${v:-unknown}";; *) ok "adhan: muted box raised to $v";; esac
-shot 10a-adhan "the adhan at its time: banner + sound"
+grep -q 'adhan المغرب — banner only' "$OUT/adhan-log.txt" && ok "adhan at its alarm: its banner, silent" || bad "adhan: $(head -4 "$OUT/adhan-log.txt" | tr '\n' ' ')"
+shot 10a-adhan "the adhan at its time: its banner"
 curl -fsS -m 10 -X POST --data 'stop' http://127.0.0.1:18080/adhan >/dev/null   # (a real iqamah comes minutes after the adhan has ended)
 for k in $(seq 1 30); do curl -fsS -m 5 http://127.0.0.1:18080/adhan-log 2>/dev/null | grep -q 'iqama المغرب' && break; sleep 2; done; sleep 2
 curl -fsS -m 10 http://127.0.0.1:18080/adhan-log > "$OUT/adhan-log.txt"
 grep -q 'iqama المغرب — iqama' "$OUT/adhan-log.txt" && ok "iqamah at its time after the adhan: played" || bad "iqamah: $(head -4 "$OUT/adhan-log.txt" | tr '\n' ' ')"
+v=$(grep -o 'volume [0-9]*/[0-9]*' "$OUT/adhan-log.txt" | head -1); case "$v" in "volume 0/"*|"") bad "iqamah volume: ${v:-unknown}";; *) ok "iqamah: muted box raised to $v";; esac
 shot 10b-iqama "the iqamah"
 curl -fsS -m 10 -X POST --data 'stop' http://127.0.0.1:18080/adhan >/dev/null
 a shell dumpsys alarm | grep -q "$PKG.ADHAN\|app.drivecast.tv.ADHAN" && ok "next prayer's adhan is set: $(head -1 "$OUT/adhan-log.txt")" || bad "no adhan alarm set for the next prayer"
