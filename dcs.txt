@@ -1,0 +1,8 @@
+--------- beginning of main
+12-31 18:37:06.630  3563  3563 I DCS     : === from the 25th minute
+12-31 18:37:10.241  3574  3574 I DCS     : open shahid.mbc.net/ar/player/episodes/x/id-…
+12-31 18:37:23.971  3574  3574 I DCS     : answer vpn
+12-31 18:37:49.432  6631  6631 I DCS     : === nine minutes on
+12-31 18:38:07.477  6870  6870 I DCS     : === back
+12-31 18:38:23.983  6905  6905 I DCS     : === held
+12-31 18:38:44.146  7103  7103 I DCS     : === to the end

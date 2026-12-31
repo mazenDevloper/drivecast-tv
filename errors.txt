@@ -1,0 +1,21 @@
+12-31 18:37:09.481  3574  3818 I GeckoSession: zerdatime 72309 - chrome startup finished
+12-31 18:37:10.238  3574  3574 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@994bac1
+12-31 18:37:11.189  3574  3574 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://shahid.mbc.net/ar/player/episodes/x/id-49924271319080
+12-31 18:37:12.927  3574  3574 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://shahid.mbc.net/ar/player/episodes/x/id-49924271319080
+12-31 18:37:14.206  4144  4185 E Isolated Web Content: [JavaScript Error: "Cookie “WZRK_S_65W-567-675Z:65W-567-675Z” has been rejected for invalid domain." {file: "https://shahid.mbc.net/ar/player/episodes/x/id-49924271319080" line: 0}]
+12-31 18:37:14.650  3574  3574 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 18:37:14.650  3574  3574 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 18:37:16.359  3574  3574 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 18:37:17.910  3574  3818 E GeckoConsole: [JavaScript Error: "uncaught exception: No listener for GeckoView:PushGetSubscription"]
+12-31 18:37:17.956  4144  4185 E Isolated Web Content: [JavaScript Error: "Cookie “mptest” has been rejected for invalid domain." {file: "https://shahid.mbc.net/ar/player/episodes/x/id-49924271319080" line: 0}]
+12-31 18:37:17.959  4144  4185 E Isolated Web Content: [JavaScript Error: "Cookie “mptest” has been rejected for invalid domain." {file: "https://shahid.mbc.net/ar/player/episodes/x/id-49924271319080" line: 0}]
+12-31 18:37:17.965  4144  4185 E Isolated Web Content: [JavaScript Error: "Cookie “mptest” has been rejected for invalid domain." {file: "https://shahid.mbc.net/ar/player/episodes/x/id-49924271319080" line: 0}]
+12-31 18:37:18.528  4144  4185 E Isolated Web Content: [JavaScript Error: "AbortError: Error retrieving push subscription."]
+12-31 18:37:18.734  4144  4185 E Isolated Web Content: [JavaScript Error: "XML Parsing Error: no root element found
+12-31 18:37:18.776  4144  4185 E Isolated Web Content: [JavaScript Error: "Cookie “mptest” has been rejected for invalid domain." {file: "https://shahid.mbc.net/ar/player/episodes/x/id-49924271319080" line: 0}]
+12-31 18:37:18.885  3574  3574 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 18:37:18.897  3574  3574 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 18:37:24.268  3574  3574 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 18:37:24.269  4144  4144 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 18:37:30.686  5683  5707 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 18:37:31.339  5823  5840 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
