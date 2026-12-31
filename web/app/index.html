@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0d12">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DriveCast">
+<title>DriveCast ويب</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0d12;color:#f2efe8;overflow:hidden;font-family:system-ui,-apple-system,"SF Arabic","Noto Sans Arabic","Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif}
+button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer}button:focus,input:focus{outline:0}
+#top{position:absolute;top:0;left:0;right:0;height:4.4rem;padding:0 2.4rem;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;z-index:5;background:#0b0d12}
+#top b{font-size:1.15rem;margin-left:1.6rem;white-space:nowrap}#top b i{color:#ff8a3d;font-style:normal}
+.tab{height:2.7rem;padding:0 1.15rem;border-radius:1.35rem;font-size:1rem;color:#b9b6ae;border:.16rem solid transparent;white-space:nowrap}.tab.sel{color:#fff;background:#1d212b}.tab.on{border-color:#ff8a3d;color:#fff}
+#clk{margin-right:auto;color:#b9b6ae;font-size:1.05rem;white-space:nowrap}
+#view{position:absolute;top:4.4rem;left:0;right:0;bottom:0;overflow:hidden}
+#page{position:absolute;top:0;left:0;right:0;will-change:transform}
+.nat #view{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.row{position:absolute;left:0;right:0;top:0}.row h2{margin:0;padding:0 2.4rem;height:2.5rem;line-height:2.3rem;font-size:1.15rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row h2 small{color:#8d8a83;font-size:.85rem;font-weight:400;margin-right:.6rem}
+.rail{position:relative;overflow:hidden}.nat .rail{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.rail::-webkit-scrollbar{display:none}
+.trk{position:absolute;top:0;right:0;height:100%;will-change:transform}
+.c{position:absolute;top:.2rem;border-radius:.8rem;background:#181c25;overflow:hidden;border:.18rem solid #181c25;text-align:center;display:block}
+.c.on{border-color:#ff8a3d;background:#232936}
+.c img{position:absolute;left:50%;top:42%;max-width:62%;max-height:52%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%)}
+.c span{position:absolute;left:.5rem;right:.5rem;bottom:.5rem;font-size:.86rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c em{position:absolute;left:0;right:0;top:34%;font-style:normal;font-size:1.7rem;font-weight:700;color:#5b6272}
+.c u{position:absolute;right:0;bottom:0;height:.22rem;background:#ff8a3d}
+.c.po img{left:0;top:0;width:100%;height:84%;max-width:none;max-height:none;-webkit-transform:none;transform:none;object-fit:cover}
+.c.po span{bottom:.35rem}
+.say{padding:3rem 2.4rem;color:#b9b6ae;font-size:1.1rem;line-height:1.9;max-width:44rem}.say button{margin-top:1rem}
+.b{display:inline-block;min-height:3rem;padding:.6rem 1.4rem;border-radius:1.5rem;background:#1d212b;border:.18rem solid #1d212b;font-size:1rem;margin:.3rem 0 .3rem .5rem;text-align:center}.b.hi{background:#ff8a3d;border-color:#ff8a3d;color:#1b0f05;font-weight:600}.b.on,.in.on{border-color:#fff}
+.in{display:block;width:100%;min-height:3.2rem;border-radius:1rem;border:.18rem solid #2a303d;background:#12151c;padding:.6rem 1rem;font-size:1rem;text-align:right}
+.in[dir=ltr]{text-align:left}
+#form{position:absolute;top:4.4rem;left:0;right:0;bottom:0;overflow-y:auto;padding:1rem 2.4rem 3rem;display:none}
+#form section{max-width:46rem;margin:0 0 2rem}#form h2{font-size:1.25rem;margin:.4rem 0 .6rem}#form p{color:#b9b6ae;line-height:1.8;margin:.2rem 0 .8rem;font-size:.98rem}
+.src{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;background:#151922;border-radius:1rem;padding:.7rem 1rem;margin:.5rem 0}.src div{-webkit-flex:1;flex:1;min-width:0}.src b,.src small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.src small{color:#8d8a83;margin-top:.15rem}.src .b{margin:0 .5rem 0 0;padding:.3rem 1rem;min-height:2.6rem}
+#code{font-size:1.9rem;letter-spacing:.14em;direction:ltr;display:inline-block;font-weight:700;margin:.2rem 0}
+#sheet{position:absolute;top:0;left:0;right:0;bottom:0;background:#0b0d12;z-index:8;display:none;padding:2.2rem 2.4rem}
+#sheet h1{font-size:1.7rem;margin:0 0 .3rem}#sheet p{margin:0 0 1rem;color:#b9b6ae;line-height:1.7;max-width:52rem;max-height:5.2rem;overflow:hidden}
+#sl{position:absolute;top:10.6rem;left:2.4rem;right:2.4rem;bottom:0;overflow-y:auto}
+.li{display:block;width:100%;max-width:60rem;text-align:right;background:#151922;border:.18rem solid #151922;border-radius:.9rem;padding:.8rem 1.1rem;margin:0 0 .5rem;font-size:1.02rem;line-height:1.4}.li small{display:block;color:#8d8a83;margin-top:.15rem;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.li.on{border-color:#ff8a3d;background:#232936}
+#pl{position:absolute;top:0;left:0;right:0;bottom:0;background:#000;z-index:10;display:none}#pl video,#pl iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;background:#000}
+#osd{position:absolute;left:0;right:0;bottom:0;padding:1.4rem 2.4rem 1.8rem;background:rgba(8,10,14,.86);opacity:0;-webkit-transition:opacity .15s;transition:opacity .15s;pointer-events:none}#osd.up{opacity:1;pointer-events:auto}
+#osd b{display:block;font-size:1.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#osd small{display:block;color:#b9b6ae;font-size:.98rem;margin-top:.2rem;min-height:1.4rem}
+#sk{direction:ltr;height:.9rem;margin-top:.8rem;position:relative;cursor:pointer;display:none}#sk:before{content:"";position:absolute;left:0;right:0;top:.32rem;height:.28rem;background:#3a404d;border-radius:.2rem}#sk i{position:absolute;left:0;top:.32rem;height:.28rem;background:#ff8a3d;border-radius:.2rem}
+#bt{margin-top:.8rem;display:none}.nat #bt{display:block}#bt .b{min-width:3.4rem;padding:.4rem .9rem}
+#ld{position:absolute;top:50%;left:50%;width:3.4rem;height:3.4rem;margin:-1.7rem;border:.3rem solid #ffffff30;border-top-color:#ff8a3d;border-radius:50%;-webkit-animation:r 1s linear infinite;animation:r 1s linear infinite;display:none}@-webkit-keyframes r{to{-webkit-transform:rotate(360deg)}}@keyframes r{to{transform:rotate(360deg)}}
+#ts{position:absolute;bottom:2rem;left:50%;-webkit-transform:translateX(-50%);transform:translateX(-50%);max-width:88%;background:#f2efe8;color:#15120d;border-radius:1.4rem;padding:.7rem 1.4rem;font-size:1rem;z-index:20;display:none;text-align:center}
+.ph #top{padding:0 .8rem;overflow-x:auto}.ph #top b,.ph #clk{display:none}.ph .row h2,.ph #form,.ph #sheet,.ph #go{padding-left:1rem;padding-right:1rem}.ph #sl{left:1rem;right:1rem}.ph .tab{padding:0 .8rem}.ph #qr{float:none;display:none}.ph .say{padding:2rem 1rem}
+</style></head><body>
+<div id="top"><b>Drive<i>Cast</i></b><button class="tab" data-t="home">الرئيسية</button><button class="tab" data-t="ch">القنوات</button><button class="tab" data-t="vod">أفلام ومسلسلات</button><button class="tab" data-t="find">بحث</button><button class="tab" data-t="add">الإضافات</button><span id="clk"></span></div>
+<div id="view"><div id="page"></div></div><div id="form"></div><div id="sheet"></div>
+<div id="pl"><video id="v" playsinline webkit-playsinline></video><div id="ld"></div><div id="osd"><b></b><small></small><div id="sk"><i></i></div><div id="bt"><button class="b" data-p="prev">⏮</button><button class="b" data-p="pp">⏯</button><button class="b" data-p="next">⏭</button><button class="b" data-p="fav">★</button><button class="b" data-p="fs">⛶</button><button class="b" data-p="x">✕ خروج</button></div></div></div>
+<div id="ts"></div>
+<script src="app.js"></script></body></html>

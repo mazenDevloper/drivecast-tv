@@ -1,0 +1,12 @@
+build/
+app/build/
+.gradle/
+local.properties
+*.apk
+.DS_Store
+_site/
+app/src/lite/assets/
+desktop/node_modules/
+desktop/dist/
+vendor/
+_site/

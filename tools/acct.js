@@ -1,0 +1,10 @@
+// 🔎 (29 Dec) «حالة قوائمك»: each account as its server tells it, no channel opened, the password never on the screen
+const { chromium } = require('playwright'), path = require('path'), H = { 'access-control-allow-origin': '*' }, L = '#EXTM3U\n' + [['http://a.t:80/live/ali/s3cret/1.ts'], ['http://b.t/ali/s3cret/2.ts'], ['http://c.t/live/ali/s3cret/3.m3u8'], ['http://d.t/x.m3u8']].map(([u], i) => `#EXTINF:-1 group-title="G",beIN SPORTS ${i + 1}\n${u}`).join('\n');
+(async () => { const b = await chromium.launch({ args: ['--allow-file-access-from-files'] }), bad = [];
+  for (const q of ['', '?gtv=1&lite=1']) { const p = await (await b.newContext()).newPage(), seen = [], ok = (c, t) => { if (!c) bad.push((q || 'full') + ': ' + t); }; p.on('pageerror', e => bad.push(e.message));
+    await p.route('**/*', r => { const u = r.request().url(); if (u.startsWith('file:')) return r.continue(); seen.push(u); const f = x => r.fulfill({ body: JSON.stringify(x), headers: H }); if (u.includes('l.t/')) return r.fulfill({ body: L, headers: H });
+      return /a\.t.*player_api/.test(u) ? f({ user_info: { auth: 1, status: 'Active', active_cons: '1', max_connections: '1', exp_date: '1830000000' } }) : /b\.t.*player_api/.test(u) ? f({ user_info: { auth: 1, status: 'Banned' } }) : r.abort(); });
+    await p.goto('file://' + path.resolve(__dirname, '../app/src/main/assets/home/index.html') + q); await p.waitForTimeout(1000);
+    const t = await p.evaluate(async () => { setPref('m3u', 'http://l.t/a.m3u'); listsAt = 0; await loadLists(); await acctCheck(); const x = [...document.querySelectorAll('#ctxBody .f')].map(e => e.innerText.replace(/\s+/g, ' ')); await ctxDo('ac0'); return { x, shut: !document.querySelector('#ctx').classList.contains('on') }; });
+    ok(t.x.length === 3 && /🟠.*ممتلئ/.test(t.x[0]) && /⛔.*محظور/.test(t.x[1]) && /🔴/.test(t.x[2]) && !/s3cret/.test(t.x.join()) && t.shut, JSON.stringify(t)); ok(!seen.some(u => /\/(1|2|3)\.(ts|m3u8)/.test(u)), 'a channel was opened'); console.log(JSON.stringify(t)); await p.close(); }
+  await b.close(); if (bad.length) { console.log('❌ ' + bad.join('\n❌ ')); process.exit(1); } console.log('✅ acct'); })();
