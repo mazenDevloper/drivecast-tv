@@ -28,6 +28,9 @@ elif [ "$2" = guide ]; then   # 📖 (1 Jan) a guide of channels on one page: Du
   go "its big play" "$D"; sleep 17; shot h1-first; note "the next one, on the same page"; key 19; sleep 1; shot h2-to; sleep 8; shot h3-second; note "and back"; key 20; sleep 9; shot h4-back; save
   G='[{"url":"'$M'/guide/g2","name":"أبوظبي الرياضية 2","live":1,"site":"gs","sname":"دليل","press":["([أا]بو ?ظبي الرياضية|ad ?sports?) ?(2|٢)( |$)"],"mine":1},{"url":"'$M'/guide/g2","name":"أبوظبي الرياضية 1","live":1,"site":"gs","sname":"دليل","press":["([أا]بو ?ظبي الرياضية|ad ?sports?) ?(1|١)( |$)"],"mine":1}]'
   go "a channel far down" "$G"; sleep 24; shot h5-far; note "the other one"; key 19; sleep 10; shot h6-other; save
+  S='[{"url":"'$M'/shoof?ch=one","name":"الكأس 1","live":1,"site":"gk","sname":"الكأس","same":"^الكأس ?1( hd)?$","mine":1},{"url":"'$M'/shoof?ch=two","name":"الكأس 2","live":1,"site":"gk","sname":"الكأس","same":"^الكأس ?2( hd)?$","mine":1},{"url":"'$M'/shoof?ch=three","name":"الكأس 3","live":1,"site":"gk","sname":"الكأس","same":"^الكأس ?3( hd)?$","mine":1}]'
+  go "a channel by its address, its page names the others" "$S"; sleep 22; shot k1-first; note "its name there"; key 19; sleep 1; shot k2-to; sleep 7; shot k3-second; note "one more"; key 19; sleep 8; shot k4-third; save
+  U=$(echo "$S" | sed 's/ch=\([a-z]*\)/ch=\1\&kind=bare/g; s/"gk"/"gb"/g'); go "the same with no names on it" "$U"; sleep 12; for q in one two three; do note "bare $q"; key 19; sleep 11; done; shot k5-bare; save
   X='[{"url":"'$M'/guide/g2","name":"قناة بلا اسم","live":1,"site":"gx","sname":"دليل","press":["^لا شيء$"],"mine":1}]'
   go "one it cannot know: by hand, once" "$X"; for _ in $(seq 1 40); do $A logcat -d -s DCS:I | sed '1,/=== one it cannot know/d' | grep -q answer && break; sleep 2; done; sleep 2; shot h7-asks; key 23; sleep 3; shot h8-hand; tel "m 465 -366"; tel t; sleep 9; shot h9-his; save
   go "then by itself" "$X"; sleep 20; shot h10-learnt; save

@@ -207,13 +207,19 @@ function vod() {
   if (!end) say({ t: (C.goal || x.currentTime) | 0, d: x.duration | 0, p: !!hold && x.paused, ad, m: x.muted, h: x.videoHeight });
 }
 
+/** where the wait went, in seconds from the moment the page was asked for: the network, the page itself, its scripts, its stream. For his report («بطء في التحميل»): nothing of an address is said */
+try { performance.setResourceTimingBufferSize(1500); } catch (e) { /* an old engine */ }
+function spent() {
+  const f = v => (v / 1000).toFixed(1), e = performance.getEntriesByType('navigation')[0], r = performance.getEntriesByType('resource'), js = r.filter(q => q.initiatorType === 'script' || /\.m?js(\?|$)/.test(q.name)), m = r.find(q => /\.(m3u8|mpd)(\?|$)/i.test(q.name)), g = r.find(q => m && q.startTime > m.startTime && /\.(ts|m4s|mp4|m4v|cmfv|aac)(\?|$)/i.test(q.name));
+  return (e ? 'answered ' + f(e.responseStart) + ' · its page ' + f(e.domInteractive) : '') + ' · ours ' + f(C.t0) + ' · ' + js.length + ' scripts until ' + f(Math.max(0, ...js.map(q => q.responseEnd).filter(q => q < performance.now()))) + ' (' + Math.round(js.reduce((q, z) => q + (z.decodedBodySize || 0), 0) / 1024) + ' KB, ' + js.filter(q => q.decodedBodySize && !q.transferSize).length + ' kept here)' + (m ? ' · stream asked ' + f(m.startTime) + ', had ' + f(m.responseEnd) : '') + (g ? ' · its first part ' + f(g.startTime) + '–' + f(g.responseEnd) : '') + ' · picture ' + f(performance.now());
+}
 const picture0 = () => begun || videos().some(plays);
 /** the picture of a channel, in this document: found, played, given sound, made as big as the screen. true = it plays (or is held) */
 function picture() {
   const vs = videos(), on = vs.filter(plays), m = on.filter(endless).sort((a, b) => area(b) - area(a))[0] || on.find(v => v.duration > 1200);
   if (m) {
     const k = C.mark; if (!begun && k && ((k.tap && !k.heard) || (k.old === m && !k.moved && m.currentSrc === k.src && performance.now() - k.t < 10000))) return true;
-    if (m !== x) { big(false); x = m; } if (!begun) { begun = 1; hold = 0; say({ k: 'up', w: m.videoWidth, s: Math.round((performance.now() - C.t0) / 100) / 10 }); } clip = still = 0; loud(m); big(true); clean(true);
+    if (m !== x) { big(false); x = m; } if (!begun) { begun = 1; hold = 0; say({ k: 'up', w: m.videoWidth, s: Math.round((performance.now() - C.t0) / 100) / 10 }); if (!C.stay) try { say({ k: 'log', t: 'time: ' + spent() }); } catch (e) { /* not told */ } } clip = still = 0; loud(m); big(true); clean(true);
     say({ k: 'at', t: m.currentTime | 0, d: isFinite(m.duration) && !endless(m) ? m.duration | 0 : 0, p: false, m: m.muted, h: m.videoHeight }); return true;
   }
   if (begun && x && hold) { say({ k: 'at', t: x.currentTime | 0, d: 0, p: true, h: x.videoHeight }); return true; }
@@ -240,10 +246,11 @@ function hunt() {
   if (!C.box || !C.box.isConnected) { C.box = null; let bs = 0; for (const e of all('div,ul,section,main,aside')) { if (e.scrollHeight - e.clientHeight < 60 || e.clientHeight < 150 || !/auto|scroll/.test(getComputedStyle(e).overflowY)) continue; const q = e.clientHeight * Math.min(e.clientWidth, 900); if (q > bs) { bs = q; C.box = e; } } }
   const b = C.box || document.scrollingElement; if (!C.shown && all('img').filter(i => { const r = i.getBoundingClientRect(); return r.width > 30 && r.height > 20 && r.height < 200; }).length > 5) C.shown = n; if (!b) return; if (b.scrollTop + b.clientHeight < b.scrollHeight - 4) { b.scrollTop += b.clientHeight * .75; return; } if (C.shown) C.rounds = (C.rounds || 0) + 1; b.scrollTop = 0;
 }
-/** how the guide is made, for the report: its pictures (file, words, place), and what one of them stands in */
-function guide() {
-  const l = all('img').filter(i => { const r = i.getBoundingClientRect(); return r.width > 30 && r.height > 16 && r.height < 200; }), up = e => { const o = []; for (let k = 0; e && k < 6; e = e.parentElement, k++) o.push(e.tagName.toLowerCase() + (e.dataset && e.dataset.testid ? '#' + e.dataset.testid : '') + '.' + String(e.className || '').slice(0, 26) + (getComputedStyle(e).cursor === 'pointer' ? '*' : '')); return o.join(' < '); };
-  say({ k: 'log', raw: 1, t: 'guide: ' + l.slice(0, 40).map(i => { const r = i.getBoundingClientRect(); return (i.currentSrc || i.src).replace(/[?#].*$/, '').split('/').pop().slice(-26) + (i.alt ? '|' + i.alt.slice(0, 18) : '') + ' (' + Math.round(r.left) + ' ' + Math.round(r.top) + ')'; }).join(' ') }); if (l[3]) say({ k: 'log', raw: 1, t: 'one of them: ' + up(l[3]) }); say({ k: 'log', t: 'its words: ' + words().filter(q => q[0].length < 26 && seen(q[1])).map(q => q[0]).filter((q, k, z) => z.indexOf(q) === k).slice(0, 90).join(' · ') });
+/** how the guide is made, for the report: its pictures (file, words, place), and what one of them stands in. told = 1: it plays, and it is said once, so that the next channel can be pressed on the same page */
+function guide(told) {
+  if (told) clean(false); const l = all('img').filter(i => { const r = i.getBoundingClientRect(); return r.width > 30 && r.height > 16 && r.height < 200; }), up = e => { const o = []; for (let k = 0; e && k < 6; e = e.parentElement, k++) o.push(e.tagName.toLowerCase() + (e.dataset && e.dataset.testid ? '#' + e.dataset.testid : '') + '.' + String(e.className || '').slice(0, 26) + (getComputedStyle(e).cursor === 'pointer' ? '*' : '')); return o.join(' < '); };
+  say({ k: 'log', raw: 1, t: 'guide: ' + l.slice(0, 40).map(i => { const r = i.getBoundingClientRect(); return (i.currentSrc || i.src).replace(/[?#].*$/, '').split('/').pop().slice(-26) + (i.alt ? '|' + i.alt.slice(0, 18) : '') + ' (' + Math.round(r.left) + ' ' + Math.round(r.top) + ')'; }).join(' ') }); if (l[3]) say({ k: 'log', raw: 1, t: 'one of them: ' + up(l[3]) }); if (told && C.same) { const e = find(C.same); if (e) say({ k: 'log', raw: 1, t: 'one of them: its name in ' + up(e) }); }
+  say({ k: 'log', ...(told ? { told: 1 } : {}), t: 'its words: ' + words().filter(q => q[0].length < 26 && seen(q[1])).map(q => q[0]).filter((q, k, z) => z.indexOf(q) === k).slice(0, 90).join(' · ') }); if (told) clean(true);   // (while it plays the page's own buttons are put out of sight: here for a look only, nothing is drawn between)
 }
 /** pressed, and what follows is watched: another picture that starts (moved) is the one asked for; the one that played before is not */
 function act(e, t, how) { const old = videos().find(plays) || null; C.eye = 0; last = n; C.acts = (C.acts || 0) + 1; C.mark = { t: performance.now(), e, old, src: old ? old.currentSrc : '' }; say({ k: 'log', t: (how ? 'clicked' : 'pressed') + ' «' + (t || file(e.tagName === 'IMG' ? e : e.querySelector('img') || e) || e.tagName).slice(0, 50) + '»' }); how ? press(e) : touch(e); }
@@ -256,8 +263,9 @@ function quick() {
   if (C.step < C.press.length) {   // what is asked for by name (a channel of the guide): «?…» is pressed when it is there, and passed by when it is not
     const bare = z => z[0] === '?' ? z.slice(1) : z, q = C.press[C.step], opt = q[0] === '?'; if (opt && find(bare(C.press[C.press.length - 1]))) { C.step = C.press.length - 1; return; }   // (the channel itself is in sight: nothing need be pressed before it)
     const e = find(bare(q)); if (e) { if (!stood(e, 350)) return; const t = text(e).slice(0, 50) || file(e.tagName === 'IMG' ? e : e.querySelector('img') || e); act(e, t); C.step++; C.next = now + (opt ? 1800 : 1200); return say({ k: 'step', n: C.step, t }); }
-    C.eye = 0; if (C.stay && (now - C.t0 > 7000 || (C.page && location.pathname.replace(/\/$/, '') !== C.page))) { done = 1; return say({ k: 'anew' }); } if (opt && C.full && now - Math.max(C.full, C.passed || 0) > 5000) { C.passed = now; C.step++; say({ k: 'step', n: C.step, t: '(not there)' }); } return;
+    C.eye = 0; if (C.stay && (now - C.t0 > (C.brief ? 2600 : 7000) || (C.page && location.pathname.replace(/\/$/, '') !== C.page))) { done = 1; return say({ k: 'anew' }); } if (opt && C.full && now - Math.max(C.full, C.passed || 0) > 5000) { C.passed = now; C.step++; say({ k: 'step', n: C.step, t: '(not there)' }); } return;
   }
+  if (C.brief && m && !m.moved && now - m.t > 3800) { done = 1; return say({ k: 'anew', dumb: 1 }); }   // (it was only a word of the page: the channel has its own address)
   if (m && !m.moved && now - m.t < 3800) return; if (m && !m.moved && m.old && plays(m.old)) { if (!m.again && now - m.t < 10000) { act(m.e, '', 1); C.mark.again = 1; } return; }   // (what played before still plays: that press was not heard)
   if (busy()) { C.eye = 0; return; } if ((C.acts || 0) > 7 || !C.full) return;
   if (m && !m.moved && !m.again && m.e.isConnected && seen(m.e) && C.step) { act(m.e, '', 1); C.mark.again = 1; C.next = now + 4000; return; }
@@ -299,7 +307,7 @@ function live() {
     if (n > last + 7 && asks()) return sign0(); if ((C.fulls || 0) > 27 || n > 85 || (C.rounds > 1 && n - C.shown > 11)) {   // (the whole guide was gone through, twice: said now, not after half a minute)
       guide(); why('lost'); } return;
   }
-  if (picture()) return; if (n > 4 && asks()) return sign0();
+  if (picture()) { if (begun && C.tell && !still && (C.held = (C.held || 0) + 1) > 1) { C.tell = 0; guide(1); } return; } if (n > 4 && asks()) return sign0();
   start(); const w = C.wait || 60; if (n > w) { guide(); return why('none'); }
   if (C.at0 === undefined && !videos().length) { if (C.direct && n > 20 && !named()) return why('lost'); if (n > 38) why('none'); }   // nothing to play and nothing it could press: an address that is no more this match's (it is looked for on the site), or a page to be shown once how
 }

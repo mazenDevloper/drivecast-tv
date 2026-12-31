@@ -54,6 +54,13 @@ l.addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;pre
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{presses.push(t.textContent);set=t.textContent==='الكل'?ALL:ALL.filter(x=>x[1]===(t.textContent==='رياضات'?'s':'n'));l.scrollTop=0;draw();cur=set[0][0];play()}));
 setTimeout(()=>{draw();under();TWO?play():idle()},${+(u.searchParams.get('late') || 900)});</script>`);
   }
+  // 📺 a channel by its own address, on a page that names the others too (Alkass): each name is pressed without loading the page again; «bare»: it names none; «dumb»: the names are words only
+  if (u.pathname === '/shoof') { const kind = u.searchParams.get('kind') || '';
+    return send(`<nav><a href="/today">الرئيسية</a><a href="/shoof">البث المباشر</a></nav><style>.ch{display:inline-block;padding:20px;margin:6px;border:1px solid #888}</style><video id=v width=860 height=480 playsinline></video><p>كأس آسيا 2 · الإعادة</p><div id=l></div><script>
+window.loads=(+sessionStorage.loads||0)+1;sessionStorage.loads=window.loads;window.presses=[];let cur=new URLSearchParams(location.search).get('ch')||'one';const v=document.getElementById('v'),KIND='${kind}',N=[['one','الكأس 1'],['two','الكأس 2'],['three','الكأس 3 HD']];
+function src(n){const cv=document.createElement('canvas');cv.width=640;cv.height=360;const g=cv.getContext('2d');let f=0;setInterval(()=>{g.fillStyle='hsl('+(f*3%360)+',60%,40%)';g.fillRect(0,0,640,360);g.fillStyle='#fff';g.font='60px sans-serif';g.fillText('ALKASS '+n+' '+f++,40,200)},50);return cv.captureStream(20)}
+function play(){setTimeout(()=>{v.srcObject=src(cur);v.play();window.now=cur;document.title='ON '+cur},900)}
+setTimeout(()=>{if(KIND!=='bare')document.getElementById('l').innerHTML=N.map(x=>'<div class=ch data-c='+x[0]+'><span>'+x[1]+'</span></div>').join('');if(KIND!=='dumb')document.querySelectorAll('.ch').forEach(e=>e.addEventListener('click',()=>{presses.push(e.dataset.c);cur=e.dataset.c;history.pushState({},'','?ch='+cur);play()}));play()},700);</script>`); }
   if (u.pathname === '/hard') return send(`<h2>موقع غيّر صفحته</h2><button style="position:absolute;left:480px;top:330px;width:320px;height:60px;margin:0" onclick="document.getElementById('x').hidden=false;this.style.display='none'">شاهد القناة الأولى</button><div id=x hidden>${film(1).replace('v.play();', "document.querySelector('button').addEventListener('click',()=>{ac.resume();v.play()});")}</div>`);
   r.writeHead(404); r.end();
 }).listen(8123, '0.0.0.0', () => console.log('mock on 8123'));
