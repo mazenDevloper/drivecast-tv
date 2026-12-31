@@ -1,0 +1,37 @@
+--------- beginning of main
+12-31 18:18:28.183  3543  3543 I DCS     : === from the 25th minute
+12-31 18:18:33.121  3557  3557 I DCS     : open shahid.mbc.net/ar/player/episodes/x/id-…
+12-31 18:18:43.856  3557  3557 I DCS     : plays 0 s · silent
+12-31 18:18:44.850  3557  3557 I DCS     : plays 0 s · silent
+12-31 18:18:45.877  3557  3557 I DCS     : plays 0 s · silent
+12-31 18:18:46.938  3557  3557 I DCS     : plays 0 s · silent
+12-31 18:18:47.926  3557  3557 I DCS     : plays 0 s · silent
+12-31 18:18:48.935  3557  3557 I DCS     : plays 0 s · silent
+12-31 18:18:49.971  3557  3557 I DCS     : plays 0 s · silent
+12-31 18:18:50.465  3557  3557 I DCS     : plays 0 s · silent
+12-31 18:18:50.994  3557  3557 I DCS     : plays 0 s · silent
+12-31 18:18:55.358  3557  3557 I DCS     : plays 1500 s · sound
+12-31 18:19:02.342  3557  3557 I DCS     : still at 1500 s · ready 1 · seeking · has 35-77
+12-31 18:19:10.608  3557  3557 I DCS     : plays 1502 s · sound
+12-31 18:19:11.620  3557  3557 I DCS     : still at 1502 s · ready 1 · seeking · has 35-165
+12-31 18:19:12.012  5518  5518 I DCS     : === nine minutes on
+12-31 18:19:21.686  3557  3557 I DCS     : still at 2034 s · ready 1 · seeking · has 35-269
+12-31 18:19:25.686  3557  3557 I DCS     : plays 2036 s · sound
+12-31 18:19:30.754  3557  3557 I DCS     : still at 2036 s · ready 1 · seeking · has 35-430
+12-31 18:19:32.000  6143  6143 I DCS     : === back
+12-31 18:19:41.586  3557  3557 I DCS     : still at 1808 s · ready 1 · seeking · has 35-595
+12-31 18:19:41.588  3557  3557 I DCS     : plays 1810 s · sound
+12-31 18:19:50.193  6578  6578 I DCS     : === held
+12-31 18:19:50.792  3557  3557 I DCS     : still at 1810 s · ready 1 · seeking · has 35-595
+12-31 18:19:57.026  3557  3557 I DCS     : plays 3116 s · sound
+12-31 18:20:00.148  3557  3557 I DCS     : open shahid.mbc.net/ar/player/episodes/x/id-…
+12-31 18:20:07.801  3557  3557 I DCS     : plays 0 s · silent
+12-31 18:20:08.973  3557  3557 I DCS     : plays 0 s · silent
+12-31 18:20:10.071  3557  3557 I DCS     : plays 0 s · silent
+12-31 18:20:10.886  3557  3557 I DCS     : plays 0 s · silent
+12-31 18:20:11.122  3557  3557 I DCS     : plays 0 s · silent
+12-31 18:20:12.767  3557  3557 I DCS     : plays 0 s · silent
+12-31 18:20:13.957  3557  3557 I DCS     : plays 0 s · sound
+12-31 18:20:14.273  7429  7429 I DCS     : === to the end
+12-31 18:20:16.630  3557  3557 I DCS     : plays 2 s · sound
+12-31 18:20:31.985  3557  3557 I DCS     : plays 16 s · sound
