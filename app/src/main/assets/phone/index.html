@@ -1,0 +1,1151 @@
+<!doctype html>
+<html dir="rtl" lang="ar"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1411"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>ريموت التلفزيون</title>
+<style>
+/* DriveCast TV's phone page (served by the TV on port 8080): remote, touchpad, Quran, write, draw */
+:root{--bg:#0b1411;--card:#14211c;--line:#2a3f37;--acc:#1f9d6b;--ink:#f2efe6;--dim:#9fb1a9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Thmanyah Sans",-apple-system,system-ui,"SF Arabic",Inter,sans-serif;font-feature-settings:"liga" 1,"rlig" 1,"calt" 1,"locl" 1,"ccmp" 1,"mark" 1,"mkmk" 1,"ss01" 1,"ss02" 1,"ss03" 1,"zero" 1;padding:max(14px,env(safe-area-inset-top)) 14px 24px}
+.c{max-width:560px;margin:0 auto}
+h1{font-size:22px;margin:4px 0 12px;display:flex;justify-content:space-between;align-items:center}
+h1 small{font-size:13px;color:var(--dim);font-weight:500}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:24px;background:var(--card);margin-bottom:14px}
+.tabs button{border:0;background:none;color:var(--dim);font:600 15px inherit;font-family:inherit;padding:10px 0;border-radius:999px}
+.tabs button.on{background:var(--ink);color:#0b1411}
+.hide{display:none!important}
+button{font-family:inherit}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,330px);margin:6px auto 0}
+.pad button,.g button{height:74px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:26px}
+.pad .ok{border-radius:50%;background:var(--acc);border:0;font-size:20px;font-weight:700}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.g button{height:62px;font-size:15px;font-weight:600}
+.touch{height:min(62vh,460px);border-radius:28px;background:var(--card);border:1px solid var(--line);touch-action:none;position:relative;display:flex;align-items:center;justify-content:center;color:var(--dim);text-align:center;font-size:14px;line-height:1.7;padding:20px;user-select:none;-webkit-user-select:none}
+.row{display:flex;gap:10px;margin-top:10px}.row button{flex:1;height:54px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:600}
+select{width:100%;height:58px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 18px inherit;font-family:inherit;padding:0 14px;margin-top:8px;-webkit-appearance:none;appearance:none}
+label{display:block;font-size:14px;color:var(--dim);margin-top:14px}
+.big{width:100%;height:58px;margin-top:16px;border:0;border-radius:18px;background:var(--acc);color:#fff;font-size:19px;font-weight:700}
+textarea{width:100%;height:140px;font-size:20px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);resize:none;font-family:inherit}
+canvas{width:100%;aspect-ratio:16/9;background:var(--card);border-radius:18px;border:1px solid var(--line);touch-action:none;display:block}
+.dot{width:38px;height:38px;border-radius:50%;border:3px solid transparent;flex:none}.dot.on{border-color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.chips button{border:1px solid var(--line);background:none;color:var(--dim);border-radius:999px;padding:8px 14px;font-size:14px}
+/* the adhkar like DriveCast's: tap a card to count, the badge shows what is left */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:999px;background:var(--card)}
+.seg button{border:0;background:none;color:var(--dim);font:700 15px inherit;font-family:inherit;padding:10px 0;border-radius:999px}.seg button.on{background:var(--acc);color:#fff}
+.zk{margin-top:12px;padding:18px;border-radius:26px;background:var(--card);border:2px solid var(--line);transition:transform .12s,border-color .3s}
+.zk:active{transform:scale(.98)}.zk.done{border-color:#1f9d6b;background:#11281f}
+.zk .h{display:flex;align-items:center;justify-content:space-between;gap:10px}.zk h3{margin:0;font-size:18px}
+.zk p{margin:10px 0 12px;font-size:19px;line-height:1.95}
+.zk .f{display:flex;align-items:center;gap:12px}.zk .bar{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}.zk .bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.zk .n{min-width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;background:rgba(255,255,255,.06)}
+.zk.done .n{background:var(--acc);color:#fff}.zk .sp{border:0;background:rgba(255,255,255,.06);color:var(--dim);width:38px;height:38px;border-radius:50%;font-size:16px}
+.zhead{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--dim);font-size:14px}.zhead button{border:1px solid #5a2a2a;background:#2a1414;color:#f3a3a3;border-radius:999px;padding:8px 14px;font-size:13px}
+/* «لوحتي» on the phone: pastel picks */
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.types button{height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--dim);font:600 14px inherit;font-family:inherit}
+.types button.on{background:var(--ink);color:#0b1411}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.sw i{width:36px;height:36px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}.sw i.on{border-color:#fff}
+.emo{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:10px}.emo button{height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:22px}.emo button.on{background:#2c3f38;border-color:var(--acc)}
+input.in,textarea.in{width:100%;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 17px inherit;font-family:inherit;padding:12px 14px;margin-top:8px}
+#bcv{background:#fff;margin-top:10px}
+.bl{margin-top:14px;display:flex;flex-direction:column;gap:8px}.bl div{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.bl div span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.bl div b{width:22px;height:22px;border-radius:7px;flex:none}.bl button{border:0;background:rgba(255,255,255,.06);color:var(--dim);width:34px;height:34px;border-radius:10px;font-size:15px}
+.bgs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.bgs button{height:52px;border-radius:14px;border:2px solid transparent;font:600 13px inherit;font-family:inherit;color:#2f2b3a}.bgs button.on{border-color:#fff}
+p.s{color:var(--dim);text-align:center;min-height:1.4em;font-size:14px}
+.warn{background:#2a2414;border:1px solid #5a4a20;color:#f2d98a;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.6;margin-bottom:10px}
+/* 🎮 the remote, laid out for one thumb: what you press all the time low and in the middle (the round pad, back / home,
+   the volume, the mic), what you press now and then higher up; the tabs at the bottom where the thumb already is */
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(6,1fr);gap:0;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:rgba(11,20,17,.96);border-top:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.nav button{border:0;background:none;color:var(--dim);font:600 12px inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:16px}
+.nav button i{font-style:normal;font-size:23px;line-height:1}
+.nav button.on{color:var(--ink);background:rgba(255,255,255,.07)}
+.sub{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:20px;background:var(--card);margin-bottom:14px}
+.sub button{border:0;background:none;color:var(--dim);font:600 13px inherit;font-family:inherit;padding:9px 0;border-radius:999px}.sub button.on{background:var(--ink);color:#0b1411}
+#r{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:calc(100dvh - 160px);justify-content:flex-end}
+.quick{display:flex;gap:8px;width:100%;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.quick::-webkit-scrollbar{display:none}
+.quick button{flex:none;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--dim);font:600 14px inherit;font-family:inherit}
+.pad3{direction:ltr;display:grid;grid-template-columns:62px 1fr 62px;align-items:center;gap:10px;row-gap:12px;width:min(100%,380px);margin:4px 0 18px}
+.pad3 .dpad{width:min(58vw,250px,36dvh);margin:auto}.pad3 .rk2{height:min(58vw,250px,36dvh);width:62px}
+.nav1{width:min(100%,380px);display:flex;justify-content:center;margin:2px 0 8px}.nav1 button{height:46px;padding:0 28px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px inherit;font-family:inherit}
+.dwrap{position:relative;display:flex;justify-content:center}.pad3 .cb{width:62px;height:62px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;justify-self:center;aspect-ratio:1}.pad3 .cb small{font-size:9px;color:var(--dim);font-weight:600}.pad3 .cb.tl,.pad3 .cb.tr{position:absolute;top:-6px;width:54px;height:54px}.pad3 .mic.cb{background:linear-gradient(160deg,#25b07c,#147a52);color:#fff;border:0;box-shadow:0 6px 16px rgba(31,157,107,.35)}.pad3 .cb.tl{left:-8px}.pad3 .cb.tr{right:-8px;border:0;font-size:26px}.bot3{direction:ltr;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;width:min(100%,330px)}
+.bot3>button:not(.mic){height:64px;border-radius:50%;aspect-ratio:1;justify-self:center;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.bot3 small{font-size:9px;color:var(--dim);font-weight:600}
+.chc{display:flex;gap:8px;width:100%;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}.chc::-webkit-scrollbar{display:none}
+.chc button{flex:none;display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px inherit;font-family:inherit}.chc b{color:var(--acc)}
+.media{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,330px)}
+.media button{height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px}
+.dpad{position:relative;width:min(76vw,290px,40dvh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 40%,#1b2c25,#111c18);border:1px solid var(--line);box-shadow:inset 0 2px 0 rgba(255,255,255,.05),0 16px 40px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none}
+.dpad button{position:absolute;border:0;background:none;color:var(--ink);font-size:26px;display:flex;align-items:center;justify-content:center}
+.dpad .u{top:0;left:30%;width:40%;height:30%}.dpad .d{bottom:0;left:30%;width:40%;height:30%}
+.dpad .l{left:0;top:30%;width:30%;height:40%}.dpad .rr{right:0;top:30%;width:30%;height:40%}
+.dpad .ok{left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:var(--acc);font-size:20px;font-weight:800;box-shadow:0 6px 18px rgba(31,157,107,.35)}
+/* the pad's four corners (outside the circle): home · vol+ / back · vol− */
+.dpad .cn{width:21%;height:21%;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:17px;flex-direction:column;gap:1px;line-height:1}
+.dpad .cn small{font-size:9px;color:var(--dim);font-weight:600}
+.dpad .c1{top:0;left:0}.dpad .c2{top:0;right:0}.dpad .c3{bottom:0;left:0}.dpad .c4{bottom:0;right:0}
+.dpad button.hit{color:#fff;text-shadow:0 0 12px #fff}
+.dpad .ok{z-index:2;will-change:transform}.dpad .ok:not(.hit){transition:transform .22s cubic-bezier(.3,1.6,.5,1)}.dpad .ok.hit{box-shadow:0 0 0 10px rgba(31,157,107,.18),0 6px 18px rgba(31,157,107,.35)}
+/* the long press: a ring fills around the button for 3 seconds */
+@property --p{syntax:'<number>';inherits:false;initial-value:0}
+.nav3 button{position:relative}
+.lp::after,.lpdone::after{content:"";position:absolute;inset:-7px;border-radius:inherit;pointer-events:none;background:conic-gradient(#fff calc(var(--p) * 1%),rgba(255,255,255,.12) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px))}
+.lp::after{animation:lpfill var(--lp,3s) linear forwards}
+.lpdone::after{--p:100;background:#ffd60a}
+@keyframes lpfill{from{--p:0}to{--p:100}}
+.dpad .hint{position:absolute;top:-24px;left:0;right:0;text-align:center;font-size:12px;color:var(--dim);pointer-events:none}
+.nav3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(100%,330px);margin-bottom:26px}
+.nav3 button{height:50px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px inherit;font-family:inherit}
+.rock{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:14px;width:min(100%,330px);align-items:center}
+.rk2{display:flex;flex-direction:column;border-radius:30px;border:1px solid var(--line);background:var(--card);overflow:hidden}
+.rk2 button{height:48px;border:0;background:none;color:var(--ink);font-size:24px}.rk2 span{text-align:center;font-size:12px;color:var(--dim);padding:2px 0}
+.rk2 button:active,.nav3 button:active,.media button:active,.quick button:active{background:rgba(255,255,255,.08)}
+.mic{width:min(100%,104px);justify-self:center;aspect-ratio:1;border-radius:50%;border:0;background:linear-gradient(160deg,#25b07c,#147a52);color:#fff;font-size:40px;box-shadow:0 10px 30px rgba(31,157,107,.35)}
+/* older phones (no aspect-ratio / dvh): fixed square sizes */
+@supports not (aspect-ratio:1){.dpad{width:min(76vw,290px);height:min(76vw,290px)}.mic{width:96px;height:96px}}
+.mic.on{animation:pulse 1s infinite}@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(31,157,107,.18)}}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,330px)}.nums button{height:52px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;font-weight:700}
+.tiny{border:0;background:none;color:var(--dim);font:600 13px inherit;font-family:inherit;padding:6px 10px}
+.kb{display:flex;flex-direction:column;gap:10px}
+.kb input{width:100%;height:64px;border-radius:22px;border:2px solid var(--acc);background:var(--card);color:var(--ink);font:500 20px inherit;font-family:inherit;padding:0 18px}
+.kb .row button{height:58px}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.apps button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ink);font:600 13px inherit;font-family:inherit;min-height:112px}
+.apps img{width:56px;height:56px;object-fit:contain;border-radius:14px}.apps img.bn{width:100%;height:56px;object-fit:cover;border-radius:12px}
+.apps span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+.apps button:active{transform:scale(.96)}
+/* ⚽ today's matches: a tap on a channel plays it on the TV */
+.mc{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:14px 14px 12px;margin-bottom:12px}
+.mc .lg{font-size:12px;color:var(--dim);margin-bottom:8px;display:flex;justify-content:space-between}
+.mc .tm{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center}
+.mc .tm div{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:15px}
+.mc .tm img{width:44px;height:44px;object-fit:contain}
+.mc .sc{font-size:22px;font-weight:800;min-width:74px}.mc .sc small{display:block;font-size:12px;color:#ff6b6b;font-weight:700}
+.mc .sc.up{font-size:17px;color:var(--dim)}
+.mc .chs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mc .chs .cw{flex:1 1 45%;display:flex;gap:6px}.mc .chs .cw>button{flex:1}.mc .chs .che,.mc .chs .chx{flex:0 0 52px!important;background:var(--line)!important}.mc:not(.ed) .che{display:none}
+.mc .madd{margin-top:10px}.mc .madd input{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;padding:0 12px;box-sizing:border-box}
+.mc .mlg{font-size:13px;color:var(--dim);margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mc .mlg b{color:var(--ink)}.mc .mlg button{border:0;border-radius:10px;background:var(--line);color:inherit;font:inherit;padding:4px 10px}
+.mc .mrr{display:flex;gap:6px}.mc .mrr>button:first-child{flex:1}.mc .mres .alg{flex:none;background:rgba(255,214,10,.16);color:#ffd60a;font-size:13px;padding:6px 10px}
+.mc .mres{display:flex;flex-direction:column;gap:6px;margin-top:6px}.mc .mres button{min-height:46px;border-radius:12px;border:0;background:var(--line);color:inherit;font:inherit;text-align:start;padding:6px 12px}.mc .chs .chx{flex-basis:100%!important;min-height:40px!important;font-size:14px!important}
+.mc .chs button{flex:1 1 45%;min-height:52px;border-radius:16px;border:0;background:var(--acc);color:#fff;font:700 16px inherit;font-family:inherit;padding:6px 10px}
+.mseg{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;margin-bottom:12px}.mseg button{flex:1;min-height:44px;border:0;border-radius:12px;background:none;color:var(--ink);font:700 15px inherit;font-family:inherit}.mseg button.on{background:var(--acc);color:#fff}
+.mc .hlb{width:100%;min-height:52px;margin-top:12px;border-radius:16px;border:0;background:var(--acc);color:#fff;font:700 16px inherit;font-family:inherit}
+.shg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.shg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;border-radius:14px;border:0;background:var(--acc);color:#fff;font:600 13px inherit;font-family:inherit;padding:4px}.shg b{font-size:20px}.shg span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pll>.li.fold{min-height:72px;font-size:19px;margin-bottom:8px}.cgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.cgrid .li{min-height:60px;margin:0}
+.mc .chs button:nth-child(n+2){background:rgba(255,255,255,.08);color:var(--ink)}
+.mc .chs .cw>button:not(.che){min-height:40px;border-radius:12px;font-size:15px;padding:0}.mc .chs .cw.more{display:none}.mc .chs.open .cw.more{display:flex}.mc .chs .chm{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:14px;background:rgba(255,255,255,.08);color:var(--ink)}.mc .chs.open .chm{display:none}
+.mc .none{color:var(--dim);font-size:13px;margin-top:10px;text-align:center}
+.mc.live{border-color:#7a2a2a}
+/* ⏳ a button that also answers a long press shows it */
+.lpm{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:10px;opacity:.75;pointer-events:none;font-weight:600}
+.lptip{width:min(100%,330px);text-align:center;font-size:13px;color:var(--dim);background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:8px 10px}
+/* 👶 the simple remote: only the big round pad, back, home and the volume; the words big */
+.simpleT{border:1px solid var(--line);background:none;color:var(--dim);border-radius:999px;padding:6px 12px;font:600 13px inherit;font-family:inherit}
+body.simple .simpleT{background:var(--acc);color:#fff;border-color:var(--acc)}
+body.simple #r .quick,body.simple #r .media,body.simple #nums,body.simple .rock .rk2:last-child,body.simple .rock .mic,body.simple [data-k="menu"],body.simple .dpad .hint{display:none!important}
+body.simple .rock{grid-template-columns:1fr;width:min(100%,200px)}body.simple .rk2{flex-direction:row;align-items:center}body.simple .rk2 button{flex:1;height:64px;font-size:30px}
+body.simple .dpad{width:min(90vw,340px,48dvh)}body.simple .dpad button{font-size:34px}body.simple .dpad .ok{font-size:26px}
+body.simple .nav3{grid-template-columns:repeat(2,1fr)}body.simple .nav3 button{height:66px;font-size:20px}
+body.simple .kids{display:grid}
+.kids{display:none;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,340px)}
+.kids button{height:84px;border-radius:24px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.kids button i{font-style:normal;font-size:30px}
+/* 📂 القوائم: playlists → groups → channels; ↩︎ back at the right (where an Arabic page starts) */
+.srch input{width:100%;height:52px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px inherit;font-family:inherit;padding:0 14px;box-sizing:border-box}
+.crumb{display:flex;align-items:center;gap:8px;margin:12px 0 8px;min-height:40px}
+.crumb .bk{flex:none;height:40px;padding:0 14px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:700 15px inherit;font-family:inherit}
+.crumb span{color:var(--dim);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:600 16px inherit;font-family:inherit;text-align:right;padding:8px 4px}
+.li img{width:44px;height:44px;object-fit:contain;flex:none;border-radius:10px;background:rgba(255,255,255,.06)}
+.li .tx{flex:1;min-width:0}.li .tx small{display:block;color:var(--dim);font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .n{color:var(--dim);font-size:13px}.li .ok{color:#34c759}.li.dead{opacity:.45}
+.li.fold::after{content:'‹';color:var(--dim);font-size:22px}
+.hdr{font-size:13px;color:var(--dim);margin:14px 0 4px}
+/* ⚽ live now, on the remote's first screen */
+#live{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none;width:100%;min-width:0;max-width:100%;align-self:stretch}#live::-webkit-scrollbar{display:none}
+#live button{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:6px 12px 6px 8px;font:700 14px inherit;font-family:inherit;white-space:nowrap;max-width:220px}#live button img{width:40px;height:30px;object-fit:contain;flex:none}#live button span{overflow:hidden;text-overflow:ellipsis}
+#live button small{color:#ff6b6b;margin-inline-start:6px}
+.mc .bell{border:0;background:none;font-size:22px;padding:0 4px;opacity:.5}.mc .bell.on{opacity:1}
+/* 📺 screens: the saved TVs, one tap switches like HDMI 1/2/3 */
+#scr{display:flex;gap:6px;overflow-x:auto;margin:-4px 0 12px;scrollbar-width:none}#scr::-webkit-scrollbar{display:none}
+#scr button{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--dim);border-radius:999px;padding:7px 12px;font:700 14px inherit;font-family:inherit}
+#scr button.on{background:var(--ink);color:#0b1411;border-color:var(--ink)}
+#scr button small{font-weight:500;font-size:11px;opacity:.7;direction:ltr}
+#scr i{width:8px;height:8px;border-radius:50%;background:#666}#scr i.up{background:#2ecc71}
+#pmRow button.on{outline:2px solid #3da5ff}
+#scr button.ed{padding:7px 10px;font-size:13px;opacity:.8}
+/* 🖥 another screen slides in like a desktop: its own remote, the name and IP top-left; this one stays under it (its control is not cut) */
+#desk{position:fixed;inset:0;z-index:50;background:#000;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#desk.on{transform:none}
+#deskFrame{width:100%;height:100%;border:0;display:block}
+#deskName{position:absolute;top:12px;left:12px;max-width:70%;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;padding:7px 14px;font:700 14px system-ui,sans-serif;direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#deskBack{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:999px;padding:7px 14px;font:700 14px system-ui,sans-serif}
+/* ⚽ (asked 20 Dec) your teams' matches in the remote's empty top, as the TV's Stremio cards: the picture (else the two logos on the league's colour),
+   the time / minute top left, the score bottom left, the names at the bottom; a tap plays the first carrier on the TV */
+#mine{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;width:100%;min-width:0;align-self:stretch;padding:2px 0 4px}#mine::-webkit-scrollbar{display:none}
+#mine .sxc{flex:none;position:relative;width:208px;height:117px;border-radius:16px;border:0;padding:0;overflow:hidden;color:#fff;font-family:inherit;text-align:right;background:linear-gradient(135deg,var(--a,#1d3b5c),var(--b,#0d1a2b));box-shadow:0 8px 22px rgba(0,0,0,.35)}
+#mine .sxc>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#mine .sxc .mp{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;padding:0 14px 26px}
+#mine .sxc .mp img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45))}
+#mine .sxc .mp img.ml,#mine .sxc .mp i{width:36px;height:36px;padding:4px;border-radius:50%;background:rgba(255,255,255,.92);box-sizing:border-box}#mine .sxc .mp i{visibility:hidden}
+#mine .sxc .t{position:absolute;top:8px;left:8px;padding:2px 9px;border-radius:10px;background:rgba(0,0,0,.72);font:700 16px/1.2 inherit;font-style:normal;direction:ltr}
+#mine .sxc .t.live{background:#e5484d}
+#mine .sxc .s{position:absolute;bottom:30px;left:8px;padding:2px 10px;border-radius:10px;background:rgba(0,0,0,.78);font-weight:800;font-size:17px;font-style:normal;direction:ltr}
+#mine .sxc>span{position:absolute;inset:auto 0 0 0;padding:5px 10px;font-size:13px;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,.85));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mine .sxc:active{transform:scale(.97)}
+/* 🎛 (asked 20 Dec) the channel and volume rails no taller than their buttons (the empty end gone): home and back come up under them,
+   the menu and the mic go down to the circle's bottom corners */
+.pad3 .rk2{height:auto!important}
+.pad3>.rk2:nth-child(1){grid-area:1/1;align-self:start}.pad3>.dwrap{grid-area:1/2}.pad3>.rk2:nth-child(3){grid-area:1/3;align-self:start}
+.pad3>.cb.hm{grid-area:1/1;align-self:end}.pad3>.cb.bk{grid-area:1/3;align-self:end}.pad3>span:empty{display:none}
+.pad3 .cb.tl,.pad3 .cb.tr{top:auto;bottom:-6px}
+</style></head><body><div class="c">
+<h1>📺 التلفزيون <span style="display:flex;gap:8px;align-items:center"><button class="simpleT" id="simpleT">👶 بسيط</button><small id="st">متصل</small></span></h1>
+<div id="scr"></div>
+<div class="tabs hide"><button data-t="r" class="on"></button></div>
+
+<section id="r">
+  <div id="mine" class="hide"></div>
+  <div id="live" class="hide"></div>
+  <button id="acT" class="hide"></button>
+  <div class="quick"><button data-more="ac">🔑 حساباتي</button><button data-k="screens">🖥️ الشاشات</button><button data-k="live">📺 القنوات</button><button data-k="match">⚽ المباراة الآن</button><button data-k="quran">📖 القرآن</button><button data-k="ambient">🕌 وضع الصورة</button><button data-k="board">📌 اللوحة</button><button id="scrT">🖥️ الشاشة واللمس</button><button class="tiny" id="numT">١٢٣</button></div>
+  <div class="nums hide" id="nums"><button data-k="1">١</button><button data-k="2">٢</button><button data-k="3">٣</button><button data-k="4">٤</button><button data-k="5">٥</button><button data-k="6">٦</button><button data-k="7">٧</button><button data-k="8">٨</button><button data-k="9">٩</button><i></i><button data-k="0">٠</button><i></i></div>
+  <!-- 🎛 the simple remote (asked 15 Dec): the channel cards, the menu, channel ⌃⌄ · the circle · volume ＋−, then home · mic · back -->
+  <div class="chc" id="chc"></div>
+  <div class="pad3">
+    <div class="rk2"><button data-k="chup" data-rep>⌃</button><span>القناة</span><button data-k="chdown" data-rep>⌄</button></div>
+    <div class="dwrap">
+      <div class="dpad" id="dpad">
+        <button class="u" data-k="up" data-rep>▲</button><button class="d" data-k="down" data-rep>▼</button>
+        <button class="rr" data-k="right" data-rep>▶</button><button class="l" data-k="left" data-rep>◀</button>
+        <button class="ok" data-k="ok" data-long>OK<span class="lpm">⏳ مطوّل</span></button>
+      </div>
+      <button class="cb tl" data-k="menu">☰<small>القائمة</small></button><button class="mic cb tr" id="mic">🎙️</button>
+    </div>
+    <div class="rk2"><button data-k="volup" data-rep>＋</button><span id="muteB" data-k="mute">🔇 الصوت</span><button data-k="voldown" data-rep>−</button></div>
+    <button class="cb hm" data-k="home">🏠<small>الرئيسية</small></button><span></span><button class="cb bk" data-k="back" data-long>↩︎<small>رجوع</small></button>
+  </div>
+</section>
+
+<section id="pl" class="hide">
+  <div class="srch"><input id="rq" type="search" placeholder="🔍 ابحث وشغّل: قناة، فريق، بلد… (عربي أو إنجليزي)" autocomplete="off" enterkeyhint="search"></div>
+  <div class="crumb" id="crumb"></div>
+  <div id="pll"><p class="s">أجيب القوائم…</p></div>
+</section>
+
+<section id="g" class="hide">
+  <h2 style="margin:6px 0 10px">🎬 الأهداف والملخصات <small style="opacity:.6;font-size:.6em">الأحدث أولاً · beIN · ثمانية · AD · دبي · عمان</small></h2>
+  <div id="gnow" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px"></div>
+  <div id="gl" style="display:flex;flex-direction:column;gap:10px"><div style="opacity:.7">جارٍ التحميل…</div></div>
+</section>
+<section id="rc" class="hide">
+  <h2 style="margin:6px 0 10px">⏺ تسجيلاتي <small style="opacity:.6;font-size:.6em">على الـSSD · الأهداف ساعة · البرامج يومين</small></h2>
+  <div id="rcv" class="hide" style="margin-bottom:12px"><video id="rvid" controls playsinline style="width:100%;border-radius:14px;background:#000"></video><div id="rvt" style="font-size:14px;opacity:.8;margin-top:4px"></div></div>
+  <div id="rcl" style="display:flex;flex-direction:column;gap:10px"><div style="opacity:.7">جارٍ التحميل…</div></div>
+</section>
+<section id="ac" class="hide">
+  <h2 style="margin:6px 0 4px">🔑 حساباتي</h2>
+  <p style="margin:0 0 12px;opacity:.75;font-size:15px;line-height:1.6">اربط مرة وحدة، وأي مباراة تضغطها تفتح من حسابك مباشرة على التلفزيون.</p>
+  <div id="acl"><p class="s">أسأل التلفزيون…</p></div>
+  <button id="acRep" style="width:100%;margin-top:6px;height:48px;border-radius:16px;border:1px solid var(--line);background:transparent;color:var(--dim);font:500 14px inherit">📋 ما اشتغل؟ انسخ تقرير المواقع</button>
+</section>
+<section id="mt" class="hide">
+  <div id="pushBox" class="hide"><button id="pushOn" class="big" style="margin-bottom:12px">🔔 فعّل تنبيهات المباريات على هذا الجوال</button></div>
+  <div class="mseg" id="mseg"><button data-md="y">أمس</button><button data-md="t" class="on">اليوم</button><button data-md="m">الغد</button><button data-md="f">⭐ فرقي</button></div>
+  <div id="mtl"><p class="s">أجيب المباريات…</p></div>
+</section>
+
+<section id="a" class="hide">
+  <div class="row" style="margin:0 0 12px"><button data-k="home">🏠 الرئيسية</button><button id="appsR">↻ حدّث القائمة</button></div>
+  <div class="apps" id="apps"><p class="s">جارٍ التحميل…</p></div>
+</section>
+
+<div class="sub hide" id="subnav"></div>
+
+<section id="m" class="hide">
+  <div class="warn hide" id="mwarn">الماوس يحتاج تفعيل مرة وحدة على التلفزيون: الإعدادات ← إمكانية الوصول ← <b>DriveCast TV ماوس</b> ← تشغيل. (أو خلّ كلود يفعّله وقت التثبيت)<div class="row"><button id="mon">🖱️ شغّل الماوس</button></div></div>
+  <div class="touch" id="tp">حرّك إصبعك = تحريك المؤشر<br>لمسة = ضغط · لمسة طويلة = ضغط مطوّل<br>إصبعين فوق/تحت = سكرول</div>
+  <div class="row"><button data-m="b">↩︎ رجوع</button><button data-m="h">🏠 الرئيسية</button><button data-m="r">🗂 التطبيقات المفتوحة</button></div>
+  <div class="row"><button data-m="s -6">⬆︎ سكرول</button><button data-m="s 6">⬇︎ سكرول</button></div>
+</section>
+
+<section id="q" class="hide">
+  <label>القارئ (من DriveCast)</label><select id="rec"><option>جارٍ التحميل…</option></select>
+  <label>السورة</label><select id="sura"></select>
+  <button class="big" id="playq">▶ شغّل على التلفزيون</button>
+  <div class="chips"><button data-sq="18">الكهف</button><button data-sq="36">يس</button><button data-sq="67">الملك</button><button data-sq="2">البقرة</button><button data-sq="56">الواقعة</button><button data-sq="55">الرحمن</button></div>
+  <div class="row"><button data-k="prev">⏮ السابقة</button><button data-k="play">⏯</button><button data-k="next">⏭ التالية</button><button data-k="stop">⏹ إيقاف</button></div>
+</section>
+
+<section id="z" class="hide">
+  <div class="seg"><button data-zc="morning">☀️ الصباح</button><button data-zc="evening">🌙 المساء</button><button data-zc="general">✨ أذكاري</button></div>
+  <div class="zhead"><span id="zsum"></span><button id="zreset">تصفير العدادات</button></div>
+  <div id="zlist"></div>
+  <label>صوت الأذان والإقامة (الحرم المكي) — جرّبه على التلفزيون</label>
+  <div class="row"><button data-adhan="adhan">🕌 الأذان</button><button data-adhan="iqama">🔔 الإقامة</button><button data-adhan="stop">⏹ وقّف</button></div>
+  <label>✅ عبادات اليوم — علّم على التلفزيون</label>
+  <div class="row" style="flex-wrap:wrap"><button data-ib="p0">الفجر</button><button data-ib="p1">الظهر</button><button data-ib="p2">العصر</button><button data-ib="p3">المغرب</button><button data-ib="p4">العشاء</button><button data-ib="am">أذكار الصباح</button><button data-ib="pm">أذكار المساء</button><button data-ib="wird">الورد</button></div>
+  <label>📂 قائمة قنوات خاصة — ارفع ملف M3U من جوالك (ينحفظ في السحابة) أو الصق رابطها · 🎬 أو رابط إضافة Stremio (ينتهي بـ manifest.json) ثم «📺 افتح»</label>
+  <input type="file" id="m3uFile" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl" style="margin:6px 0;color:var(--dim)">
+  <div class="row"><textarea id="m3u" rows="1" inputmode="url" dir="ltr" placeholder="https://…/list.m3u" style="flex:1;min-width:0;resize:none"></textarea><button id="m3uOpen">📺 افتح</button><button id="m3uGo">أضف</button></div>
+</section>
+
+<section id="b" class="hide">
+  <div class="types"><button data-bt="note" class="on">📝 ملاحظة</button><button data-bt="reminder">⏰ تذكير</button><button data-bt="quote">❝ عبارة</button><button data-bt="sticker">🌸 ملصق</button><button data-bt="drawing">🎨 رسمة</button><button data-bt="photo">🖼 صورة</button></div>
+  <textarea class="in" id="btx" rows="3" maxlength="160" placeholder="اكتب هني…"></textarea>
+  <input class="in" type="time" id="btime" style="display:none">
+  <div class="emo" id="bemo" style="display:none"></div>
+  <div id="bdraw" style="display:none"><canvas id="bcv"></canvas><div class="row"><button id="bclr">امسح الرسمة</button></div></div>
+  <input type="file" id="bimg" accept="image/*" style="display:none;margin-top:10px;color:var(--dim)">
+  <div class="sw" id="bsw"></div>
+  <button class="big" id="badd">＋ أضف للوحة</button>
+  <label>الخلفية</label>
+  <div class="bgs" id="bbgs"></div>
+  <label>أو صورة من جوالك خلفيةً للوحة</label>
+  <input type="file" id="bbgimg" accept="image/*" style="margin-top:8px;color:var(--dim)">
+  <div class="row"><button data-k="board">📺 افتح اللوحة على التلفزيون</button></div>
+  <label>على اللوحة الحين</label><div class="bl" id="blist"></div>
+</section>
+
+<section id="w" class="hide">
+  <div class="kb">  <label style="margin-top:0">🔎 اكتب أو اضغط 🎙️ في كيبورد الجوال وتكلّم بالعربي</label>
+  <input id="vq" maxlength="200" placeholder="مثلاً: ام بي سي دراما · مباراة الهلال · مسلسل مناعة" style="margin-top:8px;width:100%;height:54px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 17px inherit;font-family:inherit;padding:0 14px;box-sizing:border-box">
+  <div class="row" style="margin-top:8px"><button id="vgo" style="flex:1">🔎 ابحث وشغّل</button><button id="vtype" style="flex:1">⌨️ اكتب في الخانة</button></div></div>
+
+  <label>🧪 وضع التجربة (يظهر على القناة اللي تشتغل)</label>
+    <div class="row" style="margin-top:8px"><button id="gt0" style="flex:1">تنبيه هدف</button><button id="gt1" style="flex:1">تنبيه هدف مع صورة اللاعب</button></div>
+    <label>⚽ وضع الصورة (يغيّر صورة التلفزيون نفسها بدون تقطيع)</label>
+  <div class="row" id="pmRow" style="margin-top:8px"><button data-pm="off" style="flex:1">عادي</button><button data-pm="fb" style="flex:1">⚽ كرة قدم HDR</button><button data-pm="dk" style="flex:1">🌲 كرة قدم غامق</button><button data-pm="my" style="flex:1">🎚 مخصّص</button></div>
+  <div id="pmMy" class="hide" style="margin-top:8px"></div>
+
+  <label>عبارة وضع الصورة (تبقى على الشاشة كل مرة، بخط ثمانية)</label>
+  <div class="row" style="margin-top:8px"><input id="ph" maxlength="120" placeholder="مثلاً: ﴿ألا بذكر الله تطمئن القلوب﴾" style="flex:3;height:54px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 17px inherit;font-family:inherit;padding:0 14px"><button id="phs" style="flex:1">احفظ</button></div>
+
+  <label>رسالة سريعة (تطلع وسط الشاشة ٢٠ ثانية)</label>
+  <textarea id="t" maxlength="200" placeholder="اكتب هني…" style="margin-top:8px"></textarea><button class="big" id="send">أرسل</button>
+  <div class="chips"><button data-msg="العشاء جاهز 🍽️">العشاء جاهز</button><button data-msg="وقت النوم 🌙">وقت النوم</button><button data-msg="صلّوا 🕌">صلّوا</button></div></section>
+
+<section id="d" class="hide"><canvas id="cv"></canvas><div class="row" id="colors"></div><div class="row"><button id="clr">امسح</button></div></section>
+<section id="sx" class="hide">
+  <label>🏟️ واجهة التلفزيون (تتغيّر على الشاشة على طول)</label>
+  <div id="look" style="display:grid;gap:8px;margin-top:8px"></div>
+  <button class="big" id="upd" style="margin-top:14px">⬆️ حدّث التلفزيون لآخر نسخة</button>
+  <div id="updS" style="text-align:center;margin:8px 0;color:var(--dim);min-height:1.4em"></div>
+  <button id="adbs" style="width:100%;font-size:14px;opacity:.85">🔧 خلّ التحديث بدون موافقة (مرة وحدة وأنت عند التلفزيون)</button>
+  <label>خط اليوم في وضع الصورة (مثلاً خط ثمانية): نزّله من موقعه الرسمي في جوالك، ثم اختره هنا يروح للتلفزيون</label>
+  <input type="file" id="font" accept=".ttf,.otf,.woff,.woff2" style="margin-top:8px;color:var(--dim)">
+  <label>خط العناوين (مثلاً ثمانية Serif Display Black): يطلع عريض ومعه ss01 في عناوين التلفزيون</label>
+  <input type="file" id="tfont" accept=".ttf,.otf,.woff,.woff2" style="margin-top:8px;color:var(--dim)">
+</section>
+
+<p class="s" id="s"></p>
+</div>
+<div id="sh" class="shh" hidden>
+  <b id="shT">🔑 دخولك في الموقع</b><small>يمشي من جوالك للتلفزيون داخل شبكة بيتك، وما ينحفظ</small>
+  <div class="touch" id="shp" style="height:30vh">حرّك إصبعك = المؤشر على التلفزيون<br>لمسة = ضغط · إصبعين فوق/تحت = سكرول</div>
+  <div class="row"><input id="shi" type="text" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="اكتب هنا ثم «أرسل»" style="flex:3;min-width:0;height:54px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 17px inherit;padding:0 14px"><button id="shv" style="flex:0 0 54px">👁</button><button id="shg" style="flex:1">أرسل</button></div>
+  <div id="shw" hidden style="background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;line-height:1.7;font-size:15px">للكتابة من جوالك افتح الريموت من <b>واي فاي البيت</b> (عشان اللي تكتبه ما يمر بالنت):<a id="shl" target="_blank" rel="noopener" style="display:block;margin-top:8px;text-align:center;padding:12px;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none">📶 افتح لوحة الكتابة</a></div>
+  <div class="row"><button data-sh="del">⌫ امسح</button><button data-sh="tab">⇥ التالي</button><button data-sh="enter">⏎ إدخال</button><button data-sh="done">✅ خلّصت</button></div>
+</div>
+<style>.shh{position:fixed;inset:auto 0 0 0;z-index:90;background:var(--bg,#0e1420);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;box-shadow:0 -12px 40px #000a}.shh[hidden]{display:none}.shh small{opacity:.7}.shh.far .touch,.shh.far .row{display:none}
+#acT{width:100%;margin:0 0 10px;padding:14px 16px;border-radius:20px;border:0;background:linear-gradient(120deg,#5b2be0,#8a1538);color:#fff;text-align:right;font:700 17px/1.5 inherit;font-family:inherit}#acT small{display:block;font-weight:500;opacity:.9;font-size:14px}#acT.hide{display:none}
+.ack{display:block;width:100%;border:1px solid #22b573;background:rgba(34,181,115,.14);color:var(--ink);border-radius:20px;padding:14px 16px;margin-bottom:12px;font:700 16px inherit;text-align:start}.ack small{display:block;font-weight:400;font-size:13.5px;opacity:.8;margin-top:3px}
+.acw{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;margin-bottom:12px}.acw b{display:block;font-size:17px}.acw>i{display:block;height:10px;border-radius:5px;background:rgba(127,127,127,.25);overflow:hidden;margin:10px 0}.acw>i>i{display:block;height:100%;background:#22b573;border-radius:5px;transition:width .5s}.acw small{display:block;font-size:14px;line-height:1.6;opacity:.8}.acw.bad{border-color:#e5484d}
+.acc{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px 14px;margin-bottom:10px}.acc i{flex:0 0 46px;height:46px;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;font:800 20px inherit;font-style:normal}.acc div{flex:1;min-width:0}.acc b{display:block;font-size:17px}.acc small{display:block;opacity:.7;font-size:13px;line-height:1.5}.acc em{font-style:normal;font-size:13px;font-weight:700;color:#35c27e}.acc button{flex:0 0 auto;min-width:84px;height:46px;border-radius:14px;border:0;background:var(--acc);color:#fff;font:700 15px inherit;font-family:inherit}.acc .ac2{display:flex;flex-direction:column;gap:6px}.acc .ac2 button{height:38px}.acc .gh{background:transparent;border:1px solid var(--line);color:var(--ink)}</style>
+<script>
+const $ = i => document.getElementById(i), SURAHS = ["الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس"];
+const post = (u, b) => fetch(u, { method: 'POST', body: b }).then(r => { $('st').textContent = 'متصل'; return r; }).catch(() => { $('st').textContent = 'غير متصل'; $('s').textContent = 'ما وصلت، تأكد إنك على نفس الواي فاي'; });
+// ⚽ the picture mode (sliders carry data-pk, never data-k: that one sends a key to the TV): three buttons, and for «مخصّص» a slider per value (the same steps as the TV's own menu); each change goes to the box's display engine
+const PM_N = ['☀ السطوع', '◑ التباين', '🎨 الألوان (العشب)', '🔪 الحدّة', '🔍 التفاصيل', '🧹 إزالة التشويش', '🌡 حرارة اللون'], PM_S = [[3, 4, 5, 6, 7], [0, 2, 4, 6, 8, 10], [2, 4, 5, 6, 7, 8, 10], [0, 2, 4, 6, 8, 10], [0, 2, 4, 6, 8, 10], [0, 1, 2, 3, 4, 5, 6, 8, 10], [10, 15, 20, 25, 30, 35, 40]];
+const PM = { m: 'fb', v: [5, 8, 8, 10, 10, 5, 25] }; let pmT;
+document.getElementById('gt0').onclick = () => { buzz(); fetch('/goaltest').catch(() => {}); };   // 🧪 the real goal card, over the channel playing
+document.getElementById('gt1').onclick = () => { buzz(); fetch('/goaltest?photo=1').catch(() => {}); };
+const pmSend = () => post('/pmode', PM.m === 'my' ? 'my:' + PM.v.join(',') : PM.m);
+function pmDraw() {
+  document.querySelectorAll('#pmRow button').forEach(b => b.classList.toggle('on', b.dataset.pm === PM.m));
+  const box = $('pmMy'); box.classList.toggle('hide', PM.m !== 'my'); if (PM.m !== 'my') return;
+  box.innerHTML = PM_N.map((n, k) => { const st = PM_S[k], i = Math.max(0, st.indexOf(PM.v[k])); return (k === 5 ? '<div style="margin:14px 0 4px;opacity:.7">⚙ متقدّم</div>' : '') + `<div style="display:flex;align-items:center;gap:10px;margin:8px 0"><span style="flex:0 0 130px">${n}</span><input type="range" min="0" max="${st.length - 1}" step="1" value="${i}" data-pk="${k}" style="flex:1"><b style="width:30px;text-align:center">${st[i]}</b></div>`; }).join('');
+  box.querySelectorAll('input').forEach(r => { r.oninput = () => { const k = +r.dataset.pk; PM.v[k] = PM_S[k][+r.value]; r.nextElementSibling.textContent = PM.v[k]; clearTimeout(pmT); pmT = setTimeout(pmSend, 250); }; });
+}
+document.querySelectorAll('#pmRow button').forEach(b => { b.onclick = () => { PM.m = b.dataset.pm; pmDraw(); pmSend(); }; });
+fetch('/pmode').then(r => r.text()).then(t => { const q = t.split(';'); if (['off', 'fb', 'dk', 'my'].includes(q[0])) { PM.m = q[0]; const v = (q[1] || '').split(',').map(Number); if (v.length === 7 && v.every(x => !isNaN(x))) PM.v = v; pmDraw(); } }).catch(() => { });
+const buzz = () => navigator.vibrate && navigator.vibrate(10);
+// ---- the tabs: at the bottom (the thumb's place); «المزيد» holds what is used now and then
+const NAV = [['r', '🎮', 'ريموت'], ['mt', '⚽', 'المباريات'], ['pl', '📂', 'القوائم'], ['w', '⌨️', 'اكتب'], ['a', '🧩', 'التطبيقات'], ['x', '☰', 'المزيد']];
+const MORE = [['ac', '🔑 حساباتي'], ['g', '🎬 الأهداف'], ['m', '🖱️ ماوس'], ['q', '📖 القرآن'], ['z', '📿 الأذكار'], ['b', '📌 اللوحة'], ['d', '🎨 ارسم'], ['sx', '⚙️ التلفزيون']];
+const ALLS = ['r', 'mt', 'pl', 'a', 'w', 'ac', 'g', 'rc', 'm', 'q', 'z', 'b', 'd', 'sx'];
+let cur = 'r', moreAt = 'q';
+document.body.insertAdjacentHTML('beforeend', `<nav class="nav" id="nav">${NAV.map(([t, i, l]) => `<button data-nav="${t}"><i>${i}</i>${l}</button>`).join('')}</nav>`);
+$('subnav').innerHTML = MORE.map(([t, l]) => `<button data-more="${t}">${l}</button>`).join('');
+function go(t) {
+  if (t === 'x') t = moreAt;
+  const more = MORE.some(m => m[0] === t); if (more) moreAt = t;
+  if (t === 'sx') lookLoad(); clearInterval(window.__acT); window.__acT = 0; if (t === 'ac') { accts(); acPoll(6000); }
+  cur = t;
+  ALLS.forEach(s => $(s).classList.toggle('hide', s !== t));
+  $('subnav').classList.toggle('hide', !more);
+  document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === (more ? 'x' : t)));
+  document.querySelectorAll('[data-more]').forEach(b => b.classList.toggle('on', b.dataset.more === t));
+  clearInterval(window.__mtT); if (t === 'mt') { matches(); window.__mtT = setInterval(matches, 10000); }
+  clearInterval(window.__rcT); if (t === 'rc') { recs(); window.__rcT = setInterval(recs, 20000); } else recStop();
+  clearInterval(window.__gT); clearInterval(window.__gnT); if (t === 'g') { goals(); window.__gT = setInterval(goals, 60000); window.__gnT = setInterval(goalNow, 15000); }
+  if (t === 'pl' && !PL.loaded) plGo([]);
+  clearInterval(window.__lvT); if (t === 'r') { liveBar(); window.__lvT = setInterval(liveBar, 10000); }
+  if (t === 'd') fit(); if (t === 'q') reciters(); if (t === 'z') azkar(); if (t === 'b') boardLoad(); if (t === 'm') status(); if (t === 'a') apps();
+  if (t === 'w') setTimeout(() => $('vq').focus(), 50);
+  scrollTo(0, 0);
+  try { localStorage.tab = t; } catch (e) {}
+}
+document.addEventListener('click', e => { const n = e.target.closest('[data-nav]'); if (n) { buzz(); return go(n.dataset.nav); } const m = e.target.closest('[data-more]'); if (m) return go(m.dataset.more); });
+
+// ---- the keys. 🕹️ the round pad is a joystick (the default): put the thumb anywhere on it and push — the knob follows,
+// the further from the middle the faster the arrows repeat, let go and it springs back; a tap = OK. The ▲▼◀▶ at the edge
+// still answer a tap (held = repeat). A long press = 3 seconds held still, a ring filling around the button shows it;
+// at the end a strong buzz and the TV gets the long press (OK long = its menu)
+const sendK = k => post('/key', k);
+const LONGMS = 1500;   // the long press: 1.5 s held still
+const longMs = k => k === 'back' ? 2000 : LONGMS;   // ↩︎ held 2 s: the TV's 📺 screens list (and back to itself)
+let P = null;
+const dpad = $('dpad'), knob = dpad.querySelector('.ok');
+function ringStart(b) {
+  b.classList.remove('lp'); void b.offsetWidth; b.style.setProperty('--lp', (longMs(b.dataset.k) - 250) + 'ms');   // the ring starts after 250 ms and fills exactly at the press
+  b.classList.add('lp');
+}
+const ringStop = b => b && b.classList.remove('lp');
+function longArm(b, k) {
+  const me = P;
+  me.rs = setTimeout(() => { if (P === me && !me.swipe) ringStart(b); }, 250);   // a quick tap shows no ring
+  me.lt = setTimeout(() => { if (P !== me || me.swipe) return; me.longDone = true; ringStop(b); b.classList.add('lpdone'); setTimeout(() => b.classList.remove('lpdone'), 500);
+    navigator.vibrate && navigator.vibrate([40, 50, 40]); sendK('long ' + k); $('s').textContent = k === 'ok' ? '☰ ضغطة مطوّلة — القائمة على التلفزيون' : k === 'back' ? '📺 الشاشات على التلفزيون (مطوّلة مرة ثانية ترجّعه لنفسه)' : 'ضغطة مطوّلة'; }, longMs(k));
+}
+function joyDir(dx, dy, R) {
+  const d = Math.hypot(dx, dy); if (d < R * 0.28) return null;
+  return { k: Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'), f: Math.min(1, (d - R * 0.28) / (R * 0.6)) };
+}
+function joyTick() {
+  const me = P; if (!me || !me.joy) return;
+  const j = joyDir(me.dx, me.dy, me.R);
+  if (j) { if (j.k !== me.lastK) { me.lastK = j.k; me.next = 0; } const now = performance.now();
+    if (now >= (me.next || 0)) { sendK(j.k); buzz(); me.sent = true; me.next = now + (me.next ? 420 - 330 * j.f : 380); hitDir(j.k); } }
+  else me.lastK = null;
+  me.raf = requestAnimationFrame(joyTick);
+}
+function hitDir(k) { const b = dpad.querySelector(`[data-k="${k}"]`); if (!b) return; b.classList.add('hit'); clearTimeout(b._h); b._h = setTimeout(() => b.classList.remove('hit'), 140); }
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-k]'), inPad = !!e.target.closest('#dpad');
+  if (!b && !inPad) return;
+  if (inPad) { e.preventDefault(); try { dpad.setPointerCapture(e.pointerId); } catch (x) {} }
+  P = { b, sx: e.clientX, sy: e.clientY, dx: 0, dy: 0, swipe: false, longDone: false, inPad };
+  buzz();
+  // the joystick: the knob (OK) or the pad's empty part
+  if (inPad && (!b || b === knob)) {
+    const r = dpad.getBoundingClientRect(); P.R = r.width / 2; P.cx = r.left + P.R; P.cy = r.top + P.R; P.joy = true; P.b = knob;
+    knob.classList.add('hit'); longArm(knob, 'ok'); P.raf = requestAnimationFrame(joyTick); return;
+  }
+  b.classList.add('hit');
+  if (b.hasAttribute('data-rep')) {
+    sendK(b.dataset.k);
+    let gap = 380; const me = P;
+    const loop = () => { if (P !== me) return; sendK(b.dataset.k); buzz(); gap = Math.max(60, gap * 0.78); me.rt = setTimeout(loop, gap); };
+    me.rt = setTimeout(loop, gap);
+  } else if (b.hasAttribute('data-long')) longArm(b, b.dataset.k);
+}, { passive: false });
+document.addEventListener('pointermove', e => {
+  if (!P || !P.joy) return;
+  P.dx = e.clientX - P.sx; P.dy = e.clientY - P.sy;
+  const d = Math.hypot(P.dx, P.dy), max = P.R * 0.55, k = d > max ? max / d : 1;
+  knob.style.transform = `translate(${P.dx * k}px,${P.dy * k}px)`;
+  if (!P.swipe && d > P.R * 0.2) { P.swipe = true; clearTimeout(P.lt); clearTimeout(P.rs); ringStop(knob); }
+});
+const lift = () => {
+  if (!P) return; const me = P, b = me.b; P = null;
+  clearTimeout(me.rt); clearTimeout(me.lt); clearTimeout(me.rs); cancelAnimationFrame(me.raf); ringStop(b); b && b.classList.remove('hit');
+  if (me.joy) { knob.style.transform = ''; if (!me.swipe && !me.longDone) sendK('ok'); return; }
+  if (b && !b.hasAttribute('data-rep') && !(b.hasAttribute('data-long') && me.longDone)) sendK(b.dataset.k);
+};
+document.addEventListener('pointerup', lift);
+document.addEventListener('pointercancel', () => { if (!P) return; const me = P; P = null; clearTimeout(me.rt); clearTimeout(me.lt); clearTimeout(me.rs); cancelAnimationFrame(me.raf); ringStop(me.b); me.b && me.b.classList.remove('hit'); knob.style.transform = ''; });
+document.addEventListener('contextmenu', e => { if (e.target.closest('[data-k],#dpad,#mic')) e.preventDefault(); });
+$('numT').onclick = () => $('nums').classList.toggle('hide');
+
+// ---- 🎙️ the mic: a tap = speak to the phone (its own recognition when the page may use it, else the phone keyboard's mic
+// in «اكتب وتكلّم»); held = the TV's own voice search
+const mic = $('mic'); let micT = null, micLong = false;
+mic.addEventListener('pointerdown', e => { e.preventDefault(); buzz(); micLong = false; micT = setTimeout(() => { micLong = true; navigator.vibrate && navigator.vibrate([30, 40, 30]); sendK('voice'); $('s').textContent = '🎙️ تكلّم عند التلفزيون'; }, 600); });
+mic.addEventListener('pointerup', () => { clearTimeout(micT); if (!micLong) speak(); });
+function speak() {
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R || !window.isSecureContext) { go('w'); $('s').textContent = '🎙️ اضغط زر المايك في كيبورد جوالك وتكلّم، ثم «ابحث وشغّل»'; return; }
+  try {
+    const r = new R(); r.lang = 'ar-SA'; r.interimResults = false; mic.classList.add('on'); $('s').textContent = '🎙️ تكلّم…';
+    r.onresult = ev => { const t = ev.results[0][0].transcript; $('s').textContent = '🔎 «' + t + '»'; post('/voice', t); };
+    r.onend = () => mic.classList.remove('on'); r.onerror = () => { mic.classList.remove('on'); go('w'); };
+    r.start();
+  } catch (x) { go('w'); }
+}
+
+// ---- 🧩 the TV's apps: tap = open it on the TV
+let APPS = null;
+async function apps(force) {
+  if (!APPS && !force) { try { APPS = JSON.parse(localStorage.apps || 'null'); } catch (e) {} if (APPS) appsUi(); }
+  if (APPS && !force) return;
+  try { APPS = await (await fetch('/apps')).json(); try { localStorage.apps = JSON.stringify(APPS); } catch (e) {} appsUi(); } catch (e) { if (!APPS) $('apps').innerHTML = '<p class="s">ما وصلت للتلفزيون</p>'; }
+}
+function appsUi() {
+  const L = (APPS || []).slice().sort((a, b) => (b.banner - a.banner) || a.label.localeCompare(b.label, 'ar'));
+  $('apps').innerHTML = L.map(a => `<button data-pkg="${a.pkg}"><img class="${a.banner ? 'bn' : ''}" src="${a.art}" alt=""><span>${a.label.replace(/</g, '&lt;')}</span></button>`).join('') || '<p class="s">ما فيه تطبيقات</p>';
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-pkg]'); if (!b) return; buzz(); post('/open', b.dataset.pkg); $('s').textContent = '🧩 ينفتح «' + b.textContent + '» على التلفزيون'; });
+$('appsR').onclick = () => apps(true);
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.m) { buzz(); post('/mouse', b.dataset.m); }
+  if (b.dataset.sq) { $('sura').value = b.dataset.sq; play(); }
+  if (b.dataset.msg) { $('t').value = b.dataset.msg; send(); }
+});
+// ---- touchpad: one finger moves, a tap clicks, a long press holds, two fingers scroll
+const tp = $('tp'); let pts = new Map(), acc = [0, 0], sc = 0, start = 0, moved = 0, lastTwo = null;
+tp.addEventListener('pointerdown', e => { tp.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) { start = Date.now(); moved = 0; } lastTwo = null; });
+tp.addEventListener('pointermove', e => {
+  const p = pts.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pts.size >= 2) { sc += dy; moved += Math.abs(dy); return; }
+  const k = 2.4 * (1 + Math.min(2, Math.hypot(dx, dy) / 12));   // faster flicks go further
+  acc[0] += dx * k; acc[1] += dy * k; moved += Math.abs(dx) + Math.abs(dy);
+});
+tp.addEventListener('pointerup', e => {
+  const one = pts.size === 1; pts.delete(e.pointerId);
+  if (one && moved < 12) { buzz(); post('/mouse', Date.now() - start > 550 ? 'l' : 't'); }
+});
+tp.addEventListener('pointercancel', e => pts.delete(e.pointerId));
+setInterval(() => {
+  const out = [];
+  if (Math.abs(acc[0]) >= 1 || Math.abs(acc[1]) >= 1) { out.push('m ' + Math.round(acc[0]) + ' ' + Math.round(acc[1])); acc = [0, 0]; }
+  if (Math.abs(sc) >= 8) { out.push('s ' + Math.round(-sc / 8)); sc = 0; }
+  if (out.length) post('/mouse', out.join('\n'));
+}, 45);
+// 🔑 (30 Dec: «ليش ما أسجل الدخول من الريموت») a site asks for its account on the TV: this phone is its pointer and its keyboard. Straight to the TV on the home's network (the TV takes it from nowhere else), kept nowhere
+const SH = { on: 0, pts: new Map(), a: [0, 0], sc: 0, mv: 0 }, shp = $('shp'), shGo = b => fetch('/sitehand', { method: 'POST', body: b }).catch(() => { $('shT').textContent = '⚠️ ما وصلت — تأكد إنك على واي فاي البيت'; });
+const FAR = !!window.DCTV;   // this page came from the web (the hub carries it): letters are not sent that way, the TV would not take them
+async function shFar() { $('sh').classList.add('far'); $('shw').hidden = false; try { const j = await (await fetch('/status')).json(); $('shl').href = 'http://' + j.ip + ':8080/'; $('shl').textContent = '📶 افتح لوحة الكتابة'; } catch (e) { $('shl').removeAttribute('href'); } }
+// 🔑 (31 Dec: «ما عرفت المكان اللي أربط منه الكأس من الريموت») «حساباتي»: every account the TV can use, linked or not; «اربط» opens its own sign-in page on the TV and this phone becomes its pointer and keyboard
+let ACL = null, acAt = 0; const acPoll = ms => { if (window.__acMs === ms && window.__acT) return; clearInterval(window.__acT); window.__acMs = ms; window.__acT = setInterval(accts, ms); };
+async function accts() {
+  let j = null; try { j = await (await fetch('/accts')).json(); } catch (e) { } if (!j || !j.l) { if (!ACL) $('acl').innerHTML = '<p class="s">افتح DriveCast على التلفزيون (وحدّثه لآخر نسخة)</p>'; return; } ACL = j; const E = EH, none = !j.l.some(x => x.in);
+  $('acT').classList.toggle('hide', !none || !j.l.length); $('acT').innerHTML = `🔑 اربط حساباتك<small>${E(j.l.slice(0, 4).map(x => x.n).join(' · '))} — المباراة تفتح من حسابك مباشرة</small>`;
+  const wait = acAt && Date.now() - acAt < 9e5; if (wait && !j.busy) { if (j.err) { acAt = 0; $('s').textContent = ''; } else if (!SH.on && Date.now() - acAt > 45e3) acAt = 0; } if (cur === 'ac') acPoll(acAt || j.busy ? 1800 : 6000); if (wait) shLook();
+  $('acl').innerHTML = (j.busy ? `<div class="acw"><b>⬇️ التلفزيون يجهّز المشغّل · ${E(j.busy)}</b><i><i style="width:${+j.pct || 3}%"></i></i><small>مرة وحدة بس (160 ميجا). ${j.wants ? 'خلّ الجوال هنا: صفحة الدخول تفتح على التلفزيون بنفسها أول ما يجهز، وتكتب من جوالك.' : 'بعدها اضغط «اربط».'}</small></div>` : j.err ? `<div class="acw bad"><b>⛔ ${E(j.err)}</b><small>اضغط «اربط» مرة ثانية. إذا تكررت، انسخ لي هالكلام.</small></div>` : '') + (j.l.some(x => !x.in) ? '<button data-ac="check all" class="ack">🔄 دخلت فيها من قبل؟ تأكد منها كلها<small>ضغطة وحدة، بدون ما تكتب شي</small></button>' : '') + j.l.map(x => `<div class="acc"><i style="background:${E(x.c)}">${E(x.n[0])}</i><div><b>${E(x.n)} ${x.in ? '<em>✅ مربوط</em>' : ''}</b><small>${E(x.w)}</small><small>${x.in ? (x.m ? '🔗 ' + x.m + ' مباراة معروفة' : '') : '🔐 ' + E(x.h)}${x.y ? ' · ⚠️ ' + E(x.y) : ''}</small></div>${x.in ? `<span class="ac2"><button data-ac="open ${E(x.k)}">▶ افتح</button><button class="gh" data-ac="link ${E(x.k)}">🔁 من جديد</button></span>` : `<button data-ac="link ${E(x.k)}">اربط</button>`}</div>`).join('');
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-ac]'); if (b) { buzz(); const a = b.dataset.ac; post('/acct', a); $('s').textContent = a.startsWith('link') ? '⏳ أفتح صفحة الدخول على التلفزيون… خلّ جوالك مفتوح هنا' : a.startsWith('check') ? '⏳ التلفزيون يمر على حساباتك واحد واحد…' : '▶ أفتحه على التلفزيون'; b.textContent = '…'; if (/^(link|check)/.test(a)) { acAt = Date.now(); acPoll(1800); } setTimeout(accts, 1200); setTimeout(() => { if (/^[⏳▶]/.test($('s').textContent)) $('s').textContent = ''; }, 20000); } });
+$('acT').onclick = () => { buzz(); go('ac'); }; setTimeout(accts, 1500);
+$('acRep').onclick = async () => {   // what the sites' pages said, for the one who mends this (no address or number of his in it)
+  const b = $('acRep'); let t = ''; try { t = await (await fetch('/sitelog')).text(); } catch (e) { } if (!t) { b.textContent = 'ما فيه تقرير بعد — جرّب تفتح مباراة أول'; return; } let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;top:0;opacity:.01'; document.body.append(a); a.select(); a.setSelectionRange(0, 1e6); try { ok = document.execCommand('copy'); } catch (x) { } a.remove(); }
+  b.textContent = ok ? '✅ انتسخ — الصقه في المحادثة' : '⚠️ ما انتسخ: افتح /sitelog من نفس عنوان الريموت';
+};
+async function shLook() { if (document.hidden) return; let j = {}; try { j = await (await fetch('/sitehand')).json(); } catch (e) { return; } const on = j.on ? 1 : 0; if (on !== SH.on) { SH.on = on; $('sh').hidden = !on; if (on) { buzz(); const w = ((ACL || {}).l || []).find(x => x.sn === j.site || x.n === j.site); $('shT').textContent = '🔑 دخولك في «' + (j.site || 'الموقع') + '»' + (w && w.h ? ' — ' + w.h : ''); if (FAR) shFar(); } else { $('shi').value = ''; $('shi').blur(); } } if (on && j.pw !== SH.pw) { SH.pw = j.pw; $('shi').type = j.pw ? 'password' : 'text'; } }
+setInterval(() => { if (SH.on || !(SH.k = ((SH.k || 0) + 1) % 3)) shLook(); }, 1600);
+function shSend() { const v = $('shi').value; if (!v) return; buzz(); shGo('x ' + v); $('shi').value = ''; }
+$('shg').onclick = shSend; $('shi').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); shSend(); } }; $('shv').onclick = () => { $('shi').type = $('shi').type === 'password' ? 'text' : 'password'; };
+document.querySelectorAll('[data-sh]').forEach(b => b.onclick = () => { buzz(); shGo(b.dataset.sh); });
+shp.addEventListener('pointerdown', e => { shp.setPointerCapture(e.pointerId); SH.pts.set(e.pointerId, [e.clientX, e.clientY]); if (SH.pts.size === 1) SH.mv = 0; });
+shp.addEventListener('pointermove', e => { const p = SH.pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; SH.pts.set(e.pointerId, [e.clientX, e.clientY]); SH.mv += Math.abs(dx) + Math.abs(dy); if (SH.pts.size > 1) { SH.sc += dy; return; } const k = 2.4 * (1 + Math.min(2, Math.hypot(dx, dy) / 12)); SH.a[0] += dx * k; SH.a[1] += dy * k; });
+shp.addEventListener('pointerup', e => { const one = SH.pts.size === 1; SH.pts.delete(e.pointerId); if (one && SH.mv < 12) { buzz(); shGo('t'); } }); shp.addEventListener('pointercancel', e => SH.pts.delete(e.pointerId));
+setInterval(() => { const o = []; if (Math.abs(SH.a[0]) >= 1 || Math.abs(SH.a[1]) >= 1) { o.push('m ' + Math.round(SH.a[0]) + ' ' + Math.round(SH.a[1])); SH.a = [0, 0]; } if (Math.abs(SH.sc) >= 10) { o.push('s ' + (-SH.sc / 60).toFixed(2)); SH.sc = 0; } if (o.length) shGo(o.join('\n')); }, 60);
+function mouseOn() { post('/mouse-on', '1'); $('s').textContent = 'جاري التشغيل… لو ما اشتغل تنفتح صفحة تسهيل الوصول على التلفزيون'; setTimeout(status, 2500); }
+// ⬆️ the TV updates itself: downloads the newest build from GitHub and installs it (through its own debugging: no confirm)
+const UPDT = { check: 'أشيك على آخر نسخة…', found: 'لقيت نسخة جديدة — أبدأ التحديث', down: 'ينزّل', install: 'يثبّت…', restart: 'ثبّت ✅ — التلفزيون يرجع خلال ثواني…', latest: '✅ التلفزيون على آخر نسخة', confirm: '⚠️ طلعت على التلفزيون شاشة تأكيد — اضغط «🔧 خلّ التحديث بدون موافقة» مرة وحدة وأنت عنده', error: '❌ ما ضبط التحديث', allow: '⚠️ التلفزيون يطلب السماح بتثبيت التطبيقات' };
+let updFrom = 0, updT = null;
+async function updPoll() {
+  clearTimeout(updT); const el = $('updS');
+  try {
+    const j = await (await fetch('/update')).json();
+    if (updFrom && j.have > updFrom) { el.textContent = `✅ التلفزيون رجع على النسخة ${j.have}`; updFrom = 0; return; }
+    if (!updFrom || j.stage !== 'restart') el.textContent = (UPDT[j.stage] || j.stage || '') + (j.stage === 'found' && /\|/.test(j.note || '') ? ` (${j.note.split('|')[0]} ← ${j.note.split('|')[1]})` : '') + (j.stage === 'down' ? ` ${j.pct}٪` : '') + (j.stage === 'latest' && j.note ? ` (${j.have})` : '') + (j.stage === 'error' && j.note ? ` — ${j.note}` : '');
+    if (j.stage === 'restart' && !updFrom) updFrom = j.have;
+    if (j.running || updFrom) updT = setTimeout(updPoll, 2500);
+  } catch (e) { if (updFrom) { el.textContent = '🔄 التلفزيون يعيد التشغيل…'; updT = setTimeout(updPoll, 3000); } }
+}
+// 📲 the phone downloads the newest build (from the Pages copy of the release) and sends it to the TV in parts; the TV installs it
+const APK_URL = 'https://mazendevloper.github.io/drivecast-tv/apk/';
+$('upd').onclick = async () => {
+  const el = $('updS'); updFrom = 0; el.textContent = UPDT.check; clearTimeout(updT);
+  let lite = false; try { lite = !!(await (await fetch('/update')).json()).lite; } catch (e) { el.textContent = 'التلفزيون مو متصل'; return; }
+  try {
+    el.textContent = '⬇️ أنزل آخر نسخة…';
+    const buf = new Uint8Array(await (await fetch(APK_URL + (lite ? 'DriveCastTVLite.apk' : 'DriveCastTV.apk'), { cache: 'no-store' })).arrayBuffer());
+    const CH = 262144, n = Math.ceil(buf.length / CH);
+    for (let i = 0; i < n; i++) {
+      el.textContent = `📤 أرسل للتلفزيون ${Math.round((i + 1) / n * 100)}٪`;
+      const part = buf.subarray(i * CH, (i + 1) * CH); let b = '';
+      for (let k = 0; k < part.length; k += 8192) b += String.fromCharCode.apply(null, part.subarray(k, k + 8192));
+      const r = await fetch(`/apkchunk?i=${i}&n=${n}`, { method: 'POST', body: btoa(b) }), t = await r.text();
+      if (!r.ok || /^(error|bad)/.test(t)) throw new Error(t);
+    }
+    el.textContent = '✅ وصلت للتلفزيون — اضغط «تثبيت» على شاشة التلفزيون إذا ظهرت';
+  } catch (e) { el.textContent = '⚠️ ما تم: ' + (e.message || e); }
+};
+$('adbs').onclick = async () => {
+  const el = $('updS'); el.textContent = '…';
+  try { await fetch('/adbsetup', { method: 'POST', body: '' }); } catch (e) { el.textContent = 'التلفزيون مو متصل'; return; }
+  const t0 = Date.now();
+  (async function poll() {
+    let v = ''; try { v = (await (await fetch('/adbsetup')).text()).trim(); } catch (e) {}
+    if (v === 'ok') { el.textContent = '✅ تمام — من الحين التحديث يتثبّت لحاله بدون أي موافقة'; return; }
+    if (v === 'off') { el.textContent = 'شغّل في التلفزيون: الإعدادات ← خيارات المطوّر ← «تصحيح USB» و«التصحيح عبر الشبكة / ADB over network»، ثم جرّب مرة ثانية'; return; }
+    el.textContent = v === 'auth' ? '👀 على التلفزيون: علّم «السماح دائماً من هذا الكمبيوتر» واضغط «سماح»' : '…';
+    if (Date.now() - t0 < 95e3) setTimeout(poll, 2000); else el.textContent = 'ما وصل السماح — جرّب مرة ثانية وأنت عند التلفزيون';
+  })();
+};
+// ⚽ today's matches from the TV itself (its lists and their channels); a tap on a channel plays it there
+// the score with the home team's goals on its side (an Arabic page: the right)
+const scoreH = s => { const [h, a] = String(s || '').split(/\s*-\s*/); return `<span style="display:inline-flex;gap:8px;direction:rtl"><b>${h ?? ''}</b><i style="font-style:normal">-</i><b>${a ?? ''}</b></span>`; };
+// ⚡ every screen at once: the TV's last answer is kept on this phone and drawn first, its fresh one redraws when it comes
+// (daily: today's only — the matches, the goals)
+const MEM = (k, daily) => { try { const c = JSON.parse(localStorage['c:' + k] || 'null'); return c && (!daily || c.d === new Date().toDateString()) ? c.j : null; } catch (e) { return null; } };
+const KEEP = (k, j) => { try { localStorage['c:' + k] = JSON.stringify({ d: new Date().toDateString(), j }); } catch (e) {} };
+let MDAY = 't';
+const EDM = new Set();   // the cards open for ✎ (today's only: the channel numbers are the TV's list of today)
+// 📅 أمس · الغد · فرقي: the TV's lists for those days; a finished match shows its result and «🎬 الملخص» plays the goals on the TV,
+// a live one its score and minute (refreshed every 30 s), one to come its time and 🔔
+const EH = x => String(x || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const mCard = (m, day) => { const E = EH, L = m.st === 'live', F = m.st === 'finished';
+  return `<div class="mc${L ? ' live' : ''}${EDM.has(m.k) ? ' ed' : ''}"><div class="lg"><span>${E(m.lg)}</span><span>${L ? '🔴 مباشر' : F ? 'انتهت' : '🕒 ' + (day && m.dy ? E(m.dy) + ' ' : '') + E(m.t)}${F ? '' : ` <button class="bell${m.rem ? ' on' : ''}" data-rk="${E(m.k)}" title="نبّهني">🔔</button>`}</span></div>
+    <div class="tm"><div>${m.hl ? `<img src="${E(m.hl)}" alt="">` : ''}${E(m.h)}</div><span class="sc${L || F ? '' : ' up'}">${L || F ? scoreH(m.s) + (L && m.min ? `<small>${E(m.min)}'</small>` : '') : E(m.t)}</span><div>${m.al ? `<img src="${E(m.al)}" alt="">` : ''}${E(m.a)}</div></div>
+    ${m.off && MDAY === 't' ? `<button class="hlb" data-mi="${m.i}" data-mk="90">${m.offin ? '🔗 افتحها من ' + E(m.off) : '🏛️ ' + E(m.off) + ' · الرسمي'}</button>` : ''}${F ? `<button class="hlb" data-gh="${E(m.h)}" data-ga="${E(m.a)}">🎬 الملخص على التلفزيون</button>` : ''}${m.ch ? (m.ch.length ? `<div class="chs">${m.ch.map((c, k) => `<span class="cw${k > 0 && !EDM.has(m.k) ? ' more' : ''}"><button data-mi="${m.i}" data-mk="${k}">${m.cw && m.cw[k] ? '✓' : '▶'} ${E(c)}</button><button class="che" data-ci="${m.i}" data-ck="${k}" data-cn="${E(c)}" data-ok="1" aria-label="هذي القناة الصحيحة">✓</button><button class="che" data-ci="${m.i}" data-ck="${k}" data-cn="${E(c)}" data-ok="0" aria-label="احذف هذي القناة">✕</button></span>`).join('')}${m.ch.length > 1 && !EDM.has(m.k) ? `<button class="chm">+${m.ch.length - 1} المزيد</button>` : ''}${MDAY === 't' ? `<button class="chx" data-ek="${E(m.k)}">${EDM.has(m.k) ? 'تم' : '✎ صحّح القنوات'}</button>` : ''}</div>${MDAY === 't' && EDM.has(m.k) ? addBox(m) : ''}` : F ? '' : '<div class="none">ما لقيت قناة تنقلها في قوائمك</div>' + (MDAY === 't' ? `<div class="chs"><button class="chx" data-ek="${E(m.k)}">${EDM.has(m.k) ? 'تم' : '➕ أضف قناة'}</button></div>` + (EDM.has(m.k) ? addBox(m) : '') : '')) : ''}</div>`; };
+// ➕ a channel of the TV's lists added to this match (the card's ✎ open): type its name, tap it
+let ADDAT = 0;   // typing in a card's ➕ search: the 10 s refresh leaves the cards alone for 30 s
+// 🏆 (asked 20 Dec) the league's channel set from here: each answer of the search has «🏆 للدوري» beside it — that channel leads every match of the league
+const addBox = m => `<div class="madd" data-ai="${m.i}" data-ak="${EH(m.k)}" data-lg="${EH(m.lg || '')}">${m.lg ? `<div class="mlg">🏆 قناة ${E(m.lg)}: <b>${m.lgp ? E(m.lgp) : 'تلقائي'}</b>${m.lgp ? ' <button data-lgdel="1">↺ تلقائي</button>' : ''}</div>` : ''}<input type="search" placeholder="➕ أضف قناة: اكتب اسمها" autocomplete="off"><div class="mres"></div></div>`;
+async function yday() {
+  const box = $('mtl'), md = MDAY, nm = { y: 'أمس', m: 'الغد', f: 'فرقك' }[md], c = MEM('day' + md, 1);
+  if (c && c.length && !box.querySelector('.mc')) box.innerHTML = c.map(m => mCard(m, md === 'f')).join('');
+  try {
+    const j = await rc({ f: 'day', k: md }); if (MDAY !== md) return;
+    if (j.busy) { if (!c) box.innerHTML = '<p class="s">التلفزيون مشغول لحظات… أعيد المحاولة</p>'; setTimeout(matches, 1500); return; }
+    if (!j.m || !j.m.length) { if (!c || !j.loading) box.innerHTML = `<p class="s">${j.loading ? 'أجيب مباريات ' + nm + '…' : 'ما فيه مباريات ' + nm}</p>`; if (j.loading) setTimeout(yday, 2500); return; }
+    KEEP('day' + md, j.m); box.innerHTML = j.m.map(m => mCard(m, md === 'f')).join('');
+  } catch (e) { if (!c) box.innerHTML = '<p class="s">ما وصلت للتلفزيون — تأكد إنه شغّال</p>'; }
+}
+// 🎬 goals and summaries (the TV gathers them): 📺 plays it on the TV, 📱 here
+let GSEEN = null;
+const dur = s => { const m = Math.floor(s / 60), r = s % 60; return m >= 60 ? Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + ':' + String(r).padStart(2, '0') : m + ':' + String(r).padStart(2, '0'); };
+// 📱 watch right here: the YouTube player opens under the card (a second tap closes it, one at a time)
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-gph]'); if (!b) return; buzz();
+  const id = b.dataset.gph; let box = document.querySelector('.gpl[data-gpl="' + id + '"]');
+  const open = document.querySelector('.gpl iframe'), same = open && open.parentNode === box;
+  document.querySelectorAll('.gpl').forEach(x => x.innerHTML = '');
+  if (same) return;
+  if (!box) { box = document.createElement('div'); box.className = 'gpl'; box.dataset.gpl = id; (b.closest('div[style*="display:flex"]') || document.body).after(box); }
+  box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:6px;background:#000"></iframe>';
+  box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+});
+// ⏺ «تسجيلاتي»: the TV's recordings — 📱 plays here (HLS from the TV, on the home Wi-Fi), 📺 on the TV, 🗑 deletes
+let RHLS = null;
+function recStop() { try { const v = $('rvid'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } if (RHLS) { RHLS.destroy(); RHLS = null; } $('rcv').classList.add('hide'); } catch (e) { } }
+async function recs() {
+  const box = $('rcl'), c = MEM('recs');
+  if (c && !box.dataset.f) { box.dataset.f = 1; recDraw(c); }
+  try { const r = await (await fetch('/recs')).json(); KEEP('recs', r); recDraw(r); }
+  catch (e) { box.innerHTML = '<div style="opacity:.7">التسجيلات تشتغل على واي فاي البيت (نفس شبكة التلفزيون)</div>'; }
+}
+function recDraw(r) {
+  const box = $('rcl');
+  {
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const mins = ms => Math.max(1, Math.round((ms || 0) / 60e3)) + ' د';
+    const hm = t => new Date(t).toLocaleTimeString('ar', { hour: 'numeric', minute: '2-digit' });
+    const st = x => x.st === 'wait' ? (x.note || '⏳ يبدأ ' + hm(x.from)) : x.st === 'rec' ? (x.note || '🔴 يسجّل الآن · ' + mins(x.dur)) : x.st === 'fail' ? '⚠️ ' + (x.note || 'ما تسجّل') : mins(x.dur) + (x.kind === 'goal' ? ' · ينحذف بعد ساعة' : ' · يبقى يومين');
+    box.innerHTML = r.length ? r.map(x => `<div style="display:flex;gap:10px;align-items:center;background:${x.kind === 'goal' ? 'rgba(52,199,89,.14)' : 'rgba(255,255,255,.06)'};border-radius:14px;padding:8px">
+      ${x.logo ? `<img src="${esc(x.logo)}" alt="" style="width:64px;height:44px;object-fit:contain;flex:none" onerror="this.remove()">` : ''}
+      <div style="flex:1;min-width:0"><div style="font-size:15px;line-height:1.35">${x.kind === 'goal' ? '⚽ ' : ''}${esc(x.t || x.ch)}</div><div style="font-size:12px;opacity:.65;margin-top:3px">${esc(x.ch)} · ${esc(st(x))}</div>
+        <div style="display:flex;gap:8px;margin-top:6px">${x.st !== 'wait' && x.st !== 'fail' ? `<button data-rph="${esc(x.id)}" data-rt="${esc(x.t || x.ch)}" style="flex:1">📱 هنا</button><button data-rtv="${esc(x.id)}" style="flex:1">📺 على التلفزيون</button>` : ''}<button data-rdel="${esc(x.id)}" style="flex:none">🗑</button></div></div></div>`).join('')
+      : '<div style="opacity:.75;line-height:1.6">ما فيه تسجيلات الحين.<br>⚽ أهداف مبارياتك 🔔 تتسجّل لحالها (ساعة).<br>📺 من دليل البرامج في التلفزيون: OK على برنامج ← ⏺ سجّل (يومين).</div>';
+  }
+}
+async function recWatchHere(id, t) {
+  const v = $('rvid'), src = '/rec/' + id + '/index.m3u8'; recStop(); $('rcv').classList.remove('hide'); $('rvt').textContent = '⏺ ' + t;
+  if (v.canPlayType('application/vnd.apple.mpegurl')) { v.src = src; }
+  else {
+    if (!window.Hls) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }).catch(() => {});
+    if (!window.Hls) { $('rvt').textContent = 'هالمتصفح ما يشغّل التسجيل — جرّب 📺 على التلفزيون'; return; }
+    RHLS = new Hls(); RHLS.loadSource(src); RHLS.attachMedia(v);
+  }
+  v.play().catch(() => {}); v.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-rph],[data-rtv],[data-rdel]'); if (!a) return; buzz();
+  if (a.dataset.rph) recWatchHere(a.dataset.rph, a.dataset.rt || '');
+  else if (a.dataset.rtv) { post('/recplay', a.dataset.rtv); $('s').textContent = '▶ على التلفزيون'; }
+  else if (a.dataset.rdel && confirm('أحذف التسجيل؟')) { recStop(); post('/recdel', a.dataset.rdel).then(() => recs()); }
+});
+async function goalNow() {
+  const c = MEM('gnow', 1); if (c && !$('gnow').dataset.f) { $('gnow').dataset.f = 1; gnDraw(c); }
+  try { const j = await (await fetch('/goalnow')).json(); KEEP('gnow', j); gnDraw(j); } catch (e) { }
+}
+function gnDraw(j) {
+  {
+    const g = j.g || [], box = $('gnow');
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const ago = t => { const m = Math.max(1, Math.round((Date.now() - t) / 60e3)); return m < 60 ? 'قبل ' + m + ' د' : 'قبل ' + Math.round(m / 60) + ' س'; };
+    box.innerHTML = g.length ? '<div style="font-weight:700">⚽ الأهداف الآن <small style="opacity:.6;font-weight:400">(مبارياتك 🔔)</small></div>' + g.map(x => `<div style="display:flex;gap:8px;align-items:center;background:rgba(52,199,89,.14);border-radius:12px;padding:8px 10px">
+      <div style="flex:1;min-width:0;font-size:15px">${esc(x.t)}<div style="font-size:12px;opacity:.65">${ago(x.at)}</div></div><button data-greplay="${x.i}" style="flex:none">⏪ شاهد الهدف</button>${x.v ? `<button data-gph="${esc(x.v)}" style="flex:none">📱</button>` : ''}</div>`).join('')
+      : '<div style="font-size:13px;opacity:.65">⚽ أهداف مبارياتك 🔔 تطلع هنا أول ما تصير — اضغط «شاهد الهدف» ويرجع التلفزيون دقيقة على القناة الناقلة</div>';
+  }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-greplay]'); if (!b) return; buzz(); post('/goalreplay', b.dataset.greplay); $('s').textContent = '⏪ الهدف على التلفزيون'; });
+async function goals() {
+  goalNow();
+  const box = $('gl'), c = MEM('goals');
+  if (c && !box.dataset.f) { box.dataset.f = 1; glDraw(c, 1); }
+  try {
+    const j = await (await fetch('/goals')).json();
+    if (!(j.g || []).length) { if (!c) box.innerHTML = '<div style="opacity:.7">ما وصلت الأهداف بعد — ثواني وتطلع</div>'; setTimeout(() => { if (cur === 'g') goals(); }, 6000); return; }
+    KEEP('goals', j); glDraw(j);
+  } catch (e) { if (!c) box.innerHTML = '<div style="opacity:.7">التلفزيون مو متصل</div>'; }
+}
+function glDraw(j, cached) {
+  const box = $('gl'), g = (j.g || []).slice().sort((a, b) => b.at - a.at);
+  {
+    const old = cached ? null : GSEEN; if (!cached) GSEEN = new Set(g.map(x => x.id));
+    const ago = t => { const m = Math.max(1, Math.round((Date.now() - t) / 60e3)); return m < 60 ? 'قبل ' + m + ' د' : m < 1440 ? 'قبل ' + Math.round(m / 60) + ' س' : 'قبل ' + Math.round(m / 1440) + ' يوم'; };
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    box.innerHTML = g.map(x => `<div style="display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border-radius:14px;padding:8px">
+      <img src="https://i.ytimg.com/vi/${esc(x.id)}/mqdefault.jpg" alt="" style="width:132px;height:74px;object-fit:cover;border-radius:10px;flex:none" loading="lazy">
+      <div style="flex:1;min-width:0"><div style="font-size:15px;line-height:1.35">${old && !old.has(x.id) ? '<b style="background:#e0263f;color:#fff;border-radius:6px;padding:0 6px;font-size:12px">جديد</b> ' : ''}${esc(x.t)}</div>
+        <div style="font-size:12px;opacity:.65;margin-top:3px">${esc(x.ch)} · ${ago(x.at)}${x.d ? ' · <b style="color:#ffd60a">⏱ ' + dur(x.d) + '</b>' : ''}</div>
+        <div style="display:flex;gap:8px;margin-top:6px"><button data-gtv="${esc(x.id)}" style="flex:1">📺 على التلفزيون</button><button data-gph="${esc(x.id)}" style="flex:none">📱 هنا</button></div></div></div><div class="gpl" data-gpl="${esc(x.id)}"></div>`).join('');
+  }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-gtv]'); if (!b) return; buzz(); post('/goalplay', b.dataset.gtv); $('s').textContent = '▶ على التلفزيون'; });
+async function matches() {
+  if (MDAY !== 't') return yday();
+  const box = $('mtl');
+  if (!box.querySelector('.mc')) { const c = MEM('mt', 1); if (c && c.length) box.innerHTML = c.map(m => mCard(m)).join(''); }
+  try {
+    const j = await (await fetch('/matches')).json(); if (MDAY !== 't') return;
+    if (j.off) { box.innerHTML = '<p class="s">افتح الشاشة الرئيسية في التلفزيون مرة وحدة</p>'; return; }
+    if (!j.m || !j.m.length) { if (j.loading || j.busy) setTimeout(matches, 2500); if (!box.querySelector('.mc') || !(j.loading || j.busy)) box.innerHTML = `<p class="s">${j.loading || j.busy ? 'أجيب المباريات…' : 'ما فيه مباريات اليوم'}</p>`; return; }
+    KEEP('mt', j.m); if (Date.now() - ADDAT > 30e3) box.innerHTML = j.m.map(m => mCard(m)).join('');
+  } catch (e) { if (!box.querySelector('.mc')) box.innerHTML = '<p class="s">ما وصلت للتلفزيون — تأكد إنه شغّال</p>'; }
+}
+// ➕ the search inside a card: the TV's channels as you type (the card is not redrawn meanwhile)
+let addT = 0;
+document.addEventListener('input', e => { const w = e.target.closest('.madd'); if (!w) return; ADDAT = Date.now(); clearTimeout(addT); const q = e.target.value.trim();
+  addT = setTimeout(() => { if (!q) { w.querySelector('.mres').innerHTML = ''; return; } rc({ f: 'search', q }).then(j => { if (e.target.value.trim() !== q) return;
+    w.querySelector('.mres').innerHTML = (j.c || []).slice(0, 12).map(c => `<span class="mrr"><button data-adc="${c.i}" data-n="${E(c.n)}">${c.ok === 1 ? '● ' : ''}${E(c.n)}</button>${w.dataset.lg ? `<button class="alg" data-alg="${c.i}" data-n="${E(c.n)}">🏆 للدوري</button>` : ''}</span>`).join('') || '<p class="s">ما لقيت قناة بهالاسم</p>'; }).catch(() => {}); }, 350); });
+// ✎ a match's channels corrected from here: ✓ the right one (kept for that carrier), ✕ one that has nothing to do with it («Rai Movies»)
+document.addEventListener('click', e => {
+  const mo = e.target.closest('.chm'); if (mo) { buzz(); mo.parentElement.classList.add('open'); return; }
+  const x = e.target.closest('.chx'); if (x) { buzz(); const k = x.dataset.ek; EDM.has(k) ? EDM.delete(k) : EDM.add(k); ADDAT = 0; const c = MEM('mt', 1); if (c) $('mtl').innerHTML = c.map(m => mCard(m)).join(''); return; }
+  const lgb = e.target.closest('[data-alg], [data-lgdel]'); if (lgb) { buzz(); const w = lgb.closest('.madd'), del = lgb.dataset.lgdel ? 1 : 0;
+    rc(del ? { f: 'mlg', i: +w.dataset.ai, mk: w.dataset.ak, del: 1 } : { f: 'mlg', i: +w.dataset.ai, mk: w.dataset.ak, c: +lgb.dataset.alg, n: lgb.dataset.n })
+      .then(r => { $('s').textContent = !r.ok ? 'تغيّرت القائمة، جرّب مرة ثانية' : del ? '↺ ' + r.lg + ' — رجعت القناة تلقائية' : '🏆 ' + lgb.dataset.n + ' — صارت قناة ' + r.lg + ' كله'; ADDAT = 0; matches(); }).catch(() => { $('s').textContent = 'ما وصلت للتلفزيون'; }); return; }
+  const ad = e.target.closest('[data-adc]'); if (ad) { buzz(); const w = ad.closest('.madd');
+    rc({ f: 'madd', i: +w.dataset.ai, mk: w.dataset.ak, c: +ad.dataset.adc, n: ad.dataset.n }).then(r => { $('s').textContent = r.ok ? '➕ ' + ad.dataset.n + ' — أضفتها للمباراة' : 'تغيّرت القائمة، جرّب مرة ثانية'; ADDAT = 0; matches(); }).catch(() => { $('s').textContent = 'ما وصلت للتلفزيون'; }); return; }
+  const b = e.target.closest('.che'); if (!b) return; buzz(); const ok = b.dataset.ok === '1';
+  rc({ f: 'mch', i: +b.dataset.ci, k: +b.dataset.ck, n: b.dataset.cn, ok: ok ? 1 : 0 }).then(r => { $('s').textContent = !r.ok ? 'تغيّرت القائمة، جرّب مرة ثانية' : ok ? '✓ ' + b.dataset.cn + ' — محفوظة لهالناقل' : '✕ حذفت ' + b.dataset.cn; matches(); }).catch(() => { $('s').textContent = 'ما وصلت للتلفزيون'; });
+});
+document.addEventListener('click', e => { const b = e.target.closest('[data-mi]'); if (!b) return; buzz(); post('/matchplay', b.dataset.mi + ' ' + b.dataset.mk); $('s').textContent = '▶ ' + b.textContent.replace('▶ ', '') + ' — على التلفزيون'; });
+document.addEventListener('click', e => {
+  const sg = e.target.closest('#mseg button');
+  if (sg) { buzz(); MDAY = sg.dataset.md; document.querySelectorAll('#mseg button').forEach(x => x.classList.toggle('on', x === sg)); $('mtl').innerHTML = '<p class="s">…</p>'; return matches(); }
+  const g = e.target.closest('[data-gh]');
+  if (g) { buzz(); rc({ f: 'goals', h: g.dataset.gh, a: g.dataset.ga }).catch(() => {}); $('s').textContent = '🎬 أدوّر الملخص — على التلفزيون'; }
+});
+// 🏟️ the TV's look, edited from here: the mode, the glass clock's place and size, which shelves show
+const LOOK = [['mode', 'الوضع', [['couch', '🏟️ ساعة زجاج خلف المسجد'], ['sport', '⚽ الرياضة'], ['series', '📺 المسلسلات']]],
+  ['cclkx', 'مكان الساعة', [['right', 'يمين'], ['center', 'وسط'], ['left', 'يسار']]], ['cclks', 'حجم الساعة', [['28', 'صغيرة'], ['34', 'وسط'], ['40', 'كبيرة']]],
+  ['c-mt', 'مباريات اليوم', [['on', 'تظهر'], ['off', 'مخفية']]], ['c-vod', 'الأفلام', [['off', 'مخفية'], ['on', 'تظهر']]],
+  ['h-prayer', 'الصلاة القادمة', [['on', 'تظهر'], ['off', 'مخفية']]], ['h-live', 'القنوات المباشرة', [['on', 'تظهر'], ['off', 'مخفية']]], ['h-apps', 'التطبيقات', [['on', 'تظهر'], ['off', 'مخفية']]]];
+async function lookLoad() {
+  const c = MEM('look'); if (c) lookDraw(c);
+  let cur = {}; try { cur = (await rc({ f: 'look' })).v || {}; KEEP('look', cur); } catch (e) { if (c) return; }
+  lookDraw(cur);
+}
+function lookDraw(cur) {
+  $('look').innerHTML = LOOK.map(([k, l, o]) => `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="min-width:110px">${l}</b>${o.map(([v, t]) => `<button data-lk="${k}" data-lv="${v}" style="flex:1;min-height:44px;border-radius:14px;${cur[k] === v ? 'background:var(--acc);color:#fff' : ''}">${t}</button>`).join('')}</div>`).join('');
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-lk]'); if (!b) return; buzz(); rc({ f: 'look', k: b.dataset.lk, v: b.dataset.lv }).then(lookLoad).catch(() => {}); });
+// 👶 the simple remote, kept on this phone
+function simpleSet(on) { document.body.classList.toggle('simple', on); try { localStorage.simple = on ? '1' : ''; } catch (e) {} }
+$('simpleT').onclick = () => { buzz(); simpleSet(!document.body.classList.contains('simple')); };
+try { simpleSet(localStorage.simple === '1'); } catch (e) {}
+// 📂 the TV's playlists → their groups → the channels; a tap plays it on the TV (with the rest of its group in the player)
+const PL = { path: [], loaded: 0, q: '' };
+const E = x => String(x ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rc = a => fetch('/rc', { method: 'POST', body: JSON.stringify(a) }).then(r => r.json());
+function chRow(c) { return `<button class="li${c.ok === 0 ? ' dead' : ''}" data-ci="${c.i}">${c.l ? `<img src="${E(c.l)}" alt="" onerror="this.style.visibility='hidden'">` : '<img alt="">'}<span class="tx">${E(c.n)}${c.now ? `<small>${E(c.now)}</small>` : ''}</span>${c.ok === 1 ? '<span class="ok">●</span>' : ''}</button>`; }
+async function plGo(path, again) {
+  PL.path = path; PL.loaded = 1; clearTimeout(PL.t); const box = $('pll'), [pl, g] = path, ck = 'pl' + JSON.stringify(path), on = () => PL.path === path && !PL.q;
+  // again: the same page asked once more — what is on the screen stays (it was wiped and redrawn every 1.5 s: the flicker of 23 Dec)
+  if (!again) { $('crumb').innerHTML = path.length ? `<button class="bk" id="plBack">→ رجوع</button><span>${E(pl)}${g ? ' › ' + E(g) : ''}</span>` : '<span>📂 قوائمك على التلفزيون</span>'; box.innerHTML = MEM(ck) || '<p class="s">…</p>'; box._h = ''; }
+  const note = t => { if (box.querySelector('.li')) $('s').textContent = t; else if (box._h !== t) { box._h = t; box.innerHTML = `<p class="s">${t}</p>`; } };
+  const next = ms => { PL.t = setTimeout(() => on() && !document.hidden && $('pll').offsetParent && plGo(path, 1), ms); };
+  try {
+    const h = await plAsk(path, pl, g); if (!on()) return;
+    if (h.busy) { PL.was = 1; note(h.off ? '📺 DriveCast مو مفتوح على هذا التلفزيون — افتحه وتظهر قوائمك هنا' : '⏳ التلفزيون مشغول لحظات…'); return next(h.off ? 4000 : 2500); }
+    if (PL.was) { PL.was = 0; $('s').textContent = ''; }
+    if (box._h !== h.html) { box._h = h.html; box.innerHTML = h.html; }
+    if (h.wait) return next(3000);   // a list still loading: its count comes by itself
+    if (!box.querySelector('p.s:not(.more)')) KEEP(ck, h.html);
+  } catch (e) { if (on()) note('ما وصلت للتلفزيون — تأكد إنه شغّال'); }
+}
+async function plAsk(path, pl, g) {   // → { html } or { busy, off }
+  if (!path.length) { const [j, sh] = await Promise.all([rc({ f: 'playlists' }), rc({ f: 'shorts' }).catch(() => ({ l: [] }))]); if (j.busy) return j; const sg = sh && sh.l && sh.l.length ? `<div class="shg">${sh.l.map(x => `<button data-sk="${E(x.k)}"><b>${E(x.k)}</b><span>${E(x.n)}</span></button>`).join('')}</div>` : '';
+    return { wait: (j.l || []).some(x => /^⏳/.test(x.e || '')), html: sg + (j.l && j.l.length ? j.l.map(x => `<button class="li fold" data-pl="${E(x.n)}"><span class="tx">📂 ${E(x.n)}${x.e ? `<small>${E(x.e)}</small>` : ''}</span><span class="n">${x.c || ''}</span></button>`).join('') : '<p class="s">ما فيه قوائم بعد على التلفزيون</p>') }; }
+  if (path.length === 1) { const j = await rc({ f: 'groups', pl }); if (j.busy) return j; return { html: `<button class="li fold" data-g=""><span class="tx">كل القنوات</span></button>` + (j.l || []).map(x => `<button class="li fold" data-g="${E(x.n)}"><span class="tx">${E(x.n)}</span><span class="n">${x.c}</span></button>`).join('') }; }
+  const j = await rc({ f: 'channels', pl, g: g === 'كل القنوات' ? '' : g }); if (j.busy) return j;
+  return { html: '<div class="cgrid">' + (j.l || []).map(chRow).join('') + '</div>' + (j.more ? `<p class="s more">و${j.more} قناة ثانية — استخدم البحث</p>` : '') };
+}
+async function plSearch(q) {
+  const box = $('pll'); PL.q = q;
+  if (!q.trim()) return plGo(PL.path);
+  $('crumb').innerHTML = `<button class="bk" id="plBack">→ رجوع</button><span>🔍 ${E(q)}</span>`;
+  try {
+    const j = await rc({ f: 'search', q }); if (PL.q !== q) return;
+    const ms = (j.m || []).map(m => `<div class="mc${m.st === 'live' ? ' live' : ''}"><div class="lg"><span>${m.st === 'live' ? '🔴 مباشر ' + E(m.s) : '🕒 ' + E(m.t)}</span></div><div class="tm"><div>${E(m.h)}</div><span class="sc up">×</span><div>${E(m.a)}</div></div>${m.ch.length ? `<div class="chs">${m.ch.map((c, k) => `<button data-mi="${m.i}" data-mk="${k}">▶ ${E(c)}</button>`).join('')}</div>` : '<div class="none">ما لقيت قناة تنقلها</div>'}</div>`).join('');
+    box.innerHTML = (ms ? '<div class="hdr">⚽ مباريات</div>' + ms : '') + ((j.c || []).length ? '<div class="hdr">📺 قنوات</div>' + j.c.map(chRow).join('') : '') || '<p class="s">ما لقيت شي بهالاسم</p>';
+  } catch (e) { box.innerHTML = '<p class="s">ما وصلت للتلفزيون</p>'; }
+}
+let rqT = 0; $('rq').addEventListener('input', e => { clearTimeout(rqT); rqT = setTimeout(() => plSearch(e.target.value), 350); });
+$('rq').addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(rqT); plSearch(e.target.value); e.target.blur(); } });
+document.addEventListener('click', e => {
+  const sk = e.target.closest('[data-sk]'); if (sk) { buzz(); rc({ f: 'shortgo', k: sk.dataset.sk }).catch(() => {}); $('s').textContent = '▶ ' + sk.dataset.sk + ' — على التلفزيون'; return; }
+  const t = e.target.closest('#plBack, [data-pl], [data-g], [data-ci], .bell, #live button');
+  if (!t) return; buzz();
+  if (t.id === 'plBack') { if (PL.q) { PL.q = ''; $('rq').value = ''; return plGo(PL.path); } return plGo(PL.path.slice(0, -1)); }
+  if (t.dataset.pl != null && !t.dataset.ci) return plGo([t.dataset.pl]);
+  if (t.dataset.g != null && !t.dataset.ci) return plGo([PL.path[0], t.dataset.g || 'كل القنوات']);
+  if (t.dataset.ci != null) { rc({ f: 'play', i: +t.dataset.ci }).catch(() => {}); $('s').textContent = '▶ ' + t.querySelector('.tx').firstChild.textContent + ' — على التلفزيون'; return; }
+  if (t.classList.contains('bell')) { rc({ f: 'remind', k: t.dataset.rk }).then(j => { t.classList.toggle('on', !!j.on); $('s').textContent = j.on ? '🔔 بنبّهك أول ما تبدأ، ومع كل هدف' : 'شلت التنبيه'; }).catch(() => {}); return; }
+  if (t.dataset.lc != null) { rc({ f: 'livego', i: +t.dataset.lc, n: t.dataset.n }).then(r => { if (!r.ok) liveBar(); }).catch(() => {}); $('s').textContent = '▶ ' + t.dataset.n + ' — على التلفزيون'; return; }
+});
+// ⚽ live now: the scores on the remote's first screen
+// 📺 the TV's live channels (its home's row: MBC 1 · عمان الرياضية · MBC 4 · عمان مباشر…) with their logos; a tap plays it there
+// ⚽ your teams' matches (the TV's «فرقي»): live first, then by time; asked every 30 s while the remote shows
+const LPALM = [['#1d3b5c', '#0d1a2b'], ['#5c1d2b', '#2b0d14'], ['#1d5c3b', '#0d2b1a'], ['#4a1d5c', '#200d2b'], ['#5c4a1d', '#2b200d'], ['#1d4f5c', '#0d242b']];
+function mineDraw(l) {
+  const box = $('mine'), ord = m => m.st === 'live' ? 0 : 1;
+  const ms = (l || []).filter(m => m.mine && m.st !== 'finished').sort((a, b) => ord(a) - ord(b) || String(a.t).localeCompare(String(b.t)));
+  box.classList.toggle('hide', !ms.length);
+  box.innerHTML = ms.map(m => { const live = m.st === 'live', h = [...String(m.lg || m.h)].reduce((x, c) => (x * 31 + c.charCodeAt(0)) | 0, 0), p = LPALM[Math.abs(h) % LPALM.length];
+    const lo = (u, n) => u ? `<img src="${E(u)}" alt="${E(n)}" onerror="this.style.visibility='hidden'">` : '<i></i>';
+    return `<button class="sxc" data-mine="${m.i}" data-n="${E(m.ch && m.ch[0] || '')}" data-mt="${E(m.h + ' × ' + m.a)}" style="--a:${p[0]};--b:${p[1]}">${m.bg ? `<img class="bg" src="${E(m.bg)}" alt="" onerror="this.remove()">` : `<div class="mp">${lo(m.hl, m.h)}${m.ll ? `<img class="ml" src="${E(m.ll)}" alt="" onerror="this.remove()">` : '<i></i>'}${lo(m.al, m.a)}</div>`}<i class="t${live ? ' live' : ''}">${live ? (m.min ? E(m.min) + (/\d$/.test(m.min) ? '′' : '') : 'LIVE') : E(m.t)}</i>${live && m.s ? `<i class="s">${E(m.s)}</i>` : ''}<span>${E(m.h)} × ${E(m.a)}</span></button>`; }).join('');
+}
+let MINEAT = 0;
+async function mineBar() {
+  if (!$('mine').children.length) { const c = MEM('mt', 1); if (c) mineDraw(c); }
+  if (Date.now() - MINEAT < 30e3) return; MINEAT = Date.now();
+  try { const j = await (await fetch('/matches')).json(); if (j.m && j.m.length) { KEEP('mt', j.m); mineDraw(j.m); } } catch (e) {}
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-mine]'); if (!b) return; buzz();
+  if (b.dataset.n) { post('/matchplay', b.dataset.mine + ' 0'); $('s').textContent = '▶ ' + b.dataset.mt + ' · ' + b.dataset.n + ' — على التلفزيون'; }
+  else $('s').textContent = 'ما لقيت قناة تنقل ' + b.dataset.mt + ' — صحّحها من تاب المباريات'; });
+// 📐 (asked 20 Dec) the remote fills the screen exactly, from under the screens bar to the bottom bar: no empty space, nothing under the bar,
+// the cards and the pad down where the thumb is
+function fitR() {
+  const r = $('r'), nav = $('nav'); if (!r || r.classList.contains('hide')) return;
+  const rr = r.getBoundingClientRect(), top = rr.top + scrollY, below = Math.max(document.body.getBoundingClientRect().bottom, nav ? nav.offsetHeight : 0) - rr.bottom;   // what stands under it (the status line, the room for the bottom bar)
+  const h = (window.visualViewport ? visualViewport.height : innerHeight) - top - below;
+  r.style.minHeight = Math.max(0, Math.round(h)) + 'px';
+}
+addEventListener('resize', fitR); setTimeout(fitR, 0); setTimeout(fitR, 800);
+async function liveBar() {
+  mineBar(); fitR();
+  const c = MEM('lch'); if (c && !$('live').children.length) liveDraw(c);
+  try { const j = await rc({ f: 'livech' }); if (j.l && j.l.length) { KEEP('lch', j); liveDraw(j); } } catch (e) {}
+}
+function liveDraw(j) {
+  const l = j.l || [];
+  $('live').classList.toggle('hide', !l.length);
+  $('live').innerHTML = l.map(c => `<button data-lc="${c.i}" data-n="${E(c.n)}" title="${E(c.now)}">${c.lg ? `<img src="${E(c.lg)}" alt="" onerror="this.remove()">` : ''}<span>${E(c.n.replace(/\s*[([].*$/, '') || c.n)}</span></button>`).join('');
+}
+// 🔔 alerts on this phone (the remote added to the Home Screen, over https): the goals and kick-offs of your matches
+(function () {
+  if (location.protocol !== 'https:' || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  const W = 'https://studio.c-p.workers.dev', reg = navigator.serviceWorker.register('sw.js');
+  const u8 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); const b = atob(s + '='.repeat((4 - s.length % 4) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+  reg.then(r => r.pushManager.getSubscription()).then(x => { if (!x) $('pushBox').classList.remove('hide'); }).catch(() => {});
+  $('pushOn').onclick = async () => {
+    const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    if (!standalone && /iPhone|iPad/.test(navigator.userAgent)) { $('pushOn').textContent = 'أولاً: زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، وافتح الريموت من هناك'; return; }
+    try {
+      if (await Notification.requestPermission() !== 'granted') { $('pushOn').textContent = 'ما انسمح بالتنبيهات — فعّلها من الإعدادات ← الإشعارات'; return; }
+      const r = await reg, k = await (await fetch(W + '/push/key')).json();
+      const sub = (await r.pushManager.getSubscription()) || await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(k.key) });
+      const ok = (await fetch(W + '/push/subscribe', { method: 'POST', body: JSON.stringify(sub) })).ok;
+      $('pushOn').textContent = ok ? '✅ التنبيهات شغّالة على هذا الجوال' : 'ما ضبط الحفظ — جرّب مرة ثانية';
+      if (ok) setTimeout(() => $('pushBox').classList.add('hide'), 2500);
+    } catch (e) { $('pushOn').textContent = 'ما ضبط: ' + e.message; }
+  };
+})();
+function chcLoad() { rc({ f: 'shorts' }).then(j => { const l = (j && j.l) || []; $('chc').innerHTML = l.map(x => `<button data-sk="${E(x.k)}"><b>${E(x.k)}</b>${E(x.n)}</button>`).join(''); $('chc').classList.toggle('hide', !l.length); }).catch(() => $('chc').classList.add('hide')); }
+setTimeout(chcLoad, 600);
+function status() { fetch('/status').then(r => r.json()).then(j => $('mwarn').classList.toggle('hide', !!j.mouse)).catch(() => {}); }
+document.getElementById('mon').onclick = mouseOn;
+// ---- Quran: DriveCast's reciters (through the TV), a surah, played on the TV as sound
+let recLoaded = false;
+function reciters() {
+  if (recLoaded) return;
+  // 📖 the TV's whole list (DriveCast's reciters + every quran.com reciter); DriveCast's alone if the TV is older
+  const draw = j => {
+    let saved = ''; try { saved = localStorage.rec || ''; } catch (e) {} saved = saved || j.cur || '';
+    const E = x => String(x || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    $('rec').innerHTML = j.r.map(r => `<option value="${E(r[0])}" ${r[0] === saved ? 'selected' : ''}>${E(r[1])}</option>`).join('');
+    $('rec').previousElementSibling && ($('rec').previousElementSibling.textContent = `القارئ · ${j.r.length} قارئ`);
+  };
+  const c = MEM('reciters'); if (c) draw(c);
+  rc({ f: 'reciters' }).then(j => {
+    if (!j || !j.r || j.r.length < 2) throw 0;
+    KEEP('reciters', j); draw(j); recLoaded = true;
+  }).catch(() => { if (!c) recOld(); });
+}
+function recOld() {
+  fetch('/reciters').then(r => r.json()).then(j => {
+    const list = (j.recitations || []).map(r => [ 'd' + r.id, ((r.translated_name && r.translated_name.name) || r.reciter_name) + (r.style ? ' (' + ({ Mujawwad: 'مجوّد', Murattal: 'مرتّل', Muallim: 'معلّم' }[r.style] || r.style) + ')' : '') ]);
+    if (!list.length) throw 0;
+    let saved = ''; try { saved = localStorage.rec || ''; } catch (e) {}
+    $('rec').innerHTML = list.map(r => `<option value="${r[0]}" ${r[0] === saved || (!saved && r[0] === 'd7') ? 'selected' : ''}>${r[1]}</option>`).join('');
+    recLoaded = true;
+  }).catch(() => { $('rec').innerHTML = '<option value="">القارئ المحفوظ في التلفزيون</option>'; });
+}
+$('sura').innerHTML = SURAHS.map((n, i) => `<option value="${i + 1}">${i + 1}. ${n}</option>`).join('');
+try { if (localStorage.sura) $('sura').value = localStorage.sura; } catch (e) {}
+function play() { buzz(); try { localStorage.rec = $('rec').value; localStorage.sura = $('sura').value; } catch (e) {} post('/quran', $('rec').value + ' ' + $('sura').value).then(r => r && ($('s').textContent = '▶ سورة ' + SURAHS[$('sura').value - 1])); }
+$('playq').onclick = play;
+// ---- write
+function vsend(path) { const v = $('vq'); if (!v.value.trim()) return; buzz(); post(path, v.value).then(r => { if (r) { $('s').textContent = path === '/voice' ? '🔎 يدوّر على التلفزيون…' : '⌨️ انكتبت على التلفزيون'; v.value = ''; } }); }
+$('vgo').onclick = () => vsend('/voice'); $('vtype').onclick = () => vsend('/type');
+$('vq').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); vsend('/voice'); } });
+function send() { const t = $('t'); if (!t.value.trim()) return; post('/send', t.value).then(r => { if (r) { $('s').textContent = 'وصلت ✅'; t.value = ''; } }); }
+$('send').onclick = send;
+// ---- draw (normalised points, the TV draws them over everything)
+const cv = $('cv'), cx = cv.getContext('2d'); let col = '#ffffff', q = [], last = null, cont = false;
+['#ffffff', '#f5c542', '#4ade80', '#f87171', '#60a5fa'].forEach((c, i) => { const b = document.createElement('div'); b.className = 'dot' + (i ? '' : ' on'); b.style.background = c; b.onclick = () => { col = c; document.querySelectorAll('.dot').forEach(x => x.className = 'dot'); b.className = 'dot on'; }; $('colors').appendChild(b); });
+function fit() { const r = cv.getBoundingClientRect(); cv.width = r.width * 2; cv.height = r.height * 2; }
+const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+function line(a, b) { cx.strokeStyle = col; cx.lineWidth = 6; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(a[0] * cv.width, a[1] * cv.height); cx.lineTo(b[0] * cv.width, b[1] * cv.height); cx.stroke(); }
+cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); last = pt(e); cont = false; q = [last]; };
+cv.onpointermove = e => { if (!last) return; const p = pt(e); line(last, p); last = p; q.push(p); };
+cv.onpointerup = cv.onpointercancel = () => { flush(); last = null; };
+function flush() { if (q.length < 1) return; const s = (cont ? '+' : '') + col + ' ' + q.map(p => p[0].toFixed(4) + ',' + p[1].toFixed(4)).join(' '); if (last) { q = [last]; cont = true; } else q = []; post('/draw', s); }
+setInterval(() => { if (last && q.length > 1) flush(); }, 80);
+$('clr').onclick = () => { cx.clearRect(0, 0, cv.width, cv.height); post('/clear', ''); };
+document.querySelectorAll('[data-ib]').forEach(b => b.onclick = () => { post('/ibada', b.dataset.ib); $('s').textContent = '✓ ' + b.textContent + ' — تبدّلت على التلفزيون'; });
+// a file from this phone: kept in the cloud (DriveCast's hub, with the TV's own key), then added to the TV's lists
+$('m3uFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (f.size > 8e6) { $('s').textContent = 'الملف أكبر من ٨ ميجا'; return; }
+  $('s').textContent = '☁️ أرفع «' + f.name + '»…';
+  try {
+    const k = await (await fetch('/cloudkey')).json(), text = await f.text();
+    const r = await (await fetch(`https://studio.c-p.workers.dev/hub/m3u?tv=${k.tv}&key=${k.key}&name=${encodeURIComponent(f.name.replace(/\.(m3u8?|txt)$/i, ''))}`, { method: 'POST', body: text })).json();
+    if (!r.ok) { $('s').textContent = r.error === 'not m3u' ? 'الملف مو قائمة M3U' : r.error === 'full' ? 'عندك ٨ قوائم — احذف وحدة من التلفزيون' : r.error === 'key' ? 'افتح التلفزيون مرة وحاول مرة ثانية' : 'ما انرفع: ' + r.error; return; }
+    await post('/m3u', r.url); e.target.value = '';
+    $('s').textContent = `☁️ انحفظت في السحابة (${r.channels} قناة) وانضافت للتلفزيون`;
+  } catch (x) { $('s').textContent = 'ما انرفع — تأكد من الإنترنت'; }
+};
+$('m3uOpen').onclick = () => { const u = $('m3u').value.trim(); if ((u.match(/https?:\/\/\S*username=/g) || []).length > 1) return hostsGo(u); if (!/^https?:\/\/\S{6,}/.test(u)) { $('s').textContent = 'اكتب رابط يبدأ بـ http'; return; } post('/m3uopen', u); $('s').textContent = '📺 انفتحت على التلفزيون — تصفّحها وفلترها هناك (ما تنحفظ إلا إذا ضغطت «أضف»)'; };
+// 🔑 several links of a subscription pasted together: the TV asks each server, the phone shows who answered, a press takes one
+const hostsGo = async t => { $('m3u').value = ''; const n = $('s'), draw = j => { n.textContent = j.on ? '⏳ التلفزيون يسأل كل سيرفر… (ما يفتح أي قناة)' : 'خلص الفحص — اضغط على الرابط اللي تبيه:'; j.l.forEach((r, i) => { const b = document.createElement('button'); b.style.cssText = 'display:block;width:100%;margin:6px 0;text-align:start;white-space:normal'; b.textContent = `${r.i} ${i + 1} · ${r.h} — ${r.t}`; b.disabled = !!j.on || !r.ok; b.onclick = async () => { const k = await rc({ f: 'hostuse', i }).catch(() => ({})); n.textContent = k.ok ? '✅ صار رابط اشتراكك: ' + k.h : 'ما انحفظ — جرّب مرة ثانية'; }; n.appendChild(b); }); };
+  try { let j = await rc({ f: 'hosttest', t }); draw(j); for (let k = 0; j.on && k < 150; k++) { await new Promise(z => setTimeout(z, 1500)); j = await rc({ f: 'hosttest' }); draw(j); } } catch (e) { n.textContent = 'التلفزيون ما رد — افتح DriveCast عليه وجرّب'; } };
+$('m3uGo').onclick = () => { const u = $('m3u').value.trim(); if ((u.match(/https?:\/\/\S*username=/g) || []).length > 1) return hostsGo(u); if (!/^https?:\/\/\S{6,}/.test(u)) { $('s').textContent = 'اكتب رابط يبدأ بـ http'; return; } $('m3u').value = ''; $('s').textContent = '⏳ أضيف القائمة وأحمّلها على التلفزيون…';
+  // what really became of it: the TV is asked until the list has loaded or failed («انضافت» was said before anything was known)
+  post('/m3u', u).then(r => { if (!r) return; let k = 0; const ask = async () => { let j = {}; try { j = await rc({ f: 'm3ust', u }); } catch (e) {}
+    if (j.has && j.n) { $('s').textContent = `✅ انضافت «${j.pl}»: ${j.n} قناة`; if (!PL.path.length && PL.loaded) plGo([]); return; }
+    if (j.done && j.e) { $('s').textContent = `⚠️ القائمة انحفظت بس ما تحمّلت: ${j.e}`; if (!PL.path.length && PL.loaded) plGo([]); return; }
+    if (++k < 60) return setTimeout(ask, 2500); $('s').textContent = '📂 انحفظت القائمة، والتلفزيون للحين يحمّلها — شوف تاب القوائم بعد شوي'; }; setTimeout(ask, 1500); }); };
+document.querySelectorAll('[data-adhan]').forEach(b => b.onclick = () => { post('/adhan', b.dataset.adhan); $('s').textContent = b.dataset.adhan === 'stop' ? 'وقف' : 'يشتغل على التلفزيون… أول مرة ياخذ ثواني لين ينزل الصوت'; });
+fetch('/phrase').then(r => r.text()).then(t => { $('ph').value = t; }).catch(() => {});
+$('phs').onclick = () => post('/phrase', $('ph').value).then(r => r && ($('s').textContent = $('ph').value.trim() ? 'انحفظت العبارة ✅' : 'انشالت العبارة'));
+$('tfont').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const ext = (f.name.split('.').pop() || 'otf').toLowerCase();
+  $('s').textContent = 'جارٍ إرسال خط العناوين…';
+  fetch('/font?slot=title&ext=' + ext, { method: 'POST', body: f }).then(r => r.text()).then(t => $('s').textContent = t === 'ok' ? 'وصل خط العناوين ✅' : 'الملف فاضي').catch(() => $('s').textContent = 'ما وصل، جرّب مرة ثانية');
+};
+$('font').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const ext = (f.name.split('.').pop() || 'ttf').toLowerCase();
+  $('s').textContent = 'جارٍ إرسال الخط…';
+  fetch('/font?ext=' + ext, { method: 'POST', body: f }).then(r => r.text()).then(t => $('s').textContent = t === 'ok' ? 'وصل الخط ✅' : 'الملف فاضي').catch(() => $('s').textContent = 'ما وصل، جرّب مرة ثانية');
+};
+// ---- adhkar (DriveCast's own list; «أذكاري» = the general adhkar saved in DriveCast's cloud)
+const AZKAR = [{"id": "ts-1", "label": "آية الكرسي", "count": 1, "cat": "morning", "text": "اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ وَلَا يَئُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ."}, {"id": "ts-2", "label": "الاستعانة", "count": 1, "cat": "morning", "text": "اللهم أعني على ذكرك وشكرك وحسن عبادتك."}, {"id": "ts-3", "label": "المعوذات", "count": 3, "cat": "morning", "text": "سورة الإخلاص، سورة الفلق، سورة الناس."}, {"id": "ts-4", "label": "دعاء الصباح", "count": 1, "cat": "morning", "text": "اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور."}, {"id": "tm-3", "label": "التوكل", "count": 7, "cat": "morning", "text": "حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم."}, {"id": "tm-1", "label": "الحفظ من الضرر", "count": 3, "cat": "morning", "text": "بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم."}, {"id": "tm-2", "label": "الاستغاثة", "count": 1, "cat": "morning", "text": "يا حي يا قيوم برحمتك أستغيث، أصلح لي شأني كله ولا تكلني إلى نفسي طرفة عين."}, {"id": "tl-1", "label": "عالم الغيب", "count": 1, "cat": "morning", "text": "اللهم عالم الغيب والشهادة فاطر السماوات والأرض، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت، أعوذ بك من شر نفسي، ومن شر الشيطان وشركه، وأن أقترف على نفسي سوءاً أو أجره إلى مسلم."}, {"id": "tl-2", "label": "سيد الاستغفار", "count": 1, "cat": "morning", "text": "اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي فاغفر لي، فإنه لا يغفر الذنوب إلا أنت."}, {"id": "tsl-1", "label": "العافية", "count": 1, "cat": "morning", "text": "اللهم إني أسألك العفو والعافية في الدنيا والآخرة، اللهم إني أسألك العفو والعافية في ديني ودنياي وأهلي ومالي، اللهم استر عوراتي وآمن روعاتي، اللهم احفظني من بين يدي ومن خلفي وعن يميني وعن شمالي ومن فوقي، وأعوذ بعظمتك أن أُغتال من تحتي."}, {"id": "tsl-2", "label": "الملك لله", "count": 1, "cat": "morning", "text": "أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير. رب أسألك خير ما في هذا اليوم وخير ما بعده، وأعوذ بك من شر ما في هذا اليوم وشر ما بعده، رب أعوذ بك من الكسل وسوء الكبر، رب أعوذ بك من عذاب في النار وعذاب في القبر."}, {"id": "ets-1", "label": "آية الكرسي", "count": 1, "cat": "evening", "text": "اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ وَلَا يَئُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ."}, {"id": "ets-2", "label": "الاستعانة", "count": 1, "cat": "evening", "text": "اللهم أعني على ذكرك وشكرك وحسن عبادتك."}, {"id": "ets-3", "label": "المعوذات", "count": 3, "cat": "evening", "text": "سورة الإخلاص، سورة الفلق، سورة الناس."}, {"id": "etm-3", "label": "التوكل", "count": 7, "cat": "evening", "text": "حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم."}, {"id": "etm-1", "label": "دعاء المساء", "count": 1, "cat": "evening", "text": "اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير."}, {"id": "etm-2", "label": "الحفظ من الضرر", "count": 3, "cat": "evening", "text": "بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم."}, {"id": "etm-4", "label": "الاستغاثة", "count": 1, "cat": "evening", "text": "يا حي يا قيوم برحمتك أستغيث، أصلح لي شأني كله ولا تكلني إلى نفسي طرفة عين."}, {"id": "etl-1", "label": "النعمة", "count": 1, "cat": "evening", "text": "اللهم ما أمسى بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر."}, {"id": "etl-2", "label": "سيد الاستغفار", "count": 1, "cat": "evening", "text": "اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي فاغفر لي، فإنه لا يغفر الذنوب إلا أنت."}, {"id": "etsl-1", "label": "العافية", "count": 1, "cat": "evening", "text": "اللهم إني أسألك العفو والعافية في الدنيا والآخرة، اللهم إني أسألك العفو والعافية في ديني ودنياي وأهلي ومالي، اللهم استر عوراتي وآمن روعاتي، اللهم احفظني من بين يدي ومن خلفي عن يميني وعن شمالي ومن فوقي، وأعوذ بعظمتك أن أُغتال من تحتي."}, {"id": "etsl-2", "label": "أمسينا وأمسى الملك لله", "count": 1, "cat": "evening", "text": "أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير. رب أسألك خير ما في هذه الليلة وخير ما بعدها، وأعوذ بك من شر ما في هذه الليلة وشر ما بعدها، رب أعوذ بك من الكسل وسوء الكبر، رب أعوذ بك من عذاب في النار وعذاب في القبر."}];
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const today = () => new Date().toISOString().slice(0, 10);
+let zcat = (() => { const h = new Date().getHours() + new Date().getMinutes() / 60; return h >= 4.8 && h < 15.4 ? 'morning' : 'evening'; })(), zcounts = {}, zgeneral = null;
+try { zcounts = JSON.parse(localStorage['azkar-' + today()] || '{}'); } catch (e) {}
+const zsave = () => { try { localStorage['azkar-' + today()] = JSON.stringify(zcounts); } catch (e) {} };
+function azkar() {
+  document.querySelectorAll('[data-zc]').forEach(b => b.classList.toggle('on', b.dataset.zc === zcat));
+  if (zcat === 'general' && zgeneral === null) {
+    zgeneral = [];
+    fetch('https://studio.c-p.workers.dev/bin/69c782cbb7ec241ddcb0b99a').then(r => r.json()).then(d => { zgeneral = (d.generalAzkar || []).map(a => ({ id: 'g-' + a.id, label: a.label, count: +a.count || 1, text: a.text || '' })); azkar(); }).catch(() => {});
+  }
+  const list = zcat === 'general' ? (zgeneral || []) : AZKAR.filter(a => a.cat === zcat);
+  const done = list.filter(a => (zcounts[a.id] || 0) >= a.count).length;
+  $('zsum').textContent = list.length ? AR(done) + ' من ' + AR(list.length) + ' مكتملة' : '';
+  $('zlist').innerHTML = list.map(a => { const c = zcounts[a.id] || 0, left = Math.max(0, a.count - c);
+    return `<div class="zk ${left ? '' : 'done'}" data-z="${a.id}" data-zn="${a.count}"><div class="h"><h3>${a.label}</h3><button class="sp" data-say="${a.id}">🔊</button></div>${a.text ? `<p>${a.text}</p>` : ''}<div class="f"><div class="bar"><i style="width:${Math.min(100, c / a.count * 100)}%"></i></div><div class="n">${left ? AR(left) : '✓'}</div></div></div>`; }).join('') || '<p class="s">لا أذكار محفوظة في DriveCast بعد</p>';
+}
+document.addEventListener('click', e => {
+  const zc = e.target.closest('[data-zc]'); if (zc) { zcat = zc.dataset.zc; return azkar(); }
+  const sp = e.target.closest('[data-say]'); if (sp) { const a = [...AZKAR, ...(zgeneral || [])].find(x => x.id === sp.dataset.say); if (a && window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(a.text || a.label); u.lang = 'ar-SA'; u.rate = .9; speechSynthesis.speak(u); } return; }
+  const z = e.target.closest('[data-z]'); if (!z) return;
+  const id = z.dataset.z, n = +z.dataset.zn; if ((zcounts[id] || 0) >= n) return;
+  zcounts[id] = (zcounts[id] || 0) + 1; zsave();
+  if (navigator.vibrate) navigator.vibrate(zcounts[id] >= n ? [20, 40, 60] : 12);
+  azkar();
+});
+$('zreset').onclick = () => { if (zcat === 'general') (zgeneral || []).forEach(a => delete zcounts[a.id]); else AZKAR.filter(a => a.cat === zcat).forEach(a => delete zcounts[a.id]); zsave(); azkar(); };
+// ---- «لوحتي»: add pastel cards to the TV's board
+const PAL = { butter: '#fff2c6', pink: '#fde2e8', mint: '#d6f2df', sky: '#dbe9ff', lav: '#e8ddff', peach: '#ffe2cc', pista: '#e4f1c9', sand: '#f1e5d6' };
+const BGS = { white: ['أبيض', '#fff'], paper: ['ورق', '#f7f2e8'], blush: ['وردي', 'linear-gradient(135deg,#fde3ea,#f6f0e8)'], mint: ['نعناعي', 'linear-gradient(135deg,#dcf3e8,#f7f4ea)'], sky: ['سماوي', 'linear-gradient(135deg,#dfeaff,#f8f1f4)'], lavender: ['لافندر', 'linear-gradient(160deg,#e9e0ff,#fdeee6)'], dusk: ['غروب', 'linear-gradient(160deg,#e6e2f5,#fbe6d4)'] };
+const EMO = ['🌸', '🌿', '☕', '🌙', '⭐', '💛', '🕌', '📖', '🎈', '🍰', '🌷', '🦋', '☀️', '🍋', '🫖', '🎁', '✈️', '🏃', '💊', '🛒', '📚', '🎂', '🌈', '🤲'];
+let BRD = { bg: 'white', v2: 1, items: [] }, btype = 'note', bcolor = 'butter', bemoji = '🌸';
+$('bsw').innerHTML = Object.entries(PAL).map(([k, c]) => `<i data-bc="${k}" style="background:${c}" class="${k === bcolor ? 'on' : ''}"></i>`).join('');
+$('bemo').innerHTML = EMO.map(e => `<button data-be="${e}" class="${e === bemoji ? 'on' : ''}">${e}</button>`).join('');
+function boardLoad() { fetch('/board').then(r => r.json()).then(j => { BRD = Object.assign({ bg: 'white', items: [] }, j); if (!BRD.v2) { if (BRD.bg === 'blush') BRD.bg = 'white'; BRD.v2 = 1; } blist(); }).catch(() => blist()); }
+function boardSave(msg) { return post('/board', JSON.stringify(BRD)).then(r => { if (r) { $('s').textContent = msg; blist(); } }); }
+const bname = it => ({ note: '📝', reminder: '⏰', quote: '❝', sticker: it.emoji || '🌸', drawing: '🎨', photo: '🖼' }[it.type] || '•') + ' ' + (it.text || (it.time || '') || ({ drawing: 'رسمة', photo: 'صورة', sticker: 'ملصق' }[it.type] || ''));
+function blist() {
+  $('bbgs').innerHTML = Object.entries(BGS).map(([k, v]) => `<button data-bbg="${k}" class="${BRD.bg === k ? 'on' : ''}" style="background:${v[1]}">${v[0]}</button>`).join('');
+  $('blist').innerHTML = (BRD.items || []).map((it, i) => `<div><b style="background:${PAL[it.color] || '#fff'}"></b><span>${bname(it).replace(/</g, '&lt;')}</span><button data-bup="${i}">↑</button><button data-bdel="${i}">✕</button></div>`).join('') || '<p class="s">ما فيه شي بعد</p>';
+}
+function btypeUi() {
+  document.querySelectorAll('[data-bt]').forEach(b => b.classList.toggle('on', b.dataset.bt === btype));
+  $('btime').style.display = btype === 'reminder' ? '' : 'none';
+  $('bemo').style.display = btype === 'sticker' ? '' : 'none';
+  $('bdraw').style.display = btype === 'drawing' ? '' : 'none'; if (btype === 'drawing') bfit();
+  $('bimg').style.display = btype === 'photo' ? '' : 'none';
+  $('btx').placeholder = { note: 'اكتب ملاحظة…', reminder: 'شو تبي تتذكر؟', quote: 'عبارة تحبها…', sticker: 'كلمة صغيرة تحت الملصق (اختياري)', drawing: 'عنوان للرسمة (اختياري)', photo: 'عنوان للصورة (اختياري)' }[btype];
+}
+// a small canvas for a drawing (pastel ink on white)
+const bcv = $('bcv'), bcx = bcv.getContext('2d'); let blast = null, bdrawn = false;
+function bfit() { const r = bcv.getBoundingClientRect(); if (!r.width) return; bcv.width = 800; bcv.height = Math.round(800 * r.height / r.width) || 600; bcx.fillStyle = '#fff'; bcx.fillRect(0, 0, bcv.width, bcv.height); bdrawn = false; }
+bcv.style.aspectRatio = '4/3';
+const bpt = e => { const r = bcv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * bcv.width, (e.clientY - r.top) / r.height * bcv.height]; };
+const INK = { butter: '#d9a520', pink: '#e2708f', mint: '#3fa77a', sky: '#4b86d8', lav: '#8a6bd6', peach: '#e48a4f', pista: '#7aa83a', sand: '#9c7b5a' };
+bcv.onpointerdown = e => { bcv.setPointerCapture(e.pointerId); blast = bpt(e); };
+bcv.onpointermove = e => { if (!blast) return; const p = bpt(e); bcx.strokeStyle = INK[bcolor]; bcx.lineWidth = 9; bcx.lineCap = bcx.lineJoin = 'round'; bcx.beginPath(); bcx.moveTo(...blast); bcx.lineTo(...p); bcx.stroke(); blast = p; bdrawn = true; };
+bcv.onpointerup = bcv.onpointercancel = () => { blast = null; };
+$('bclr').onclick = bfit;
+// a picture from the phone, made small enough for the TV
+function shrink(file, max, q) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', q)); }; im.onerror = rej; im.src = URL.createObjectURL(file); }); }
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-bt]'); if (t) { btype = t.dataset.bt; return btypeUi(); }
+  const c = e.target.closest('[data-bc]'); if (c) { bcolor = c.dataset.bc; document.querySelectorAll('[data-bc]').forEach(x => x.classList.toggle('on', x === c)); return; }
+  const m = e.target.closest('[data-be]'); if (m) { bemoji = m.dataset.be; document.querySelectorAll('[data-be]').forEach(x => x.classList.toggle('on', x === m)); return; }
+  const g = e.target.closest('[data-bbg]'); if (g) { BRD.bg = g.dataset.bbg; return boardSave('تغيّرت الخلفية ✅'); }
+  const d = e.target.closest('[data-bdel]'); if (d) { BRD.items.splice(+d.dataset.bdel, 1); return boardSave('انشال من اللوحة'); }
+  const u = e.target.closest('[data-bup]'); if (u) { const i = +u.dataset.bup; if (i > 0) { [BRD.items[i - 1], BRD.items[i]] = [BRD.items[i], BRD.items[i - 1]]; boardSave('تغيّر الترتيب'); } return; }
+});
+$('bbgimg').onchange = async e => { const f = e.target.files[0]; if (!f) return; $('s').textContent = 'جارٍ تجهيز الخلفية…'; BRD.bgImg = await shrink(f, 1920, .82); BRD.bg = 'custom'; boardSave('صارت صورتك خلفية اللوحة ✅'); };
+$('badd').onclick = async () => {
+  const it = { id: Date.now().toString(36), type: btype, color: bcolor, text: $('btx').value.trim(), at: Date.now() };
+  if (btype === 'reminder') it.time = $('btime').value;
+  if (btype === 'sticker') it.emoji = bemoji;
+  if (btype === 'drawing') { if (!bdrawn) return $('s').textContent = 'ارسم شي أول'; it.img = bcv.toDataURL('image/png'); }
+  if (btype === 'photo') { const f = $('bimg').files[0]; if (!f) return $('s').textContent = 'اختر صورة أول'; it.img = await shrink(f, 900, .8); }
+  if (['note', 'reminder', 'quote'].includes(btype) && !it.text) return $('s').textContent = 'اكتب شي أول';
+  buzz(); BRD.items = [...(BRD.items || []), it];
+  await boardSave('انضاف للوحة ✅'); $('btx').value = ''; if (btype === 'drawing') bfit();
+};
+btypeUi();
+try { const t = localStorage.tab; go(ALLS.includes(t) ? t : 'r'); } catch (e) { go('r'); }
+// 🖥️ the TV's screen on the phone, with touch (like scrcpy): the PIN from the TV itself (home Wi-Fi), then the viewer page
+$('scrT').onclick = () => fetch('/web', { cache: 'no-store' }).then(r => r.json()).then(j => { location.href = '/screen?pin=' + encodeURIComponent(j.pin || ''); })
+  .catch(() => { $('st').textContent = 'غير متصل'; $('s').textContent = 'شاشة التلفزيون تشتغل على نفس الواي فاي بس'; });
+
+// 📺 screens: each TV serves this page itself, so switching = opening that TV's own page (every action, the mirror and the kept lists go there);
+// each TV's page keeps its own storage, so the list travels along in the #fragment (never sent to any server)
+// 🔁 each screen's two addresses (asked 16 Dec): when one does not answer, the other — both ways
+const SCRALT = { T6: ['192.168.68.103', '192.168.68.100'], TX: ['192.168.100.147'], MI: ['192.168.100.146', '192.168.100.32'] };
+const scrIps = s => [s.ip, ...(s.alt || []).filter(x => x !== s.ip)];
+const SCR = (() => {
+  let l = []; try { l = JSON.parse(localStorage.scr || '[]'); } catch (e) {}
+  const h = location.hash.match(/scr=([^&]*)/);
+  if (h) { try { l = JSON.parse(decodeURIComponent(h[1])); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); }
+  // 📌 the house's screens at their fixed addresses (asked 16 Dec): T6, TX, MI — the same as the one link (/tv/)
+  for (const [n, ip] of [['T6', '192.168.68.103'], ['TX', '192.168.100.147'], ['MI', '192.168.100.146']]) if (!l.some(s => s.n === n || s.ip === ip)) l.push({ n, ip });
+  for (const s of l) { const a = SCRALT[s.n] || Object.values(SCRALT).find(x => x.includes(s.ip)); if (a) s.alt = a; }
+  if (!l.some(s => s.ip === location.hostname)) l.push({ n: 'هذي الشاشة', ip: location.hostname });
+  return l;
+})();
+const scrSave = () => { try { localStorage.scr = JSON.stringify(SCR); } catch (e) {} if (location.port === '8080') fetch('/screens', { method: 'POST', body: JSON.stringify(SCR.map(s => ({ n: s.n, ip: s.ip }))) }).catch(() => {}); };   // this TV keeps the list too (its 📺 inputs)
+// 🖥 slide to another screen: its remote opens in front (this one keeps running under it); back = slide back, the phone's Back too
+// the other screen's own page opens at the top level (its OK and every button work there); the slide only shows the change
+const scrSlide = async s => {
+  // on another router (the Mi's 192.168.100.x from a phone on the T6's network): this phone cannot open its page — the web remote can
+  for (const ip of scrIps(s)) if (await scrPing(ip)) { if (ip !== s.ip) { s.ip = ip; scrSave(); } break; }   // the other address when this one is silent
+  if (!(await scrPing(s.ip))) { $('s').innerHTML = '📡 ' + E(s.n) + ' على شبكة ثانية — افتحه من <a href="https://mazendevloper.github.io/drivecast-tv/remote/" style="color:var(--acc)">ريموت الويب</a> (يوصل من أي مكان)'; return; }
+  let o = $('desk');
+  if (!o) {
+    o = document.createElement('div'); o.id = 'desk';
+    o.innerHTML = '<div id="deskName"></div><button id="deskBack">‹ رجوع</button>';
+    document.body.append(o);
+    $('deskBack').onclick = () => history.back();
+  }
+  $('deskName').textContent = s.n + '  ·  ' + s.ip;
+  o.classList.add('on'); buzz();
+  const to = 'http://' + s.ip + ':8080/#scr=' + encodeURIComponent(JSON.stringify(SCR));
+  setTimeout(() => { location.href = to; }, 320);
+};
+const scrPing = ip => { const c = new AbortController(); setTimeout(() => c.abort(), 2500); return fetch('http://' + ip + ':8080/status', { mode: 'no-cors', cache: 'no-store', signal: c.signal }).then(() => true, () => false); };
+// 📺 removed by hand: a found TV that stays out of the bar
+const scrNo = s => { try { const l = JSON.parse(localStorage.scrNo || '[]'); l.push(s.id || s.ip); localStorage.scrNo = JSON.stringify(l.slice(-30)); } catch (e) {} };
+// 📺 every DriveCast TV on the network fills the bar by itself, with its name (the TV looks for them: /find); a TV whose address changed is kept by its id
+function scrFind() {
+  fetch('/find', { cache: 'no-store' }).then(r => r.json()).then(l => {
+    let no = []; try { no = JSON.parse(localStorage.scrNo || '[]'); } catch (e) {}
+    let ch = false;
+    for (const j of l) {
+      if (!j || !j.ip) continue;
+      const o = SCR.find(x => (j.id && x.id === j.id) || x.ip === j.ip);
+      if (o) { if (o.ip !== j.ip) { o.ip = j.ip; ch = true; } if (!o.id && j.id) { o.id = j.id; ch = true; } if ((o.n === 'هذي الشاشة' || o.n === o.ip) && j.name) { o.n = j.name; ch = true; } continue; }
+      if (no.includes(j.id) || no.includes(j.ip)) continue;
+      SCR.push({ n: j.name || j.ip, ip: j.ip, id: j.id }); ch = true;
+    }
+    if (ch) { scrSave(); scrUi(); }
+  }).catch(() => {});
+}
+// 📺 the order of the screens bar: T6, then TX, then the rest (asked 15 Dec); one this phone reaches comes before one it does not
+const scrRank = s => /t6/i.test(s.n) ? 0 : /tx/i.test(s.n) ? 1 : 2, SCRUP = {};
+function scrUi() {
+  const box = $('scr'); box.innerHTML = '';
+  SCR.slice().sort((a, b) => (SCRUP[b.ip] === true) - (SCRUP[a.ip] === true) || scrRank(a) - scrRank(b)).forEach(s => {
+    const b = document.createElement('button'), me = s.ip === location.hostname, d = document.createElement('i'), ip = document.createElement('small');
+    b.className = me ? 'on' : ''; ip.textContent = s.ip; b.append(d, s.n, ip);
+    (async () => { for (const ip of scrIps(s)) if (await scrPing(ip)) { if (ip !== s.ip) { s.ip = ip; scrSave(); } return true; } return false; })().then(up => { d.className = up ? 'up' : ''; if (SCRUP[s.ip] !== up) { const was = s.ip in SCRUP; SCRUP[s.ip] = up; if (was) scrUi(); } });
+    b.onclick = () => { if (!me) return scrSlide(s); buzz(); const n = prompt('اسم الشاشة (امسحه وخلّه فاضي لو تبي تحذفها)', s.n); if (n !== null && !n.trim() && !me) { scrNo(s); SCR.splice(SCR.indexOf(s), 1); scrSave(); return scrUi(); } if (n && n.trim()) { s.n = n.trim(); scrSave(); scrUi(); } };
+    b.oncontextmenu = e => { e.preventDefault(); if (!me && confirm('أحذف ' + s.n + '؟')) { scrNo(s); SCR.splice(SCR.indexOf(s), 1); scrSave(); scrUi(); } };
+    box.append(b);
+    if (!me) {   // ✎ beside another screen: rename it here (empty name = remove it)
+      const ed = document.createElement('button'); ed.className = 'ed'; ed.textContent = '✎'; ed.title = 'غيّر اسم الشاشة';
+      ed.onclick = () => { buzz(); const n = prompt('اسم الشاشة (امسحه وخلّه فاضي لو تبي تحذفها)', s.n); if (n === null) return; if (!n.trim()) { SCR.splice(SCR.indexOf(s), 1); scrSave(); return scrUi(); } s.n = n.trim(); scrSave(); scrUi(); };
+      box.append(ed);
+    }
+  });
+  const one = document.createElement('button'); one.textContent = '🔗 رابط موحّد';   // one link for every screen: the page lists them, a tap opens that TV's remote
+  one.onclick = () => { buzz(); const u = 'https://mazendevloper.github.io/drivecast-tv/tv/#scr=' + encodeURIComponent(JSON.stringify(SCR.map(s => ({ n: s.n, ip: s.ip, id: s.id }))));
+    (navigator.clipboard ? navigator.clipboard.writeText(u).then(() => 1, () => 0) : Promise.resolve(0)).then(ok => { if (ok) $('s').textContent = '🔗 انسخ الرابط: جاهز للصق'; else prompt('انسخ الرابط', u); }); };
+  box.append(one);
+  const add = document.createElement('button'); add.textContent = '＋ شاشة';
+  add.onclick = async () => {
+    const ip = (prompt('عنوان التلفزيون (IP)، مثل 192.168.100.147') || '').trim(); if (!ip) return;
+    if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) return alert('العنوان مو صحيح');
+    if (!(await scrPing(ip)) && !confirm('الجوال ما وصل لـ ' + ip + ' (يمكن على راوتر ثاني). أضيفه على كل حال؟')) return;
+    const n = (prompt('اسم الشاشة (TX، T6، MI…)', '') || ip).trim();
+    const o = SCR.find(x => x.ip === ip); if (o) o.n = n; else SCR.push({ n, ip });
+    scrSave(); scrUi(); $('s').textContent = '✅ انضاف ' + n + ' — على التلفزيون: اضغط رجوع مطوّل وتنقّل بين الشاشات';   // the TV asks it for its PIN itself
+  };
+  box.append(add);
+}
+if (location.port === '8080') {
+  fetch('/web', { cache: 'no-store' }).then(r => r.json()).then(j => { const me = SCR.find(x => x.ip === location.hostname); if (me && j.pin) { me.pin = j.pin; me.id = j.id; } scrSave(); }).catch(scrSave);
+  scrUi(); scrFind(); setInterval(() => document.hidden || scrUi(), 20000);
+} else $('scr').classList.add('hide');
+</script></body></html>

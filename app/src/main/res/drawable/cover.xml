@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- what Android shows the moment the app is opened, before any of its code runs (it was black) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><solid android:color="#120E17" /></shape></item>
+    <item android:width="96dp" android:height="96dp" android:gravity="center" android:drawable="@drawable/icon" />
+</layer-list>
