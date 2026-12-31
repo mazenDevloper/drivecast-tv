@@ -1,0 +1,12 @@
+--------- beginning of main
+12-31 12:21:50.920  3810  3810 I DCS     : === a match of yesterday by /match/
+12-31 12:21:54.294  3818  3818 I DCS     : open app.thmanyah.com/ar/match/9z626iz97an3l1ouhph1c8t90
+12-31 12:21:57.439  3818  3818 I DCS     : page: {"k":"why","code":"geo","path":"app.thmanyah.com\/ar\/match\/9z626iz97an3l1ouhph1c8t90","links":[],"title":"403: Forbidden","video":[],"words":"This request was blocked 403 FORBIDDEN pdx1::5ntb…-c2bf03727283","buttons":[]}
+12-31 12:21:57.439  3818  3818 I DCS     : answer geo
+12-31 12:22:32.985  6414  6414 I DCS     : === the same by /live/
+12-31 12:22:34.757  6421  6421 I DCS     : open app.thmanyah.com/ar/live/9z626iz97an3l1ouhph1c8t90
+12-31 12:22:36.795  6421  6421 I DCS     : page: {"k":"why","code":"geo","path":"app.thmanyah.com\/ar\/live\/9z626iz97an3l1ouhph1c8t90","links":[],"title":"403: Forbidden","video":[],"words":"This request was blocked 403 FORBIDDEN pdx1::pd9gb-…dadd1e7ae7","buttons":[]}
+12-31 12:22:36.795  6421  6421 I DCS     : answer geo
+12-31 12:23:16.117  7064  7064 I DCS     : open app.thmanyah.com/ar
+12-31 12:23:18.065  7064  7064 I DCS     : page: {"k":"why","code":"geo","path":"app.thmanyah.com\/ar","links":[],"title":"403: Forbidden","video":[],"words":"This request was blocked 403 FORBIDDEN pdx1::wp2bz-…ffbc19e63","buttons":[]}
+12-31 12:23:18.066  7064  7064 I DCS     : answer geo

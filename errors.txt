@@ -1,0 +1,11 @@
+12-31 12:21:53.622  3818  3845 I GeckoSession: zerdatime 64417 - chrome startup finished
+12-31 12:21:54.284  3818  3818 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@23738b3
+12-31 12:21:55.719  3818  3818 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://app.thmanyah.com/ar/match/9z626iz97an3l1ouhph1c8t90
+12-31 12:22:06.578  5371  5397 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 12:22:14.828  5981  5998 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 12:22:34.524  6421  6441 I GeckoSession: zerdatime 105319 - chrome startup finished
+12-31 12:22:34.741  6421  6421 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@23738b3
+12-31 12:22:35.516  6421  6421 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://app.thmanyah.com/ar/live/9z626iz97an3l1ouhph1c8t90
+12-31 12:23:16.034  7064  7089 I GeckoSession: zerdatime 146829 - chrome startup finished
+12-31 12:23:16.116  7064  7064 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@23738b3
+12-31 12:23:16.907  7064  7064 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://app.thmanyah.com/ar
