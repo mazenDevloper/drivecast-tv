@@ -26,7 +26,10 @@ import org.mozilla.geckoview.*;
  * to sign in, or to press play himself once: then he has a pointer and a keyboard (Hand), types it himself, and the site remembers him on this TV. Advertisements play as they are.
  */
 public class Main extends Activity implements Hand.Page {
-    private static GeckoRuntime RT; private static final Handler X = new Handler(Looper.getMainLooper()); private static final Runnable EXIT = () -> System.exit(0);
+    private static GeckoRuntime RT; private static final Handler X = new Handler(Looper.getMainLooper()); private static long exitAt; private static final Runnable EXIT = Main::exit;
+    /** the engine goes. (A TV puts what nobody looks at to sleep: woken, this is long overdue, and it is woken because a channel is being opened. Then it is not the time to go) */
+    private static void exit() { if (SystemClock.uptimeMillis() - exitAt > 2000) exitIn(60000); else System.exit(0); }
+    private static void exitIn(long ms) { X.removeCallbacks(EXIT); exitAt = SystemClock.uptimeMillis() + ms; X.postDelayed(EXIT, ms); }
     private final Handler h = new Handler(Looper.getMainLooper());
     private JSONArray eps; private int i; private long pos, dur, sent; private boolean plays, ad, paused, fb; private int tall;
     private GeckoView v; private GeckoSession s, pop; private WebExtension ext; private WebExtension.Port port, old; private final List<WebExtension.Port> frames = new ArrayList<>();
@@ -476,11 +479,12 @@ public class Main extends Activity implements Hand.Page {
     }
     @Override public void onPictureInPictureModeChanged(boolean on, android.content.res.Configuration c) { super.onPictureInPictureModeChanged(on, c); f.small(on); if (!on && !isFinishing()) f.show(3000); }
     @Override protected void onDestroy() { super.onDestroy(); if (f != null) f.end(); if (warm) try { s.close(); } catch (Throwable ignored) { } if (heardPhone) try { unregisterReceiver(phone); } catch (Throwable ignored) { } }
-    /** 🪶 gone to one of his own channels, on a TV with room to spare: the engine (nothing open in it) waits two minutes and a half, so that ◀▶ back to the page is at once; where there is none, it goes at once */
+    /** 🪶 left, on a TV with room to spare: the engine (nothing open in it) waits half an hour, so that the next page starts at once (1 Jan: «بطء في التحميل»: each one opened from the home started the engine anew, seconds on
+     *  a TV's processor); the TV takes its memory whenever it needs it. Where there is no room, it goes at once */
     private boolean warm; private boolean roomy() { try { android.app.ActivityManager.MemoryInfo m = new android.app.ActivityManager.MemoryInfo(); ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(m); return !m.lowMemory && m.availMem > 900L << 20; } catch (Throwable t) { return false; } }
     // left in any way: where it stopped is told, and the engine's memory goes back to the TV at once — but a sign-in made a moment ago is first written down by the engine
     @Override protected void onStop() {
         super.onStop(); h.removeCallbacksAndMessages(null); report(); if (live) logs(); if (!leaving) ask("bye"); if (hand != null && hand.on()) { hand.hide(); mine(); } finish(); try { if (pop != null) pop.close(); if (s != null) { s.setActive(false); s.loadUri("about:blank"); } } catch (Throwable ignored) { }
-        warm = leaving && roomy(); X.removeCallbacks(EXIT); X.postDelayed(EXIT, warm ? 480000 : link || handAt > 0 && SystemClock.elapsedRealtime() - handAt < 20000 ? 7000 : 300);   // (what a site keeps of his signing in is written down first)
+        warm = roomy(); exitIn(warm ? 1800000 : link || handAt > 0 && SystemClock.elapsedRealtime() - handAt < 20000 ? 7000 : 300);   // (what a site keeps of his signing in is written down first)
     }
 }

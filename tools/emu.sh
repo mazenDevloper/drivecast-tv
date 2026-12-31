@@ -33,6 +33,7 @@ elif [ "$2" = guide ]; then   # 📖 (1 Jan) a guide of channels on one page: Du
   U=$(echo "$S" | sed 's/ch=\([a-z]*\)/ch=\1\&kind=bare/g; s/"gk"/"gb"/g'); go "the same with no names on it" "$U"; sleep 12; for q in one two three; do note "bare $q"; key 19; sleep 11; done; shot k5-bare; save
   T='[{"url":"'$M'/tvnow?kind=page","name":"beIN 2","live":1,"site":"gt","sname":"دليل","press":["^be ?in ?sports? ?2( ?hd)?$"],"mine":1},{"url":"'$M'/tvnow?kind=page","name":"beIN 3","live":1,"site":"gt","sname":"دليل","press":["^be ?in ?sports? ?3( ?hd)?$"],"mine":1}]'
   go "a channel that opens a page of its own" "$T"; sleep 20; shot k6-page; note "the next one, from there"; key 19; sleep 16; shot k7-next; save
+  note "left, and opened again: the engine is still there"; key 4; sleep 1; key 4; sleep 4; $A shell dumpsys activity activities | grep -m2 "ResumedActivity" >> $O/start.txt; $A shell "am start -n $P/.Main --es eps '$S' --ei i 0" >> $O/start.txt 2>&1; sleep 9; shot k8-again; save
   X='[{"url":"'$M'/guide/g2","name":"قناة بلا اسم","live":1,"site":"gx","sname":"دليل","press":["^لا شيء$"],"mine":1}]'
   go "one it cannot know: by hand, once" "$X"; for _ in $(seq 1 40); do $A logcat -d -s DCS:I | sed '1,/=== one it cannot know/d' | grep -q answer && break; sleep 2; done; sleep 2; shot h7-asks; key 23; sleep 3; shot h8-hand; tel "m 465 -366"; tel t; sleep 9; shot h9-his; save
   go "then by itself" "$X"; sleep 20; shot h10-learnt; save
