@@ -803,7 +803,7 @@ body.couch.chome .cScene .gclock,body.couch.chome .cScene .cDate{display:none!im
     <div class="cRow" id="shScr" style="order:1000"><h2>الشاشات</h2><div class="mrow" id="s-scr"></div></div>
     <div class="cRow" id="shVod"><h2>🎬 أفلام</h2><div class="vrow" id="s-vod"></div></div>
     <div id="shRec"><h2>القرّاء</h2><div class="shelf recrow" id="s-hrec"><div class="empty">جارٍ التحميل…</div></div></div>
-    <div id="shSubs" class="fullonly" hidden><h2>🔑 اشتراكاتي <small style="opacity:.6;font-size:.6em">تفتح في تطبيقاتها بحسابك</small></h2><div class="appgrid" id="s-sb"></div></div>
+    <div id="shSubs" class="fullonly" hidden><h2>🔑 اشتراكاتي <small style="opacity:.6;font-size:.6em">المربوط يشغّل المباراة هنا مباشرة · والباقي في تطبيقه</small></h2><div class="appgrid" id="s-sb"></div></div>
     <div id="shApps"><h2>التطبيقات</h2><div class="appgrid" id="s-apps"></div><div id="sugg1"></div></div>
     <div id="shRecs" style="display:none;order:999"><h2>⏺ تسجيلاتي <small style="opacity:.6;font-size:.6em">على الـSSD · OK يشغّل · OK مطوّل يحذف · الأهداف تنحذف بعد ساعة · البرامج بعد يومين</small></h2><div class="mrow" id="s-recs"></div></div>
     <div id="recEnd" style="order:1000;height:1px"></div>
@@ -1184,7 +1184,7 @@ function srcMake(j) {
   j = j || {}; const y = (j.episodes || {}).youtube || {}, arrS = x => Array.isArray(x) ? x : [];
   return { moved: arrS(j.moved).filter(x => Array.isArray(x) && rcUrl(x[0]) && rcUrl(x[1])), index: rcUrl(j.index) ? j.index : '', lists: arrS(j.lists).filter(rcUrl), teams: /^\d+(,\d+)*$/.test(j.teams || '') ? j.teams : '',
     direct: Object.entries(j.direct || {}).map(([n, l]) => [n, arrS(l).filter(rcUrl)]).filter(x => x[1].length), open: arrS(j.open).map(String), world: arrS(j.world).filter(Array.isArray).map(([n, en, ...l]) => ({ n: String(n || ''), en: String(en || n || ''), l: l.filter(rcUrl) })).filter(x => x.n && x.l.length), subs: arrS(j.subs).filter(x => Array.isArray(x) && /^#[0-9a-f]{6}$/i.test(x[1]) && x.length > 2 && x.slice(2).every(p => /^[\w.]+$/.test(p))), names: arrS(j.names).map(x => [String((x || [])[0] || ''), rcRe((x || [])[1]), (x || [])[1]]).filter(x => x[0] && x[1]),
-    sitev: Math.max(4, +j.siteplayer || 0), sites: arrS(j.sites).filter(x => x && x.k && x.re).map(x => ({ ...x, k: String(x.k), n: String(x.n || x.k), sn: String(x.sn || x.n || x.k), rx: rcRe(x.re), no: x.skip ? rcRe(x.skip) : null, card: arrS(x.card), yt: /^(@[\w.-]+|UC[\w-]{22})$/.test(x.yt || '') ? x.yt : '', ch: arrS(x.ch).filter(c => Array.isArray(c) && rcUrl(c[2])), list: x.list && rcUrl(x.url) ? String(x.list) : '' })).filter(x => x.rx && (x.yt || x.ch.length || x.list)),
+    sitev: Math.max(5, +j.siteplayer || 0), sites: arrS(j.sites).filter(x => x && x.k && x.re).map(x => ({ ...x, k: String(x.k), n: String(x.n || x.k), sn: String(x.sn || x.n || x.k), rx: rcRe(x.re), no: x.skip ? rcRe(x.skip) : null, card: arrS(x.card), yt: /^(@[\w.-]+|UC[\w-]{22})$/.test(x.yt || '') ? x.yt : '', ch: arrS(x.ch).filter(c => Array.isArray(c) && rcUrl(c[2])), list: x.list && rcUrl(x.url) ? String(x.list) : '', in: rcUrl(x.in) ? x.in : '', an: String(x.an || x.sn || x.n || x.k), acct: String(x.acct || ''), how: String(x.how || ''), app: /^[\w.]+$/.test(x.app || '') ? x.app : '', bg: /^#[0-9a-f]{6}$/i.test(x.bg || '') ? x.bg : '#b7791f' })).filter(x => x.rx && (x.yt || x.ch.length || x.list)),
     yt: { on: y.on !== false, first: String(y.first || 'مسلسل {name}{season} الحلقة كاملة'), one: String(y.one || 'مسلسل {name}{season} الحلقة {e}'), min: +y.minutes > 0 ? +y.minutes * 60 : 900, n: Math.min(10, y.tries >= 0 ? +y.tries : 4) }, shahid: ((j.episodes || {}).shahid || {}).on !== false };
 }
 var SRC = srcMake(rcRead('sources'));
@@ -1498,7 +1498,7 @@ function dayCards() {
       sxc = sxFor(m), img = sxc && !isOmL(m) ? sxc.bg || sxc.logo : '',   /* 🎬 Stremio's picture whatever channel plays (since the Arab carriers come first it was never shown — 25 Dec) */ lg = String(m.league?.id || m.league?.name || ''), hue = [...lg].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 0) % 360,
       logo = t => t?.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '';
     return { live, om: isOmL(m) ? 1 : 0, ft: favTeam(m), mine: m.mine || favTeam(m) ? 1 : 0, t: m.timestamp || 0, html: `<button class="gcard f ${live ? 'live' : ''}" data-dm="${i}">${img ? `<img src="${esc(cardImg(img))}" alt="" loading="lazy" ${imgFb(img)}>`
-      : `<div class="mpic ${lTpl(m.league?.name) || ''}" style="${lTpl(m.league?.name) ? '' : `--a:${LPAL[Math.abs(hue) % LPAL.length][0]};--b:${LPAL[Math.abs(hue) % LPAL.length][1]}`}">${logo(m.home)}${m.league?.logo ? `<img class="ml" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>'}${logo(m.away)}</div>`}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hmC(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}${(cn => { return `<div class="sxb"><b>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</b>${omSay(m) ? `<i><u>${esc(omSay(m))}</u></i>` : cn ? `<i>${lgImg(cn, (m.chl || {})[cn] || '')}<u>${esc(chEn(cn))}</u>${kDot(m)}</i>` : ''}${cmTag(m, cn)}</div>`; })(g0.hand && go ? go.name : gtvName(m))}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
+      : `<div class="mpic ${lTpl(m.league?.name) || ''}" style="${lTpl(m.league?.name) ? '' : `--a:${LPAL[Math.abs(hue) % LPAL.length][0]};--b:${LPAL[Math.abs(hue) % LPAL.length][1]}`}">${logo(m.home)}${m.league?.logo ? `<img class="ml" src="${esc(m.league.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>'}${logo(m.away)}</div>`}<i class="sxt ${live ? 'live' : ''}">${live ? (mn != null ? mn + '′' : 'LIVE') : hmC(m.timestamp)}</i>${live ? `<i class="sxs">${scFx(m.score?.home ?? 0, m.score?.away ?? 0)}</i>` : ''}${(cn => { return `<div class="sxb"><b>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</b>${omSay(m) ? `<i><u>${esc(omSay(m))}</u></i>` : cn ? `<i>${lgImg(cn, (m.chl || {})[cn] || '')}<u>${esc(chEn(cn))}</u>${kDot(m)}</i>` : ''}${offTag(m)}${cmTag(m, cn)}</div>`; })(g0.hand && go ? go.name : gtvName(m))}<span>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</span></button>` }; })
     .concat(rest.map(([c, i]) => ({ live: sxLive(c), t: sxT(c) || 0, html: sxCard(c, i).replace('<span>', `<div class="sxb"><b>${esc(c.name)}</b><i><u>Stremio</u></i></div><span>`) })));   // shortcut: Stremio-only matches keep their English names (no Arabic source for them)
   const srt = cards.slice().sort((a, b) => (b.mine || 0) - (a.mine || 0) || a.t - b.t), L2 = srt.filter(c => c.live).slice(0, 2), cmS = [...L2, ...srt.filter(c => !L2.includes(c))];   // 🔴 two live cards first, then your teams by time, then the rest by time (asked 20 Dec)
   if (!GTVH) return { tom, cmS };
@@ -1581,7 +1581,7 @@ function favCard(m, i, kd = 'f') {
   const now = Date.now() / 1000, live = m.status === 'live', n = dayNo(m.timestamp) - dayNo(now), d = new Date(m.timestamp * 1000), f = o => d.toLocaleDateString('ar', { ...o, timeZone: 'Asia/Muscat' });
   const day = live ? 'الآن' : n <= 0 ? 'اليوم' : n === 1 ? 'غداً' : f({ weekday: 'long' }), hh = new Date((m.timestamp + 4 * 3600) * 1000).getUTCHours(), mn = mMin(m), t = live ? (mn != null ? mn + '′ · ' : '') + (m.score?.home ?? 0) + ' - ' + (m.score?.away ?? 0) : hmC(m.timestamp) + (hh < 12 ? ' ص' : ' م');
   const logo = x => x?.logo ? `<img src="${esc(x.logo)}" alt="" loading="lazy" onerror="this.remove()">` : '<i></i>', g0 = matchLinks(m).find(x => x.c) || {}, cn = m.__fn ? '' : g0.hand && g0.c ? g0.c.name : gtvName(m);
-  return `<button class="gcard f favm${live ? ' on' : n <= 0 ? ' td' : ''}" data-dm="${kd}${i}"><div class="fvt">${logo(m.home)}<div>${kd === 'y' ? `<b dir="rtl">${m.score?.home ?? 0} - ${m.score?.away ?? 0}</b><u>الآن${mn != null ? ' · ' + mn + '′' : ''}</u>` : `<b>${day}</b>`}${n > 1 && !live ? `<u>${f({ day: 'numeric', month: 'long' })}</u>` : ''}${kd === 'y' ? '' : `<u dir="rtl">${t}</u>`}</div>${logo(m.away)}</div><div class="sxb"><b>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</b><i>${!m.__fn && omSay(m) ? `<u>${esc(omSay(m))}</u>` : cn ? lgImg(cn, (m.chl || {})[cn] || '') + `<u>${esc(chEn(cn))}</u>` + kDot(m) : `<u>${esc(m.league?.name || '')}</u>`}</i></div></button>`;
+  return `<button class="gcard f favm${live ? ' on' : n <= 0 ? ' td' : ''}" data-dm="${kd}${i}"><div class="fvt">${logo(m.home)}<div>${kd === 'y' ? `<b dir="rtl">${m.score?.home ?? 0} - ${m.score?.away ?? 0}</b><u>الآن${mn != null ? ' · ' + mn + '′' : ''}</u>` : `<b>${day}</b>`}${n > 1 && !live ? `<u>${f({ day: 'numeric', month: 'long' })}</u>` : ''}${kd === 'y' ? '' : `<u dir="rtl">${t}</u>`}</div>${logo(m.away)}</div><div class="sxb"><b>${esc(m.home?.name || '')} × ${esc(m.away?.name || '')}</b><i>${!m.__fn && omSay(m) ? `<u>${esc(omSay(m))}</u>` : cn ? lgImg(cn, (m.chl || {})[cn] || '') + `<u>${esc(chEn(cn))}${offFrom(m) ? ' · 🔗 ' + esc(offFrom(m)) : ''}</u>` + kDot(m) : `<u>${esc(m.league?.name || '')}</u>`}</i></div></button>`;
 }
 // 🔗 (asked 26 Dec) a match's links are looked at once, as it starts (never before, never again): a dead one gives its place to the first of its sources that
 // answers, so OK opens a picture. The server of a channel that is playing is left alone (an account may allow one connection)
@@ -4696,7 +4696,7 @@ async function matchPanel(i) {
   const chs = mChannels(m), loc = localChannels(m), who = commOf(m, ''); if (who) $('#ctxName').textContent += ' · 🎙 ' + who;
   const rows = matchLinks(m).map(x => ({ n: x.want, c: x.c }));
   const bell = m.status === 'finished' ? '' : `<button class="f" data-ctx="mbell"><i>${REMIND().includes(mKey(m)) ? '🔕' : '🔔'}</i>${REMIND().includes(mKey(m)) ? 'ألغِ جرس الأهداف' : 'فعّل جرس الأهداف (بداية المباراة وكل هدف)'}</button>`;
-  const ofs = m.status === 'finished' ? [] : offOf(m); const html = bell + (ofs.length ? `<button class="f" data-ctx="moff"><i>🏛️</i>البث الرسمي · ${esc(ofs[0].s.n)}</button>` : '') + rows.map((r, k) => `<button class="f" data-ctx="mch${k}"><i>${m.chl && m.chl[r.n] ? `<img src="${esc(m.chl[r.n])}" alt="" style="height:22px;max-width:70px;background:#fff;border-radius:4px;padding:1px 3px">` : '📺'}</i>${esc(chEn(r.n))}${r.c ? ` · ▶ ${esc(chEn(r.c.name))}${r.c.star ? ' ⭐' : ''}` : ' · مو في قنواتك'}</button>`).join('')
+  const ofs = m.status === 'finished' ? [] : offOf(m); const html = bell + (ofs.length ? `<button class="f" data-ctx="moff"><i>${offIn(ofs[0].s.k) ? '🔗' : '🏛️'}</i>${offIn(ofs[0].s.k) ? 'من حسابك في' : 'البث الرسمي ·'} ${esc(ofs[0].s.sn)}</button>` : '') + rows.map((r, k) => `<button class="f" data-ctx="mch${k}"><i>${m.chl && m.chl[r.n] ? `<img src="${esc(m.chl[r.n])}" alt="" style="height:22px;max-width:70px;background:#fff;border-radius:4px;padding:1px 3px">` : '📺'}</i>${esc(chEn(r.n))}${r.c ? ` · ▶ ${esc(chEn(r.c.name))}${r.c.star ? ' ⭐' : ''}` : ' · مو في قنواتك'}</button>`).join('')
     + (m.status === 'finished' ? '<button class="f" data-ctx="mgoals"><i>🎬</i>ملخص الأهداف من يوتيوب</button>' : '') + loc.slice(0, 6).map((c, k) => `<button class="f" data-ctx="mloc${k}"><i>🌍</i>${esc(c.name)}${c.st === 'ok' || GSP.includes(c) ? ' 🟢' : ''}</button>`).join('');
   $('#ctxBody').innerHTML = (html || '<div class="empty">ما فيه قنوات معروفة لهالمباراة</div>') + '<div id="mDet" class="empty" style="font-size:var(--t1);text-align:right">…</div>';
   CTX.rows = rows; CTX.loc = loc;
@@ -5360,7 +5360,7 @@ window.remoteMatches = () => {
     let v = []; if (m.status !== 'finished') try { v = matchLinks(m).filter(x => x.c); } catch (e) { swallow(e); }
     const sx = v.find(x => x.sx && x.c); return { ...rmRow(m, i), ch: v.slice(0, 8).map(x => chEn(x.c.name)), cw: v.slice(0, 8).map(x => x.hand ? 1 : 0), bg: sx ? sx.c.bg || '' : '' };
   });
-  for (const x of out) { const m = MLIST[x.i], o = m && m.status !== 'finished' && offSoon(m) ? offOf(m)[0] : null; if (o) x.off = o.s.n; }   // 🏛️ its broadcaster's own source, by name
+  for (const x of out) { const m = MLIST[x.i], o = m && m.status !== 'finished' && offSoon(m) ? offOf(m)[0] : null; if (o) { x.off = o.s.sn; x.offin = offIn(o.s.k) ? 1 : 0; } }   // 🏛️ its broadcaster's own source, by name
   return JSON.stringify({ loading: !MLIST || !MLIST.length, m: out });
 };
 // ---- 📱 what the phone remote asks the TV (MessageServer POST /rc → remoteCall): the playlists → their groups → the channels,
@@ -5942,6 +5942,7 @@ function allSections() {
       { a: '', o: [['clean', '🧹 نظّف وسرّع الحين']] },
     ]],
     ['🎮', 'أزرار الريموت', keyRows()],
+    ...(offAcct().length ? [['🔑', 'حساباتي', [{ i: 'اربط حسابك مرة وحدة', t: 'ومباريات كل حساب تفتح منه مباشرة. الكتابة من ريموت الجوال ← «🔑 حساباتي»' }, ...offAcct().map(s => ({ a: `${s.an} · ${offIn(s.k) ? '✅ مربوط' : 'غير مربوط'}`, o: [['lk:' + s.k, offIn(s.k) ? '▶ افتحه' : '🔑 اربطه'], ...(offIn(s.k) ? [['rl:' + s.k, '🔁 سجّل من جديد']] : [])] }))]]] : []),
     ['🔢', 'اختصارات الأرقام', shortRows()],
     ['🌐', 'الويب', (() => { let w = {}; try { w = JSON.parse(TV.webInfo ? TV.webInfo() : '{}'); } catch (e) { swallow(e); } return [
       { i: 'الحالة', t: S('web', 'on') === 'off' ? 'مطفّي' : w.online ? '✅ التلفزيون متصل — تقدر تتحكم فيه من أي مكان' : '… يتصل' },
@@ -6075,6 +6076,7 @@ setInterval(updCheck, 6 * 3600e3); setTimeout(updCheck, 8000);
 setTimeout(() => { const f = TV.updFail && TV.updFail(); if (f) UPDST = f === 'key' ? '⚠️ ما تركّب فوق النسخة الحالية (مفتاح توقيع مختلف) — ركّبها مرة وحدة مع كلود' : '⚠️ ما تركّب: ' + f; }, 3000);
 function setAct(a) {
   if (/^km/.test(a)) return keyAct(a);
+  if (/^(lk|rl):/.test(a)) { const q = a.slice(3); settings(false); return a[0] === 'r' || !offIn(q) ? offLink(q) : offOpen('offsite', q); }
   if (a === 'upd-check') { UPDST = 'أتحقق…'; updCheck(); setsBody(); return; }
   if (a === 'upd-go') { if (TV.updAuto) { settings(false); return updAuto999(true); } updGo(); return; }   // ⬆️ the same background install as 999
   if (/^sim-/.test(a)) { simAct(a).then(() => { if ($('#panel').classList.contains('on')) { const all = [...document.querySelectorAll('#sbody .f')], at = all.indexOf(document.activeElement); setsBody(); (document.querySelectorAll('#sbody .f')[at] || $('#sbody .f'))?.focus(); } }); return; }
@@ -6329,7 +6331,7 @@ document.addEventListener('click', e => {
   if (b.dataset.act === 'lgchk') return lgCheck();
   if (b.dataset.act === 'accts') return acctCheck();
   if (b.dataset.act === 'opchk') return openCheck();
-  if (b.dataset.act === 'optry') return playTest(); if (b.dataset.act === 'offyt' || b.dataset.act === 'offsite') return offOpen(b.dataset.act, b.dataset.k);
+  if (b.dataset.act === 'optry') return playTest(); if (b.dataset.act === 'offyt' || b.dataset.act === 'offsite') return offOpen(b.dataset.act, b.dataset.k); if (b.dataset.act === 'offacct') return offIn(b.dataset.k) ? acctPanel() : offLink(b.dataset.k);
   if (b.dataset.act === 'gupd') return updAuto999(true);   // ⚙ the device's own settings (long OK: DriveCast's)
   if (b.dataset.act === 'gsearch') { show('iptv'); setTimeout(() => { const q = $('#s-isearch'); if (q) { q.focus(); q.scrollIntoView({ block: 'center' }); } }, 300); return; }
   if (b.dataset.gch != null) return playChannel(GTVF, +b.dataset.gch);
@@ -7146,11 +7148,14 @@ function ownRow() {
 // 🏛️ (30 Dec: «حل كل المشاكل التي تغنيني عن قائمة m3u وديناميكيه») the broadcasters' own live pictures, from what is theirs: their YouTube channel while it is on the air (no account at all: Abu Dhabi
 // Sports shows the UAE league there round by round), and their own site in the site player (branch site-player), where he signs in once, himself. sources.json «sites» says who they are and where
 // they are asked; the match itself is looked for the moment it is opened, on the broadcaster's own page of the day. 🪑 No address of an account is ever here
-const OFFV = 4, offV = () => { try { return +(TV.siteVer && TV.siteVer()) || 0; } catch (e) { return 0; } }, offKeep = () => { try { localStorage.offok = JSON.stringify(OFFOK); } catch (e) { swallow(e); } };   // (the first site player whose pages are light enough for a TV: Alkass's sign-in hung the test TV under the third)
+const OFFV = 5, offV = () => { try { return +(TV.siteVer && TV.siteVer()) || 0; } catch (e) { return 0; } }, offKeep = () => { try { localStorage.offok = JSON.stringify(OFFOK); } catch (e) { swallow(e); } };   // (the first site player that links an account and opens a match on its own page)
 let OFFOK = {}; try { OFFOK = JSON.parse(localStorage.offok || '{}') || {}; } catch (e) { swallow(e); }   // per site: 1 it has played on this TV; else the last reason why not
+// 🔑 (31 Dec: «عندي اشتراك في TOD… المباريات لازم تكون مربوطة») his accounts: linked once (he signs in himself, on the site's own page), then every match of theirs opens there first
+let OFFIN = {}, OFFMAP = {}; try { OFFIN = JSON.parse(localStorage.offin || '{}') || {}; OFFMAP = JSON.parse(localStorage.offmap || '{}') || {}; } catch (e) { swallow(e); }
+const offIn = k => OFFIN[k] === 1 || (OFFIN[k] === undefined && OFFOK[k] === 1), offMine = k => { try { localStorage.offin = JSON.stringify(OFFIN); } catch (e) { swallow(e); } };
 const offYtIn = () => !!(TV.watchFull && TV.ytIn && TV.ytIn()) || !!TV.webYt, offLate = (p, ms, d) => Promise.race([Promise.resolve(p).catch(() => d), new Promise(r => setTimeout(r, ms, d))]);
 /** a match's carriers that have a source of their own: [{s: the site, n: the channel's name}] */
-const offOf = m => { const out = []; if (!m || m.__sx || !SRC.sites.length) return out; for (const n of mChannels(m)) { const e = chEn(n), s = SRC.sites.find(x => x.rx.test(e)); if (s && !out.some(o => o.s === s)) out.push({ s, n: e }); } return out; };
+const offOf = m => { const out = []; if (!m || m.__sx || !SRC.sites.length) return out; for (const n of mChannels(m)) { const e = chEn(n), s = SRC.sites.find(x => x.rx.test(e)); if (s && !out.some(o => o.s === s)) out.push({ s, n: e }); } return out.length > 1 ? [...out.filter(o => offIn(o.s.k)), ...out.filter(o => !offIn(o.s.k))] : out; };   // (his linked ones first)
 const offSoon = m => liveNow(m) || (m.status !== 'finished' && Math.abs((m.timestamp || 0) * 1000 - Date.now()) < 40 * 60e3);
 // what a broadcaster's YouTube channel has on the air now (its own «Live» tab, kept two minutes); another sport of theirs is left out
 const OFFYT = new Map(), offUrl = s => 'https://www.youtube.com/' + (s.yt[0] === '@' ? s.yt : 'channel/' + s.yt);
@@ -7166,20 +7171,53 @@ function offPick(l, m) {
 const offCh = (s, v) => ({ name: s.n + ' · ' + (v.title.replace(/^\s*(🔴|مباشر|بث مباشر|live)\s*[|\-–:.]*\s*/i, '').slice(0, 60) || 'مباشر'), url: 'https://www.youtube.com/watch?v=' + v.id, logo: chLogo(s.logo || (s.ch[0] || [])[0] || s.n, '') || '', group: '🏛️ البث الرسمي', pl: 'يوتيوب', live: true });
 // the names a side may have on the page: as it is, and without the country at its end
 const offNames = t => { const n = String((t && t.name) || '').trim(), b = n.replace(/\s+(ال)?(سعودي|قطري|[إا]ماراتي|عماني|مصري|كويتي|بحريني|عراقي|[أا]ردني)$/, ''); return [...new Set([n, b])].filter(Boolean); };
-/** what the site player is given: the site's channels, the one asked for first — or its page of the day, with the two sides to look for */
-function offItems(o, m) {
-  const s = o.s, b = { live: 1, site: s.k, sname: s.sn, ...(s.ua ? { ua: s.ua } : {}), ...(s.free ? { free: 1 } : {}), ...(s.wait ? { wait: s.wait } : {}), ...(s.nudge ? { nudge: s.nudge } : {}) };
-  if (s.list) return [{ ...b, url: s.url, name: m ? `${m.home?.name || ''} × ${m.away?.name || ''}` : s.n, list: s.list, want: m ? [offNames(m.home), offNames(m.away)] : [] }];
+/** the two sides in English too (the sites write them so in a match's address): from the sports guide, else from 365Scores by the match's own number, asked once */
+const ENG = new Map();
+async function offEng(m) {
+  const k = mKey(m) + (m.timestamp || 0); if (ENG.has(k)) return ENG.get(k); const g = SPG && SPG.g.find(g => Math.abs(g[4] - (m.timestamp || 0)) < 1800 && tSame(m.home?.name, g[0]) && tSame(m.away?.name, g[1])); let r = g ? [g[2], g[3]] : null;
+  const id = ID365(m).replace(/^365/, '') || (/^365\d+/.test(String(m.id)) ? String(m.id).slice(3) : ''); if (!r && id) { const j = await offLate(getJ('https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=Asia/Muscat&userCountryId=1&gameId=' + id), 3000, null), x = j && j.game; if (x && x.homeCompetitor && x.awayCompetitor) r = [x.homeCompetitor.name, x.awayCompetitor.name]; }
+  if (r) ENG.set(k, r); return r;
+}
+// a side's own word in letters any spelling keeps («نوتنغهام», «نوتنجهام», «Nottingham»), and whether a card of the site's says the hour of this match
+const OFFW = /^(fc|cf|sc|ac|afc|cd|club|city|united|real|town|sporting|athletic|vs|and|the|watch|live|ضد|نادي|يونايتد|سيتي|تاون|ريال|اتلتيكو|سبورتينغ|سبورتينج|مباشر|مباراه|شاهد|تابع)$/, offFlat = t => arN(t).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u0621-\u064a]+/g, ' ').replace(/(^| )ال/g, '$1').trim();
+const offBone = t => { const w = offFlat(t).split(' ').filter(x => x.length > 2 && !OFFW.test(x)).map(skel).filter(x => x.length > 2).sort((a, b) => b.length - a.length)[0]; return w || ''; };
+const offMon = 'jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|يناير|فبراير|مارس|[أا]بريل|مايو|يونيو|يوليو|[أا]غسطس|سبتمبر|[أا]كتوبر|نوفمبر|ديسمبر'.split('|').map(x => new RegExp('^' + x, 'i'));
+/** 1 this card is at the hour of the match, 0 it is at another, -1 it does not say */
+function offHour(t, ts) { const h = /(\d{1,2}):(\d\d)/.exec(t); if (!h) return -1; const a = new Date(ts * 1000), d = /(\d{1,2})\s+([A-Za-z\u0621-\u064a]{3,})/.exec(t.replace(h[0], ' ')), k = d ? offMon.findIndex(x => x.test(d[2])) % 12 : -1; return Math.abs(+h[1] * 60 + +h[2] - a.getHours() * 60 - a.getMinutes()) < 16 && (k < 0 || (+d[1] === a.getDate() && k === a.getMonth())) ? 1 : k < 0 ? -1 : 0; }
+/** the match's own page on the site, when its address is known (read there the last time, or by the TV itself): both sides named, and never a card of another hour. '' = it is looked for on the site */
+function offHit(s, m, want) {
+  const h = OFFMAP[s.k]; if (!h || !h.l) return ''; const w = want.map(l => ({ f: l.map(offFlat).filter(x => x.length > 2), b: [...new Set(l.map(offBone).filter(Boolean))] })); let best = '', bs = 0, two = 0;
+  for (const [u, t, at] of h.l) { if (Date.now() / 1000 - at > 5 * 86400) continue; const f = ' ' + offFlat(t + ' ' + decodeURIComponent(u.replace(/^https?:\/\/[^/]+|[?#].*$/g, ''))) + ' ', ws = f.trim().split(' ').map(skel), g = w.map(x => x.f.some(q => f.includes(' ' + q + ' ') || (q.length > 4 && f.includes(q))) ? 2 : x.b.some(q => ws.includes(q)) ? 1 : 0), hr = offHour(t, m.timestamp || 0); if (!g[0] || !g[1] || hr === 0 || (g[0] + g[1] < 3 && hr !== 1)) continue; const sc = g[0] + g[1] + (hr === 1 ? 3 : 0) + at / 1e11; if (Math.floor(sc) === Math.floor(bs)) two = 1; else if (sc > bs) two = 0; if (sc > bs) { bs = sc; best = u; } }
+  return two && bs < 7 ? '' : best;
+}
+/** the addresses the site player read on a site's page of matches (or the TV itself did) */
+function offKnow(k, l) {
+  if (!SRC.sites.some(s => s.k === k) || !Array.isArray(l) || !l.length) return; const now = Math.round(Date.now() / 1000), m = new Map(((OFFMAP[k] || {}).l || []).filter(x => now - x[2] < 5 * 86400).map(x => [x[0], x])); for (const x of l) if (x && rcUrl(x.u)) m.set(x.u, [x.u, String(x.t || '').slice(0, 160), now]);
+  OFFMAP[k] = { ...OFFMAP[k], l: [...m.values()].sort((a, b) => b[2] - a[2]).slice(0, 200) }; try { localStorage.offmap = JSON.stringify(OFFMAP); } catch (e) { swallow(e); } cardsSoon();
+}
+window.siteList = (k, t) => { try { offKnow(k, JSON.parse(t)); } catch (e) { swallow(e); } };
+/** the TV's own look at a linked site's public page of matches, now and then (no account in it, no player): where the site answers a plain reader, the coming matches are known beforehand; where it does not, it is left alone for a day */
+async function offRead(s) {
+  const h = OFFMAP[s.k] || {}; if (!s.list || !offIn(s.k) || Date.now() - (h.ask || 0) < (h.no ? 24 : 5) * 36e5) return; const t = await getText1(s.url).catch(() => ''), l = [], R = /<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g, o = new URL(s.url).origin; let m;
+  const want = (s.list.match(/\[href\*='[^']+'\]/g) || []).map(x => x.slice(8, -2)); while (t && want.length && l.length < 150 && (m = R.exec(t))) { if (!want.every(x => m[1].includes(x))) continue; const al = (m[2].match(/\balt="([^"]+)"/g) || []).map(x => x.slice(5, -1)); l.push({ u: m[1][0] === '/' ? o + m[1] : m[1], t: (m[2].replace(/<[^>]+>/g, ' ') + ' · ' + al.join(' · ')).replace(/\s+/g, ' ').slice(0, 160) }); }
+  OFFMAP[s.k] = { ...OFFMAP[s.k], ask: Date.now(), no: l.length ? 0 : 1 }; if (l.length) offKnow(s.k, l); else try { localStorage.offmap = JSON.stringify(OFFMAP); } catch (e) { swallow(e); }
+}
+setTimeout(() => (async () => { for (const s of SRC.sites) if (!document.hidden) await offRead(s).catch(swallow); })(), 100e3); setInterval(() => (async () => { for (const s of SRC.sites) if (!document.hidden) await offRead(s).catch(swallow); })(), 3600e3);
+/** what the site player is given: the site's channels, the one asked for first — or the match's own page (else the site's page of the day), with the two sides to look for */
+function offItems(o, m, eng) {
+  const s = o.s, b = { live: 1, site: s.k, sname: s.sn, ...(s.ua ? { ua: s.ua } : {}), ...(s.free ? { free: 1 } : {}), ...(s.app ? { app: s.app } : {}), ...(s.wait ? { wait: s.wait } : {}), ...(s.nudge ? { nudge: s.nudge } : {}) };
+  if (s.list) { const want = m ? [m.home, m.away].map((t, i) => [...new Set([...offNames(t), ...(eng && eng[i] ? [eng[i]] : [])])]) : [], hit = m ? offHit(s, m, want) : ''; return [{ ...b, url: hit || s.url, page: s.url, ...(hit ? { direct: 1 } : {}), name: m ? `${m.home?.name || ''} × ${m.away?.name || ''}` : s.n, list: s.list, want, ...(m ? { at: m.timestamp || 0 } : {}) }]; }
   const l = s.ch.map(([n, ar, u, press, nudge]) => ({ ...b, en: n, url: u, name: ar || n, ...(Array.isArray(press) && press.length ? { press } : {}), ...(Array.isArray(nudge) && nudge.length ? { nudge } : {}) })), k = l.findIndex(x => k1N(x.en) === k1N(o.n || '')); return k > 0 ? [l[k], ...l.filter((x, j) => j !== k)] : l;
 }
 let OFFB = null;   // what plays instead when the site does not: his own list's channel of the same match
 /** the broadcaster's own site; <back> = what to play when it does not */
-function offSite(o, m, back) {
-  const l = offItems(o, m); if (!TV.siteOpen) { if (!TV.siteVer && typeof window.open === 'function' && TV === FAKE) return window.open(l[0].url, '_blank'); return toast('🏛️ الموقع الرسمي يحتاج نسخة أحدث من التطبيق', 3500); }
+async function offSite(o, m, back) {
+  const eng = m && o.s.list ? await offLate(offEng(m), 3200, null) : null, l = offItems(o, m, eng); if (!TV.siteOpen) { if (!TV.siteVer && typeof window.open === 'function' && TV === FAKE) return window.open(l[0].url, '_blank'); return toast('🏛️ الموقع الرسمي يحتاج نسخة أحدث من التطبيق', 3500); }
   if (offV() < OFFV) return offGet(() => offSite(o, m, back)); OFFB = back ? { f: back, at: Date.now() } : null; if (radioOn || ORADIO) closePlayer(); TV.siteOpen(JSON.stringify(l), 0, back ? 1 : 0);
 }
 /** the site player's word: «1» the channel plays, else why not; back = 1: his own source of it now */
 window.siteTold = (k, n, code, back) => {
+  if (code === 'in' || code === '1') { const was = offIn(k); OFFIN[k] = 1; offMine(); if (code === 'in') { const s = SRC.sites.find(x => x.k === k); if (s && !was) toast('✅ انربط حسابك في ' + s.sn + ' — مبارياته تفتح منه الحين', 6000); cardsSoon(); try { openUi(); subsUi(); } catch (e) { swallow(e); } return; } } else if (code === 'sign' && OFFIN[k]) { OFFIN[k] = 0; offMine(); cardsSoon(); }
   if (code === '1') OFFOK[k] = 1; else if (code === 'sign' || OFFOK[k] !== 1) OFFOK[k] = code; offKeep(); const f = back && OFFB && Date.now() - OFFB.at < 15 * 60e3 ? OFFB.f : null; if (code === '1' || f) OFFB = null; if (f) setTimeout(f, 900); try { openUi(); } catch (e) { swallow(e); }
 };
 /** the site player, put on this TV (or brought up to date) when it is first needed */
@@ -7201,16 +7239,33 @@ async function offGo(m, asked) {
   const l = offOf(m); if (!l.length || (!asked && (!offSoon(m) || S('offfirst', 'on') === 'off'))) return false; const own = fastRing(m, matchLinks(m)); if (!asked && own.length && matchLinks(m).some(x => x.hand && x.c)) return false;   // (a channel he chose for it himself stays first)
   const y = offYtIn() ? l.filter(o => o.s.yt) : []; if (y.length) { const slow = setTimeout(() => toast('🏛️ أشوف البث الرسمي…', 2500), 500), g = (await Promise.all(y.map(o => offLate(offYt(o.s), 4500, []).then(v => offPick(v, m).map(x => offCh(o.s, x)))))).flat(); clearTimeout(slow);
     if (g.length) { toast('🏛️ من قناة «' + y[0].s.n + '» الرسمية على يوتيوب', 3000); openRing(m, [...g, ...own].map(x => ringTag(m, x))); return true; } }
-  const st = l.find(o => (o.s.ch.length || o.s.list) && OFFOK[o.s.k] === 1 && offV() >= OFFV) || (own.length && !asked ? null : l.find(o => o.s.ch.length || o.s.list)); if (!st) return false;
+  const st = l.find(o => (o.s.ch.length || o.s.list) && offIn(o.s.k) && offV() >= 3) || (own.length && !asked ? null : l.find(o => (o.s.ch.length || o.s.list) && (asked || !o.s.paid))); if (!st) return false;   // (a service one pays for is never opened by itself for one who has not linked it)
   if (!own.length && offV() < OFFV && !TV.siteGet) return false; offSite(st, m, own.length ? () => matchGo(m, null) : null); return true;
 }
 /** the cards of the row: each broadcaster's YouTube channel (when it is on the air) and its site */
 function offCards() {
   return SRC.sites.map(s => { const h = OFFYT.get(s.k), up = !!(h && h.l.length && Date.now() - h.at < 20 * 60e3), c = (a, t, em, bg) => `<button class="gcard gch f" data-act="${a}" data-k="${esc(s.k)}"><em class="glv" style="background:${bg}">${em}</em>${lgImg(s.logo || (s.ch[0] || [])[0] || s.n, '')}<span>${esc(t)}</span></button>`;
-    return (s.yt && offYtIn() && (up || s.card.includes('yt')) ? c('offyt', 'يوتيوب · ' + s.n.replace(/\s+الرياضية$/, ''), up ? '🔴 يبث الآن' : 'رسمي', up ? '#c4302b' : '#6b7280') : '') + ((s.ch.length || s.list) && s.card.includes('site') ? c('offsite', s.n, OFFOK[s.k] === 1 ? '✅ رسمي' : s.free ? '🏛️ رسمي' : '🔑 رسمي', OFFOK[s.k] === 1 ? '#1f9d55' : '#b7791f') : ''); }).join('');
+    return (s.yt && offYtIn() && (up || s.card.includes('yt')) ? c('offyt', 'يوتيوب · ' + s.n.replace(/\s+الرياضية$/, ''), up ? '🔴 يبث الآن' : 'رسمي', up ? '#c4302b' : '#6b7280') : '') + ((s.ch.length || s.list) && s.card.includes('site') ? c('offsite', s.n, offIn(s.k) ? '✅ مربوط' : s.free ? '🏛️ رسمي' : '🔑 اربطه', offIn(s.k) ? '#1f9d55' : '#b7791f') : ''); }).join('');
 }
+/** 🔑 a site's account linked: its own sign-in page on the TV, his phone (or the remote) the pointer and the keyboard. What he writes goes to the site only */
+function offLink(k) {
+  const s = SRC.sites.find(x => x.k === k); if (!s) return; if (!TV.siteOpen) return toast('🔑 الربط على التلفزيون فقط', 3500); if (offV() < OFFV) return offGet(() => offLink(k)); if (radioOn || ORADIO) closePlayer(); OFFB = null;
+  const p = s.list ? s.url : (s.ch[0] || [])[2] || s.url; TV.siteOpen(JSON.stringify([{ live: 1, link: 1, site: s.k, sname: s.sn, name: 'ربط ' + s.sn, url: s.in || p, page: p, ...(s.ua ? { ua: s.ua } : {}), ...(s.list ? { list: s.list, want: [] } : {}) }]), 0, 0);
+}
+const offAcct = () => SRC.sites.filter(s => s.acct), OFFSAY = { sign: 'يطلب دخولك من جديد', geo: 'ما يفتح من هالنت', check: 'ما قبل متصفح التلفزيون', vpn: 'يقول النت عليه VPN', net: 'ما فتح', none: 'ما بدأ البث آخر مرة', lost: 'ما لقينا البث في صفحته', choose: 'ما لقينا المباراة في صفحته' };
+/** «حساباتي» on the TV: each account, linked or not; OK links it, or opens what it has on now */
+function acctPanel() {
+  CTX = { link: 1, b: document.activeElement }; $('#ctxName').textContent = '🔑 حساباتي'; $('#ctxLogo').src = '';
+  $('#ctxBody').innerHTML = offAcct().map(s => `<button class="f" data-ctx="lk:${esc(s.k)}"><i>${offIn(s.k) ? '✅' : '🔑'}</i>${esc(s.an)} · ${offIn(s.k) ? 'مربوط — افتحه' : 'اربطه'}<small style="display:block;opacity:.65">${esc(s.acct)}${OFFSAY[OFFOK[s.k]] && OFFOK[s.k] !== 1 ? ' · ' + OFFSAY[OFFOK[s.k]] : ''}</small></button>` + (offIn(s.k) ? `<button class="f" data-ctx="rl:${esc(s.k)}"><i>🔁</i>${esc(s.an)} · سجّل من جديد</button>` : '')).join('') || '<div class="empty">ما فيه حسابات</div>';
+  $('#ctx').classList.add('on'); $('#ctxBody .f')?.focus();
+}
+/** the same for the phone's page (MessageServer GET /accts, POST /acct) */
+window.remoteAccts = () => JSON.stringify({ v: offV(), l: offAcct().map(s => ({ k: s.k, n: s.an, sn: s.sn, w: s.acct, h: s.how, in: offIn(s.k) ? 1 : 0, y: OFFOK[s.k] !== 1 ? OFFSAY[OFFOK[s.k]] || '' : '', c: s.bg, m: ((OFFMAP[s.k] || {}).l || []).length })), busy: offGet.on ? offGet.say || 'ينزل…' : '' });
+window.remoteAcct = (a, k) => { if (a === 'link') return offLink(k); if (a === 'open') return offOpen('offsite', k); if (a === 'forget') { OFFIN[k] = 0; if (OFFOK[k] === 1) delete OFFOK[k]; offMine(); offKeep(); cardsSoon(); openUi(); subsUi(); } };
+/** on a match's card: where it opens from, once that account is linked */
+const offFrom = m => { const o = m && m.status !== 'finished' ? offOf(m).find(o => offIn(o.s.k)) : null; return o ? o.s.sn : ''; }, offTag = m => { const n = offFrom(m); return n ? `<s>🔗 ${esc(n)}</s>` : ''; };
 async function offOpen(a, k) {
-  const s = SRC.sites.find(x => x.k === k); if (!s) return; if (a === 'offsite') return offSite({ s, n: (s.ch[0] || [])[0] }, null, null);
+  const s = SRC.sites.find(x => x.k === k); if (!s) return; if (a === 'offsite') return s.acct && !offIn(k) ? offLink(k) : offSite({ s, n: (s.ch[0] || [])[0] }, null, null);
   toast('🏛️ أشوف بث «' + s.n + '» الحين…', 2500); const l = await offLate(offYt(s), 8000, []); openUi(); if (l.length) return playChannel(l.map(v => offCh(s, v)), 0); toast('«' + s.n + '» ما تبث على يوتيوب الحين — تبث وقت مبارياتها', 4000);
 }
 // around a match of theirs the YouTube channel is looked at beforehand, every ten minutes: the card says «يبث الآن», and OK opens at once
@@ -7223,8 +7278,8 @@ function worldUi() {
   setRow($('#s-wd'), WORLDL.map((c, i) => `<button class="gcard gch f" data-ilist="world" data-i="${i}">${lgImg(c.en, '')}<span>${esc(c.name)}</span></button>`).join(''));
 }
 function subsUi() {
-  if (LITE) return; const l = SRC.subs.map(([n, c, ...p]) => ({ n, c, p: p[0], a: APPS.find(a => p.includes(a.pkg)) })); $('#shSubs').hidden = !l.length;   // those on the TV first
-  setRow($('#s-sb'), [...l.filter(x => x.a), ...l.filter(x => !x.a)].map(x => `<button class="app icon f sugg" ${x.a ? `data-pkg="${esc(x.a.pkg)}"` : `data-store="${esc(x.p)}"`}><b class="sic" style="background:${x.c}">${esc(x.n[0])}</b><span dir="auto">${esc(x.n)}</span><small>${x.a ? 'مثبّت · افتحه' : '⬇ من المتجر'}</small></button>`).join(''));
+  if (LITE) return; const ac = offAcct(), l = SRC.subs.filter(([n, c, ...p]) => !ac.some(s => p.includes(s.app))).map(([n, c, ...p]) => ({ n, c, p: p[0], a: APPS.find(a => p.includes(a.pkg)) })); $('#shSubs').hidden = !l.length && !ac.length;   // those on the TV first
+  setRow($('#s-sb'), ac.map(s => `<button class="app icon f sugg" data-act="offacct" data-k="${esc(s.k)}"><b class="sic" style="background:${s.bg}">${esc(s.an[0])}</b><span dir="auto">${esc(s.an)}</span><small>${offIn(s.k) ? '✅ مربوط · مبارياته' : '🔑 اربطه — مرة وحدة'}</small></button>`).join('') + [...l.filter(x => x.a), ...l.filter(x => !x.a)].map(x => `<button class="app icon f sugg" ${x.a ? `data-pkg="${esc(x.a.pkg)}"` : `data-store="${esc(x.p)}"`}><b class="sic" style="background:${x.c}">${esc(x.n[0])}</b><span dir="auto">${esc(x.n)}</span><small>${x.a ? 'مثبّت · افتحه' : '⬇ من المتجر'}</small></button>`).join(''));
 }
 function openUi() {
   worldUi();
@@ -7318,7 +7373,7 @@ function hostUse(r) {
   if (k >= 0 && m3uStar() && same(m3uStar())) try { localStorage.setItem('m3ustar', r.u); } catch (e) { swallow(e); } setPref('m3u', n.join('\n')); toast(`✅ «${r.h}» صار رابط اشتراكك — أحمّل القائمة…`, 4000); window.onM3u();
 }
 async function ctxDo(k) {
-  const x = CTX; if (!x) return; if (x.accts) return ctxClose(); if (x.hosts) { if (HT.on) return toast('⏳ باقي أفحص…', 1500); ctxClose(); return hostUse(HT.l[+String(k).slice(2)]); } if (x.lgchk) { const y = x.lgchk[+String(k).slice(2)]; if (!y || !y.l) return; ctxClose(); return playChannel(y.l, 0); } ctxClose();
+  const x = CTX; if (!x) return; if (x.accts) return ctxClose(); if (x.link) { ctxClose(); const [a, q] = String(k).split(':'); return a === 'rl' || !offIn(q) ? offLink(q) : offOpen('offsite', q); } if (x.hosts) { if (HT.on) return toast('⏳ باقي أفحص…', 1500); ctxClose(); return hostUse(HT.l[+String(k).slice(2)]); } if (x.lgchk) { const y = x.lgchk[+String(k).slice(2)]; if (!y || !y.l) return; ctxClose(); return playChannel(y.l, 0); } ctxClose();
   if (x.news) return;
   if (x.num) { const n = +String(k).replace(/^n/, ''); if (n) x.num(n); return; }
   if (x.app) {

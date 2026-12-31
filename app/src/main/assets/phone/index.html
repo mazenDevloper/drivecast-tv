@@ -207,7 +207,8 @@ body.simple .kids{display:grid}
 <section id="r">
   <div id="mine" class="hide"></div>
   <div id="live" class="hide"></div>
-  <div class="quick"><button data-k="screens">🖥️ الشاشات</button><button data-k="live">📺 القنوات</button><button data-k="match">⚽ المباراة الآن</button><button data-k="quran">📖 القرآن</button><button data-k="ambient">🕌 وضع الصورة</button><button data-k="board">📌 اللوحة</button><button id="scrT">🖥️ الشاشة واللمس</button><button class="tiny" id="numT">١٢٣</button></div>
+  <button id="acT" class="hide"></button>
+  <div class="quick"><button data-more="ac">🔑 حساباتي</button><button data-k="screens">🖥️ الشاشات</button><button data-k="live">📺 القنوات</button><button data-k="match">⚽ المباراة الآن</button><button data-k="quran">📖 القرآن</button><button data-k="ambient">🕌 وضع الصورة</button><button data-k="board">📌 اللوحة</button><button id="scrT">🖥️ الشاشة واللمس</button><button class="tiny" id="numT">١٢٣</button></div>
   <div class="nums hide" id="nums"><button data-k="1">١</button><button data-k="2">٢</button><button data-k="3">٣</button><button data-k="4">٤</button><button data-k="5">٥</button><button data-k="6">٦</button><button data-k="7">٧</button><button data-k="8">٨</button><button data-k="9">٩</button><i></i><button data-k="0">٠</button><i></i></div>
   <!-- 🎛 the simple remote (asked 15 Dec): the channel cards, the menu, channel ⌃⌄ · the circle · volume ＋−, then home · mic · back -->
   <div class="chc" id="chc"></div>
@@ -241,6 +242,12 @@ body.simple .kids{display:grid}
   <h2 style="margin:6px 0 10px">⏺ تسجيلاتي <small style="opacity:.6;font-size:.6em">على الـSSD · الأهداف ساعة · البرامج يومين</small></h2>
   <div id="rcv" class="hide" style="margin-bottom:12px"><video id="rvid" controls playsinline style="width:100%;border-radius:14px;background:#000"></video><div id="rvt" style="font-size:14px;opacity:.8;margin-top:4px"></div></div>
   <div id="rcl" style="display:flex;flex-direction:column;gap:10px"><div style="opacity:.7">جارٍ التحميل…</div></div>
+</section>
+<section id="ac" class="hide">
+  <h2 style="margin:6px 0 4px">🔑 حساباتي</h2>
+  <p style="margin:0 0 12px;opacity:.75;font-size:15px;line-height:1.6">اربط مرة وحدة، وأي مباراة تضغطها تفتح من حسابك مباشرة على التلفزيون.</p>
+  <div id="acl"><p class="s">أسأل التلفزيون…</p></div>
+  <button id="acRep" style="width:100%;margin-top:6px;height:48px;border-radius:16px;border:1px solid var(--line);background:transparent;color:var(--dim);font:500 14px inherit">📋 ما اشتغل؟ انسخ تقرير المواقع</button>
 </section>
 <section id="mt" class="hide">
   <div id="pushBox" class="hide"><button id="pushOn" class="big" style="margin-bottom:12px">🔔 فعّل تنبيهات المباريات على هذا الجوال</button></div>
@@ -337,9 +344,12 @@ body.simple .kids{display:grid}
   <b id="shT">🔑 دخولك في الموقع</b><small>يمشي من جوالك للتلفزيون داخل شبكة بيتك، وما ينحفظ</small>
   <div class="touch" id="shp" style="height:30vh">حرّك إصبعك = المؤشر على التلفزيون<br>لمسة = ضغط · إصبعين فوق/تحت = سكرول</div>
   <div class="row"><input id="shi" type="text" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="اكتب هنا ثم «أرسل»" style="flex:3;min-width:0;height:54px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 17px inherit;padding:0 14px"><button id="shv" style="flex:0 0 54px">👁</button><button id="shg" style="flex:1">أرسل</button></div>
+  <div id="shw" hidden style="background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;line-height:1.7;font-size:15px">للكتابة من جوالك افتح الريموت من <b>واي فاي البيت</b> (عشان اللي تكتبه ما يمر بالنت):<a id="shl" target="_blank" rel="noopener" style="display:block;margin-top:8px;text-align:center;padding:12px;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none">📶 افتح لوحة الكتابة</a></div>
   <div class="row"><button data-sh="del">⌫ امسح</button><button data-sh="tab">⇥ التالي</button><button data-sh="enter">⏎ إدخال</button><button data-sh="done">✅ خلّصت</button></div>
 </div>
-<style>.shh{position:fixed;inset:auto 0 0 0;z-index:90;background:var(--bg,#0e1420);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;box-shadow:0 -12px 40px #000a}.shh[hidden]{display:none}.shh small{opacity:.7}</style>
+<style>.shh{position:fixed;inset:auto 0 0 0;z-index:90;background:var(--bg,#0e1420);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;box-shadow:0 -12px 40px #000a}.shh[hidden]{display:none}.shh small{opacity:.7}.shh.far .touch,.shh.far .row{display:none}
+#acT{width:100%;margin:0 0 10px;padding:14px 16px;border-radius:20px;border:0;background:linear-gradient(120deg,#5b2be0,#8a1538);color:#fff;text-align:right;font:700 17px/1.5 inherit;font-family:inherit}#acT small{display:block;font-weight:500;opacity:.9;font-size:14px}#acT.hide{display:none}
+.acc{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px 14px;margin-bottom:10px}.acc i{flex:0 0 46px;height:46px;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;font:800 20px inherit;font-style:normal}.acc div{flex:1;min-width:0}.acc b{display:block;font-size:17px}.acc small{display:block;opacity:.7;font-size:13px;line-height:1.5}.acc em{font-style:normal;font-size:13px;font-weight:700;color:#35c27e}.acc button{flex:0 0 auto;min-width:84px;height:46px;border-radius:14px;border:0;background:var(--acc);color:#fff;font:700 15px inherit;font-family:inherit}.acc .ac2{display:flex;flex-direction:column;gap:6px}.acc .ac2 button{height:38px}.acc .gh{background:transparent;border:1px solid var(--line);color:var(--ink)}</style>
 <script>
 const $ = i => document.getElementById(i), SURAHS = ["الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس"];
 const post = (u, b) => fetch(u, { method: 'POST', body: b }).then(r => { $('st').textContent = 'متصل'; return r; }).catch(() => { $('st').textContent = 'غير متصل'; $('s').textContent = 'ما وصلت، تأكد إنك على نفس الواي فاي'; });
@@ -360,15 +370,15 @@ fetch('/pmode').then(r => r.text()).then(t => { const q = t.split(';'); if (['of
 const buzz = () => navigator.vibrate && navigator.vibrate(10);
 // ---- the tabs: at the bottom (the thumb's place); «المزيد» holds what is used now and then
 const NAV = [['r', '🎮', 'ريموت'], ['mt', '⚽', 'المباريات'], ['pl', '📂', 'القوائم'], ['w', '⌨️', 'اكتب'], ['a', '🧩', 'التطبيقات'], ['x', '☰', 'المزيد']];
-const MORE = [['g', '🎬 الأهداف'], ['m', '🖱️ ماوس'], ['q', '📖 القرآن'], ['z', '📿 الأذكار'], ['b', '📌 اللوحة'], ['d', '🎨 ارسم'], ['sx', '⚙️ التلفزيون']];
-const ALLS = ['r', 'mt', 'pl', 'a', 'w', 'g', 'rc', 'm', 'q', 'z', 'b', 'd', 'sx'];
+const MORE = [['ac', '🔑 حساباتي'], ['g', '🎬 الأهداف'], ['m', '🖱️ ماوس'], ['q', '📖 القرآن'], ['z', '📿 الأذكار'], ['b', '📌 اللوحة'], ['d', '🎨 ارسم'], ['sx', '⚙️ التلفزيون']];
+const ALLS = ['r', 'mt', 'pl', 'a', 'w', 'ac', 'g', 'rc', 'm', 'q', 'z', 'b', 'd', 'sx'];
 let cur = 'r', moreAt = 'q';
 document.body.insertAdjacentHTML('beforeend', `<nav class="nav" id="nav">${NAV.map(([t, i, l]) => `<button data-nav="${t}"><i>${i}</i>${l}</button>`).join('')}</nav>`);
 $('subnav').innerHTML = MORE.map(([t, l]) => `<button data-more="${t}">${l}</button>`).join('');
 function go(t) {
   if (t === 'x') t = moreAt;
   const more = MORE.some(m => m[0] === t); if (more) moreAt = t;
-  if (t === 'sx') lookLoad();
+  if (t === 'sx') lookLoad(); clearInterval(window.__acT); if (t === 'ac') { accts(); window.__acT = setInterval(accts, 6000); }
   cur = t;
   ALLS.forEach(s => $(s).classList.toggle('hide', s !== t));
   $('subnav').classList.toggle('hide', !more);
@@ -515,7 +525,22 @@ setInterval(() => {
 }, 45);
 // 🔑 (30 Dec: «ليش ما أسجل الدخول من الريموت») a site asks for its account on the TV: this phone is its pointer and its keyboard. Straight to the TV on the home's network (the TV takes it from nowhere else), kept nowhere
 const SH = { on: 0, pts: new Map(), a: [0, 0], sc: 0, mv: 0 }, shp = $('shp'), shGo = b => fetch('/sitehand', { method: 'POST', body: b }).catch(() => { $('shT').textContent = '⚠️ ما وصلت — تأكد إنك على واي فاي البيت'; });
-async function shLook() { if (document.hidden) return; let j = {}; try { j = await (await fetch('/sitehand')).json(); } catch (e) { return; } const on = j.on ? 1 : 0; if (on !== SH.on) { SH.on = on; $('sh').hidden = !on; if (on) { buzz(); $('shT').textContent = '🔑 دخولك في «' + (j.site || 'الموقع') + '»'; } else { $('shi').value = ''; $('shi').blur(); } } if (on && j.pw !== SH.pw) { SH.pw = j.pw; $('shi').type = j.pw ? 'password' : 'text'; } }
+const FAR = !!window.DCTV;   // this page came from the web (the hub carries it): letters are not sent that way, the TV would not take them
+async function shFar() { $('sh').classList.add('far'); $('shw').hidden = false; try { const j = await (await fetch('/status')).json(); $('shl').href = 'http://' + j.ip + ':8080/'; $('shl').textContent = '📶 افتح لوحة الكتابة'; } catch (e) { $('shl').removeAttribute('href'); } }
+// 🔑 (31 Dec: «ما عرفت المكان اللي أربط منه الكأس من الريموت») «حساباتي»: every account the TV can use, linked or not; «اربط» opens its own sign-in page on the TV and this phone becomes its pointer and keyboard
+let ACL = null, acAt = 0;
+async function accts() {
+  let j = null; try { j = await (await fetch('/accts')).json(); } catch (e) { } if (!j || !j.l) { if (!ACL) $('acl').innerHTML = '<p class="s">افتح DriveCast على التلفزيون (وحدّثه لآخر نسخة)</p>'; return; } ACL = j; const E = EH, none = !j.l.some(x => x.in);
+  $('acT').classList.toggle('hide', !none || !j.l.length); $('acT').innerHTML = `🔑 اربط حساباتك<small>${E(j.l.slice(0, 4).map(x => x.n).join(' · '))} — المباراة تفتح من حسابك مباشرة</small>`;
+  $('acl').innerHTML = (j.busy ? `<p class="s">⬇️ مشغّل المواقع ${E(j.busy)}</p>` : '') + j.l.map(x => `<div class="acc"><i style="background:${E(x.c)}">${E(x.n[0])}</i><div><b>${E(x.n)} ${x.in ? '<em>✅ مربوط</em>' : ''}</b><small>${E(x.w)}</small><small>${x.in ? (x.m ? '🔗 ' + x.m + ' مباراة معروفة' : '') : '🔐 ' + E(x.h)}${x.y ? ' · ⚠️ ' + E(x.y) : ''}</small></div>${x.in ? `<span class="ac2"><button data-ac="open ${E(x.k)}">▶ افتح</button><button class="gh" data-ac="link ${E(x.k)}">🔁 من جديد</button></span>` : `<button data-ac="link ${E(x.k)}">اربط</button>`}</div>`).join('');
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-ac]'); if (b) { buzz(); const a = b.dataset.ac; post('/acct', a); $('s').textContent = a.startsWith('link') ? '⏳ أفتح صفحة الدخول على التلفزيون… خلّ جوالك مفتوح هنا' : '▶ أفتحه على التلفزيون'; b.textContent = '…'; if (a.startsWith('link')) { let n = 0; const t = setInterval(() => { shLook(); if (SH.on || ++n > 25) clearInterval(t); }, 900); } setTimeout(accts, 2500); setTimeout(() => { if (/^[⏳▶]/.test($('s').textContent)) $('s').textContent = ''; }, 15000); } });
+$('acT').onclick = () => { buzz(); go('ac'); }; setTimeout(accts, 1500);
+$('acRep').onclick = async () => {   // what the sites' pages said, for the one who mends this (no address or number of his in it)
+  const b = $('acRep'); let t = ''; try { t = await (await fetch('/sitelog')).text(); } catch (e) { } if (!t) { b.textContent = 'ما فيه تقرير بعد — جرّب تفتح مباراة أول'; return; } let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;top:0;opacity:.01'; document.body.append(a); a.select(); a.setSelectionRange(0, 1e6); try { ok = document.execCommand('copy'); } catch (x) { } a.remove(); }
+  b.textContent = ok ? '✅ انتسخ — الصقه في المحادثة' : '⚠️ ما انتسخ: افتح /sitelog من نفس عنوان الريموت';
+};
+async function shLook() { if (document.hidden) return; let j = {}; try { j = await (await fetch('/sitehand')).json(); } catch (e) { return; } const on = j.on ? 1 : 0; if (on !== SH.on) { SH.on = on; $('sh').hidden = !on; if (on) { buzz(); const w = ((ACL || {}).l || []).find(x => x.sn === j.site || x.n === j.site); $('shT').textContent = '🔑 دخولك في «' + (j.site || 'الموقع') + '»' + (w && w.h ? ' — ' + w.h : ''); if (FAR) shFar(); } else { $('shi').value = ''; $('shi').blur(); } } if (on && j.pw !== SH.pw) { SH.pw = j.pw; $('shi').type = j.pw ? 'password' : 'text'; } }
 setInterval(() => { if (SH.on || !(SH.k = ((SH.k || 0) + 1) % 3)) shLook(); }, 1600);
 function shSend() { const v = $('shi').value; if (!v) return; buzz(); shGo('x ' + v); $('shi').value = ''; }
 $('shg').onclick = shSend; $('shi').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); shSend(); } }; $('shv').onclick = () => { $('shi').type = $('shi').type === 'password' ? 'text' : 'password'; };
@@ -584,7 +609,7 @@ const EH = x => String(x || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&
 const mCard = (m, day) => { const E = EH, L = m.st === 'live', F = m.st === 'finished';
   return `<div class="mc${L ? ' live' : ''}${EDM.has(m.k) ? ' ed' : ''}"><div class="lg"><span>${E(m.lg)}</span><span>${L ? '🔴 مباشر' : F ? 'انتهت' : '🕒 ' + (day && m.dy ? E(m.dy) + ' ' : '') + E(m.t)}${F ? '' : ` <button class="bell${m.rem ? ' on' : ''}" data-rk="${E(m.k)}" title="نبّهني">🔔</button>`}</span></div>
     <div class="tm"><div>${m.hl ? `<img src="${E(m.hl)}" alt="">` : ''}${E(m.h)}</div><span class="sc${L || F ? '' : ' up'}">${L || F ? scoreH(m.s) + (L && m.min ? `<small>${E(m.min)}'</small>` : '') : E(m.t)}</span><div>${m.al ? `<img src="${E(m.al)}" alt="">` : ''}${E(m.a)}</div></div>
-    ${m.off && MDAY === 't' ? `<button class="hlb" data-mi="${m.i}" data-mk="90">🏛️ ${E(m.off)} · الرسمي</button>` : ''}${F ? `<button class="hlb" data-gh="${E(m.h)}" data-ga="${E(m.a)}">🎬 الملخص على التلفزيون</button>` : ''}${m.ch ? (m.ch.length ? `<div class="chs">${m.ch.map((c, k) => `<span class="cw${k > 0 && !EDM.has(m.k) ? ' more' : ''}"><button data-mi="${m.i}" data-mk="${k}">${m.cw && m.cw[k] ? '✓' : '▶'} ${E(c)}</button><button class="che" data-ci="${m.i}" data-ck="${k}" data-cn="${E(c)}" data-ok="1" aria-label="هذي القناة الصحيحة">✓</button><button class="che" data-ci="${m.i}" data-ck="${k}" data-cn="${E(c)}" data-ok="0" aria-label="احذف هذي القناة">✕</button></span>`).join('')}${m.ch.length > 1 && !EDM.has(m.k) ? `<button class="chm">+${m.ch.length - 1} المزيد</button>` : ''}${MDAY === 't' ? `<button class="chx" data-ek="${E(m.k)}">${EDM.has(m.k) ? 'تم' : '✎ صحّح القنوات'}</button>` : ''}</div>${MDAY === 't' && EDM.has(m.k) ? addBox(m) : ''}` : F ? '' : '<div class="none">ما لقيت قناة تنقلها في قوائمك</div>' + (MDAY === 't' ? `<div class="chs"><button class="chx" data-ek="${E(m.k)}">${EDM.has(m.k) ? 'تم' : '➕ أضف قناة'}</button></div>` + (EDM.has(m.k) ? addBox(m) : '') : '')) : ''}</div>`; };
+    ${m.off && MDAY === 't' ? `<button class="hlb" data-mi="${m.i}" data-mk="90">${m.offin ? '🔗 افتحها من ' + E(m.off) : '🏛️ ' + E(m.off) + ' · الرسمي'}</button>` : ''}${F ? `<button class="hlb" data-gh="${E(m.h)}" data-ga="${E(m.a)}">🎬 الملخص على التلفزيون</button>` : ''}${m.ch ? (m.ch.length ? `<div class="chs">${m.ch.map((c, k) => `<span class="cw${k > 0 && !EDM.has(m.k) ? ' more' : ''}"><button data-mi="${m.i}" data-mk="${k}">${m.cw && m.cw[k] ? '✓' : '▶'} ${E(c)}</button><button class="che" data-ci="${m.i}" data-ck="${k}" data-cn="${E(c)}" data-ok="1" aria-label="هذي القناة الصحيحة">✓</button><button class="che" data-ci="${m.i}" data-ck="${k}" data-cn="${E(c)}" data-ok="0" aria-label="احذف هذي القناة">✕</button></span>`).join('')}${m.ch.length > 1 && !EDM.has(m.k) ? `<button class="chm">+${m.ch.length - 1} المزيد</button>` : ''}${MDAY === 't' ? `<button class="chx" data-ek="${E(m.k)}">${EDM.has(m.k) ? 'تم' : '✎ صحّح القنوات'}</button>` : ''}</div>${MDAY === 't' && EDM.has(m.k) ? addBox(m) : ''}` : F ? '' : '<div class="none">ما لقيت قناة تنقلها في قوائمك</div>' + (MDAY === 't' ? `<div class="chs"><button class="chx" data-ek="${E(m.k)}">${EDM.has(m.k) ? 'تم' : '➕ أضف قناة'}</button></div>` + (EDM.has(m.k) ? addBox(m) : '') : '')) : ''}</div>`; };
 // ➕ a channel of the TV's lists added to this match (the card's ✎ open): type its name, tap it
 let ADDAT = 0;   // typing in a card's ➕ search: the 10 s refresh leaves the cards alone for 30 s
 // 🏆 (asked 20 Dec) the league's channel set from here: each answer of the search has «🏆 للدوري» beside it — that channel leads every match of the league

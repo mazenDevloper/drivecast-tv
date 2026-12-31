@@ -380,11 +380,12 @@ public class HomeActivity extends Activity {
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); h2.removeCallbacks(watch); if (f) h2.postDelayed(watch, 20_000); }
     /** where an episode stopped in the Shahid player: kept like the lists' own (vodPos) */
     /** the site player's words: where an episode stopped · what became of a channel · that it is the viewer's turn on the page (his phone may then be its pointer and keyboard) */
-    private static android.content.IntentFilter siteWords() { android.content.IntentFilter f = new android.content.IntentFilter("app.drivecast.SITE_POS"); f.addAction("app.drivecast.SITE_SAID"); f.addAction("app.drivecast.SITE_HAND"); return f; }
+    private static android.content.IntentFilter siteWords() { android.content.IntentFilter f = new android.content.IntentFilter("app.drivecast.SITE_POS"); f.addAction("app.drivecast.SITE_SAID"); f.addAction("app.drivecast.SITE_HAND"); f.addAction("app.drivecast.SITE_LIST"); return f; }
     static volatile String siteHand = "{}"; static volatile long siteHandAt;
     private static final android.content.BroadcastReceiver sitePos = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent in) {
         HomeActivity a = alive; String act = String.valueOf(in.getAction());
         if (act.endsWith("SITE_HAND")) { try { siteHand = new JSONObject().put("on", in.getIntExtra("on", 0)).put("field", in.getIntExtra("field", 0)).put("pw", in.getIntExtra("pw", 0)).put("site", in.getStringExtra("site")).toString(); siteHandAt = System.currentTimeMillis(); } catch (org.json.JSONException ignored) { } return; }
+        if (act.endsWith("SITE_LIST")) { if (a != null) a.run("window.siteList && siteList(" + JSONObject.quote(String.valueOf(in.getStringExtra("site"))) + "," + JSONObject.quote(String.valueOf(in.getStringExtra("l"))) + ")"); return; }   // 🔗 the addresses of the matches that site lists (public pages)
         if (act.endsWith("SITE_SAID")) { String l = in.getStringExtra("log"); if (l != null) for (String x : l.split("\n")) if (!x.isEmpty()) PlayerActivity.siteLog("· " + x);
             if (a != null) a.run("window.siteTold && siteTold(" + JSONObject.quote(String.valueOf(in.getStringExtra("site"))) + "," + JSONObject.quote(String.valueOf(in.getStringExtra("name"))) + "," + JSONObject.quote(String.valueOf(in.getStringExtra("code"))) + "," + (in.getIntExtra("back", 0) == 1) + ")"); return; }
         String u = in.getStringExtra("url"); if (u == null) return; long p = in.getLongExtra("pos", 0), d = in.getLongExtra("dur", 0);

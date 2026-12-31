@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-31 12:14",
- "about": "مصادر التطبيق الخارجية. أي تعديل هنا يوصل لكل التلفزيونات بدون تحديث (غيّر updated لتاريخ اليوم). moved: خدمة غيّرت عنوانها [القديم، الجديد] · index: فهرس القنوات المفتوحة · lists: قوائم مفتوحة إضافية (m3u أو json) · direct: روابط مباشرة لقناة باسمها الإنجليزي · names: اسم القناة وكل طرق كتابته (regex) · teams: أرقام الفرق في 365Scores · episodes: مصادر الحلقات الناقصة · open: قنوات صف «رياضة مفتوحة» في الرئيسية بالترتيب (كل اسم له روابط في direct) · #dcsite: صفحة البث في موقع القناة نفسها، تنفتح داخل المشغل إذا ما رد رابط (بعد = اسم الزر اللي ينضغط فيها) · (30 ديسمبر) فحص تلفزيون صاحب المشروع: روابط دبي وأبوظبي والكأس والكويت وياس والسادسة ما ترد من عُمان أو مواقعها تطلب حساب، فانشالت · sites: (30 ديسمبر) مصادر القنوات الرسمية. k: اسمها عندنا · n: الاسم · re: أي ناقل يخصها · yt: قناتها الرسمية على يوتيوب (تنفتح وقت البث بدون حساب) · skip: عناوين ما نبيها (رياضات ثانية) · ch: قنواتها في موقعها [الإنجليزي، العربي، الرابط، شنو ينضغط بالترتيب، شنو يُجرّب إذا ما بدأ] · list+url: صفحة مباريات اليوم والمباراة تُختار باسم الفريقين · free: بدون حساب · ua own: هوية المتصفح الحقيقية · card: الكروت في الرئيسية (yt, site) · siteplayer: أقل نسخة من مشغّل المواقع (فرع site-player)، اللي عنده أقدم منها يتحدّث لحاله · world: صف «مجاني عالمي» [الاسم، اسم الشعار، روابط] · subs: صف «اشتراكاتي» [الاسم، اللون، أسماء الحزم]",
+ "updated": "2026-12-31 16:15",
+ "about": "مصادر التطبيق الخارجية. أي تعديل هنا يوصل لكل التلفزيونات بدون تحديث (غيّر updated لتاريخ اليوم). moved: خدمة غيّرت عنوانها [القديم، الجديد] · index: فهرس القنوات المفتوحة · lists: قوائم مفتوحة إضافية (m3u أو json) · direct: روابط مباشرة لقناة باسمها الإنجليزي · names: اسم القناة وكل طرق كتابته (regex) · teams: أرقام الفرق في 365Scores · episodes: مصادر الحلقات الناقصة · open: قنوات صف «رياضة مفتوحة» في الرئيسية بالترتيب (كل اسم له روابط في direct) · #dcsite: صفحة البث في موقع القناة نفسها، تنفتح داخل المشغل إذا ما رد رابط (بعد = اسم الزر اللي ينضغط فيها) · (30 ديسمبر) فحص تلفزيون صاحب المشروع: روابط دبي وأبوظبي والكأس والكويت وياس والسادسة ما ترد من عُمان أو مواقعها تطلب حساب، فانشالت · sites: (30 ديسمبر) مصادر القنوات الرسمية. k: اسمها عندنا · n: الاسم · re: أي ناقل يخصها · yt: قناتها الرسمية على يوتيوب (تنفتح وقت البث بدون حساب) · skip: عناوين ما نبيها (رياضات ثانية) · ch: قنواتها في موقعها [الإنجليزي، العربي، الرابط، شنو ينضغط بالترتيب، شنو يُجرّب إذا ما بدأ] · list+url: صفحة مباريات اليوم والمباراة تُختار باسم الفريقين · free: بدون حساب · ua own: هوية المتصفح الحقيقية · card: الكروت في الرئيسية (yt, site) · siteplayer: أقل نسخة من مشغّل المواقع (فرع site-player)، اللي عنده أقدم منها يتحدّث لحاله · world: صف «مجاني عالمي» [الاسم، اسم الشعار، روابط] · subs: صف «اشتراكاتي» [الاسم، اللون، أسماء الحزم] · (31 ديسمبر) acct: يظهر في «حساباتي»، ومعناه اللي يفيدك فيه · how: طرق الدخول فيه · in: صفحة دخوله · list: روابط المباريات في صفحته (محدد CSS) · paid: خدمة باشتراك، ما تنفتح إلا لمن ربطها",
  "moved": [],
  "index": "https://iptv-org.github.io/iptv/index.m3u",
  "lists": [
@@ -142,20 +142,96 @@
   "KSA Sports 3",
   "Arryadia"
  ],
- "siteplayer": 4,
+ "siteplayer": 5,
  "sites": [
+  {
+   "k": "tod",
+   "n": "TOD",
+   "sn": "TOD",
+   "re": "^bein ?sports?(?! ?(news|extra))",
+   "logo": "beIN SPORTS 1",
+   "card": ["site"],
+   "acct": "مباريات beIN: الإنجليزي والإسباني والأبطال وغيرها",
+   "how": "إيميلك أو رقمك ويوصلك رمز (بدون كلمة سر) · أو جوجل · أو أبل",
+   "paid": 1,
+   "app": "com.todtv.tod",
+   "bg": "#5b2be0",
+   "url": "https://www.tod.tv/ar/sports/football",
+   "in": "https://www.tod.tv/ar/sign-in",
+   "list": "a[href*='/sports/'][href*='-vs-']",
+   "wait": 60
+  },
+  {
+   "k": "thmanyah",
+   "n": "ثمانية",
+   "sn": "ثمانية",
+   "re": "^thmanyah",
+   "logo": "Thmanyah 1",
+   "card": ["site"],
+   "url": "https://app.thmanyah.com/ar",
+   "list": "a[href*='/live/']",
+   "ua": "own",
+   "wait": 70,
+   "acct": "الدوري السعودي وكأس الملك",
+   "how": "رقم جوالك أو إيميلك، ويوصلك رمز",
+   "bg": "#1c1c1c"
+  },
+  {
+   "k": "alkass",
+   "n": "الكأس",
+   "sn": "موقع الكأس",
+   "an": "الكأس",
+   "re": "^al ?kass",
+   "logo": "Alkass 1",
+   "yt": "@AlkassTVSports",
+   "skip": "ليوا|رالي|سباق|دراج|طائرة|سلة|مؤتمر|الصحفي|جوجيتسو|فروسي|خيل|هجن|تنس|بادل|جري|ماراثون|صمل",
+   "card": ["site"],
+   "ch": [
+    ["Alkass 1", "الكأس 1", "https://shoof.alkass.net/live-tv?ch=one"],
+    ["Alkass 2", "الكأس 2", "https://shoof.alkass.net/live-tv?ch=two"],
+    ["Alkass 3", "الكأس 3", "https://shoof.alkass.net/live-tv?ch=three"],
+    ["Alkass 4", "الكأس 4", "https://shoof.alkass.net/live-tv?ch=four"],
+    ["Alkass 5", "الكأس 5", "https://shoof.alkass.net/live-tv?ch=five"],
+    ["Alkass 6", "الكأس 6", "https://shoof.alkass.net/live-tv?ch=six"],
+    ["Alkass 7", "الكأس 7", "https://shoof.alkass.net/live-tv?ch=seven"],
+    ["Alkass 8", "الكأس 8", "https://shoof.alkass.net/live-tv?ch=eight"]
+   ],
+   "acct": "قنوات الكأس كلها",
+   "how": "جوجل · أبل · أو إيميل وكلمة سر",
+   "in": "https://shoof.alkass.net/login",
+   "bg": "#8a1538"
+  },
+  {
+   "k": "dubai",
+   "n": "دبي الرياضية",
+   "sn": "دبي+",
+   "re": "^dubai ?(sports?|racing)",
+   "logo": "Dubai Sports 1",
+   "yt": "UCmJr9VRnC8Q1TCIrf2G8bcg",
+   "skip": "ليوا|رالي|سباق|دراج|طائرة|سلة|مؤتمر|الصحفي|جوجيتسو|فروسي|خيل|هجن|تنس|بادل|جري|ماراثون|صمل",
+   "card": ["site"],
+   "ch": [
+    ["Dubai Sports 1", "دبي الرياضية 1", "https://www.dubaiplus.net/epg?channel=702096936067", [], ["img:Dsports_1_"]],
+    ["Dubai Sports 2", "دبي الرياضية 2", "https://www.dubaiplus.net/epg?channel=702096936079", [], ["img:Dsports_2_"]],
+    ["Dubai Racing 1", "دبي ريسنج 1", "https://www.dubaiplus.net/epg?channel=702096936065", [], ["img:Racing_1_"]],
+    ["Dubai Racing 2", "دبي ريسنج 2", "https://www.dubaiplus.net/epg?channel=702096936083", [], ["img:Racing_2_"]],
+    ["Dubai TV", "تلفزيون دبي", "https://www.dubaiplus.net/epg?channel=702096936061", [], ["img:DTV_"]],
+    ["Sama Dubai", "سما دبي", "https://www.dubaiplus.net/epg?channel=702096936063", [], ["img:SamaTV_"]]
+   ],
+   "acct": "دبي الرياضية ودبي ريسنج وتلفزيون دبي",
+   "how": "إيميل وكلمة سر (حسابك في dubaiplus.net)",
+   "bg": "#0f6fb5"
+  },
   {
    "k": "ad",
    "n": "أبوظبي الرياضية",
    "sn": "ستارزبلاي",
+   "an": "أبوظبي الرياضية (ستارزبلاي)",
    "re": "^(ad|abu ?dhabi) ?sports?",
    "logo": "AD Sports 1",
    "yt": "UCF8Fpc7bPHC8Jrflci-mUiQ",
    "skip": "ليوا|رالي|سباق|دراج|طائرة|سلة|مؤتمر|الصحفي|جوجيتسو|فروسي|خيل|هجن|تنس|بادل|جري|ماراثون|صمل",
-   "card": [
-    "yt",
-    "site"
-   ],
+   "card": ["yt", "site"],
    "wait": 70,
    "ch": [
     [
@@ -174,143 +250,12 @@
       "^(قناة |channel )?([أا]بو ?ظبي (الرياضية|سبورت)|ad ?sports?|abu ?dhabi ?sports?) ?(2|٢)( ?hd)?$|([أا]بو ?ظبي (الرياضية|سبورت)|ad ?sports?|abu ?dhabi ?sports?) ?(2|٢)( |$)"
      ]
     ]
-   ]
-  },
-  {
-   "k": "dubai",
-   "n": "دبي الرياضية",
-   "sn": "دبي+",
-   "re": "^dubai ?(sports?|racing)",
-   "logo": "Dubai Sports 1",
-   "yt": "UCmJr9VRnC8Q1TCIrf2G8bcg",
-   "skip": "ليوا|رالي|سباق|دراج|طائرة|سلة|مؤتمر|الصحفي|جوجيتسو|فروسي|خيل|هجن|تنس|بادل|جري|ماراثون|صمل",
-   "card": [
-    "site"
    ],
-   "ch": [
-    [
-     "Dubai Sports 1",
-     "دبي الرياضية 1",
-     "https://www.dubaiplus.net/epg?channel=702096936067",
-     [],
-     [
-      "img:Dsports_1_"
-     ]
-    ],
-    [
-     "Dubai Sports 2",
-     "دبي الرياضية 2",
-     "https://www.dubaiplus.net/epg?channel=702096936079",
-     [],
-     [
-      "img:Dsports_2_"
-     ]
-    ],
-    [
-     "Dubai Racing 1",
-     "دبي ريسنج 1",
-     "https://www.dubaiplus.net/epg?channel=702096936065",
-     [],
-     [
-      "img:Racing_1_"
-     ]
-    ],
-    [
-     "Dubai Racing 2",
-     "دبي ريسنج 2",
-     "https://www.dubaiplus.net/epg?channel=702096936083",
-     [],
-     [
-      "img:Racing_2_"
-     ]
-    ],
-    [
-     "Dubai TV",
-     "تلفزيون دبي",
-     "https://www.dubaiplus.net/epg?channel=702096936061",
-     [],
-     [
-      "img:DTV_"
-     ]
-    ],
-    [
-     "Sama Dubai",
-     "سما دبي",
-     "https://www.dubaiplus.net/epg?channel=702096936063",
-     [],
-     [
-      "img:SamaTV_"
-     ]
-    ]
-   ]
-  },
-  {
-   "k": "alkass",
-   "n": "الكأس",
-   "sn": "شووف الكأس",
-   "re": "^al ?kass",
-   "logo": "Alkass 1",
-   "yt": "@AlkassTVSports",
-   "skip": "ليوا|رالي|سباق|دراج|طائرة|سلة|مؤتمر|الصحفي|جوجيتسو|فروسي|خيل|هجن|تنس|بادل|جري|ماراثون|صمل",
-   "card": [
-    "site"
-   ],
-   "ch": [
-    [
-     "Alkass 1",
-     "الكأس 1",
-     "https://shoof.alkass.net/live-tv?ch=one"
-    ],
-    [
-     "Alkass 2",
-     "الكأس 2",
-     "https://shoof.alkass.net/live-tv?ch=two"
-    ],
-    [
-     "Alkass 3",
-     "الكأس 3",
-     "https://shoof.alkass.net/live-tv?ch=three"
-    ],
-    [
-     "Alkass 4",
-     "الكأس 4",
-     "https://shoof.alkass.net/live-tv?ch=four"
-    ],
-    [
-     "Alkass 5",
-     "الكأس 5",
-     "https://shoof.alkass.net/live-tv?ch=five"
-    ],
-    [
-     "Alkass 6",
-     "الكأس 6",
-     "https://shoof.alkass.net/live-tv?ch=six"
-    ],
-    [
-     "Alkass 7",
-     "الكأس 7",
-     "https://shoof.alkass.net/live-tv?ch=seven"
-    ],
-    [
-     "Alkass 8",
-     "الكأس 8",
-     "https://shoof.alkass.net/live-tv?ch=eight"
-    ]
-   ]
-  },
-  {
-   "k": "thmanyah",
-   "n": "ثمانية",
-   "sn": "ثمانية",
-   "re": "^thmanyah",
-   "logo": "Thmanyah 1",
-   "card": [
-    "site"
-   ],
-   "url": "https://app.thmanyah.com/ar",
-   "list": "a[href*='/live/']",
-   "ua": "own",
-   "wait": 70
+   "acct": "قنوات أبوظبي الرياضية من موقعهم",
+   "how": "حساب ستارزبلاي",
+   "in": "https://starzplay.com/ar",
+   "bg": "#0b7a75",
+   "app": "com.parsifal.starz"
   },
   {
    "k": "sharjah",
@@ -318,17 +263,9 @@
    "sn": "مرايا",
    "re": "^sharjah ?sports?",
    "logo": "Sharjah Sports",
-   "card": [
-    "site"
-   ],
+   "card": ["site"],
    "free": 1,
-   "ch": [
-    [
-     "Sharjah Sports",
-     "الشارقة الرياضية",
-     "https://maraya.sba.net.ae/live/2"
-    ]
-   ]
+   "ch": [["Sharjah Sports", "الشارقة الرياضية", "https://maraya.sba.net.ae/live/2"]]
   }
  ],
   "world": [
