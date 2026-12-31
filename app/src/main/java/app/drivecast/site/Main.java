@@ -158,7 +158,7 @@ public class Main extends Activity implements Hand.Page {
     private JSONObject conf() {
         JSONObject o = ep(), c = new JSONObject(); try {
             if (!live) { java.util.regex.Matcher q = java.util.regex.Pattern.compile("/id-(\\d+)").matcher(o.optString("url")); if (q.find()) c.put("id", q.group(1)); }
-            c.put("mode", hand.on() ? "hand" : live ? "live" : "vod").put("from", o.optLong("st") / 1000).put("step", step).put("wait", o.optInt("wait", 60)).put("sign", signing).put("typed", typed).put("picked", picked).put("free", o.optInt("free") == 1).put("host", root(o.optString("url"))); if (direct) c.put("direct", 1); if (o.has("at")) c.put("at", o.optLong("at")); if (link) c.put("link", 1).put("led", led ? 1 : 0); JSONArray nu = nudges(); if (nu.length() > 0) c.put("nudge", nu);
+            c.put("mode", hand.on() ? "hand" : live ? "live" : "vod").put("from", o.optLong("st") / 1000).put("step", step).put("wait", o.optInt("wait", 60)).put("sign", signing).put("typed", typed).put("mine", o.optInt("mine")).put("picked", picked).put("free", o.optInt("free") == 1).put("host", root(o.optString("url"))); if (direct) c.put("direct", 1); if (o.has("at")) c.put("at", o.optLong("at")); if (link) c.put("link", 1).put("led", led ? 1 : 0); JSONArray nu = nudges(); if (nu.length() > 0) c.put("nudge", nu);
             JSONObject l = learnt(); if (l != null) { if (!l.optString("press").isEmpty()) c.put("press", new JSONArray().put(exact(l.optString("press")))); }
             else { if (o.has("press")) c.put("press", o.getJSONArray("press")); if (o.has("list")) { JSONArray w = o.optJSONArray("want"), q = new JSONArray(); for (int k = 0; w != null && k < w.length(); k++) q.put(w.optJSONArray(k) == null ? w.optString(k) : w.getJSONArray(k).join("|").replace("\"", "")); c.put("list", o.getString("list")).put("want", q); } }   // (each side «name|name»: the engine takes no list inside a list)
         } catch (JSONException ignored) { } return c;
@@ -185,10 +185,18 @@ public class Main extends Activity implements Hand.Page {
         link = live && o.optInt("link") == 1; direct = live && o.optInt("direct") == 1 && web(o.optString("page")); part = 0;
         JSONObject l = link ? null : learnt(); if (l != null && web(l.optString("u"))) u = l.optString("u");
         pos = dur = sent = 0; tall = same = good = 0; dry = aim = false; h.removeCallbacks(seek); plays = ad = paused = typed = signing = told = led = false; picked = direct; own = direct ? u : ""; step = 0; found = null; now = ""; go(u);
-        if (link) { turn(true); return; } dress(); if (live && home && !asked) { asked = true; h.postDelayed(() -> ask("list"), 2500); }
+        if (link) { if (ep().optInt("check") == 1) linked(); else turn(true); return; } dress(); if (live && home && !asked) { asked = true; h.postDelayed(() -> ask("list"), 2500); }
     }
     /** 🔑 his account linked: he has signed in (or says so). The site's page of matches is read once, and it is seen that it asks for nothing more; then back to DriveCast */
-    private void linked() { part = 2; told = false; leave(); signing = false; String u = ep().optString("page"); go(web(u) ? u : ep().optString("url")); veil("🔑 أتأكد من دخولك في " + site() + "…"); }
+    private void linked() { part = 2; told = false; leave(); signing = false; String u = ep().optString("page"); go(web(u) ? u : ep().optString("url")); veil("🔑 أتأكد من دخولك في " + site() + "…" + (ep().optInt("check") == 1 && eps.length() > 1 ? "\n\n" + (i + 1) + " من " + eps.length() : "")); }
+    /** «تأكد من حساباتي»: each site he may have signed in to is looked at in turn; then what was found is said, with what is left to do */
+    private final List<String> yes = new ArrayList<>(); private final List<Integer> miss = new ArrayList<>();
+    private void tally(String code) {
+        if (i == 0) { yes.clear(); miss.clear(); } if (code.equals("linked")) { said("in"); yes.add(site()); } else miss.add(i); if (i + 1 < eps.length()) { i++; open(); return; }
+        List<String> l = new ArrayList<>(), w = new ArrayList<>(); List<Runnable> a = new ArrayList<>(); for (int k : miss) { JSONObject o = eps.optJSONObject(k); w.add(o.optString("sname")); l.add("🔑  أدخل في " + o.optString("sname")); a.add(() -> { i = k; o.remove("check"); f.menu(false); open(); }); }
+        l.add(miss.isEmpty() ? "👍  تمام" : "بعدين"); a.add(this::finish); f.coverOne("", "", " ");
+        question(yes.isEmpty() ? "🔑 ما لقيت دخولك في ولا واحد" : "✅ مربوط: " + String.join("، ", yes), miss.isEmpty() ? "مبارياتها تفتح منها مباشرة." : "يحتاج دخولك: " + String.join("، ", w) + ". مرة وحدة، وينحفظ على هالتلفزيون.", l, a);
+    }
     private void go(String u) {
         int m = ep().optString("ua").equals("own") ? GeckoSessionSettings.USER_AGENT_MODE_MOBILE : GeckoSessionSettings.USER_AGENT_MODE_DESKTOP; if (s.getSettings().getUserAgentMode() != m) s.getSettings().setUserAgentMode(m);
         unpop(); leave(); s.setActive(true); f.menu(false); seenPage = false; port = null; frames.clear(); log("open " + place(u)); s.loadUri(u.replaceAll(live ? "#dcsite.*" : "#.*", ""));
@@ -217,7 +225,7 @@ public class Main extends Activity implements Hand.Page {
             case "go": picked = true; own = m.optString("u"); now = brief(m.optString("t")); log("chose «" + now + "»"); go(m.optString("u")); f.title(title()); return;
             case "why": if (top) why(m.optString("code"), m); return;
             case "his": learn(m); return;
-            case "signed": log("signed in" + (m.optInt("was") == 1 ? " before" : "")); if (link) { linked(); return; } said("in"); Toast.makeText(this, "✅ تم الدخول — ينحفظ في هالتلفزيون", Toast.LENGTH_LONG).show(); open(); return;
+            case "signed": log("signed in" + (m.optInt("was") == 1 ? " before" : "")); if (link) { said("in"); linked(); return; } said("in"); Toast.makeText(this, "✅ تم الدخول — ينحفظ في هالتلفزيون", Toast.LENGTH_LONG).show(); open(); return;
             case "up": if (!top) post(port, "frame", p.sender == null ? "" : p.sender.url); up(); return;
             case "wait": if (plays && !paused) dry(true); return;
             case "at": dry(false); pos = m.optLong("t"); dur = m.optLong("d"); boolean was = paused; paused = m.optBoolean("p"); int tl = m.optInt("h"); if (!plays) up(); if (ad || was != paused || tl != tall) { ad = false; tall = tl; f.state(true, paused, false, tall); } if (SystemClock.elapsedRealtime() - sent > 20000) { sent = SystemClock.elapsedRealtime(); log("plays " + pos + " s · " + (m.optBoolean("m") ? "silent" : "sound") + " · " + tall); } return;
@@ -267,8 +275,12 @@ public class Main extends Activity implements Hand.Page {
     private void why(String code, JSONObject m) {
         if (link && hand.on() && code.equals("geo")) leave();   // (its sign-in page does not open from here at all)
         if (!live || hand.on() || told) return; told = true; h.removeCallbacks(slow); if (m != null) log("page: " + m); log("answer " + code); String w = site(); plays = false; List<String> l = new ArrayList<>(); List<Runnable> a = new ArrayList<>();
+        if (link && ep().optInt("check") == 1) { tally(code); return; }
         if (code.equals("linked")) { said("in"); Toast.makeText(this, "✅ انربط حسابك في " + w, Toast.LENGTH_LONG).show(); finish(); return; }
-        if (link) { said(code); boolean s = code.equals("sign"); f.uncover(false); f.coverOne("", "", ""); f.still(true); l.add(s ? "🔑 أكمل الدخول" : "🔁 أعد المحاولة"); a.add(this::open); l.add("بعدين"); a.add(this::finish); question(s ? "🔑 " + w + " للحين ما دخلت" : "⛔ " + w, s ? "كمّل الدخول، وبعدها اضغط «خلّصت» من الجوال أو رجوع من الريموت" : w + " " + words(code), l, a); return; }
+        if (link) {   // the site does not say plainly that it knows him: he does
+            boolean s = code.matches("sign|unsure"); if (!code.equals("unsure")) said(code); f.uncover(false); f.coverOne("", "", " "); f.still(true);
+            if (s) { l.add("✅  دخلت خلاص — اربطه"); a.add(() -> { said("in"); Toast.makeText(this, "✅ انربط حسابك في " + w, Toast.LENGTH_LONG).show(); finish(); }); } l.add(s ? "🔑  أكمل الدخول" : "🔁  أعد المحاولة"); a.add(this::open); l.add("بعدين"); a.add(this::finish);
+            question(s ? "🔑 دخلت بحسابك في " + w + "؟" : "⛔ " + w, s ? "ما قدرت أتأكد من صفحته" : w + " " + words(code), l, a); return; }
         if (direct && code.matches("lost|choose|net")) { direct = picked = told = false; log("not on its own page: looked for on the site"); go(ep().optString("page")); return; }   // (its address has changed since)
         if (code.equals("cut") && cuts++ < 2) { open(); return; }
         Ent o = other(); boolean new1 = code.matches("none|lost|choose") && !kept().getBoolean("ok:" + ep().optString("site"), false);   // it has never played here: he may show it how, once, before the next carrier is taken instead
@@ -348,7 +360,8 @@ public class Main extends Activity implements Hand.Page {
         for (KeyEvent e : l) if (e.getAction() == KeyEvent.ACTION_DOWN) q.onKeyDown(e.getKeyCode(), e); else q.onKeyUp(e.getKeyCode(), e);
     }
     @Override public void key(int c) { typed = true; SessionTextInput q = (pop != null ? pop : s).getTextInput(); q.onKeyDown(c, new KeyEvent(KeyEvent.ACTION_DOWN, c)); q.onKeyUp(c, new KeyEvent(KeyEvent.ACTION_UP, c)); if (c == KeyEvent.KEYCODE_ENTER) setup(); }
-    @Override public void done() { if (pop != null) { unpop(); return; } if (link) { linked(); return; } leave(); open(); }
+    /** through, he says. He wrote something: he is believed at once; the site is then asked, and only its own form says otherwise */
+    @Override public void done() { if (pop != null) { unpop(); return; } if (link) { if (typed) said("in"); linked(); return; } leave(); open(); }
 
     // ---- the remote: the channel player's own keys
     /** ▲▼ : the match after / before, on the carrier it was left on; with one match, its carriers; a channel: the one after / before */
@@ -441,6 +454,6 @@ public class Main extends Activity implements Hand.Page {
     // left in any way: where it stopped is told, and the engine's memory goes back to the TV at once — but a sign-in made a moment ago is first written down by the engine
     @Override protected void onStop() {
         super.onStop(); h.removeCallbacksAndMessages(null); report(); if (!leaving) ask("bye"); if (hand != null && hand.on()) { hand.hide(); mine(); } finish(); try { if (pop != null) pop.close(); if (s != null) { s.setActive(false); s.loadUri("about:blank"); } } catch (Throwable ignored) { }
-        warm = leaving && roomy(); X.removeCallbacks(EXIT); X.postDelayed(EXIT, warm ? 150000 : handAt > 0 && SystemClock.elapsedRealtime() - handAt < 20000 ? 7000 : 300);
+        warm = leaving && roomy(); X.removeCallbacks(EXIT); X.postDelayed(EXIT, warm ? 150000 : link || handAt > 0 && SystemClock.elapsedRealtime() - handAt < 20000 ? 7000 : 300);   // (what a site keeps of his signing in is written down first)
     }
 }

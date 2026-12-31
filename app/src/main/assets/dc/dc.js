@@ -8,7 +8,7 @@ const say = m => { try { if (port) port.postMessage(m); } catch (e) { port = nul
 function link() {
   port = browser.runtime.connectNative('dc');
   port.onMessage.addListener(m => {
-    if (m.conf) { C = { press: [], step: 0, ...m.conf }; n = last = clip = still = done = up = calm = idle = begun = 0; sent = maps = ''; if (C.mode === 'hand') { big(false); wide(null); } return; }
+    if (m.conf) { C = { press: [], step: 0, ...m.conf }; if (C.host && C.mode !== 'vod' && browser.runtime.sendMessage) browser.runtime.sendMessage({ keep: C.host }).catch(() => {}); n = last = clip = still = done = up = calm = idle = begun = 0; sent = maps = ''; if (C.mode === 'hand') { big(false); wide(null); } return; }
     if (m.frame) return wide([...document.querySelectorAll('iframe')].sort((a, b) => (b.src === m.frame) - (a.src === m.frame) || area(b) - area(a))[0]);   // the player stands in another site's frame: that frame fills the screen
     if (m.ins) { const f = document.activeElement; if (f && C && C.mode === 'hand') document.execCommand('insertText', false, m.ins); return; }   // letters that have no key (Arabic), from his phone
     if ('fit' in m) { fit = m.fit; if (x && x.classList.contains('__dcv')) shape(x); }
@@ -27,6 +27,8 @@ css.textContent = `.__dcv{position:fixed!important;inset:0!important;width:100vw
 (document.head || document.documentElement).append(css);
 const area = e => { try { const r = e.getBoundingClientRect(); return Math.max(0, r.width) * Math.max(0, r.height); } catch (_) { return 0; } };
 const seen = e => area(e) > 16 && getComputedStyle(e).visibility !== 'hidden';
+/** on the screen now, with nothing over it (a menu that is folded away says «log in» too, out of sight) */
+const shown = e => { const r = e.getBoundingClientRect(), a = (r.left + r.right) / 2, b = (r.top + r.bottom) / 2; if (a < 0 || b < 0 || a > innerWidth || b > innerHeight) return false; for (let p = e; p && p !== document.body; p = p.parentElement) if (+getComputedStyle(p).opacity < .1) return false; const t = document.elementFromPoint(a, b); return !t || t === e || e.contains(t) || t.contains(e); };
 const text = e => String(e.getAttribute('aria-label') || e.innerText || e.getAttribute('alt') || e.getAttribute('title') || '').replace(/\s+/g, ' ').trim();
 const all = q => [...document.querySelectorAll(q)];
 const deep = q => { const out = [], walk = r => { out.push(...r.querySelectorAll(q)); for (const e of r.querySelectorAll('*')) { const s = e.openOrClosedShadowRoot || e.shadowRoot; if (s) walk(s); } }; walk(document); return out; };
@@ -52,11 +54,11 @@ const loud = v => { if (quiet) { v.muted = true; return; } if (v.muted) { v.mute
 document.addEventListener('volumechange', e => { if (e.target === x && begun && !hold && (x.muted || x.volume < 1) && fixes < 60) loud(x); }, true);
 
 /** the smallest thing on the page that says this: exactly first, then as a part of a short text. Channels are often pictures: their alt or title says it */
-function find(re) {
+function find(re, ok) {
   if (/^img:/.test(re)) { const w = re.slice(4), i = all('img').filter(e => (e.currentSrc || e.src).includes(w) && seen(e)).sort((a, b) => area(a) - area(b))[0]; return i || null; }   // a channel known by its picture's file only
   let R; try { R = new RegExp(re, 'i'); } catch (e) { return null; } let best = null, bs = 1e9;
   for (const e of all('a,button,[role=button],[role=tab],[role=link],[role=menuitem],li,img,h1,h2,h3,h4,h5,p,span,div')) {
-    const t = text(e); if (!t || t.length > 70 || !R.test(t) || !seen(e) || (C && C.picked && C.list && e.closest(C.list))) continue;
+    const t = text(e); if (!t || t.length > 70 || !R.test(t) || !seen(e) || (ok && !ok(e)) || (C && C.picked && C.list && e.closest(C.list))) continue;
     const m = R.exec(t)[0], s = (t.length - m.length) * 10 + e.getElementsByTagName('*').length + (e.closest('a,button,[role=button],[role=tab],[role=link]') ? 0 : 5); if (s < bs) { bs = s; best = e; }
   }
   return best;
@@ -71,12 +73,13 @@ const LATER = /^(maybe later|not now|no,? thanks|continue in browser|continue on
 const small = re => { for (const e of all('button,a,[role=button],div,span')) if (e.childElementCount < 4 && re.test(text(e)) && seen(e)) return e; return null; };
 
 const LOGIN = '^(log ?in|sign ?in|login|(log|sign) ?in ?/ ?(sign ?up|register)|تسجيل (ال)?دخول( ?/ ?إنشاء حساب)?|سج[ّ]?ل (ال)?دخول(ك)?|(ال)?دخول)$';
+const OUT = '^((log|sign) ?out|تسجيل (ال)?خروج|سج[ّ]?ل خروج(ك)?|(ال)?خروج)$';   // said only to one who is signed in
 const SIGN = /^(create an account or log ?in|(please )?(log|sign) ?in to (continue|watch|your)|please (log|sign) ?in|you need to (log|sign) ?in|سج[ّ]?ل(ي)? (الدخول|دخولك|دخول)|(يرجى|الرجاء) تسجيل الدخول|تسجيل الدخول (للمتابعة|للمشاهدة|إلى)|يجب تسجيل الدخول|أنشئ حساب|subscribe (now )?to watch|اشترك (الآن )?(للمشاهدة|لمشاهدة|لتشاهد))/i;
 const field = e => /^(text|email|tel|password|number|)$/.test(e.getAttribute('type') || '') && e.type !== 'search' && !/search|بحث/i.test([e.name, e.id, e.placeholder, e.getAttribute('aria-label')].join(' ')) && seen(e);
 const mid = e => { const r = e.getBoundingClientRect(), a = (r.left + r.right) / 2 / innerWidth, b = (r.top + r.bottom) / 2 / innerHeight; return a > .15 && a < .85 && b > .1 && b < .95; };
 /** does the page ask who is watching? fields to fill, or its words in the middle of the screen; and when nothing plays for long, its «log in» button is enough */
 const asks = head => all('input').some(e => (e.type === 'password' || e.type === 'email' || e.type === 'tel') && seen(e)) || all('h1,h2,h3,h4,h5,p,span,div,button').some(e => e.childElementCount < 3 && SIGN.test(text(e)) && text(e).length < 120 && seen(e) && mid(e))
-  || (head !== 0 && n > 20 && !C.free && !!find(LOGIN));
+  || (head !== 0 && n > 20 && !C.free && !C.mine && !!find(LOGIN, shown) && !find(OUT));   // (C.mine: his account is linked here: a word in a corner is not enough)
 /** what the page looks like when a channel was not found on it: its own words, for the log (never what is in a field) */
 const looks = () => ({ path: location.host + location.pathname, title: document.title.slice(0, 90), words: (document.body ? document.body.innerText : '').replace(/\s+/g, ' ').slice(0, 400), buttons: [...new Set(all('a,button,[role=button],img[alt]').filter(seen).map(e => text(e).slice(0, 40)).filter(Boolean))].slice(0, 60), links: [...new Set(all('a[href]').map(a => { try { return new URL(a.href).pathname; } catch (e) { return ''; } }).filter(x => x.length > 1))].slice(0, 70), video: videos().map(v => [v.readyState, v.paused ? 1 : 0, Math.round(area(v) / 1000), v.error ? v.error.code : 0].join('/')) });   // (words, not a list in a list: the engine drops the whole message for one)
 /** the page's own refusal of this network or country, in its words */
@@ -191,7 +194,10 @@ function live() {
   if (n > 4 && VPN.test(t)) return why('vpn'); if (/failed to verify your browser/i.test(t)) return why('check');
   if (n > 2 && n > last + 3 && !picture0()) { const p = profile(); if (p) { last = n; say({ k: 'log', t: 'chose the first profile' }); return press(p); } }
   if (/security checkpoint|just a moment\.\.\.|verifying (you are human|your browser)|checking your browser/i.test(t)) { if (n > 40) why('check'); return; }   // the page's own look at its visitor: left to finish by itself
-  if (C.link) { if (n % 4 === 3) mapped(); if (n > 4 && asks(0)) return why('sign'); const out = n > 9 && find(LOGIN); if (n > (maps || !C.list ? 9 : 18) && !out) return why('linked'); if (n > 32) why('sign'); return; }   // (a page may say «log in» until it has looked: it is given half a minute)
+  if (C.link) {   // 🔑 his account: does the site's own page know him? «Sign out» on it, or no «log in» on the screen for a while (a page may say «log in» until it has looked: it is given its time). Not sure: he is asked, who knows
+    if (n % 4 === 3) mapped(); const form = n > 3 && asks(0), his = !form && !!find(OUT), word = !form && !his && !!find(LOGIN, shown); C.yes = !form && !word && document.body.innerText.length > 120 ? (C.yes || 0) + 1 : 0;
+    if (his && n > 3) return why('linked', { by: 'out' }); if (C.yes > 4 && n > (maps || !C.list ? 8 : 15)) return why('linked'); if (n > 26) why(form ? 'sign' : 'unsure', { by: form ? 'form' : word ? 'word' : 'empty' }); return;
+  }
   if (C.list && !C.picked) {
     const l = links(), s = JSON.stringify(l); if (l.length && s !== sent) { sent = s; say({ k: 'list', l }); } const o = l.length && n > 3 ? pick(l) : null; if (o) { mapped(); C.picked = 1; done = 1; return say({ k: 'go', u: o.u, t: o.t }); }
     if (n > 8 && asks()) return why('sign'); if (n > (l.length ? 14 : 40)) why(l.length ? 'choose' : 'lost'); return;
@@ -215,8 +221,9 @@ function hand() {
   const open = all('input').some(field), here = !C.host || location.hostname === C.host || location.hostname.endsWith('.' + C.host), quiet = here && !document.hidden && document.readyState === 'complete' && !open && !GATE() && !asks();
   if (C.link && n > 3 && !open && document.body.innerText.length < 600 && REFUSED.test(document.title + ' · ' + document.body.innerText)) return why('geo');
   if (C.link && !C.typed && here && !open) {   // he came to link his account: the page's own «log in» is pressed for him, once. A page with no such word, and nothing to fill, knows him already
-    if (n > 2 && n < 40 && !C.led && !GATE()) { const e = find(LOGIN); if (e) { C.led = 1; idle = 0; say({ k: 'led' }); return press(e); } }
-    idle = quiet && !find(LOGIN) && document.body.innerText.length > 250 ? idle + 1 : 0; if (idle === (C.led ? 14 : 8)) return say({ k: 'signed', was: 1 });
+    if (n > 2 && n < 40 && !C.led && !GATE()) { const e = find(LOGIN, shown) || find(LOGIN); if (e && !find(OUT)) { C.led = 1; idle = 0; say({ k: 'led' }); return press(e); } }
+    idle = quiet && (WHO.test(document.body.innerText.slice(0, 700)) || ((!!find(OUT) || !find(LOGIN, shown)) && document.body.innerText.length > 250)) ? idle + 1 : 0;   // («who is watching?» is asked of one who is signed in)
+    if (idle === (C.led ? 14 : 8)) return say({ k: 'signed', was: 1 });
   }
   if (C.sign && C.typed && here) { /* on the site itself: a page of Google's that waits for his phone is not the end */ calm = quiet ? calm + 1 : 0; if (calm === 6) say({ k: 'signed' }); }
 }
