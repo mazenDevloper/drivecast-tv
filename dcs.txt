@@ -1,0 +1,34 @@
+--------- beginning of main
+12-31 20:32:54.772  3372  3372 I DCS     : === one
+12-31 20:32:57.930  3413  3413 I DCS     : open shahid.mbc.net/ar/player/episodes/x/id-…
+12-31 20:33:06.210  3413  3413 I DCS     : plays 0 s · silent
+12-31 20:33:07.356  3413  3413 I DCS     : plays 0 s · silent
+12-31 20:33:08.411  3413  3413 I DCS     : plays 0 s · silent
+12-31 20:33:09.637  3413  3413 I DCS     : plays 0 s · silent
+12-31 20:33:10.230  3413  3413 I DCS     : plays 0 s · silent
+12-31 20:33:11.382  3413  3413 I DCS     : plays 0 s · silent
+12-31 20:33:11.564  3413  3413 I DCS     : plays 0 s · sound
+12-31 20:33:13.040  3413  3413 I DCS     : plays 1 s · sound
+12-31 20:33:28.085  3413  3413 I DCS     : plays 15 s · sound
+12-31 20:33:43.756  3413  3413 I DCS     : plays 71 s · sound
+12-31 20:33:46.996  6921  6921 I DCS     : === two
+12-31 20:33:57.441  3413  3413 I DCS     : open shahid.mbc.net/ar/player/episodes/x/id-…
+12-31 20:34:02.123  3413  3413 I DCS     : plays 0 s · silent
+12-31 20:34:02.506  3413  3413 I DCS     : plays 0 s · silent
+12-31 20:34:03.232  3413  3413 I DCS     : plays 0 s · silent
+12-31 20:34:03.648  3413  3413 I DCS     : plays 0 s · silent
+12-31 20:34:04.474  3413  3413 I DCS     : plays 0 s · sound
+12-31 20:34:05.461  3413  3413 I DCS     : plays 1 s · sound
+12-31 20:34:16.546  3413  3413 I DCS     : open shahid.mbc.net/ar/player/episodes/x/id-…
+12-31 20:34:16.665  8037  8037 I DCS     : === three
+12-31 20:34:25.134  3413  3413 I DCS     : answer vip
+12-31 20:34:26.971  3413  3413 I DCS     : open shahid.mbc.net/ar/player/episodes/x/id-…
+12-31 20:34:26.992  8387  8387 I DCS     : === four
+12-31 20:34:29.678  3413  3413 I DCS     : plays 0 s · silent
+12-31 20:34:30.679  3413  3413 I DCS     : plays 0 s · silent
+12-31 20:34:31.245  3413  3413 I DCS     : plays 0 s · silent
+12-31 20:34:31.691  3413  3413 I DCS     : plays 0 s · silent
+12-31 20:34:32.367  3413  3413 I DCS     : plays 0 s · sound
+12-31 20:34:33.036  3413  3413 I DCS     : plays 0 s · sound
+12-31 20:34:34.045  3413  3413 I DCS     : plays 1 s · sound
+12-31 20:34:39.660  3413  3413 I DCS     : open shahid.mbc.net/ar/player/episodes/x/id-…

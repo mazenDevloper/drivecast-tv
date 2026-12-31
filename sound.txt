@@ -1,0 +1,6 @@
+the first episode: 0 track(s) sounding
+14 s later: 1 track(s) sounding
+paused: 0 track(s) sounding
+after winding: 1 track(s) sounding
+the second, by itself at the end of the first: 1 track(s) sounding
+the fourth: 1 track(s) sounding
