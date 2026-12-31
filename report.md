@@ -1,0 +1,25 @@
+{"id":1,"result":{"result":{"type":"string","value":"function99 file:///android_asset/home/index.html"}}}
+- the match opens on the page
+- ✅ TOD is in front (app.drivecast.site/.Main)
+- the page: 1 sounding
+- ✅ the second match, on its page (app.drivecast.site/.Main)
+- ✅ the third, on his own channel (app.drivecast.tv/.PlayerActivity)
+- his channel: 1 sounding
+- ✅ round to the first match (app.drivecast.site/.Main)
+- ✅ ▶ the next carrier: his channel (app.drivecast.tv/.PlayerActivity)
+- ✅ ▶ the page again (app.drivecast.site/.Main)
+- ✅ a channel from the list (app.drivecast.tv/.PlayerActivity)
+- ✅ ◀ held: the one before (app.drivecast.site/.Main)
+- ✅ BACK: the guide (app.drivecast.tv/.PlayerActivity)
+- ✅ the fourth BACK: the match again (app.drivecast.site/.Main)
+{"id":1,"result":{"result":{"type":"boolean","value":true}}}
+- ✅ HOME: the home, the match in the corner (app.drivecast.tv/.HomeActivity)
+- in the corner: 1 sounding
+- opened again from the home: 1 sounding
+- ✅ STOP: the home (app.drivecast.tv/.HomeActivity)
+- before: {"id":1,"result":{"result":{"type":"string","value":"false {\"mock6\":{\"in\":1,\"at\":1798750346006},\"mock3\":{\"in\":1,\"at\":1798750467445}}"}}}
+- the home page's memory taken: 4073  → 
+- ✅ back at the home (app.drivecast.tv/.HomeActivity)
+- after: {"id":1,"result":{"result":{"type":"string","value":"true {\"mock6\":{\"in\":1,\"at\":1798750346006},\"mock3\":{\"in\":1,\"at\":1798750467445},\"tod\":{\"in\":1,\"at\":1798750545014}} tod1/6,thmanyah0/0,alkass0/0,dubai0/0,ad0/0"}}}
+- ✅ linked, though the page was away
+- 653 s

@@ -1,0 +1,80 @@
+01-01 01:00:46.836   257   257 I tombstoned: received crash request for pid 353
+01-01 01:00:46.836 13644 13644 I crash_dump64: performing dump of process 353 (target tid = 353)
+01-01 01:00:46.889 13649 13649 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+01-01 01:00:46.889   257   257 I tombstoned: received crash request for pid 355
+01-01 01:00:46.889 13649 13649 I crash_dump64: performing dump of process 355 (target tid = 355)
+01-01 01:00:46.997 13654 13654 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+01-01 01:00:46.997   257   257 I tombstoned: received crash request for pid 356
+01-01 01:00:46.998 13654 13654 I crash_dump64: performing dump of process 356 (target tid = 356)
+01-01 01:00:47.049 13659 13659 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+01-01 01:00:47.049   257   257 I tombstoned: received crash request for pid 357
+01-01 01:00:47.049 13659 13659 I crash_dump64: performing dump of process 357 (target tid = 357)
+01-01 01:00:47.068   257   257 I tombstoned: received crash request for pid 486
+01-01 01:00:47.145 13664 13664 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+01-01 01:00:47.145   257   257 I tombstoned: received crash request for pid 487
+01-01 01:00:47.146 13664 13664 I crash_dump64: performing dump of process 487 (target tid = 487)
+01-01 01:00:47.621 13669 13669 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+01-01 01:00:47.623   257   257 I tombstoned: received crash request for pid 490
+01-01 01:00:47.623 13669 13669 I crash_dump64: performing dump of process 490 (target tid = 490)
+01-01 01:00:47.828 13675 13675 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+01-01 01:00:47.913   257   257 I tombstoned: received crash request for pid 365
+01-01 01:00:47.913 13675 13675 I crash_dump64: performing dump of process 365 (target tid = 365)
+01-01 01:00:48.161 13682 13682 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+01-01 01:00:48.161   257   257 I tombstoned: received crash request for pid 366
+01-01 01:00:48.161 13682 13682 I crash_dump64: performing dump of process 366 (target tid = 366)
+01-01 01:00:48.365 13687 13687 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+01-01 01:00:48.365   257   257 I tombstoned: received crash request for pid 430
+01-01 01:00:48.366 13687 13687 I crash_dump64: performing dump of process 430 (target tid = 430)
+01-01 01:00:48.499   257   257 I tombstoned: received crash request for pid 367
+01-01 01:00:48.536   257   257 I tombstoned: received crash request for pid 496
+01-01 01:00:48.693 13692 13692 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+01-01 01:00:48.693   257   257 I tombstoned: received crash request for pid 368
+01-01 01:00:48.693 13692 13692 I crash_dump64: performing dump of process 368 (target tid = 368)
+01-01 01:00:48.825 13697 13697 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+01-01 01:00:48.826   257   257 I tombstoned: received crash request for pid 816
+01-01 01:00:48.826 13697 13697 I crash_dump64: performing dump of process 816 (target tid = 816)
+01-01 01:00:49.373 13702 13702 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+01-01 01:00:49.373   257   257 I tombstoned: received crash request for pid 945
+01-01 01:00:49.373 13702 13702 I crash_dump64: performing dump of process 945 (target tid = 945)
+01-01 01:00:49.425 13707 13707 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+01-01 01:00:49.425   257   257 I tombstoned: received crash request for pid 371
+01-01 01:00:49.426 13707 13707 I crash_dump64: performing dump of process 371 (target tid = 371)
+01-01 01:00:49.937 13712 13712 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+01-01 01:00:49.937   257   257 I tombstoned: received crash request for pid 501
+01-01 01:00:49.938 13712 13712 I crash_dump64: performing dump of process 501 (target tid = 501)
+01-01 01:00:50.157 13717 13717 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+01-01 01:00:50.157   257   257 I tombstoned: received crash request for pid 502
+01-01 01:00:50.157 13717 13717 I crash_dump64: performing dump of process 502 (target tid = 502)
+01-01 01:00:50.217 13722 13722 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+01-01 01:00:50.217   257   257 I tombstoned: received crash request for pid 376
+01-01 01:00:50.217 13722 13722 I crash_dump64: performing dump of process 376 (target tid = 376)
+01-01 01:00:50.289 13727 13727 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+01-01 01:00:50.289   257   257 I tombstoned: received crash request for pid 377
+01-01 01:00:50.289 13727 13727 I crash_dump64: performing dump of process 377 (target tid = 377)
+01-01 01:00:50.365 13732 13732 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+01-01 01:00:50.365   257   257 I tombstoned: received crash request for pid 378
+01-01 01:00:50.365 13732 13732 I crash_dump64: performing dump of process 378 (target tid = 378)
+01-01 01:00:50.409 13737 13737 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+01-01 01:00:50.409   257   257 I tombstoned: received crash request for pid 379
+01-01 01:00:50.409 13737 13737 I crash_dump64: performing dump of process 379 (target tid = 379)
+01-01 01:00:50.477 13742 13742 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdNativeBacktrace
+01-01 01:00:50.477   257   257 I tombstoned: received crash request for pid 380
+01-01 01:00:50.477 13742 13742 I crash_dump64: performing dump of process 380 (target tid = 380)
+--------- beginning of crash
+01-01 01:00:57.849  8741  8860 E AndroidRuntime: FATAL EXCEPTION: highpool[2]
+01-01 01:00:57.849  8741  8860 E AndroidRuntime: Process: com.google.android.gms.persistent, PID: 8741
+01-01 01:00:57.849  8741  8860 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+01-01 01:00:57.869  8741  8860 I GCore-Chimera-Crash: ChkKCWNvbnRhaW5lchCH6aVrGEAgkLnfur5BIAE=
+01-01 01:00:57.869  8741  8860 I GCore-Chimera-Crash: GCore-Chimera-Crash
+01-01 01:00:57.935  1034  1034 D AndroidRuntime: Shutting down VM
+01-01 01:00:57.936  1034  1034 E AndroidRuntime: FATAL EXCEPTION: main
+01-01 01:00:57.936  1034  1034 E AndroidRuntime: Process: com.android.phone, PID: 1034
+01-01 01:00:57.936  1034  1034 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+01-01 01:00:57.985  1493  1493 D AndroidRuntime: Shutting down VM
+01-01 01:00:57.985  1493  1493 E AndroidRuntime: FATAL EXCEPTION: main
+01-01 01:00:57.985  1493  1493 E AndroidRuntime: Process: com.google.android.googlequicksearchbox:interactor, PID: 1493
+01-01 01:00:57.985  1493  1493 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+01-01 01:00:57.986  1493  1493 I trace_manager: The following traces were active when the app crashed:
+01-01 01:00:58.621 13802 13802 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+01-01 01:00:58.625 13802 13802 I AndroidRuntime: Using default boot image
+01-01 01:00:58.625 13802 13802 I AndroidRuntime: Leaving lock profiling enabled
