@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- opened from DriveCast's player and back: no window of its own before its first picture, no movement between the two, so that it is one player to the eye -->
+<resources>
+    <style name="Same" parent="@android:style/Theme.Black.NoTitleBar.Fullscreen">
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>

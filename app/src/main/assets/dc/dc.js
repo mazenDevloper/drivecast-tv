@@ -3,7 +3,7 @@
 // account; what is done here is what he would do with a mouse: choose the channel, press play, turn the sound on, fill the screen. Advertisements are left as they are.
 // Nothing the viewer types is read here, and a page's check of the visitor is left to the page and to him.
 const TOP = window === window.top;
-let port = null, C = null, x = null, n = 0, begun = 0, hold = 0, end = 0, last = 0, clip = 0, still = 0, fixes = 0, done = 0, up = 0, calm = 0, idle = 0, sent = '', maps = '', pressed = [], frame = null;
+let port = null, C = null, x = null, n = 0, begun = 0, hold = 0, end = 0, last = 0, clip = 0, still = 0, fixes = 0, fit = 0, quiet = 0, looked = 0, done = 0, up = 0, calm = 0, idle = 0, sent = '', maps = '', pressed = [], frame = null;
 const say = m => { try { if (port) port.postMessage(m); } catch (e) { port = null; } };
 function link() {
   port = browser.runtime.connectNative('dc');
@@ -11,6 +11,8 @@ function link() {
     if (m.conf) { C = { press: [], step: 0, ...m.conf }; n = last = clip = still = done = up = calm = idle = begun = 0; sent = maps = ''; if (C.mode === 'hand') { big(false); wide(null); } return; }
     if (m.frame) return wide([...document.querySelectorAll('iframe')].sort((a, b) => (b.src === m.frame) - (a.src === m.frame) || area(b) - area(a))[0]);   // the player stands in another site's frame: that frame fills the screen
     if (m.ins) { const f = document.activeElement; if (f && C && C.mode === 'hand') document.execCommand('insertText', false, m.ins); return; }   // letters that have no key (Arabic), from his phone
+    if ('fit' in m) { fit = m.fit; if (x && x.classList.contains('__dcv')) shape(x); }
+    if ('hush' in m) { quiet = m.hush; if (x) quiet ? x.muted = true : loud(x); }   // the adhan: silent until it ends
     if (!x) return;
     if ('to' in m) x.currentTime = m.to;
     if ('pause' in m) { hold = m.pause; hold ? x.pause() : x.play().catch(() => {}); }
@@ -19,7 +21,8 @@ function link() {
 
 const css = document.createElement('style');
 css.textContent = `.__dcv{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;margin:0!important;border:0!important;transform:none!important;opacity:1!important;visibility:visible!important;z-index:2147483647!important;background:#000!important;object-fit:contain!important}
-.__dca{transform:none!important;filter:none!important;perspective:none!important;contain:none!important;will-change:auto!important;clip-path:none!important;overflow:visible!important;z-index:2147483647!important;opacity:1!important}`;
+.__dca{transform:none!important;filter:none!important;perspective:none!important;contain:none!important;will-change:auto!important;clip-path:none!important;overflow:visible!important;z-index:2147483647!important;opacity:1!important}
+.__dcv.__dcf1{object-fit:cover!important}.__dcv.__dcf2{object-fit:fill!important}`;
 (document.head || document.documentElement).append(css);
 const area = e => { try { const r = e.getBoundingClientRect(); return Math.max(0, r.width) * Math.max(0, r.height); } catch (_) { return 0; } };
 const seen = e => area(e) > 16 && getComputedStyle(e).visibility !== 'hidden';
@@ -29,9 +32,10 @@ const deep = q => { const out = [], walk = r => { out.push(...r.querySelectorAll
 const videos = () => { const l = all('video'); return l.length || n % 3 ? l : deep('video'); };
 const wide = e => { if (frame && frame !== e) frame.classList.remove('__dcv'); frame = e || null; if (e) { e.classList.add('__dcv'); lift(e); } };
 const lift = e => { for (let p = e.parentElement; p && p !== document.documentElement; p = p.parentElement) p.classList.add('__dca'); };
+const shape = v => { v.classList.toggle('__dcf1', fit === 1); v.classList.toggle('__dcf2', fit === 2); };   // the picture's size, as he chose it: whole, filling the screen, stretched
 const big = on => {
   for (const v of all('video.__dcv')) if (!on || v !== x) { v.classList.remove('__dcv'); for (const p of all('.__dca')) p.classList.remove('__dca'); }
-  if (on && x && !x.classList.contains('__dcv')) { x.classList.add('__dcv'); lift(x); }
+  if (on && x && !x.classList.contains('__dcv')) { x.classList.add('__dcv'); shape(x); lift(x); }
 };
 const press = e => (e.closest('a,button,[role=button],[role=tab],[role=link]') || e).click();
 const plays = v => !v.paused && v.readyState > 2 && v.currentTime > 0;
@@ -40,7 +44,7 @@ const endless = v => { const d = v.duration; if (d === Infinity || d > 2e5) retu
 
 // 🔊 (30 Dec: «يبدأ التشغيل صامت») a page starts its picture muted (a browser lets only a silent one start by itself) and puts its own setting back after each part of the programme: sound
 // given once at the start was lost. While it plays here it has sound, at every look and the moment the page takes it away
-const loud = v => { if (v.muted) { v.muted = false; fixes++; } if (v.defaultMuted) v.defaultMuted = false; if (v.volume < 1) v.volume = 1; if (fixes === 4) { fixes++; const b = find('^(unmute|turn sound on|إلغاء كتم الصوت|إلغاء الكتم|تشغيل الصوت)$'); if (b) press(b); } };
+const loud = v => { if (quiet) { v.muted = true; return; } if (v.muted) { v.muted = false; fixes++; } if (v.defaultMuted) v.defaultMuted = false; if (v.volume < 1) v.volume = 1; if (fixes === 4) { fixes++; const b = find('^(unmute|turn sound on|إلغاء كتم الصوت|إلغاء الكتم|تشغيل الصوت)$'); if (b) press(b); } };
 document.addEventListener('volumechange', e => { if (e.target === x && begun && !hold && (x.muted || x.volume < 1) && fixes < 60) loud(x); }, true);
 
 /** the smallest thing on the page that says this: exactly first, then as a part of a short text. Channels are often pictures: their alt or title says it */
@@ -70,7 +74,7 @@ const mid = e => { const r = e.getBoundingClientRect(), a = (r.left + r.right) /
 const asks = head => all('input').some(e => (e.type === 'password' || e.type === 'email' || e.type === 'tel') && seen(e)) || all('h1,h2,h3,h4,h5,p,span,div,button').some(e => e.childElementCount < 3 && SIGN.test(text(e)) && text(e).length < 120 && seen(e) && mid(e))
   || (head !== 0 && n > 20 && !C.free && !!find(LOGIN));
 /** what the page looks like when a channel was not found on it: its own words, for the log (never what is in a field) */
-const looks = () => ({ path: location.host + location.pathname, title: document.title.slice(0, 90), words: (document.body ? document.body.innerText : '').replace(/\s+/g, ' ').slice(0, 400), buttons: [...new Set(all('a,button,[role=button],img[alt]').filter(seen).map(e => text(e).slice(0, 40)).filter(Boolean))].slice(0, 60), links: [...new Set(all('a[href]').map(a => { try { return new URL(a.href).pathname; } catch (e) { return ''; } }).filter(x => x.length > 1))].slice(0, 70), video: videos().map(v => [v.readyState, v.paused ? 1 : 0, Math.round(area(v) / 1000), v.error ? v.error.code : 0]) });
+const looks = () => ({ path: location.host + location.pathname, title: document.title.slice(0, 90), words: (document.body ? document.body.innerText : '').replace(/\s+/g, ' ').slice(0, 400), buttons: [...new Set(all('a,button,[role=button],img[alt]').filter(seen).map(e => text(e).slice(0, 40)).filter(Boolean))].slice(0, 60), links: [...new Set(all('a[href]').map(a => { try { return new URL(a.href).pathname; } catch (e) { return ''; } }).filter(x => x.length > 1))].slice(0, 70), video: videos().map(v => [v.readyState, v.paused ? 1 : 0, Math.round(area(v) / 1000), v.error ? v.error.code : 0].join('/')) });   // (words, not a list in a list: the engine drops the whole message for one)
 /** the page's own refusal of this network or country, in its words */
 const REFUSED = /request could not be satisfied|^access denied|^40[13] |(^|· )403 |request (was )?blocked|403 forbidden|web page blocked|the url you requested has been blocked|access to the site has been (temporar(y|ily) )?blocked|not available in your (country|region|location|area)|غير متا[ححة]+ في (بلدك|منطقتك|دولتك)/i;
 const why = (code, more) => { if (done) return; done = 1; say({ k: 'why', code, ...looks(), ...more }); };
@@ -90,7 +94,7 @@ const bone = w => { let o = ''; for (const c of w.replace(/تش/g, 'ش').replace
 const COMMON = /^(fc|cf|sc|ac|afc|cd|club|city|united|real|town|sporting|athletic|vs|and|the|watch|live|ضد|نادي|سبورت|يونايتد|سيتي|تاون|ريال|اتلتيكو|سبورتينغ|سبورتينج|مباشر|مباراه|شاهد|تابع|سعودي|قطري|اماراتي|عماني|مصري|كويتي|بحريني|عراقي|اردني|saudi|qatar)$/;
 const MON = 'jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|يناير|فبراير|مارس|[أا]بريل|مايو|يونيو|يوليو|[أا]غسطس|سبتمبر|[أا]كتوبر|نوفمبر|ديسمبر'.split('|');
 /** is this card's match on at the hour of the one asked for? «مباشر», or its own hour (and day, when it says one) */
-const timely = o => { if (o.live) return true; if (!C.at) return false; const t = o.t, h = /(\d{1,2}):(\d\d)/.exec(t), a = new Date(C.at * 1000); if (!h) return false; const d = /(\d{1,2})\s+([A-Za-z\u0621-\u064a]{3,})/.exec(t.replace(h[0], ' ')), k = d ? MON.findIndex(m => new RegExp('^' + m, 'i').test(d[2])) % 12 : -1; return Math.abs((+h[1] * 60 + +h[2]) - (a.getHours() * 60 + a.getMinutes())) < 16 && (k < 0 || (+d[1] === a.getDate() && k === a.getMonth())); };
+const timely = o => { if (o.live) return true; if (!C.at) return false; const t = o.t, h = /(\d{1,2}):(\d\d)\s*(ص|م|am\b|pm\b)?/i.exec(t), a = new Date(C.at * 1000); if (!h) return false; if (h[3]) h[1] = +h[1] % 12 + (/م|pm/i.test(h[3]) ? 12 : 0); const d = /(\d{1,2})\s+([A-Za-z\u0621-\u064a]{3,})/.exec(t.replace(h[0], ' ')), k = d ? MON.findIndex(m => new RegExp('^' + m, 'i').test(d[2])) % 12 : -1; return Math.abs((+h[1] * 60 + +h[2]) - (a.getHours() * 60 + a.getMinutes())) < 16 && (k < 0 || (+d[1] === a.getDate() && k === a.getMonth())); };
 /** the match asked for among the page's: each side is known by any of its names (Arabic, English), written whole, or by the bones of its own word. Two sides named, or one that no other match names; never another match by itself */
 function pick(l) {
   const w = (C.want || []).map(s => String(s).split('|').map(flat).filter(t => t.length > 2)).filter(s => s.length); if (!w.length) { const v = l.filter(o => o.live); return v.length === 1 ? v[0] : l.length === 1 ? l[0] : null; }
@@ -113,7 +117,7 @@ function vod() {
   if (!begun && n === 25 && x.paused && !all('iframe').some(f => f.getBoundingClientRect().width > innerWidth / 2)) x.play().catch(() => {});
   big(!!begun && !ad);
   if (begun && !end && (x.ended || x.duration - x.currentTime < 3)) { end = 1; x.pause(); return say({ t: x.duration | 0, d: x.duration | 0, end: true }); }
-  if (!end) say({ t: x.currentTime | 0, d: x.duration | 0, p: x.paused, ad, m: x.muted });
+  if (!end) say({ t: x.currentTime | 0, d: x.duration | 0, p: x.paused, ad, m: x.muted, h: x.videoHeight });
 }
 
 const picture0 = () => begun || videos().some(plays);
@@ -122,9 +126,9 @@ function picture() {
   const vs = videos(), on = vs.filter(plays), m = on.filter(endless).sort((a, b) => area(b) - area(a))[0] || on.find(v => v.duration > 1200);
   if (m) {
     if (m !== x) { big(false); x = m; } if (!begun) { begun = 1; hold = 0; say({ k: 'up', w: m.videoWidth }); } clip = still = 0; loud(m); big(true);
-    say({ k: 'at', t: m.currentTime | 0, d: isFinite(m.duration) && !endless(m) ? m.duration | 0 : 0, p: false, m: m.muted }); return true;
+    say({ k: 'at', t: m.currentTime | 0, d: isFinite(m.duration) && !endless(m) ? m.duration | 0 : 0, p: false, m: m.muted, h: m.videoHeight }); return true;
   }
-  if (begun && x && hold) { say({ k: 'at', t: x.currentTime | 0, d: 0, p: true }); return true; }
+  if (begun && x && hold) { say({ k: 'at', t: x.currentTime | 0, d: 0, p: true, h: x.videoHeight }); return true; }
   if (on.length) { clip++; big(false); say({ ad: true }); if (!begun && clip > 150) why('promo'); return true; }   // an advertisement, or a promo that never ends
   if (begun) { still++; if (still % 4 === 2 && x && x.isConnected && x.paused && !x.ended) x.play().catch(() => {}); if (still === 40) why('cut'); return true; }
   return false;
@@ -188,4 +192,7 @@ function inside() {
   if (!C || C.mode !== 'live' || (C.step < C.press.length) || picture()) return; start();
 }
 if (TOP) link();
-setInterval(() => { n++; try { if (!TOP) return inside(); if (!C) return; C.mode === 'vod' ? vod() : C.mode === 'hand' ? hand() : live(); } catch (e) { say({ k: 'log', t: String(e) }); } }, 1000);
+const look = () => { try { if (!TOP) return inside(); if (!C) return; C.mode === 'vod' ? vod() : C.mode === 'hand' ? hand() : live(); } catch (e) { say({ k: 'log', t: String(e) }); } };
+setInterval(() => { n++; look(); }, 1000);
+// the moment a picture starts it is on the screen, not at the next look
+document.addEventListener('playing', () => { if (begun || !C || C.mode === 'hand' || Date.now() - looked < 200) return; looked = Date.now(); setTimeout(look, 30); }, true);

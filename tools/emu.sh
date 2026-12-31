@@ -12,12 +12,12 @@ if [ "$2" = mock ]; then
   node tools/mock.mjs > $O/mock.txt 2>&1 & sleep 1; M=http://10.0.2.2:8123
   CH='[{"url":"'$M'/live","name":"الرياضية 1","live":1,"site":"mock","sname":"قناة التجربة","press":["^الرياضية 1$"]},{"url":"'$M'/live","name":"الرياضية 2","live":1,"site":"mock","sname":"قناة التجربة","press":["^الرياضية 2$"]}]'
   go "sign in once" "$CH"; sleep 28; shot a1-asks; key 23; sleep 3; shot a2-hand; key 20 20 20; sleep 1; key 23; sleep 5; shot a3-login; key $(rep 19 19); sleep 1; shot a4-pointer; key 23; sleep 3; shot a5-keyboard
-  key 22 22 23; key 21 23; sleep 1; key 20 20 20 20 23; sleep 1; shot a6-typed; key 4; sleep 1; key $(rep 20 8); key 23; sleep 2; key 23 23 23 23; sleep 1; shot a7-password; key 4; sleep 1; key $(rep 20 8); key 23; sleep 12; shot a8-signed; sleep 8; shot a9-plays; snd "after signing in"; sleep 12; shot a10-sound; snd "after the page silenced it twice"; key 23; sleep 2; shot a11-paused; key 23; sleep 2; key 20; sleep 2; shot a12-strip; key 21 23; sleep 12; shot a13-second; snd "second channel"; save
+  key 22 22 23; key 21 23; sleep 1; key 20 20 20 20 23; sleep 1; shot a6-typed; key 4; sleep 1; key $(rep 20 8); key 23; sleep 2; key 23 23 23 23; sleep 1; shot a7-password; key 4; sleep 1; key $(rep 20 8); key 23; sleep 12; shot a8-signed; sleep 8; shot a9-plays; snd "after signing in"; sleep 12; shot a10-sound; snd "after the page silenced it twice"; key 85; sleep 2; shot a11-paused; key 23; sleep 2; key 23; sleep 2; shot a12-list; key 4; sleep 1; $A shell input keyevent --longpress 23; sleep 2; shot a12-options; key 4; sleep 1; key 19; sleep 12; shot a13-second; snd "second channel"; save
   go "again: still signed in" "$CH"; sleep 16; shot b1-again; snd "opened again"; save
   go "a match by its sides" '[{"url":"'$M'/today","name":"الهلال × النصر","live":1,"site":"mock","sname":"قناة التجربة","list":"a[href*=\"/m/\"]","want":[["الهلال","Al Hilal"],["النصر","Al Nassr"]]}]'; sleep 16; shot c1-match; snd "the match"; save
-  go "no match named" '[{"url":"'$M'/today","name":"مباريات اليوم","live":1,"site":"mock","sname":"قناة التجربة","list":"a[href*=\"/m/\"]","want":[]}]'; sleep 22; shot d1-choose; key 21 23; sleep 9; shot d2-chosen; save
+  go "no match named" '[{"url":"'$M'/today","name":"مباريات اليوم","live":1,"site":"mock","sname":"قناة التجربة","list":"a[href*=\"/m/\"]","want":[]}]'; sleep 22; shot d1-choose; key 20 23; sleep 9; shot d2-chosen; save
   H='[{"url":"'$M'/hard","name":"القناة الأولى","live":1,"site":"mock","sname":"قناة التجربة","press":["^القناة القديمة$"]}]'
-  go "the page changed: by hand, once" "$H"; sleep 42; shot e1-lost; key 21; sleep 1; key 23; sleep 2; shot e2-hand; key 23; sleep 12; shot e3-his; snd "opened by hand"; save
+  go "the page changed: by hand, once" "$H"; sleep 42; shot e1-lost; key 20 23; sleep 2; shot e2-hand; key 23; sleep 12; shot e3-his; snd "opened by hand"; save
   go "then by itself" "$H"; sleep 18; shot e4-learnt; snd "learnt"; save
   go "falls back to the list" "$H" 0 1; sleep 3; save
   tel() { $A shell "am broadcast -a app.drivecast.SITE_DO --es do '$1'" >> $O/start.txt 2>&1; sleep 1; }   # as DriveCast TV hands on what his phone sends
@@ -54,6 +54,11 @@ elif [ "${2%-*}" = tod ]; then   # TOD's own pages as a visitor meets them (no a
   go "TOD: a match of tomorrow" '[{"url":"https://www.tod.tv/ar/sports/football","page":"https://www.tod.tv/ar/sports/football","name":"ليدز × إيفرتون","live":1,"site":"tod","sname":"TOD","wait":26,'"$LS"',"want":[["ليدز يونايتد","Leeds United"],["إيفرتون","Everton"]]}]'; sleep 32; shot r1-match; sleep 24; shot r2-match; save
   go "TOD: its sign-in" '[{"url":"https://www.tod.tv/ar/sign-in","page":"https://www.tod.tv/ar/sports/football","name":"ربط","live":1,"link":1,"site":"tod","sname":"TOD",'"$LS"',"want":[]}]'; sleep 22; shot r3-signin; tel "x someone@example.com"; sleep 2; shot r4-typed; save
   go "TOD: its channels" '[{"url":"https://www.tod.tv/ar/live","name":"قنوات","live":1,"site":"tod2","sname":"TOD","wait":20}]'; sleep 34; shot r5-live; save
+elif [ "$2" = thm ]; then   # Thmanyah: is a match's page before it begins the same number as its live one?
+  T() { echo '[{"url":"'$1'","name":"ثمانية","live":1,"site":"thm'$2'","sname":"ثمانية","ua":"own","wait":18,"free":1}]'; }
+  go "a match of yesterday by /match/" "$(T https://app.thmanyah.com/ar/match/9z626iz97an3l1ouhph1c8t90 1)"; sleep 40; shot w1; save
+  go "the same by /live/" "$(T https://app.thmanyah.com/ar/live/9z626iz97an3l1ouhph1c8t90 2)"; sleep 40; shot w2; save
+  go "today's by its two sides" '[{"url":"https://app.thmanyah.com/ar","page":"https://app.thmanyah.com/ar","name":"ضمك × الجبلين","live":1,"site":"thm3","sname":"ثمانية","ua":"own","wait":20,"list":"a[href*=\"/live/\"],a[href*=\"/match/\"]","want":[["ضمك"],["الجبلين"]]}]'; sleep 60; shot w3; save
 elif [ "$2" = asks ]; then
   go "Alkass 1" '[{"url":"https://shoof.alkass.net/live-tv?ch=one","name":"الكأس 1","live":1,"site":"alkass","sname":"شووف الكأس"}]'; sleep 16; shot u1-alkass; save; key 23; sleep 5; shot u3-alkass-hand; $A shell input tap 960 470; sleep 3; shot u4-google; sleep 8; shot u5-google; save
   go "AD Sports" '[{"url":"https://starzplay.com/ar/live","name":"أبوظبي الرياضية 1","live":1,"site":"starz","sname":"ستارزبلاي","press":["أبو ?ظبي الرياضية ?1|AD Sports ?1"]}]'; sleep 16; shot u2-starz; save
