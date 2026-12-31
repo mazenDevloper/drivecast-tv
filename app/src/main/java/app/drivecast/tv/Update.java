@@ -122,6 +122,14 @@ public class Update extends BroadcastReceiver {
 
     // ---- 🏛️ the site player (branch site-player: its own app, its own release): fetched and put on the TV the same way, when it is first needed or is older than its release
     static final String SITE = "app.drivecast.site", SITEREL = "https://github.com/mazenDevloper/drivecast-tv/releases/download/site-player/DriveCastSite.apk";
+    /** 📋 what «انسخ تقرير المواقع» copies: what is on this TV, what became of the player's coming, and what the pages said (31 Dec: it had said «no report» when nothing could come at all). No address and no name in it */
+    static String siteReport(Context c) {
+        StringBuilder o = new StringBuilder("DriveCast " + BuildConfig.VERSION_CODE + (BuildConfig.LITE ? " lite" : "") + " · المشغّل ");
+        try { android.content.pm.PackageInfo p = c.getPackageManager().getPackageInfo(SITE, 0); long v = Build.VERSION.SDK_INT >= 28 ? p.getLongVersionCode() : p.versionCode; o.append(v); } catch (Exception e) { o.append("غير موجود"); }
+        o.append(" · Android ").append(Build.VERSION.RELEASE).append(" · ").append(Build.MODEL); try { android.os.StatFs s = new android.os.StatFs(android.os.Environment.getDataDirectory().getPath()); long mb = s.getAvailableBytes() >> 20; o.append(" · فاضي ").append(mb).append(" MB"); } catch (Exception ignored) { } o.append(" · adb ").append(SelfAdb.last.isEmpty() ? "-" : SelfAdb.last).append(siteBusy ? " · ينزل الحين" : "").append('\n');
+        int n = 0; for (String l : Crash.read(c).split("\n")) if (n < 8 && (l.contains("site player") || l.contains("site-get") || l.contains("site:"))) { n++; l = l.replaceAll("https?://\\S+", "…"); o.append(l.length() > 260 ? l.substring(0, 260) : l).append('\n'); }
+        return o.append(PlayerActivity.siteLogs()).toString().trim();
+    }
     private static volatile boolean siteBusy;
     /** one at a time: asked for again while it comes, the first goes on (its word goes to whatever page is on the screen) */
     static void site(Context a, Progress p) {
@@ -151,6 +159,8 @@ public class Update extends BroadcastReceiver {
             p.at("install", 100); String q = f.getAbsolutePath().replace("'", ""), out = "";
             try {
                 out = SelfAdb.shell(a, "cp '" + q + "' /data/local/tmp/dcsite.apk && chmod 644 /data/local/tmp/dcsite.apk && pm install -r -d /data/local/tmp/dcsite.apk 2>&1; rm -f /data/local/tmp/dcsite.apk", 60000, 240000).trim(); if (out.contains("Success")) { f.delete(); p.at("done", 100); return; } Crash.note(a, "site player (pm): " + head(out));
+                if (out.contains("UPDATE_INCOMPATIBLE") || out.contains("signatures do not match")) {   // the one there was put on by hand from somewhere else, with another key: this file is ours (seen above), so it takes its place
+                    out = SelfAdb.shell(a, "pm uninstall " + SITE + " >/dev/null 2>&1; cp '" + q + "' /data/local/tmp/dcsite.apk && chmod 644 /data/local/tmp/dcsite.apk && pm install -r -d /data/local/tmp/dcsite.apk 2>&1; rm -f /data/local/tmp/dcsite.apk", 60000, 240000).trim(); if (out.contains("Success")) { f.delete(); p.at("done", 100); return; } Crash.note(a, "site player (pm, anew): " + head(out)); }
                 if (out.isEmpty() || out.contains("space") || out.contains("STORAGE")) { p.at("install", 100); out = SelfAdb.shell(a, "cat '" + q + "' | pm install -r -d -S " + f.length() + " 2>&1", 60000, 240000).trim(); if (out.contains("Success")) { f.delete(); p.at("done", 100); return; } Crash.note(a, "site player (pm, straight): " + head(out)); }   // (little room: without the second copy)
             } catch (Exception e) { Crash.note(a, "site player adb: " + e.getMessage()); }
             if (out.contains("STORAGE") || out.contains("space")) { f.delete(); p.at("error|مساحة التلفزيون ما تكفي — يحتاج نص جيجا فاضية، احذف تطبيق ما تستخدمه", 0); return; }

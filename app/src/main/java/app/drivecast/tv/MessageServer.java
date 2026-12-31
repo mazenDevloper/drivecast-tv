@@ -155,7 +155,7 @@ public class MessageServer extends Service {
             else if (first.startsWith("GET /goals")) reply(s.getOutputStream(), "application/json", pageCall("window.remoteGoals ? remoteGoals() : '{\"g\":[]}'", true));   // 🎬 the web remote's goals
             else if (first.startsWith("GET /madar")) reply(s.getOutputStream(), "text/plain", Access.set(this).getString("madarRelay", ""));   // the relay's code (sys-…)
             else if (first.startsWith("GET /now")) { org.json.JSONObject o = PlayerActivity.probe(); if (o == null) o = VodActivity.probe(); reply(s.getOutputStream(), "application/json", o == null ? "{}" : o.toString()); }   // what plays and whether its picture moves (an account's address never in it)
-            else if (first.startsWith("GET /sitelog")) reply(s.getOutputStream(), "text/plain", PlayerActivity.siteLogs());
+            else if (first.startsWith("GET /sitelog")) reply(s.getOutputStream(), "text/plain", Update.siteReport(this));
             else if (first.startsWith("GET /playtest.jpg")) { byte[] j = PlayTest.sheet(); replyBytes(s.getOutputStream(), j == null ? "text/plain" : "image/jpeg", j == null ? "none".getBytes(StandardCharsets.UTF_8) : j); }   // ▶️ the open channels' pictures from the last test
             else if (first.startsWith("GET /playtest")) reply(s.getOutputStream(), "application/json", PlayTest.state());
             else if (first.startsWith("GET /crash")) reply(s.getOutputStream(), "text/plain", Crash.read(this));   // the last problems (Crash.java)
