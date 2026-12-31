@@ -76,7 +76,12 @@ function touch(e) {
 }
 const plays = v => !v.paused && v.readyState > 2 && v.currentTime > 0;
 // no end, or an end that moves on: a live picture. A clip of a fixed length is a promo or an advertisement; a very long one is a match shown again
-const endless = v => { const d = v.duration; if (d === Infinity || d > 2e5) return true; if (d !== d) return false; if (v.__d0 === undefined) v.__d0 = d; return d > v.__d0 + 1; };
+// ⚡ (1 Jan: «بطء في التحميل») many players give a live picture an end that moves on only with its next piece, four to ten seconds later, and so long the page itself was shown as if an advertisement played.
+// Where it starts says it at once: a clip starts at its beginning, a live picture is joined near its end, or leaps there (known only of a video whose start was seen here)
+const endless = v => { const d = v.duration; if (d === Infinity || d > 2e5) return true; if (d !== d) return false; if (v.__d0 === undefined) v.__d0 = d; if (d > v.__d0 + 1) return true; const t = v.currentTime; return v.__t0 !== undefined && v.__new === v.currentSrc && d - t < 240 && (v.__t0 > 4 || t - v.__t0 > (performance.now() - v.__n0) / 1000 + 5); };
+for (const q of ['loadedmetadata', 'playing', 'durationchange']) document.addEventListener(q, e => {
+  const v = e.target; if (v.tagName !== 'VIDEO') return; if (q === 'loadedmetadata') { v.__new = /^blob:/.test(v.currentSrc) ? v.currentSrc : ''; v.__t0 = v.__d0 = undefined; } else if (q === 'playing') { if (v.__new && v.__new === v.currentSrc && v.__t0 === undefined) { v.__t0 = v.currentTime; v.__n0 = performance.now(); } } else if (C && C.mode === 'live' && !begun && !done && plays(v)) setTimeout(look, 0);
+}, true);
 
 // 🔊 (30 Dec: «يبدأ التشغيل صامت») a page starts its picture muted (a browser lets only a silent one start by itself) and puts its own setting back after each part of the programme: sound
 // given once at the start was lost. While it plays here it has sound, at every look and the moment the page takes it away
@@ -223,7 +228,7 @@ function picture() {
     say({ k: 'at', t: m.currentTime | 0, d: isFinite(m.duration) && !endless(m) ? m.duration | 0 : 0, p: false, m: m.muted, h: m.videoHeight }); return true;
   }
   if (begun && x && hold) { say({ k: 'at', t: x.currentTime | 0, d: 0, p: true, h: x.videoHeight }); return true; }
-  if (on.length) { clip++; big(false); say({ ad: true }); if (!begun && clip > 150) why('promo'); return true; }   // an advertisement, or a promo that never ends
+  if (on.length) { clip++; if (!begun && clip < 4 && on.every(v => v.__new) && !ADS()) return true; big(false); say({ ad: true }); if (!begun && clip > 150) why('promo'); return true; }   // an advertisement, or a promo that never ends
   if (begun) { if (++still > 2) clean(false); if (still === 4) say({ k: 'wait' }); if (still % 4 === 2 && x && x.isConnected && x.paused && !x.ended) x.play().catch(() => {}); if (still === 40) why('cut'); return true; }
   return false;
 }
@@ -270,6 +275,7 @@ function quick() {
   if (m && !m.moved && C.had && now - m.t > 1800 && C.full && (C.acts || 0) < 8) { const e = watch(); if (e) { if (!stood(e, 500)) return; act(e, text(e).slice(0, 50)); C.next = now + 5000; return; } }   // (a channel pressed in the guide may open a sheet with «watch» on it)
   if (C.brief && m && !m.moved && now - m.t > 3800) { done = 1; return say({ k: 'anew', dumb: 1 }); }   // (it was only a word of the page: the channel has its own address)
   if (m && !m.moved && now - m.t < 3800) return; if (m && !m.moved && m.old && plays(m.old)) { if (!m.again && now - m.t < 10000) { act(m.e, '', 1); C.mark.again = 1; } return; }   // (what played before still plays: that press was not heard)
+  const w = videos().filter(v => v.paused && !v.ended && v.readyState > 1 && area(v) > 9000 && seen(v)).sort((a, b) => area(b) - area(a))[0]; if (w !== C.idle) { C.idle = w; C.idled = now; } else if (w && now - C.idled > 900 && (C.kicks || 0) < 4) { C.kicks = (C.kicks || 0) + 1; C.idled = now + 2500; w.play().catch(() => {}); }   // (its picture is there and waits for nothing but «play»)
   if (busy()) { C.eye = 0; return; } if ((C.acts || 0) > 7 || !C.full) return;
   if (m && !m.moved && !m.again && m.e.isConnected && seen(m.e) && C.step) { act(m.e, '', 1); C.mark.again = 1; C.next = now + 4000; return; }
   const p = middle(); if (p) { if (!stood(p, 700)) return; act(p, 'play', (C.mids = (C.mids || 0) + 1) % 2 === 0); C.next = now + 14000; return; }
