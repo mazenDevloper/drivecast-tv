@@ -1,0 +1,27 @@
+--------- beginning of main
+12-31 18:37:34.620  3378  3378 I DCS     : === from the 25th minute
+12-31 18:37:38.337  3391  3391 I DCS     : open shahid.mbc.net/ar/player/episodes/x/id-…
+12-31 18:37:50.040  3391  3391 I DCS     : plays 0 s · silent
+12-31 18:37:51.040  3391  3391 I DCS     : plays 0 s · silent
+12-31 18:37:51.966  3391  3391 I DCS     : plays 0 s · silent
+12-31 18:37:52.241  3391  3391 I DCS     : plays 0 s · silent
+12-31 18:37:53.278  3391  3391 I DCS     : plays 0 s · silent
+12-31 18:37:54.710  3391  3391 I DCS     : plays 0 s · silent
+12-31 18:37:59.223  3391  3391 I DCS     : plays 1499 s · sound
+12-31 18:38:14.560  3391  3391 I DCS     : plays 1510 s · sound
+12-31 18:38:19.583  5771  5771 I DCS     : === nine minutes on
+12-31 18:38:30.457  3391  3391 I DCS     : plays 2049 s · sound
+12-31 18:38:42.865  6578  6578 I DCS     : === back
+12-31 18:38:45.643  3391  3391 I DCS     : plays 1826 s · sound
+12-31 18:39:01.287  3391  3391 I DCS     : plays 1840 s · sound
+12-31 18:39:02.371  6857  6857 I DCS     : === held
+12-31 18:39:15.637  3391  3391 I DCS     : open shahid.mbc.net/ar/player/episodes/x/id-…
+12-31 18:39:25.814  3391  3391 I DCS     : plays 0 s · silent
+12-31 18:39:26.777  3391  3391 I DCS     : plays 0 s · silent
+12-31 18:39:26.786  7579  7579 I DCS     : === to the end
+12-31 18:39:27.889  3391  3391 I DCS     : plays 0 s · silent
+12-31 18:39:29.934  3391  3391 I DCS     : plays 0 s · silent
+12-31 18:39:30.323  3391  3391 I DCS     : plays 0 s · silent
+12-31 18:39:32.288  3391  3391 I DCS     : plays 0 s · silent
+12-31 18:39:34.156  3391  3391 I DCS     : plays 1 s · sound
+12-31 18:39:49.273  3391  3391 I DCS     : plays 14 s · sound
