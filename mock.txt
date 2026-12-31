@@ -1,0 +1,15 @@
+mock on 8123
+GET /ar out
+GET /ar/sign-in out
+GET /ar/code?m=someone%40example.com&c=123456 out
+CODE 123456
+GET /ar out
+GET /ar/sports/football out
+GET /ar/pick?p=m&to=%2Far%2Fsports%2Ffootball out
+GET /ar/sports/football out
+GET /ar/sports/football/premier-league/regular-season/fulham-vs-arsenal-5051592 out
+GET /gone/x-vs-y-1 out
+GET /ar/sports/football out
+GET /ar/sports/football/premier-league/regular-season/fulham-vs-arsenal-5051592 out
+GET /ar/sports/football/premier-league/regular-season/nottingham-forest-vs-wolverhampton-wanderers-5051700 out
+GET /ar/sports/football/premier-league/regular-season/nottingham-forest-vs-wolverhampton-wanderers-5051700 out

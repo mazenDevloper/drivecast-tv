@@ -1,0 +1,68 @@
+--------- beginning of main
+12-31 23:03:48.828  3768  3768 I DCS     : === his account linked
+12-31 23:03:52.607  3785  3785 I DCS     : engine started in 1870 ms
+12-31 23:03:52.616  3785  3785 I DCS     : open 10.0.2.2/ar
+12-31 23:03:52.624  3785  3785 I DCS     : signing in
+12-31 23:03:56.481  3785  3785 I DCS     : opened its sign-in
+12-31 23:04:32.500  3785  3785 I DCS     : signed in
+12-31 23:04:32.501  3785  3785 I DCS     : open 10.0.2.2/ar/sports/football
+12-31 23:04:37.029  3785  3785 I DCS     : chose the first profile
+12-31 23:04:40.053  3785  3785 I DCS     : lists 6 matches
+12-31 23:04:46.058  3785  3785 I DCS     : page: {"k":"why","q":2,"code":"linked","path":"10.0.2.2:8123\/ar\/sports\/football","links":["\/ar","\/ar\/sports\/football","\/ar\/me","\/ar\/sports\/football\/premier-league\/regular-season\/fulham-vs-arsenal-5051592","\/ar\/sports\/football\/premier-league\/regular-season\/nottingham-forest-vs-wolverhampton-wanderers-5051700","\/ar\/sports\/football\/premier-league\/regular-season\/alav-s-vs-espanyol-5054726","\/ar\/sports\/football\/premier-league\/regular-season\/leeds-united-vs-everton-5051601","\/ar\/sports\/football\/premier-league\/regular-season\/manchester-united-vs-sunderland-5051589","\/ar\/sports\/football\/premier-league\/regular-season\/everton-vs-manchester-city-5051590"],"title":"قناة التجربة","video":[],"words":"الرئيسية الرياضة حسابي المنافسات المباشرة والقادمة مباشر فولهام أرسنالمباشر نوتنجهام فورست ولفرهامبتون20:00 1 January 2027 ديبورتيفو ألافيس إسبانيول20:00 1 January 2027 ليدز يونايتد إيفرتونمباشر مانشستر يونايتد سندرلاند20:00 1 January 2027 إيفرتون مانشستر سيتي كل الرياضة في مكان واحد. كل الرياضة في مكان واحد. كل الرياضة في مكان واحد. كل الرياضة في مكان واحد. كل الرياضة في مكان واحد. كل الرياضة في ","buttons":["الرئيسية","الرياضة","حسابي","مباشر فولهام أرسنال","Watch فولهام ضد أرسنال","Watch الدوري الإنجليزي الممتاز","Watch فولهام","Watch أرسنال","مباشر نوتنجهام فورست ولفرهامبتون","Watch نوتنجهام فورست ضد ولفرهامبتون","Watch نوتنجهام فورست","Watch ولفرهامبتون","20:00 1 January 2027 ديبورتيفو ألافيس إس","Watch ديبورتيفو ألافيس ضد إسبانيول","Watch ديبورتيفو ألافيس","Watch إسبانيول","20:00 1 January 2027 ليدز يونايتد إيفرتو","Watch ليدز يونايتد ضد إيفرتون","Watch ليدز يونايتد","Watch إيفرتون","مباشر مانشستر يونايتد سندرلاند","Watch مانشستر يونايتد ضد سندرلاند","Watch مانشستر يونايتد","Watch سندرلاند","20:00 1 January 2027 إيفرتون مانشستر سيت","Watch إيفرتون ضد مانشستر سيتي","Watch مانشستر سيتي"]}
+12-31 23:04:46.059  3785  3785 I DCS     : answer linked
+12-31 23:05:00.759  6621  6621 I DCS     : === a match on its own page
+12-31 23:05:02.294  6628  6628 I DCS     : engine started in 674 ms
+12-31 23:05:02.296  6628  6628 I DCS     : open 10.0.2.2/ar/sports/football/premier-league/regular-season/fulham-vs-arsenal-5051592
+12-31 23:05:03.072  6628  6628 I DCS     : its words are here after 0.3 s
+12-31 23:05:05.787  6628  6628 I DCS     : pressed «شاهد الآن»
+12-31 23:05:05.837  6628  6628 I DCS     : picture 3.5 s after OK (3.1 s on the page) · 640
+12-31 23:05:05.846  6628  6628 I DCS     : time: answered 0.1 · its page 0.4 · ours 0.4 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 3.5
+12-31 23:05:05.847  6628  6628 I DCS     : plays 0 s · sound · 360
+12-31 23:05:07.762  6628  6628 I DCS     : guide: |Watch فولهام (1134 246) |Watch أرسنال (1014 246) |Watch نوتنجهام فور (886 478) |Watch الدوري الإنج (585 478) |Watch نوتنجهام فور (380 478) |Watch ولفرهامبتون (74 478) |Watch ديبورتيفو أل (911 598) |Watch الدوري الإنج (444 598) |Watch ديبورتيفو أل (237 598) |Watch إسبانيول (1084 636) |Watch ليدز يونايتد (965 718) |Watch الدوري الإنج (498 718) |Watch ليدز يونايتد (335 718) |Watch إيفرتون (107 718) |Watch مانشستر يونا (921 838) |Watch الدوري الإنج (619 838) |Watch مانشستر يونا (420 838) |Watch سندرلاند (149 838) |Watch إيفرتون ضد م (939 920) |Watch الدوري الإنج (472 920) |Watch إيفرتون (340 920) |Watch مانشستر سيتي (87 920)
+12-31 23:05:07.762  6628  6628 I DCS     : one of them: img.* < a.* < body.__dca < html.
+12-31 23:05:07.762  6628  6628 I DCS     : its words: الرئيسية · الرياضة · حسابي · فولهام ضد أرسنال · Watch فولهام · Watch أرسنال · Watch نوتنجهام فورست · Watch ولفرهامبتون · Watch ديبورتيفو ألافيس · Watch إسبانيول · Watch ليدز يونايتد · Watch إيفرتون · Watch مانشستر يونايتد · Watch سندرلاند · Watch مانشستر سيتي · sound 1 · مباشر · 20:00 1 January 2027
+12-31 23:05:09.767  6628  6628 I DCS     : lists 5 matches
+12-31 23:05:27.080  7081  7081 I DCS     : === its address changed
+12-31 23:05:28.696  7088  7088 I DCS     : engine started in 812 ms
+12-31 23:05:28.697  7088  7088 I DCS     : open 10.0.2.2/gone/x-vs-y-1
+12-31 23:05:49.983  7088  7088 I DCS     : page: {"k":"why","q":2,"code":"lost","path":"10.0.2.2:8123\/gone\/x-vs-y-1","links":[],"title":"","video":[],"words":"","buttons":[]}
+12-31 23:05:49.983  7088  7088 I DCS     : answer lost
+12-31 23:05:49.983  7088  7088 I DCS     : not on its own page: looked for on the site
+12-31 23:05:49.984  7088  7088 I DCS     : open 10.0.2.2/ar/sports/football
+12-31 23:05:54.524  7088  7088 I DCS     : lists 6 matches
+12-31 23:05:54.525  7088  7088 I DCS     : chose «مباشر فولهام أرسنال»
+12-31 23:05:54.525  7088  7088 I DCS     : open 10.0.2.2/ar/sports/football/premier-league/regular-season/fulham-vs-arsenal-5051592
+12-31 23:05:55.295  7088  7088 I DCS     : its words are here after 0.0 s
+12-31 23:05:57.690  7088  7088 I DCS     : pressed «شاهد الآن»
+12-31 23:05:57.736  7088  7088 I DCS     : picture 29.0 s after OK (2.4 s on the page) · 640
+12-31 23:05:57.761  7088  7088 I DCS     : time: answered 0.0 · its page 0.1 · ours 0.8 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 3.2
+12-31 23:05:57.766  7088  7088 I DCS     : plays 0 s · sound · 360
+12-31 23:06:01.648  7088  7088 I DCS     : lists 5 matches
+12-31 23:06:18.658  7088  7088 I DCS     : plays 20 s · sound · 360
+12-31 23:06:28.958  7471  7471 I DCS     : engine started in 842 ms
+12-31 23:06:28.959  7471  7471 I DCS     : open 10.0.2.2/ar/sports/football/premier-league/regular-season/nottingham-forest-vs-wolverhampton-wanderers-5051700
+12-31 23:06:31.430  7471  7471 I DCS     : its words are here after 2.1 s
+12-31 23:06:37.434  7471  7471 I DCS     : lists 5 matches
+12-31 23:06:55.436  7471  7471 I DCS     : guide: |Watch نوتنجهام فور (1050 246) |Watch ولفرهامبتون (887 246) |Watch فولهام ضد أر (1014 418) |Watch الدوري الإنج (712 418) |Watch فولهام (592 418) |Watch أرسنال (414 418) |Watch ديبورتيفو أل (911 500) |Watch الدوري الإنج (444 500) |Watch ديبورتيفو أل (237 500) |Watch إسبانيول (1084 538) |Watch ليدز يونايتد (965 620) |Watch الدوري الإنج (498 620) |Watch ليدز يونايتد (335 620) |Watch إيفرتون (107 620) |Watch مانشستر يونا (921 740) |Watch الدوري الإنج (619 740) |Watch مانشستر يونا (420 740) |Watch سندرلاند (149 740) |Watch إيفرتون ضد م (939 822) |Watch الدوري الإنج (472 822) |Watch إيفرتون (340 822) |Watch مانشستر سيتي (87 822)
+12-31 23:06:55.437  7471  7471 I DCS     : one of them: img.* < a.* < body. < html.
+12-31 23:06:55.438  7471  7471 I DCS     : its words: الرئيسية · الرياضة · حسابي · Watch نوتنجهام فورست · Watch ولفرهامبتون · إلى الملعب · مباشر فولهام أرسنال · Watch فولهام ضد أرسنال · Watch فولهام · Watch أرسنال · Watch ديبورتيفو ألافيس · Watch إسبانيول · Watch ليدز يونايتد · Watch إيفرتون · Watch مانشستر يونايتد · Watch سندرلاند · Watch مانشستر سيتي · مباشر · 20:00 1 January 2027
+12-31 23:06:55.439  7471  7471 I DCS     : page: {"k":"why","q":2,"code":"none","path":"10.0.2.2:8123\/ar\/sports\/football\/premier-league\/regular-season\/nottingham-forest-vs-wolverhampton-wanderers-5051700","links":["\/ar","\/ar\/sports\/football","\/ar\/me","\/ar\/sports\/football\/premier-league\/regular-season\/fulham-vs-arsenal-5051592","\/ar\/sports\/football\/premier-league\/regular-season\/alav-s-vs-espanyol-5054726","\/ar\/sports\/football\/premier-league\/regular-season\/leeds-united-vs-everton-5051601","\/ar\/sports\/football\/premier-league\/regular-season\/manchester-united-vs-sunderland-5051589","\/ar\/sports\/football\/premier-league\/regular-season\/everton-vs-manchester-city-5051590"],"title":"قناة التجربة","video":["4\/1\/0\/0"],"words":"الرئيسية الرياضة حسابي نوتنجهام فورست ضد ولفرهامبتون إلى الملعب المنافسات المباشرة والقادمة مباشر فولهام أرسنال20:00 1 January 2027 ديبورتيفو ألافيس إسبانيول20:00 1 January 2027 ليدز يونايتد إيفرتونمباشر مانشستر يونايتد سندرلاند20:00 1 January 2027 إيفرتون مانشستر سيتي","buttons":["الرئيسية","الرياضة","حسابي","Watch نوتنجهام فورست","Watch ولفرهامبتون","إلى الملعب","مباشر فولهام أرسنال","Watch فولهام ضد أرسنال","Watch الدوري الإنجليزي الممتاز","Watch فولهام","Watch أرسنال","20:00 1 January 2027 ديبورتيفو ألافيس إس","Watch ديبورتيفو ألافيس ضد إسبانيول","Watch ديبورتيفو ألافيس","Watch إسبانيول","20:00 1 January 2027 ليدز يونايتد إيفرتو","Watch ليدز يونايتد ضد إيفرتون","Watch ليدز يونايتد","Watch إيفرتون","مباشر مانشستر يونايتد سندرلاند","Watch مانشستر يونايتد ضد سندرلاند","Watch مانشستر يونايتد","Watch سندرلاند","20:00 1 January 2027 إيفرتون مانشستر سيت","Watch إيفرتون ضد مانشستر سيتي","Watch مانشستر سيتي"]}
+12-31 23:06:55.439  7471  7471 I DCS     : answer none
+12-31 23:07:01.571  7471  7471 I DCS     : by hand
+12-31 23:07:08.506  7471  7471 I DCS     : by hand: 10.0.2.2/ar/sports/football/premier-league/regular-season/nottingham-forest-vs-wolverhampton-wanderers-5051700 «إلى الملعب»
+12-31 23:07:08.535  7471  7471 I DCS     : its words are here after 0.0 s
+12-31 23:07:09.507  7471  7471 I DCS     : time: answered 0.0 · its page 0.3 · ours 39.5 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 40.5
+12-31 23:07:09.513  7471  7471 I DCS     : plays 5 s · sound · 360
+12-31 23:07:13.526  7471  7471 I DCS     : guide: |Watch نوتنجهام فور (1050 246) |Watch ولفرهامبتون (887 246) |Watch فولهام ضد أر (1014 478) |Watch الدوري الإنج (712 478) |Watch فولهام (592 478) |Watch أرسنال (414 478) |Watch ديبورتيفو أل (911 560) |Watch الدوري الإنج (444 560) |Watch ديبورتيفو أل (237 560) |Watch إسبانيول (1084 598) |Watch ليدز يونايتد (965 680) |Watch الدوري الإنج (498 680) |Watch ليدز يونايتد (335 680) |Watch إيفرتون (107 680) |Watch مانشستر يونا (921 800) |Watch الدوري الإنج (619 800) |Watch مانشستر يونا (420 800) |Watch سندرلاند (149 800) |Watch إيفرتون ضد م (939 882) |Watch الدوري الإنج (472 882) |Watch إيفرتون (340 882) |Watch مانشستر سيتي (87 882)
+12-31 23:07:13.526  7471  7471 I DCS     : one of them: img.* < a.* < body.__dca < html.
+12-31 23:07:13.526  7471  7471 I DCS     : its words: الرئيسية · الرياضة · حسابي · Watch نوتنجهام فورست · Watch ولفرهامبتون · مباشر فولهام أرسنال · Watch فولهام ضد أرسنال · Watch فولهام · Watch أرسنال · Watch ديبورتيفو ألافيس · Watch إسبانيول · Watch ليدز يونايتد · Watch إيفرتون · Watch مانشستر يونايتد · Watch سندرلاند · Watch مانشستر سيتي · sound 9 · مباشر · 20:00 1 January 2027
+12-31 23:07:15.531  7471  7471 I DCS     : lists 5 matches
+12-31 23:07:16.718  7809  7809 I DCS     : === then by itself
+12-31 23:07:18.342  7816  7816 I DCS     : engine started in 768 ms
+12-31 23:07:18.369  7816  7816 I DCS     : open 10.0.2.2/ar/sports/football/premier-league/regular-season/nottingham-forest-vs-wolverhampton-wanderers-5051700
+12-31 23:07:19.049  7816  7816 I DCS     : its words are here after 0.3 s
+12-31 23:07:21.840  7816  7816 I DCS     : pressed «إلى الملعب»
+12-31 23:07:21.887  7816  7816 I DCS     : picture 3.5 s after OK (3.1 s on the page) · 640
+12-31 23:07:21.889  7816  7816 I DCS     : time: answered 0.1 · its page 0.3 · ours 0.4 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 3.5
+12-31 23:07:21.970  7816  7816 I DCS     : plays 0 s · sound · 360
+12-31 23:07:26.184  7816  7816 I DCS     : lists 5 matches

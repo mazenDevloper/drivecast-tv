@@ -1,0 +1,44 @@
+12-31 23:03:52.023  3785  3901 I GeckoSession: zerdatime 48591 - chrome startup finished
+12-31 23:03:52.607  3785  3785 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@b016a96
+12-31 23:03:52.632  3785  3785 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+12-31 23:03:53.365  3785  3785 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/ar
+12-31 23:03:56.821  3785  3785 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/ar/sign-in
+12-31 23:04:06.384  5327  5353 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 23:04:06.853  5464  5482 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 23:04:14.735  4127  4155 E Isolated Web Content: [JavaScript Error: "uncaught exception: undefined"]
+12-31 23:04:18.962  4127  4155 E Isolated Web Content: [JavaScript Error: "uncaught exception: undefined"]
+12-31 23:04:26.477  3785  3785 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/ar
+12-31 23:04:32.506  3785  3785 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+12-31 23:04:32.506  3785  3785 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+12-31 23:04:32.506  3785  3785 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+12-31 23:04:33.022  3785  3785 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/ar/sports/football
+12-31 23:04:37.044  3785  3785 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/ar/sports/football
+12-31 23:04:47.837  3785  3785 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+12-31 23:04:47.857  3785  3785 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 23:04:54.854  3785  3785 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 23:05:02.164  6628  6652 I GeckoSession: zerdatime 118732 - chrome startup finished
+12-31 23:05:02.294  6628  6628 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@b016a96
+12-31 23:05:02.686  6628  6628 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/ar/sports/football/premier-league/regular-season/fulham-vs-arsenal-5051592
+12-31 23:05:02.734  6628  6628 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 23:05:02.734  6628  6628 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 23:05:28.416  7088  7112 I GeckoSession: zerdatime 144984 - chrome startup finished
+12-31 23:05:28.695  7088  7088 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@b016a96
+12-31 23:05:28.942  7088  7088 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/gone/x-vs-y-1
+12-31 23:05:50.501  7088  7088 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/ar/sports/football
+12-31 23:05:54.552  7088  7088 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/ar/sports/football/premier-league/regular-season/fulham-vs-arsenal-5051592
+12-31 23:05:54.639  7088  7088 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 23:05:54.641  7088  7088 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 23:06:28.688  7471  7495 I GeckoSession: zerdatime 205255 - chrome startup finished
+12-31 23:06:28.958  7471  7471 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@b016a96
+12-31 23:06:29.226  7471  7471 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/ar/sports/football/premier-league/regular-season/nottingham-forest-vs-wolverhampton-wanderers-5051700
+12-31 23:06:29.268  7471  7471 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 23:06:29.268  7471  7471 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 23:07:01.578  7471  7471 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+12-31 23:07:08.535  7471  7471 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+12-31 23:07:08.535  7471  7471 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+12-31 23:07:08.535  7471  7471 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+12-31 23:07:18.147  7816  7840 I GeckoSession: zerdatime 254715 - chrome startup finished
+12-31 23:07:18.339  7816  7816 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@b016a96
+12-31 23:07:18.675  7816  7816 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/ar/sports/football/premier-league/regular-season/nottingham-forest-vs-wolverhampton-wanderers-5051700
+12-31 23:07:18.729  7816  7816 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 23:07:18.729  7816  7816 D GeckoSession: handleMessage: GeckoView:ContentPermission
