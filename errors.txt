@@ -1,0 +1,50 @@
+12-31 16:10:54.437  3389  3550 I GeckoSession: zerdatime 68229 - chrome startup finished
+12-31 16:10:54.755  3389  3389 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@a9b8dad
+12-31 16:10:55.928  3389  3389 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://shahid.mbc.net/ar/player/episodes/x/id-49924271321220
+12-31 16:10:57.797  3389  3389 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://shahid.mbc.net/ar/player/episodes/x/id-49924271321220
+12-31 16:10:59.507  3998  4023 E Isolated Web Content: [JavaScript Error: "Cookie “WZRK_S_65W-567-675Z:65W-567-675Z” has been rejected for invalid domain." {file: "https://shahid.mbc.net/ar/player/episodes/x/id-49924271321220" line: 0}]
+12-31 16:10:59.745  3389  3389 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 16:10:59.745  3389  3389 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 16:11:01.629  3389  3389 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 16:11:02.519  3389  3550 E GeckoConsole: [JavaScript Error: "uncaught exception: No listener for GeckoView:PushGetSubscription"]
+12-31 16:11:02.546  3998  4023 E Isolated Web Content: [JavaScript Error: "Cookie “mptest” has been rejected for invalid domain." {file: "https://shahid.mbc.net/ar/player/episodes/x/id-49924271321220" line: 0}]
+12-31 16:11:02.547  3998  4023 E Isolated Web Content: [JavaScript Error: "Cookie “mptest” has been rejected for invalid domain." {file: "https://shahid.mbc.net/ar/player/episodes/x/id-49924271321220" line: 0}]
+12-31 16:11:02.548  3998  4023 E Isolated Web Content: [JavaScript Error: "Cookie “mptest” has been rejected for invalid domain." {file: "https://shahid.mbc.net/ar/player/episodes/x/id-49924271321220" line: 0}]
+12-31 16:11:02.584  3998  4023 E Isolated Web Content: [JavaScript Error: "AbortError: Error retrieving push subscription."]
+12-31 16:11:02.724  3998  4023 E Isolated Web Content: [JavaScript Error: "XML Parsing Error: no root element found
+12-31 16:11:03.084  3389  3389 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 16:11:03.095  3389  3389 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 16:11:03.460  3998  4023 E Isolated Web Content: [JavaScript Error: "Cookie “mptest” has been rejected for invalid domain." {file: "https://shahid.mbc.net/ar/player/episodes/x/id-49924271321220" line: 0}]
+12-31 16:11:10.217  5473  5509 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 16:11:15.971  5921  5942 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 16:11:57.773  6774  6815 I GeckoSession: zerdatime 131566 - chrome startup finished
+12-31 16:11:57.821  6774  6774 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@e6fb0fb
+12-31 16:11:58.415  6774  6774 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://shahid.mbc.net/ar/player/episodes/x/id-49924271321580
+12-31 16:11:58.919  6774  6774 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://shahid.mbc.net/ar/player/episodes/x/id-49924271321580
+12-31 16:11:59.646  7019  7041 E Isolated Web Content: [JavaScript Error: "Cookie “test_WZRK_G2:65W-567-675Z” has been rejected for invalid domain." {file: "https://shahid.mbc.net/ar/player/episodes/x/id-49924271321580" line: 0}]
+12-31 16:12:00.158  6774  6774 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 16:12:00.158  6774  6774 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 16:12:00.251  6774  6774 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 16:12:00.325  7019  7041 E Isolated Web Content: [JavaScript Error: "Cookie “mptest” has been rejected for invalid domain." {file: "https://shahid.mbc.net/ar/player/episodes/x/id-49924271321580" line: 0}]
+12-31 16:12:00.693  6774  6815 E GeckoConsole: [JavaScript Error: "uncaught exception: No listener for GeckoView:PushGetSubscription"]
+12-31 16:12:00.777  7019  7041 E Isolated Web Content: [JavaScript Error: "AbortError: Error retrieving push subscription."]
+12-31 16:12:00.802  7019  7041 E Isolated Web Content: [JavaScript Error: "XML Parsing Error: no root element found
+12-31 16:12:01.082  6774  6774 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 16:12:01.089  6774  6774 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 16:13:00.782  6774  6774 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+12-31 16:13:00.965  6774  6774 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 16:13:01.127  6774  6774 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 16:13:05.087  7618  7652 I GeckoSession: zerdatime 198879 - chrome startup finished
+12-31 16:13:05.163  7618  7618 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@e6fb0fb
+12-31 16:13:05.670  7618  7618 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://shahid.mbc.net/ar/player/episodes/x/id-49924271321220
+12-31 16:13:06.058  7618  7618 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://shahid.mbc.net/ar/player/episodes/x/id-49924271321220
+12-31 16:13:06.734  7789  7837 E Isolated Web Content: [JavaScript Error: "Cookie “test_WZRK_G2:65W-567-675Z” has been rejected for invalid domain." {file: "https://shahid.mbc.net/ar/player/episodes/x/id-49924271321220" line: 0}]
+12-31 16:13:06.956  7618  7618 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 16:13:06.969  7618  7618 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 16:13:07.210  7618  7618 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 16:13:07.259  7789  7837 E Isolated Web Content: [JavaScript Error: "Cookie “mptest” has been rejected for invalid domain." {file: "https://shahid.mbc.net/ar/player/episodes/x/id-49924271321220" line: 0}]
+12-31 16:13:08.038  7618  7618 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 16:13:08.040  7618  7618 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 16:13:08.508  7618  7652 E GeckoConsole: [JavaScript Error: "uncaught exception: No listener for GeckoView:PushGetSubscription"]
+12-31 16:13:08.510  7789  7837 E Isolated Web Content: [JavaScript Error: "AbortError: Error retrieving push subscription."]
+12-31 16:13:38.508  7977  7977 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
