@@ -388,13 +388,22 @@ public class HomeActivity extends Activity {
         if (act.endsWith("SITE_ASK")) {   // 🏛️ a broadcaster's page plays as one of the channels: it asks for the whole list, and every 20 s for what a playing channel asks of this page (the scores, the goals, the matches that start)
             String w = String.valueOf(in.getStringExtra("what")); PlayerActivity.siteBeat(!w.equals("bye")); if (w.equals("list")) PlayerActivity.siteRows(c); else if (w.equals("kick") && a != null) a.run("window.remindLoop && remindLoop();try{matchAlerts()}catch(e){}"); return;
         }
-        if (act.endsWith("SITE_LIST")) { if (a != null) a.run("window.siteList && siteList(" + JSONObject.quote(String.valueOf(in.getStringExtra("site"))) + "," + JSONObject.quote(String.valueOf(in.getStringExtra("l"))) + ")"); return; }   // 🔗 the addresses of the matches that site lists (public pages)
-        if (act.endsWith("SITE_SAID")) { PlayerActivity.sitePlays = "1".equals(in.getStringExtra("code")); PlayerActivity.siteName = String.valueOf(in.getStringExtra("name")); String l = in.getStringExtra("log"); if (l != null) for (String x : l.split("\n")) if (!x.isEmpty()) PlayerActivity.siteLog("· " + x);
+        if (act.endsWith("SITE_LIST")) { String ls = in.getStringExtra("site"), ll = in.getStringExtra("l"); if (ls != null && ll != null && ll.length() < 90000) try { android.content.SharedPreferences p = Access.set(c); JSONObject o = new JSONObject(p.getString("sitelists", "{}")); o.put(ls, new org.json.JSONArray(ll)); p.edit().putString("sitelists", o.toString()).apply(); } catch (org.json.JSONException ignored) { } if (a != null) a.run("window.siteList && siteList(" + JSONObject.quote(String.valueOf(in.getStringExtra("site"))) + "," + JSONObject.quote(String.valueOf(in.getStringExtra("l"))) + ")"); return; }   // 🔗 the addresses of the matches that site lists (public pages)
+        if (act.endsWith("SITE_SAID")) { siteAcc(c, in.getStringExtra("site"), in.getStringExtra("code")); PlayerActivity.sitePlays = "1".equals(in.getStringExtra("code")); PlayerActivity.siteName = String.valueOf(in.getStringExtra("name")); String l = in.getStringExtra("log"); if (l != null) for (String x : l.split("\n")) if (!x.isEmpty()) PlayerActivity.siteLog("· " + x);
             if (a != null) a.run("window.siteTold && siteTold(" + JSONObject.quote(String.valueOf(in.getStringExtra("site"))) + "," + JSONObject.quote(String.valueOf(in.getStringExtra("name"))) + "," + JSONObject.quote(String.valueOf(in.getStringExtra("code"))) + "," + (in.getIntExtra("back", 0) == 1) + ")"); return; }
         String u = in.getStringExtra("url"); if (u == null) return; long p = in.getLongExtra("pos", 0), d = in.getLongExtra("dur", 0);
         try { Access.set(c).edit().putString("sitelast", new JSONObject().put("url", u).put("pos", p).put("dur", d).put("at", System.currentTimeMillis()).toString()).apply(); } catch (org.json.JSONException ignored) { }   // the page may be away (the TV took its memory): it reads this when it is back
         if (a != null) a.run("window.vodPos && vodPos(" + JSONObject.quote(u) + "," + p + "," + d + ")");
     } };
+    /** 🔑 what the sites say of his accounts, kept by the app itself. The page used to keep it; but while a site's page is open the TV takes this page's memory, and the word «linked» found nobody (1 Jan: four accounts
+     *  linked, each of them told, one remembered). «in» and «1» (it plays): his; «sign»: it asks for him again; «out»: forgotten */
+    static void siteAcc(android.content.Context c, String k, String code) {
+        if (k == null || k.isEmpty() || code == null || !code.matches("in|1|sign|out")) return;
+        try {
+            android.content.SharedPreferences p = Access.set(c); JSONObject o = new JSONObject(p.getString("siteacc", "{}")), x = o.optJSONObject(k); if (x == null) x = new JSONObject(); long t = System.currentTimeMillis();
+            if (code.equals("out")) o.remove(k); else { if (code.equals("sign")) x.put("sign", t); else { x.put("in", 1).put("at", t); x.remove("sign"); } o.put(k, x); } p.edit().putString("siteacc", o.toString()).commit();
+        } catch (org.json.JSONException ignored) { }
+    }
     /** the page is spoken to on the screen's own thread only, whoever speaks (31 Dec: the site player's download spoke from its own thread: Android closed the app at its first word, and «اربطه» did nothing) */
     void run(String js) { if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) { runOnUiThread(() -> run(js)); return; } if (web != null) web.evaluateJavascript(js, null); }
     /** a list read from its server into its store when nothing is kept or it is due (the page's m3uBuild, the player's search of sources); what went wrong, "" = nothing */
@@ -652,6 +661,13 @@ public class HomeActivity extends Activity {
         public void siteOpen(String itemsJson, int index, int back) {
             runOnUiThread(() -> { try { PlayerActivity.giveOwn(); startActivity(new Intent().setClassName("app.drivecast.site", "app.drivecast.site.Main").putExtra("from", getPackageName()).putExtra("eps", itemsJson).putExtra("i", index).putExtra("fb", back)); } catch (Exception e) { Crash.note(HomeActivity.this, "site: " + e); run("window.toast && toast('⛔ مشغّل المواقع ما انفتح')"); } });
         }
+        /** what the sites said of his accounts, and the matches they listed, whether the page was there to hear it or not */
+        @JavascriptInterface
+        public String siteAcc() { return Access.set(HomeActivity.this).getString("siteacc", "{}"); }
+        @JavascriptInterface
+        public void siteKeep(String k, String code) { HomeActivity.siteAcc(HomeActivity.this, k, code); }
+        @JavascriptInterface
+        public String siteLists() { return Access.set(HomeActivity.this).getString("sitelists", "{}"); }
         /** the site player from its own release on GitHub, put on this TV as the app's own updates are (siteGot hears how it goes) */
         @JavascriptInterface
         public void siteGet() { new Thread(() -> Update.site(getApplicationContext(), (st, pct) -> { String[] w = st.split("\\|", 2); HomeActivity h = alive; if (h != null) h.run("window.siteGot && siteGot(" + JSONObject.quote(w[0]) + "," + pct + "," + JSONObject.quote(w.length > 1 ? w[1] : "") + ")"); }), "site-get").start(); }

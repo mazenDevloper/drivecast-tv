@@ -278,7 +278,7 @@ public class MessageServer extends Service {
             String pm = body.trim();
             main.post(() -> PlayerActivity.pictureSet(this, pm));
         } else if (first.startsWith("POST /acct")) {   // 🔑 «link tod» · «open tod» · «forget tod»: the TV opens that site's own sign-in page; what is typed there goes by /sitehand only
-            String[] q = body.trim().split(" "); if (q.length == 2 && q[0].matches("link|open|forget") && q[1].matches("[a-z0-9]{1,20}")) pageCall("window.remoteAcct && remoteAcct('" + q[0] + "','" + q[1] + "')", false);
+            String[] q = body.trim().split(" "); if (q.length == 2 && q[0].matches("link|open|forget|check") && q[1].matches("[a-z0-9]{1,20}")) pageCall("window.remoteAcct && remoteAcct('" + q[0] + "','" + q[1] + "')", false);
         } else if (first.startsWith("POST /sitehand")) {   // 📱 the phone as the pointer and the keyboard of that page: from the home's own network only (never through the hub: what is typed may be a password), handed on at once and kept nowhere
             if (!s.getInetAddress().isLoopbackAddress() && body.length() < 2000 && HomeActivity.siteHand.contains("\"on\":1")) sendBroadcast(new Intent("app.drivecast.SITE_DO").setPackage("app.drivecast.site").putExtra("do", body), "app.drivecast.SITE");
         } else if (first.startsWith("POST /key")) {

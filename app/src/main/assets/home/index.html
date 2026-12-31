@@ -1185,7 +1185,7 @@ function srcMake(j) {
   j = j || {}; const y = (j.episodes || {}).youtube || {}, arrS = x => Array.isArray(x) ? x : [];
   return { moved: arrS(j.moved).filter(x => Array.isArray(x) && rcUrl(x[0]) && rcUrl(x[1])), index: rcUrl(j.index) ? j.index : '', lists: arrS(j.lists).filter(rcUrl), teams: /^\d+(,\d+)*$/.test(j.teams || '') ? j.teams : '',
     direct: Object.entries(j.direct || {}).map(([n, l]) => [n, arrS(l).filter(rcUrl)]).filter(x => x[1].length), open: arrS(j.open).map(String), world: arrS(j.world).filter(Array.isArray).map(([n, en, ...l]) => ({ n: String(n || ''), en: String(en || n || ''), l: l.filter(rcUrl) })).filter(x => x.n && x.l.length), subs: arrS(j.subs).filter(x => Array.isArray(x) && /^#[0-9a-f]{6}$/i.test(x[1]) && x.length > 2 && x.slice(2).every(p => /^[\w.]+$/.test(p))), names: arrS(j.names).map(x => [String((x || [])[0] || ''), rcRe((x || [])[1]), (x || [])[1]]).filter(x => x[0] && x[1]),
-    sitev: Math.max(6, +j.siteplayer || 0), sites: arrS(j.sites).filter(x => x && x.k && x.re).map(x => ({ ...x, k: String(x.k), n: String(x.n || x.k), sn: String(x.sn || x.n || x.k), rx: rcRe(x.re), no: x.skip ? rcRe(x.skip) : null, card: arrS(x.card), yt: /^(@[\w.-]+|UC[\w-]{22})$/.test(x.yt || '') ? x.yt : '', ch: arrS(x.ch).filter(c => Array.isArray(c) && rcUrl(c[2])), list: x.list && rcUrl(x.url) ? String(x.list) : '', in: rcUrl(x.in) ? x.in : '', an: String(x.an || x.sn || x.n || x.k), acct: String(x.acct || ''), how: String(x.how || ''), app: /^[\w.]+$/.test(x.app || '') ? x.app : '', bg: /^#[0-9a-f]{6}$/i.test(x.bg || '') ? x.bg : '#b7791f' })).filter(x => x.rx && (x.yt || x.ch.length || x.list)),
+    sitev: Math.max(9, +j.siteplayer || 0), sites: arrS(j.sites).filter(x => x && x.k && x.re).map(x => ({ ...x, k: String(x.k), n: String(x.n || x.k), sn: String(x.sn || x.n || x.k), rx: rcRe(x.re), no: x.skip ? rcRe(x.skip) : null, card: arrS(x.card), yt: /^(@[\w.-]+|UC[\w-]{22})$/.test(x.yt || '') ? x.yt : '', ch: arrS(x.ch).filter(c => Array.isArray(c) && rcUrl(c[2])), list: x.list && rcUrl(x.url) ? String(x.list) : '', in: rcUrl(x.in) ? x.in : '', an: String(x.an || x.sn || x.n || x.k), acct: String(x.acct || ''), how: String(x.how || ''), app: /^[\w.]+$/.test(x.app || '') ? x.app : '', bg: /^#[0-9a-f]{6}$/i.test(x.bg || '') ? x.bg : '#b7791f' })).filter(x => x.rx && (x.yt || x.ch.length || x.list)),
     yt: { on: y.on !== false, first: String(y.first || 'مسلسل {name}{season} الحلقة كاملة'), one: String(y.one || 'مسلسل {name}{season} الحلقة {e}'), min: +y.minutes > 0 ? +y.minutes * 60 : 900, n: Math.min(10, y.tries >= 0 ? +y.tries : 4) }, shahid: ((j.episodes || {}).shahid || {}).on !== false };
 }
 var SRC = srcMake(rcRead('sources'));
@@ -5954,7 +5954,7 @@ function allSections() {
       { a: '', o: [['clean', '🧹 نظّف وسرّع الحين']] },
     ]],
     ['🎮', 'أزرار الريموت', keyRows()],
-    ...(offAcct().length ? [['🔑', 'حساباتي', [{ i: 'اربط حسابك مرة وحدة', t: 'ومباريات كل حساب تفتح منه مباشرة. الكتابة من ريموت الجوال ← «🔑 حساباتي»' }, ...offAcct().map(s => ({ a: `${s.an} · ${offIn(s.k) ? '✅ مربوط' : 'غير مربوط'}`, o: [['lk:' + s.k, offIn(s.k) ? '▶ افتحه' : '🔑 اربطه'], ...(offIn(s.k) ? [['rl:' + s.k, '🔁 سجّل من جديد']] : [])] }))]]] : []),
+    ...(offAcct().length ? [['🔑', 'حساباتي', [{ i: 'اربط حسابك مرة وحدة', t: 'ومباريات كل حساب تفتح منه مباشرة. الكتابة من ريموت الجوال ← «🔑 حساباتي»' }, ...(offAcct().some(s => !offIn(s.k)) ? [{ a: 'دخلت فيها من قبل؟', o: [['ck:all', '🔄 تأكد منها كلها']] }] : []), ...offAcct().map(s => ({ a: `${s.an} · ${offIn(s.k) ? '✅ مربوط' : 'غير مربوط'}`, o: [['lk:' + s.k, offIn(s.k) ? '▶ افتحه' : '🔑 اربطه'], ...(offIn(s.k) ? [['rl:' + s.k, '🔁 سجّل من جديد']] : [])] }))]]] : []),
     ['🔢', 'اختصارات الأرقام', shortRows()],
     ['🌐', 'الويب', (() => { let w = {}; try { w = JSON.parse(TV.webInfo ? TV.webInfo() : '{}'); } catch (e) { swallow(e); } return [
       { i: 'الحالة', t: S('web', 'on') === 'off' ? 'مطفّي' : w.online ? '✅ التلفزيون متصل — تقدر تتحكم فيه من أي مكان' : '… يتصل' },
@@ -6088,7 +6088,7 @@ setInterval(updCheck, 6 * 3600e3); setTimeout(updCheck, 8000);
 setTimeout(() => { const f = TV.updFail && TV.updFail(); if (f) UPDST = f === 'key' ? '⚠️ ما تركّب فوق النسخة الحالية (مفتاح توقيع مختلف) — ركّبها مرة وحدة مع كلود' : '⚠️ ما تركّب: ' + f; }, 3000);
 function setAct(a) {
   if (/^km/.test(a)) return keyAct(a);
-  if (/^(lk|rl):/.test(a)) { const q = a.slice(3); settings(false); return a[0] === 'r' || !offIn(q) ? offLink(q) : offOpen('offsite', q); }
+  if (/^(lk|rl|ck):/.test(a)) { const q = a.slice(3); settings(false); if (a[0] === 'c') return offCheck(); return a[0] === 'r' || !offIn(q) ? offLink(q) : offOpen('offsite', q); }
   if (a === 'upd-check') { UPDST = 'أتحقق…'; updCheck(); setsBody(); return; }
   if (a === 'upd-go') { if (TV.updAuto) { settings(false); return updAuto999(true); } updGo(); return; }   // ⬆️ the same background install as 999
   if (/^sim-/.test(a)) { simAct(a).then(() => { if ($('#panel').classList.contains('on')) { const all = [...document.querySelectorAll('#sbody .f')], at = all.indexOf(document.activeElement); setsBody(); (document.querySelectorAll('#sbody .f')[at] || $('#sbody .f'))?.focus(); } }); return; }
@@ -7164,8 +7164,18 @@ const OFFV = 6, offV = () => { try { return +(TV.siteVer && TV.siteVer()) || 0; 
 let OFFOK = {}; try { OFFOK = JSON.parse(localStorage.offok || '{}') || {}; } catch (e) { swallow(e); }   // per site: 1 it has played on this TV; else the last reason why not
 // 🔑 (31 Dec: «عندي اشتراك في TOD… المباريات لازم تكون مربوطة») his accounts: linked once (he signs in himself, on the site's own page), then every match of theirs opens there first
 let OFFIN = {}, OFFMAP = {}; try { OFFIN = JSON.parse(localStorage.offin || '{}') || {}; OFFMAP = JSON.parse(localStorage.offmap || '{}') || {}; } catch (e) { swallow(e); }
-const offIn = k => OFFIN[k] === 1 || (OFFIN[k] === undefined && OFFOK[k] === 1), offMine = k => { try { localStorage.offin = JSON.stringify(OFFIN); } catch (e) { swallow(e); } };
+/** his, and the site has not asked for him again since */
+const offIn = k => OFFOK[k] !== 'sign' && (OFFIN[k] === 1 || (OFFIN[k] === undefined && OFFOK[k] === 1)), offMine = k => { try { localStorage.offin = JSON.stringify(OFFIN); } catch (e) { swallow(e); } };
 const offYtIn = () => !!(TV.watchFull && TV.ytIn && TV.ytIn()) || !!TV.webYt, offLate = (p, ms, d) => Promise.race([Promise.resolve(p).catch(() => d), new Promise(r => setTimeout(r, ms, d))]);
+/** what the sites said while this page was away (the TV takes its memory while a site's page is open: 1 Jan, four accounts linked and one remembered): the app itself keeps it, and it is read whenever this page comes up */
+function accBack() {
+  if (!TV.siteAcc) return; let n = 0; try {
+    const a = JSON.parse(TV.siteAcc() || '{}') || {}; for (const k in OFFIN) if (OFFIN[k] === 1 && !a[k] && TV.siteKeep) { TV.siteKeep(k, 'in'); a[k] = { in: 1, at: 1 }; }
+    for (const k in a) { const ask = (a[k].sign || 0) > (a[k].at || 0); if (a[k].in && OFFIN[k] !== 1) { OFFIN[k] = 1; n++; } if (ask !== (OFFOK[k] === 'sign')) { if (ask) OFFOK[k] = 'sign'; else delete OFFOK[k]; n++; } }
+    if (SRC.sites.length) { const l = JSON.parse(TV.siteLists ? TV.siteLists() || '{}' : '{}') || {}; for (const k in l) if (Array.isArray(l[k]) && l[k].some(x => x && !((OFFMAP[k] || {}).l || []).some(y => y[0] === x.u))) offKnow(k, l[k]); }
+  } catch (e) { swallow(e); } if (n) { offMine(); offKeep(); cardsSoon(); try { openUi(); subsUi(); } catch (e) { swallow(e); } }
+}
+for (const t of [50, 2500, 12e3]) setTimeout(accBack, t); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(accBack, 300); });
 /** a match's carriers that have a source of their own: [{s: the site, n: the channel's name}] */
 const offOf = m => { const out = []; if (!m || m.__sx || !SRC.sites.length) return out; for (const n of mChannels(m)) { const e = chEn(n), s = SRC.sites.find(x => x.rx.test(e)); if (s && !out.some(o => o.s === s)) out.push({ s, n: e }); } return out.length > 1 ? [...out.filter(o => offIn(o.s.k)), ...out.filter(o => !offIn(o.s.k))] : out; };   // (his linked ones first)
 const offSoon = m => liveNow(m) || (m.status !== 'finished' && Math.abs((m.timestamp || 0) * 1000 - Date.now()) < 40 * 60e3);
@@ -7217,7 +7227,7 @@ async function offRead(s) {
 setTimeout(() => (async () => { for (const s of SRC.sites) if (!document.hidden) await offRead(s).catch(swallow); })(), 100e3); setInterval(() => (async () => { for (const s of SRC.sites) if (!document.hidden) await offRead(s).catch(swallow); })(), 3600e3);
 /** what the site player is given: the site's channels, the one asked for first — or the match's own page (else the site's page of the day), with the two sides to look for */
 function offItems(o, m, eng) {
-  const s = o.s, b = { live: 1, site: s.k, sname: s.sn, ...(s.ua ? { ua: s.ua } : {}), ...(s.free ? { free: 1 } : {}), ...(s.app ? { app: s.app } : {}), ...(s.wait ? { wait: s.wait } : {}), ...(s.nudge ? { nudge: s.nudge } : {}) };
+  const s = o.s, b = { live: 1, site: s.k, sname: s.sn, ...(offIn(s.k) ? { mine: 1 } : {}), ...(s.ua ? { ua: s.ua } : {}), ...(s.free ? { free: 1 } : {}), ...(s.app ? { app: s.app } : {}), ...(s.wait ? { wait: s.wait } : {}), ...(s.nudge ? { nudge: s.nudge } : {}) };
   if (s.list) { const want = m ? [m.home, m.away].map((t, i) => [...new Set([...offNames(t), ...(eng && eng[i] ? [eng[i]] : [])])]) : [], hit0 = m ? offHit(s, m, want) : '', hit = hit0 && Array.isArray(s.to) && liveNow(m) ? hit0.replace(String(s.to[0]), String(s.to[1])) : hit0; return [{ ...b, url: hit || s.url, page: s.url, ...(hit ? { direct: 1 } : {}), name: m ? `${m.home?.name || ''} × ${m.away?.name || ''}` : s.n, list: s.list, want, ...(m ? { at: m.timestamp || 0 } : {}) }]; }
   const l = s.ch.map(([n, ar, u, press, nudge]) => ({ ...b, en: n, url: u, name: ar || n, ...(Array.isArray(press) && press.length ? { press } : {}), ...(Array.isArray(nudge) && nudge.length ? { nudge } : {}) })), k = l.findIndex(x => k1N(x.en) === k1N(o.n || '')); return k > 0 ? [l[k], ...l.filter((x, j) => j !== k)] : l;
 }
@@ -7241,7 +7251,7 @@ function offDay(s) {
 }
 /** the site player's word: «1» the channel plays, else why not; back = 1: his own source of it now */
 window.siteTold = (k, n, code, back) => {
-  if (code === 'in' || code === '1') { const was = offIn(k); OFFIN[k] = 1; offMine(); if (code === 'in') { const s = SRC.sites.find(x => x.k === k); if (s && !was) toast('✅ انربط حسابك في ' + s.sn + ' — مبارياته تفتح منه الحين', 6000); cardsSoon(); try { openUi(); subsUi(); } catch (e) { swallow(e); } return; } } else if (code === 'sign' && OFFIN[k]) { OFFIN[k] = 0; offMine(); cardsSoon(); }
+  if (code === 'in' || code === '1') { const was = offIn(k); OFFIN[k] = 1; if (OFFOK[k] === 'sign') delete OFFOK[k]; offMine(); offKeep(); if (code === 'in') { const s = SRC.sites.find(x => x.k === k); if (s && !was) toast('✅ انربط حسابك في ' + s.sn + ' — مبارياته تفتح منه الحين', 6000); cardsSoon(); try { openUi(); subsUi(); } catch (e) { swallow(e); } return; } } else if (code === 'sign') cardsSoon();   // (still his: it only asks for him again)
   if (code === '1') OFFOK[k] = 1; else if (code === 'sign' || OFFOK[k] !== 1) OFFOK[k] = code; offKeep(); const f = back && OFFB && Date.now() - OFFB.at < 15 * 60e3 ? OFFB.f : null; if (code === '1' || f) OFFB = null; if (f) setTimeout(f, 900); try { openUi(); } catch (e) { swallow(e); }
 };
 /** the site player, put on this TV (or brought up to date) when it is first needed. What was pressed for is never forgotten (31 Dec: «ضغطت الأيقونة وما صار شي»): a sheet of its own says how far it is, and it opens by itself
@@ -7292,18 +7302,23 @@ function offCards() {
 /** 🔑 a site's account linked: its own sign-in page on the TV, his phone (or the remote) the pointer and the keyboard. What he writes goes to the site only */
 function offLink(k) {
   const s = SRC.sites.find(x => x.k === k); if (!s) return; if (!TV.siteOpen) return toast('🔑 الربط على التلفزيون فقط', 3500); if (offV() < OFFV) return offGet(() => offLink(k), '🔑 ربط ' + s.an); if (radioOn || ORADIO) closePlayer(); OFFB = null; toast('🔑 أفتح صفحة دخول ' + s.an + '…', 4000);
-  const p = s.list ? s.url : (s.ch[0] || [])[2] || s.url; TV.siteOpen(JSON.stringify([{ live: 1, link: 1, site: s.k, sname: s.sn, name: 'ربط ' + s.sn, url: s.in || p, page: p, ...(s.ua ? { ua: s.ua } : {}), ...(s.list ? { list: s.list, want: [] } : {}) }]), 0, 0);
+  TV.siteOpen(JSON.stringify([linkItem(s)]), 0, 0);
+}
+const linkItem = (s, more) => { const p = s.list ? s.url : (s.ch[0] || [])[2] || s.url; return { live: 1, link: 1, site: s.k, sname: s.sn, name: 'ربط ' + s.sn, url: s.in || p, page: p, ...(s.ua ? { ua: s.ua } : {}), ...(s.list ? { list: s.list, want: [] } : {}), ...more }; };
+/** «تأكد من حساباتي»: he has signed in to them before: each site is looked at in turn, in one go, with nothing to write; those that know him are his again */
+function offCheck() {
+  if (!TV.siteOpen) return toast('🔑 الربط على التلفزيون فقط', 3500); if (offV() < 9) return offGet(offCheck, '🔑 أتأكد من حساباتك'); if (radioOn || ORADIO) closePlayer(); OFFB = null; const l = offAcct().filter(s => !offIn(s.k)), q = l.length ? l : offAcct(); if (q.length) TV.siteOpen(JSON.stringify(q.map(s => linkItem(s, { check: 1 }))), 0, 0);
 }
 const offAcct = () => SRC.sites.filter(s => s.acct), OFFSAY = { sign: 'يطلب دخولك من جديد', geo: 'ما يفتح من هالنت', check: 'ما قبل متصفح التلفزيون', vpn: 'يقول النت عليه VPN', net: 'ما فتح', none: 'ما بدأ البث آخر مرة', lost: 'ما لقينا البث في صفحته', choose: 'ما لقينا المباراة في صفحته' };
 /** «حساباتي» on the TV: each account, linked or not; OK links it, or opens what it has on now */
 function acctPanel() {
   CTX = { link: 1, b: document.activeElement }; $('#ctxName').textContent = '🔑 حساباتي'; $('#ctxLogo').src = '';
-  $('#ctxBody').innerHTML = offAcct().map(s => `<button class="f" data-ctx="lk:${esc(s.k)}"><i>${offIn(s.k) ? '✅' : '🔑'}</i>${esc(s.an)} · ${offIn(s.k) ? 'مربوط' : 'اربطه'}<small style="display:block;opacity:.65">${esc(s.acct)}${OFFSAY[OFFOK[s.k]] && OFFOK[s.k] !== 1 ? ' · ' + OFFSAY[OFFOK[s.k]] : ''}</small></button>` + (offIn(s.k) ? `<button class="f" data-ctx="rl:${esc(s.k)}"><i>🔁</i>${esc(s.an)} · سجّل من جديد</button>` : '')).join('') || '<div class="empty">ما فيه حسابات</div>';
+  $('#ctxBody').innerHTML = (offAcct().some(s => !offIn(s.k)) ? '<button class="f" data-ctx="ck"><i>🔄</i>دخلت فيها من قبل؟ تأكد منها كلها<small style="display:block;opacity:.65">ضغطة وحدة، بدون كتابة</small></button>' : '') + offAcct().map(s => `<button class="f" data-ctx="lk:${esc(s.k)}"><i>${offIn(s.k) ? '✅' : '🔑'}</i>${esc(s.an)} · ${offIn(s.k) ? 'مربوط' : 'اربطه'}<small style="display:block;opacity:.65">${esc(s.acct)}${OFFSAY[OFFOK[s.k]] && OFFOK[s.k] !== 1 ? ' · ' + OFFSAY[OFFOK[s.k]] : ''}</small></button>` + (offIn(s.k) ? `<button class="f" data-ctx="rl:${esc(s.k)}"><i>🔁</i>${esc(s.an)} · سجّل من جديد</button>` : '')).join('') || '<div class="empty">ما فيه حسابات</div>';
   $('#ctx').classList.add('on'); $('#ctxBody .f')?.focus();
 }
 /** the same for the phone's page (MessageServer GET /accts, POST /acct) */
 window.remoteAccts = () => JSON.stringify({ v: offV(), l: offAcct().map(s => ({ k: s.k, n: s.an, sn: s.sn, w: s.acct, h: s.how, in: offIn(s.k) ? 1 : 0, y: OFFOK[s.k] !== 1 ? OFFSAY[OFFOK[s.k]] || '' : '', c: s.bg, m: ((OFFMAP[s.k] || {}).l || []).length })), busy: offGet.on ? offGet.say || 'ينزل…' : '', pct: offGet.on ? offGet.pct | 0 : 0, err: offGet.on ? '' : offGet.err || '', wants: offGet.then ? 1 : 0 });
-window.remoteAcct = (a, k) => { if (a === 'link') return offLink(k); if (a === 'open') return offOpen('offsite', k); if (a === 'forget') { OFFIN[k] = 0; if (OFFOK[k] === 1) delete OFFOK[k]; offMine(); offKeep(); cardsSoon(); openUi(); subsUi(); } };
+window.remoteAcct = (a, k) => { if (a === 'link') return offLink(k); if (a === 'check') return offCheck(); if (a === 'open') return offOpen('offsite', k); if (a === 'forget') { OFFIN[k] = 0; if (TV.siteKeep) TV.siteKeep(k, 'out'); if (OFFOK[k] === 1) delete OFFOK[k]; offMine(); offKeep(); cardsSoon(); openUi(); subsUi(); } };
 /** on a match's card: where it opens from, once that account is linked */
 const offFrom = m => { const o = m && m.status !== 'finished' ? offOf(m).find(o => offIn(o.s.k)) : null; return o ? o.s.sn : ''; }, offTag = m => { const n = offFrom(m); return n ? `<s>${esc(n)}</s>` : ''; };
 async function offOpen(a, k) {
@@ -7415,7 +7430,7 @@ function hostUse(r) {
   if (k >= 0 && m3uStar() && same(m3uStar())) try { localStorage.setItem('m3ustar', r.u); } catch (e) { swallow(e); } setPref('m3u', n.join('\n')); toast(`✅ «${r.h}» صار رابط اشتراكك — أحمّل القائمة…`, 4000); window.onM3u();
 }
 async function ctxDo(k) {
-  const x = CTX; if (!x) return; if (x.accts) return ctxClose(); if (x.get) { const g = offGet, f = g.then; ctxClose(); if (k === 'again') return offGet(f, g.t, g.now); g.then = null; if (k === 'now' && g.now) return g.now(); return g.on ? toast('⬇️ المشغّل يكمّل بالخلفية — أقول لك أول ما يجهز', 3500) : undefined; } if (x.od) { const m = x.od[+String(k).split(':')[1]]; ctxClose(); if (!m) return; if (offSoon(m)) return offGo(m, 1).catch(swallow); const i = (MLIST || []).findIndex(y => mKey(y) === mKey(m)); return i >= 0 ? mBell(i) : toast('تبدأ ' + hm(m.timestamp), 3000); } if (x.link) { ctxClose(); const [a, q] = String(k).split(':'); return a === 'rl' || !offIn(q) ? offLink(q) : offOpen('offsite', q); } if (x.hosts) { if (HT.on) return toast('⏳ باقي أفحص…', 1500); ctxClose(); return hostUse(HT.l[+String(k).slice(2)]); } if (x.lgchk) { const y = x.lgchk[+String(k).slice(2)]; if (!y || !y.l) return; ctxClose(); return playChannel(y.l, 0); } ctxClose();
+  const x = CTX; if (!x) return; if (x.accts) return ctxClose(); if (x.get) { const g = offGet, f = g.then; ctxClose(); if (k === 'again') return offGet(f, g.t, g.now); g.then = null; if (k === 'now' && g.now) return g.now(); return g.on ? toast('⬇️ المشغّل يكمّل بالخلفية — أقول لك أول ما يجهز', 3500) : undefined; } if (x.od) { const m = x.od[+String(k).split(':')[1]]; ctxClose(); if (!m) return; if (offSoon(m)) return offGo(m, 1).catch(swallow); const i = (MLIST || []).findIndex(y => mKey(y) === mKey(m)); return i >= 0 ? mBell(i) : toast('تبدأ ' + hm(m.timestamp), 3000); } if (x.link) { ctxClose(); if (k === 'ck') return offCheck(); const [a, q] = String(k).split(':'); return a === 'rl' || !offIn(q) ? offLink(q) : offOpen('offsite', q); } if (x.hosts) { if (HT.on) return toast('⏳ باقي أفحص…', 1500); ctxClose(); return hostUse(HT.l[+String(k).slice(2)]); } if (x.lgchk) { const y = x.lgchk[+String(k).slice(2)]; if (!y || !y.l) return; ctxClose(); return playChannel(y.l, 0); } ctxClose();
   if (x.news) return;
   if (x.num) { const n = +String(k).replace(/^n/, ''); if (n) x.num(n); return; }
   if (x.app) {
