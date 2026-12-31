@@ -1,0 +1,43 @@
+name: Site player brought
+# ⬇️ the site player fetched and put on a TV by the app itself (tools/get-test.sh), from the «get-try» branch (tools/get.sh of the branch site-player makes it); what was seen goes to the «get-test» branch. Nothing is released
+on:
+  push: { branches: [get-try] }
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.13' }
+      - name: Build
+        run: |
+          mkdir -p get-test; (cd site && gradle -q assembleRelease && cp app/build/outputs/apk/release/app-release.apk ../new.apk && sed -i 's/versionCode 99/versionCode 2/' app/build.gradle && gradle -q assembleRelease && cp app/build/outputs/apk/release/app-release.apk ../old.apk) 2>&1 | tee get-test/build-site.txt
+          chmod +x gradlew; (./gradlew -q assembleFullRelease || gradle -q assembleFullRelease) 2>&1 | tee get-test/build.txt; cp app/build/outputs/apk/full/release/app-full-release.apk app.apk; curl -sSL -o before.apk https://github.com/${{ github.repository }}/releases/download/latest/DriveCastTV.apk; ls -la *.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 31
+          target: google_apis
+          arch: x86_64
+          profile: tv_1080p
+          ram-size: 6144M
+          cores: 4
+          disk-size: 6000M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: timeout 900 bash tools/get-test.sh app.apk old.apk new.apk before.apk
+      - name: Results branch
+        if: always()
+        run: |
+          mkdir -p get-test && cd get-test && git init -q -b get-test && git add -A
+          git -c user.name=get-test -c user.email=get-test@users.noreply.github.com commit -qm "Site player brought ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" get-test

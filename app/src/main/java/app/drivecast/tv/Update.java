@@ -122,28 +122,47 @@ public class Update extends BroadcastReceiver {
 
     // ---- 🏛️ the site player (branch site-player: its own app, its own release): fetched and put on the TV the same way, when it is first needed or is older than its release
     static final String SITE = "app.drivecast.site", SITEREL = "https://github.com/mazenDevloper/drivecast-tv/releases/download/site-player/DriveCastSite.apk";
+    private static volatile boolean siteBusy;
+    /** one at a time: asked for again while it comes, the first goes on (its word goes to whatever page is on the screen) */
     static void site(Context a, Progress p) {
+        synchronized (Update.class) { if (siteBusy) return; siteBusy = true; }
+        try { siteCome(a, p); } finally { siteBusy = false; }
+    }
+    private static void siteCome(Context a, Progress p) {
         File f = null;
         try {
             p.at("down", 0); File dir = a.getExternalFilesDir(null); if (dir == null) dir = a.getCacheDir(); f = new File(dir, "site.apk");
             try { File dl = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), t = new File(dl, "drivecast-site.apk"); if (dl != null && (dl.isDirectory() || dl.mkdirs())) { new FileOutputStream(t).close(); f = t; } } catch (Exception ignored) { }   // (where the TV's debugging shell can read it: see download)
-            HttpURLConnection h = (HttpURLConnection) new URL(SITEREL + "?t=" + System.currentTimeMillis()).openConnection(); h.setInstanceFollowRedirects(true); h.setConnectTimeout(15000); h.setReadTimeout(30000); h.setRequestProperty("User-Agent", "DriveCastTV");
-            long len = h.getContentLengthLong(), got = 0; int last = -1;
-            try (InputStream in = h.getInputStream(); OutputStream out = new FileOutputStream(f)) { byte[] b = new byte[128 * 1024]; int n; while ((n = in.read(b)) > 0) { out.write(b, 0, n); got += n; int c = len > 0 ? (int) (got * 100 / len) : 0; if (c != last && c % 5 == 0) { last = c; p.at("down", c); } } }
+            long len = -1, got = 0, told = 0; int last = -1; String tag = null;
+            for (int go = 0; ; go++) {   // 160 MB over a house's Wi-Fi: cut in the middle, it goes on from where it was
+                HttpURLConnection h = (HttpURLConnection) new URL(SITEREL + "?t=" + System.currentTimeMillis()).openConnection(); h.setInstanceFollowRedirects(true); h.setConnectTimeout(15000); h.setReadTimeout(30000); h.setRequestProperty("User-Agent", "DriveCastTV"); if (got > 0) { h.setRequestProperty("Range", "bytes=" + got + "-"); if (tag != null) h.setRequestProperty("If-Range", tag); }
+                try {
+                    int code = h.getResponseCode(); if (code == 200) { got = 0; len = h.getContentLengthLong(); } else if (code != 206) throw new java.io.IOException("HTTP " + code); tag = h.getHeaderField("ETag");
+                    try (InputStream in = h.getInputStream(); OutputStream out = new FileOutputStream(f, got > 0)) { byte[] b = new byte[128 * 1024]; int n; while ((n = in.read(b)) > 0) { out.write(b, 0, n); got += n; int c = len > 0 ? (int) (got * 100 / len) : 0; long now = System.currentTimeMillis(); if (c != last && (now - told > 700 || c == 100)) { last = c; told = now; p.at("down", c); } } }
+                    if (len <= 0 || got >= len) break; throw new java.io.IOException("short");
+                } catch (java.io.IOException e) { if (go >= 7) throw e; Crash.note(a, "site player, again from " + got + ": " + e); Thread.sleep(2000L * (go + 1)); p.at("down", Math.max(0, last)); } finally { h.disconnect(); }
+            }
             if (len > 0 && got != len) throw new java.io.IOException("الملف ما وصل كامل");
             // the right app, signed with our own key: nothing else is ever installed from here
-            android.content.pm.PackageManager pm = a.getPackageManager(); int fl = Build.VERSION.SDK_INT >= 28 ? android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES : android.content.pm.PackageManager.GET_SIGNATURES;
+            android.content.pm.PackageManager pm = a.getPackageManager(); @SuppressWarnings("deprecation") int fl = android.content.pm.PackageManager.GET_SIGNATURES | (Build.VERSION.SDK_INT >= 28 ? android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES : 0);   // (both: a file's are filled in for the old word only on some versions)
             android.content.pm.PackageInfo pi = pm.getPackageArchiveInfo(f.getAbsolutePath(), fl), me = pm.getPackageInfo(a.getPackageName(), fl);
-            if (pi == null || !SITE.equals(pi.packageName)) throw new java.io.IOException("الملف مو مشغّل المواقع"); if (!java.util.Arrays.equals(signs(pi), signs(me))) throw new java.io.IOException("الملف مو بتوقيعنا");
-            p.at("install", 100); String q = f.getAbsolutePath().replace("'", ""), out;
-            try { out = SelfAdb.shell(a, "cp '" + q + "' /data/local/tmp/dcsite.apk && chmod 644 /data/local/tmp/dcsite.apk && pm install -r -d /data/local/tmp/dcsite.apk 2>&1; rm -f /data/local/tmp/dcsite.apk", 60000, 240000).trim(); if (out.contains("Success")) { f.delete(); p.at("done", 100); return; } Crash.note(a, "site player (pm): " + head(out)); } catch (Exception e) { Crash.note(a, "site player adb: " + e.getMessage()); }
+            if (pi == null || !SITE.equals(pi.packageName)) throw new java.io.IOException("الملف مو مشغّل المواقع"); if (signs(pi).length == 0 || !java.util.Arrays.equals(signs(pi), signs(me))) throw new java.io.IOException("الملف مو بتوقيعنا");
+            for (int k = 0; k < 900 && siteFront(a); k++) { if (k % 12 == 0) p.at("wait", 100); Thread.sleep(5000); }   // he is watching (or signing in) in it: it is not taken from under him
+            p.at("install", 100); String q = f.getAbsolutePath().replace("'", ""), out = "";
+            try {
+                out = SelfAdb.shell(a, "cp '" + q + "' /data/local/tmp/dcsite.apk && chmod 644 /data/local/tmp/dcsite.apk && pm install -r -d /data/local/tmp/dcsite.apk 2>&1; rm -f /data/local/tmp/dcsite.apk", 60000, 240000).trim(); if (out.contains("Success")) { f.delete(); p.at("done", 100); return; } Crash.note(a, "site player (pm): " + head(out));
+                if (out.isEmpty() || out.contains("space") || out.contains("STORAGE")) { p.at("install", 100); out = SelfAdb.shell(a, "cat '" + q + "' | pm install -r -d -S " + f.length() + " 2>&1", 60000, 240000).trim(); if (out.contains("Success")) { f.delete(); p.at("done", 100); return; } Crash.note(a, "site player (pm, straight): " + head(out)); }   // (little room: without the second copy)
+            } catch (Exception e) { Crash.note(a, "site player adb: " + e.getMessage()); }
+            if (out.contains("STORAGE") || out.contains("space")) { f.delete(); p.at("error|مساحة التلفزيون ما تكفي — يحتاج نص جيجا فاضية، احذف تطبيق ما تستخدمه", 0); return; }
             if (Build.VERSION.SDK_INT >= 26 && !pm.canRequestPackageInstalls()) { p.at("error|اسمح لـ DriveCast TV بتثبيت التطبيقات من الشاشة اللي طلعت، ثم اضغط مرة ثانية", 0); a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; }
             p.at("confirm", 100); long vc = Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode; commit(a, f, SITE);
             for (int k = 0; k < 90; k++) { Thread.sleep(2000); try { android.content.pm.PackageInfo now = pm.getPackageInfo(SITE, 0); if ((Build.VERSION.SDK_INT >= 28 ? now.getLongVersionCode() : now.versionCode) >= vc) { f.delete(); p.at("done", 100); return; } } catch (Exception ignored) { } }
             p.at("error|ما انوافق على التثبيت", 0);
-        } catch (Exception e) { Crash.note(a, "site player: " + e); p.at("error|" + (e instanceof java.io.IOException && e.getMessage() != null && e.getMessage().startsWith("الملف") ? e.getMessage() : "تأكد من النت والمساحة"), 0); }
+        } catch (Exception e) { Crash.note(a, "site player: " + e); String m = String.valueOf(e.getMessage()); p.at("error|" + (m.startsWith("الملف") ? m : m.contains("ENOSPC") || m.contains("space") ? "مساحة التلفزيون ما تكفي — يحتاج نص جيجا فاضية" : "انقطع التنزيل — تأكد من النت"), 0); }
     }
-    @SuppressWarnings("deprecation") private static android.content.pm.Signature[] signs(android.content.pm.PackageInfo p) { return Build.VERSION.SDK_INT >= 28 ? (p.signingInfo == null ? new android.content.pm.Signature[0] : p.signingInfo.getApkContentsSigners()) : p.signatures; }
+    @SuppressWarnings("deprecation") private static android.content.pm.Signature[] signs(android.content.pm.PackageInfo p) { android.content.pm.Signature[] s = Build.VERSION.SDK_INT >= 28 && p.signingInfo != null ? p.signingInfo.getApkContentsSigners() : null; if (s == null || s.length == 0) s = p.signatures; return s == null ? new android.content.pm.Signature[0] : s; }
+    /** is it on the screen now? (the older ones do not say so themselves: the TV is asked) */
+    private static boolean siteFront(Context a) { if (PlayerActivity.siteOn()) return true; try { return SelfAdb.shell(a, "dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'", 3000, 8000).contains(SITE + "/"); } catch (Exception e) { return false; } }
 
     /** Android's installer: on Android 12+ an app updating itself needs no confirm; older ones show the confirm screen */
     /** 📲 one part of the update file the phone sent (base64); the last part is installed (Android's installer, the same as «تحديث») */

@@ -395,7 +395,8 @@ public class HomeActivity extends Activity {
         try { Access.set(c).edit().putString("sitelast", new JSONObject().put("url", u).put("pos", p).put("dur", d).put("at", System.currentTimeMillis()).toString()).apply(); } catch (org.json.JSONException ignored) { }   // the page may be away (the TV took its memory): it reads this when it is back
         if (a != null) a.run("window.vodPos && vodPos(" + JSONObject.quote(u) + "," + p + "," + d + ")");
     } };
-    void run(String js) { if (web != null) web.evaluateJavascript(js, null); }
+    /** the page is spoken to on the screen's own thread only, whoever speaks (31 Dec: the site player's download spoke from its own thread: Android closed the app at its first word, and «اربطه» did nothing) */
+    void run(String js) { if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) { runOnUiThread(() -> run(js)); return; } if (web != null) web.evaluateJavascript(js, null); }
     /** a list read from its server into its store when nothing is kept or it is due (the page's m3uBuild, the player's search of sources); what went wrong, "" = nothing */
     static String m3uPull(java.io.File d, String file) {
         String err = "";

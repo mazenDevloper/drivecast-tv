@@ -317,6 +317,7 @@ input[readonly]:not([type=time]){caret-color:transparent}
 #ctxBody{display:flex;flex-direction:column;gap:var(--s1);max-height:800px;overflow:auto;scrollbar-width:none}#ctxBody::-webkit-scrollbar{display:none}
 #ctxBody button{flex:none;min-height:76px;line-height:1.4;padding-top:10px!important;padding-bottom:10px!important;border:0;border-radius:var(--r);background:transparent;color:#f4f1ea;font:inherit;font-size:var(--t2);font-weight:600;text-align:right;padding:0 24px;display:flex;align-items:center;gap:var(--s2);transition:transform .18s,background .18s}
 #ctxBody button i{font-style:normal;width:34px;text-align:center}
+.getp{padding:14px 14px 10px}.getp b{font-size:var(--t3);font-weight:700;line-height:1.5}.getp>i{display:block;height:12px;border-radius:6px;background:rgba(255,255,255,.16);overflow:hidden;margin:16px 0}.getp>i>i{display:block;height:100%;border-radius:6px;background:#3ddc97;transition:width .4s}.getp p{margin:0;font-size:var(--t2);line-height:1.6;opacity:.8}
 #ctxBody button:focus{outline:none;background:rgba(255,255,255,.92);color:#0b1014;transform:scale(1.04);box-shadow:0 14px 34px rgba(0,0,0,.35)}
 .ytl{width:420px}.ytl em{color:#ff6b6b;font-style:normal;font-weight:700}
 .shelf .ichan{flex:none;width:380px}
@@ -7243,20 +7244,34 @@ window.siteTold = (k, n, code, back) => {
   if (code === 'in' || code === '1') { const was = offIn(k); OFFIN[k] = 1; offMine(); if (code === 'in') { const s = SRC.sites.find(x => x.k === k); if (s && !was) toast('✅ انربط حسابك في ' + s.sn + ' — مبارياته تفتح منه الحين', 6000); cardsSoon(); try { openUi(); subsUi(); } catch (e) { swallow(e); } return; } } else if (code === 'sign' && OFFIN[k]) { OFFIN[k] = 0; offMine(); cardsSoon(); }
   if (code === '1') OFFOK[k] = 1; else if (code === 'sign' || OFFOK[k] !== 1) OFFOK[k] = code; offKeep(); const f = back && OFFB && Date.now() - OFFB.at < 15 * 60e3 ? OFFB.f : null; if (code === '1' || f) OFFB = null; if (f) setTimeout(f, 900); try { openUi(); } catch (e) { swallow(e); }
 };
-/** the site player, put on this TV (or brought up to date) when it is first needed */
-function offGet(then) {
-  if (!TV.siteGet) return toast('🏛️ الموقع الرسمي يحتاج نسخة أحدث من التطبيق', 3500); if (offGet.on) return toast('⬇️ المشغّل ينزل… ' + (offGet.say || ''), 2500); offGet.on = 1; offGet.then = then; toast((offV() ? '⬇️ أحدّث' : '⬇️ أنزّل') + ' المشغّل (مرة وحدة، ١٦٠ ميجا)…', 6000); TV.siteGet();
+/** the site player, put on this TV (or brought up to date) when it is first needed. What was pressed for is never forgotten (31 Dec: «ضغطت الأيقونة وما صار شي»): a sheet of its own says how far it is, and it opens by itself
+ *  the moment it is ready, whether the bringing had begun before the press or not */
+function offGet(then, t, now) {   // now: what can be done meanwhile with the older one that is there
+  const g = offGet; if (!TV.siteGet) return toast('🏛️ يحتاج نسخة أحدث من التطبيق', 3500); if (then) { g.then = then; g.t = t || ''; g.now = now || null; }
+  if (!g.on) { g.on = 1; g.st = 'down'; g.pct = 0; g.say = g.err = ''; g.at = Date.now(); clearInterval(g.tm); g.tm = setInterval(() => { if (Date.now() - g.at > (g.st === 'down' ? 12e4 : g.st === 'wait' ? 48e5 : 33e4)) siteGot('error', 0, 'وقف التنزيل — تأكد من النت'); }, 5000); if (!then) toast('⬇️ أحدّث المشغّل بالخلفية (مرة وحدة، ١٦٠ ميجا)…', 5000); TV.siteGet(); }
+  if (then) getSheet(1);
+}
+/** how far it is, on the TV */
+function getSheet(open) {
+  const g = offGet; if (open && !(CTX && CTX.get)) { CTX = { get: 1, b: document.activeElement }; $('#ctxLogo').src = ''; $('#ctxBody').innerHTML = ''; $('#ctx').classList.add('on'); } if (!CTX || !CTX.get) return;
+  const bad = !g.on && !!g.err, md = bad ? 'bad' : 'on', say = bad ? '⛔ ' + g.err : { install: '📦 أركّبه على التلفزيون…', confirm: '📦 وافق على التثبيت من الشاشة', wait: '⏳ يتركّب أول ما توقف المشاهدة', done: '✅ جاهز، أفتحها…' }[g.st] || '⬇️ أنزّل المشغّل… ' + AR(g.pct | 0) + '٪';
+  $('#ctxName').textContent = g.t || 'أجهّز المشغّل'; if (CTX.md !== md) { CTX.md = md; $('#ctxBody').innerHTML = `<div class="getp"><b></b><i><i></i></i><p>${bad ? 'جرّب مرة ثانية. إذا تكررت، اكتب لي الكلام اللي فوق.' : 'مرة وحدة بس (١٦٠ ميجا). خلّ الشاشة كذا، وتفتح بنفسها أول ما يجهز.'}</p></div>${g.now ? '<button class="f" data-ctx="now"><i>▶</i>شغّلها الحين بالمشغّل القديم</button>' : ''}${bad ? '<button class="f" data-ctx="again"><i>🔁</i>أعد المحاولة</button>' : ''}<button class="f" data-ctx="later"><i>✕</i>${bad ? 'رجوع' : 'خلّه بالخلفية'}</button>`; $('#ctxBody .f').focus(); }
+  $('#ctxBody .getp b').textContent = say; $('#ctxBody .getp i i').style.width = (g.st === 'down' ? Math.max(2, g.pct | 0) : 100) + '%';
 }
 window.siteGot = (st, pct, why) => {
-  offGet.say = st === 'down' ? AR(pct) + '٪' : ''; if (st === 'down') { if (pct % 20 === 0) toast('⬇️ المشغّل ' + AR(pct) + '٪', 2500); return; } if (st === 'install') return toast('📦 أركّب المشغّل…', 6000); if (st === 'confirm') return toast('📦 وافق على التثبيت من الشاشة', 6000); offGet.on = 0; SITEON = undefined;
-  if (st === 'done') { toast('✅ المشغّل جاهز', 3000); offFresh(); const f = offGet.then; offGet.then = null; if (f) setTimeout(f, 1200); } else toast('⛔ المشغّل ما تركّب' + (why ? ': ' + why : ''), 6000);
+  const g = offGet, up = CTX && CTX.get; g.at = Date.now(); g.st = st; g.say = st === 'down' ? AR(pct) + '٪' : { install: 'يتركّب…', confirm: 'وافق على التثبيت من شاشة التلفزيون', wait: 'يتركّب أول ما توقف المشاهدة' }[st] || '';
+  if (/^(down|install|confirm|wait)$/.test(st)) { g.on = 1; g.err = ''; g.pct = st === 'down' ? pct : 100; if (up) return getSheet(); const q = st === 'down' ? Math.floor(pct / 25) : st; if (q && q !== g.q) toast(st === 'down' ? '⬇️ المشغّل ' + AR(pct) + '٪' : getSay(st), 2500); g.q = q; return; }
+  g.on = 0; g.q = 0; clearInterval(g.tm); SITEON = undefined;
+  if (st === 'done') { g.err = ''; offFresh(); const f = g.then; g.then = null; if (up) { getSheet(); setTimeout(() => { if (CTX && CTX.get) ctxClose(); if (f) f(); }, 900); } else toast('✅ المشغّل جاهز' + (f ? ' — اضغطها الحين' : ''), 4500); return; }
+  g.err = why ? 'ما تركّب: ' + why : 'ما تركّب'; try { const [v] = String(localStorage.offup2 || '').split('|'); if (v) localStorage.offup2 = v + '|' + (Date.now() - 6 * 36e5 + 25 * 60e3); } catch (e) { swallow(e); } if (up) getSheet(); else toast('⛔ المشغّل ' + g.err, 6000);
 };
+const getSay = st => ({ install: '📦 أركّب المشغّل…', confirm: '📦 وافق على التثبيت من الشاشة', wait: '⏳ المشغّل يتركّب أول ما توقف المشاهدة' })[st] || '';
 /** a new engine for the channels' pages: what the TV's old browser could not play is offered again */
 function offFresh() { try { if (offV() < OFFV || localStorage.offseen === String(offV())) return; localStorage.offseen = String(offV()); for (const u in OPENOK) if (isSite(u) && !OPENOK[u]) { delete OPENOK[u]; delete OPENX.why[u]; } localStorage.openok = JSON.stringify(OPENOK); localStorage.openx = JSON.stringify(OPENX); openUi(); } catch (e) { swallow(e); } }
 setTimeout(offFresh, 4000);
 // the site player already on this TV and older than sources.json's «siteplayer»: brought up to date by itself while the home is on the screen (never put on a TV that has none)
-function offAuto() { try { if (document.hidden || !TV.siteGet || !offV() || offV() >= SRC.sitev || offGet.on) return; const [v, at] = String(localStorage.offup || '').split('|'); if (+v === SRC.sitev && Date.now() - (+at || 0) < 6 * 36e5) return; localStorage.offup = SRC.sitev + '|' + Date.now(); offGet(null); } catch (e) { swallow(e); } }
-setTimeout(offAuto, 45e3); setInterval(offAuto, 30 * 60e3);
+function offAuto() { try { if (document.hidden || !TV.siteGet || !offV() || offV() >= SRC.sitev || offGet.on) return; const [v, at] = String(localStorage.offup2 || '').split('|'); if (+v === SRC.sitev && Date.now() - (+at || 0) < 6 * 36e5) return; localStorage.offup2 = SRC.sitev + '|' + Date.now(); offGet(null); } catch (e) { swallow(e); } }
+setTimeout(offAuto, 25e3); setInterval(offAuto, 30 * 60e3);
 /** a match from its broadcaster: its YouTube channel when it is on the air, his linked services, or one that asks for no subscription when nothing of his own carries the match (asked for by name: at once). All of them in the
  *  match's ring, before his own channels: ◀▶ goes from one to the other. false = as before */
 async function offGo(m, asked) {
@@ -7266,7 +7281,7 @@ async function offGo(m, asked) {
   const fresh = o => { const h = OFFYT.get(o.s.k); return h && !h.l.length && Date.now() - h.at < 12 * 60e3; }, y = offYtIn() ? l.filter(o => o.s.yt && !((own.length || want.length) && fresh(o))) : []; let g = []; if (y.length) { const slow = setTimeout(() => toast('⏳ أجهّز المباراة…', 2500), 500); g = (await Promise.all(y.map(o => offLate(offYt(o.s), 4500, []).then(v => offPick(v, m).map(x => offCh(o.s, x)))))).flat(); clearTimeout(slow); }
   if (g.length) return openRing(m, [...g, ...own].map(x => ringTag(m, x)), { at: g.length }), true;
   if (!want.length) return false; if (!TV.siteOpen) { offSite(want[0], m); return true; }
-  if (offV() < OFFV) { if (!TV.siteGet) return false; if (own.length) { offGet(null); return false; } offGet(() => offGo(m, asked).catch(swallow)); return true; }   // (its player is brought up to date meanwhile)
+  if (offV() < OFFV) { if (!TV.siteGet) return false; if (own.length) { offGet(null); return false; } offGet(() => offGo(m, asked).catch(swallow), '⚽ ' + (m.home?.name || '') + ' × ' + (m.away?.name || '')); return true; }   // (its player is brought up to date meanwhile)
   const s = want[0].s, k = engK(m); if (s.list && !ENG.has(k) && !offHit(s, m, [m.home, m.away].map(offNames))) await offLate(offEng(m), 1500, null); openRing(m, own.map(x => ringTag(m, x)), { at: 0, all }); return true;
 }
 /** the cards of the row: each broadcaster's YouTube channel (when it is on the air) and its site */
@@ -7276,7 +7291,7 @@ function offCards() {
 }
 /** 🔑 a site's account linked: its own sign-in page on the TV, his phone (or the remote) the pointer and the keyboard. What he writes goes to the site only */
 function offLink(k) {
-  const s = SRC.sites.find(x => x.k === k); if (!s) return; if (!TV.siteOpen) return toast('🔑 الربط على التلفزيون فقط', 3500); if (offV() < OFFV) return offGet(() => offLink(k)); if (radioOn || ORADIO) closePlayer(); OFFB = null;
+  const s = SRC.sites.find(x => x.k === k); if (!s) return; if (!TV.siteOpen) return toast('🔑 الربط على التلفزيون فقط', 3500); if (offV() < OFFV) return offGet(() => offLink(k), '🔑 ربط ' + s.an); if (radioOn || ORADIO) closePlayer(); OFFB = null; toast('🔑 أفتح صفحة دخول ' + s.an + '…', 4000);
   const p = s.list ? s.url : (s.ch[0] || [])[2] || s.url; TV.siteOpen(JSON.stringify([{ live: 1, link: 1, site: s.k, sname: s.sn, name: 'ربط ' + s.sn, url: s.in || p, page: p, ...(s.ua ? { ua: s.ua } : {}), ...(s.list ? { list: s.list, want: [] } : {}) }]), 0, 0);
 }
 const offAcct = () => SRC.sites.filter(s => s.acct), OFFSAY = { sign: 'يطلب دخولك من جديد', geo: 'ما يفتح من هالنت', check: 'ما قبل متصفح التلفزيون', vpn: 'يقول النت عليه VPN', net: 'ما فتح', none: 'ما بدأ البث آخر مرة', lost: 'ما لقينا البث في صفحته', choose: 'ما لقينا المباراة في صفحته' };
@@ -7287,12 +7302,12 @@ function acctPanel() {
   $('#ctx').classList.add('on'); $('#ctxBody .f')?.focus();
 }
 /** the same for the phone's page (MessageServer GET /accts, POST /acct) */
-window.remoteAccts = () => JSON.stringify({ v: offV(), l: offAcct().map(s => ({ k: s.k, n: s.an, sn: s.sn, w: s.acct, h: s.how, in: offIn(s.k) ? 1 : 0, y: OFFOK[s.k] !== 1 ? OFFSAY[OFFOK[s.k]] || '' : '', c: s.bg, m: ((OFFMAP[s.k] || {}).l || []).length })), busy: offGet.on ? offGet.say || 'ينزل…' : '' });
+window.remoteAccts = () => JSON.stringify({ v: offV(), l: offAcct().map(s => ({ k: s.k, n: s.an, sn: s.sn, w: s.acct, h: s.how, in: offIn(s.k) ? 1 : 0, y: OFFOK[s.k] !== 1 ? OFFSAY[OFFOK[s.k]] || '' : '', c: s.bg, m: ((OFFMAP[s.k] || {}).l || []).length })), busy: offGet.on ? offGet.say || 'ينزل…' : '', pct: offGet.on ? offGet.pct | 0 : 0, err: offGet.on ? '' : offGet.err || '', wants: offGet.then ? 1 : 0 });
 window.remoteAcct = (a, k) => { if (a === 'link') return offLink(k); if (a === 'open') return offOpen('offsite', k); if (a === 'forget') { OFFIN[k] = 0; if (OFFOK[k] === 1) delete OFFOK[k]; offMine(); offKeep(); cardsSoon(); openUi(); subsUi(); } };
 /** on a match's card: where it opens from, once that account is linked */
 const offFrom = m => { const o = m && m.status !== 'finished' ? offOf(m).find(o => offIn(o.s.k)) : null; return o ? o.s.sn : ''; }, offTag = m => { const n = offFrom(m); return n ? `<s>${esc(n)}</s>` : ''; };
 async function offOpen(a, k) {
-  const s = SRC.sites.find(x => x.k === k); if (!s) return; if (a === 'offsite') { if (s.acct && !offIn(k)) return offLink(k); if (!TV.siteOpen) return offSite({ s, n: (s.ch[0] || [])[0] }, null); if (offV() < OFFV) return offGet(() => offOpen(a, k)); return s.list ? offDay(s) : playChannel(siteChans(s), 0); }
+  const s = SRC.sites.find(x => x.k === k); if (!s) return; if (a === 'offsite') { if (s.acct && !offIn(k)) return offLink(k); if (!TV.siteOpen) return offSite({ s, n: (s.ch[0] || [])[0] }, null); if (offV() < OFFV) return offGet(() => offOpen(a, k), s.n); return s.list ? offDay(s) : playChannel(siteChans(s), 0); }
   toast('🏛️ أشوف بث «' + s.n + '» الحين…', 2500); const l = await offLate(offYt(s), 8000, []); openUi(); if (l.length) return playChannel(l.map(v => offCh(s, v)), 0); toast('«' + s.n + '» ما تبث على يوتيوب الحين — تبث وقت مبارياتها', 4000);
 }
 // around a match of theirs the YouTube channel is looked at beforehand, every ten minutes: the card says «يبث الآن», and OK opens at once
@@ -7400,7 +7415,7 @@ function hostUse(r) {
   if (k >= 0 && m3uStar() && same(m3uStar())) try { localStorage.setItem('m3ustar', r.u); } catch (e) { swallow(e); } setPref('m3u', n.join('\n')); toast(`✅ «${r.h}» صار رابط اشتراكك — أحمّل القائمة…`, 4000); window.onM3u();
 }
 async function ctxDo(k) {
-  const x = CTX; if (!x) return; if (x.accts) return ctxClose(); if (x.od) { const m = x.od[+String(k).split(':')[1]]; ctxClose(); if (!m) return; if (offSoon(m)) return offGo(m, 1).catch(swallow); const i = (MLIST || []).findIndex(y => mKey(y) === mKey(m)); return i >= 0 ? mBell(i) : toast('تبدأ ' + hm(m.timestamp), 3000); } if (x.link) { ctxClose(); const [a, q] = String(k).split(':'); return a === 'rl' || !offIn(q) ? offLink(q) : offOpen('offsite', q); } if (x.hosts) { if (HT.on) return toast('⏳ باقي أفحص…', 1500); ctxClose(); return hostUse(HT.l[+String(k).slice(2)]); } if (x.lgchk) { const y = x.lgchk[+String(k).slice(2)]; if (!y || !y.l) return; ctxClose(); return playChannel(y.l, 0); } ctxClose();
+  const x = CTX; if (!x) return; if (x.accts) return ctxClose(); if (x.get) { const g = offGet, f = g.then; ctxClose(); if (k === 'again') return offGet(f, g.t, g.now); g.then = null; if (k === 'now' && g.now) return g.now(); return g.on ? toast('⬇️ المشغّل يكمّل بالخلفية — أقول لك أول ما يجهز', 3500) : undefined; } if (x.od) { const m = x.od[+String(k).split(':')[1]]; ctxClose(); if (!m) return; if (offSoon(m)) return offGo(m, 1).catch(swallow); const i = (MLIST || []).findIndex(y => mKey(y) === mKey(m)); return i >= 0 ? mBell(i) : toast('تبدأ ' + hm(m.timestamp), 3000); } if (x.link) { ctxClose(); const [a, q] = String(k).split(':'); return a === 'rl' || !offIn(q) ? offLink(q) : offOpen('offsite', q); } if (x.hosts) { if (HT.on) return toast('⏳ باقي أفحص…', 1500); ctxClose(); return hostUse(HT.l[+String(k).slice(2)]); } if (x.lgchk) { const y = x.lgchk[+String(k).slice(2)]; if (!y || !y.l) return; ctxClose(); return playChannel(y.l, 0); } ctxClose();
   if (x.news) return;
   if (x.num) { const n = +String(k).replace(/^n/, ''); if (n) x.num(n); return; }
   if (x.app) {
@@ -7718,9 +7733,9 @@ const shApp = () => APPS.some(a => /shahid/i.test(a.pkg + ' ' + a.label));
 // 🦊 (30 Dec: «بدون تطبيق للحلقات المجانية») or DriveCast's own Shahid player (branch site-player: Shahid's page in a current engine), when it is on this TV
 let SITEON; const siteOn = () => SITEON ?? (SITEON = !!(TV.siteOn && TV.siteOn()));
 const shFree = y => { if (!shWeb() && !siteOn() && !shApp()) return ''; const u = !y || y.yt ? '' : y.shf || (y.sh && y.free ? y.sh : ''), id = (/\/id-(\d+)/.exec(u) || [])[1]; return id ? 'https://shahid.mbc.net/ar/player/episodes/x/id-' + id + '#dcsite' : ''; };
-function serPlay(r, x, st) {
+function serPlay(r, x, st, old) {
   if (!x) return;
-  if (shFree(x) && !shWeb() && siteOn() && TV.siteGet && offV() < 3) return offGet(() => serPlay(r, x, st));   // (30 Dec: «يبدأ التشغيل صامت» — the site player before the third had no sound at the start)
+  if (shFree(x) && !shWeb() && siteOn() && TV.siteGet && offV() < 3 && !old) return offGet(() => serPlay(r, x, st), r.title, () => serPlay(r, x, st, 1));   // (30 Dec: «يبدأ التشغيل صامت» — the site player before the third had no sound at the start)
   if (shFree(x) && !shWeb() && !siteOn()) { if (SERV) serClose(); toast('📺 الحلقة ' + AR(x.e) + ' في تطبيق شاهد', 2500); return TV.link(x.shf || x.sh); }
   if (shFree(x) && (siteOn() || TV.watchFull)) {
     const l = r.eps.filter(shFree), k = l.indexOf(x), many = l.some(z => z.s > 1); if (SERV) serClose();
