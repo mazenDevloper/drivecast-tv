@@ -546,7 +546,7 @@ html.gtv .gico svg{width:34px;height:34px}html.gtv .gico:focus{background:#e8eae
 .gcard>span{position:absolute;inset:auto 0 0 0;padding:6px 12px;font-size:var(--t1);background:linear-gradient(transparent,rgba(0,0,0,.8));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gcard:focus,.gapp:focus{outline:4px solid #fff;outline-offset:3px}
 #gtv .gcard:not(.gm){width:150px;height:150px;border-radius:50%;padding:0}#gtv .gcard:not(.gm)>img{object-fit:cover;padding:0;width:100%;height:100%}#gtv .gcard:not(.gm)>span{display:none}
-#s-op .gcard{width:240px;height:200px;border-radius:24px}#s-op .gupd{width:270px}#s-op .gch{background:#1d1a24}#s-op .gch>img{width:100%;height:130px;object-fit:contain;padding:18px 24px 0;box-sizing:border-box}#s-op .gch>span{position:absolute;inset:auto 8px 14px;text-align:center;font-size:22px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#s-op .glv{position:absolute;top:8px;right:8px;padding:2px 10px;border-radius:10px;color:#fff;font:700 17px/1.4 inherit;font-style:normal}
+.oprow .gcard{width:240px;height:200px;border-radius:24px}.oprow .gupd{width:270px}.oprow .gch{background:#1d1a24}.oprow .gch>img{width:100%;height:130px;object-fit:contain;padding:18px 24px 0;box-sizing:border-box}.oprow .gch>span{position:absolute;inset:auto 8px 14px;text-align:center;font-size:22px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oprow .glv{position:absolute;top:8px;right:8px;padding:2px 10px;border-radius:10px;color:#fff;font:700 17px/1.4 inherit;font-style:normal}
 #gtv .gwide .gcard{width:352px;height:198px;border-radius:18px}.sxt{position:absolute;top:10px;left:10px;padding:4px 12px;border-radius:10px;background:rgba(0,0,0,.72);color:#fff;font:700 22px/1.2 inherit;font-style:normal}.sxt.live{background:#e5484d}.fbrow .sxt,#s-sxfb .sxt{font-size:36px;line-height:1.1;padding:5px 13px;border-radius:19px}   /* Football's times: 2× (a third less than 3×) */
 #gtv .gsq .gcard{border-radius:22px;background:#1d1a24}#gtv .gsq .gcard>img{object-fit:contain;padding:14px}   /* Football / Live Now: wide cards like the matches; Events: squares, the whole logo seen */   /* the Google TV home: channels round like the apps, the same size */
 #s-sxfb .gcard,:is(#s-cm,#g-cm,#s-my,#g-my) .gcard{width:332px;height:187px;border-radius:17px}:is(#s-cm,#g-cm,#s-my,#g-my) .gcard>img{object-fit:cover;padding:0;width:100%;height:100%}:is(#s-cm,#g-cm,#s-my,#g-my) .sxt{font-size:36px;line-height:1.1;padding:5px 13px;border-radius:19px}.sxs{position:absolute;bottom:10px;left:10px;padding:4px 14px;border-radius:16px;background:rgba(0,0,0,.78);color:#fff;font-weight:800;font-size:34px;line-height:1.15;font-style:normal;display:flex;gap:6px;direction:ltr}   /* ⚽ the day's row: Stremio's picture, the minute top left, the score bottom left */:is(#s-cm,#g-cm,#s-my,#g-my) .mpic{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;padding:0 18px 34px}:is(#s-cm,#g-cm,#s-my,#g-my) .mpic img{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 4px 12px rgba(0,0,0,.45))}
@@ -691,7 +691,7 @@ body.couch.cdeep .cScene .cScrim{background:rgba(8,10,24,.62)}
 body.couch #homeScroll{padding-top:var(--cpad,54.5vh)!important}
 body.couch .vcard{background:rgba(30,20,28,.62)!important}   /* ⚡ the poster covers the card: its blur was drawn for a thin strip, 60 times over */
 /* ⚡ the rows below the first screen are laid out and painted when they come near the screen, not all at start and on every change */
-body.couch #shHl,body.couch #shVod,body.couch #shRec,body.couch #shApps,body.couch #shSer,body.couch #shMbc{content-visibility:auto;contain-intrinsic-size:auto 360px}
+body.couch #shHl,body.couch #shVod,body.couch #shRec,body.couch #shApps,body.couch #shWorld,body.couch #shSubs,body.couch #shSer,body.couch #shMbc{content-visibility:auto;contain-intrinsic-size:auto 360px}
 body.couch #p-home .glass,body.couch .mrow .mc{background:rgba(30,20,28,.32)!important;-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
   box-shadow:inset 0 0 0 1px rgba(255,210,220,.16),inset 0 1px 0 rgba(255,220,230,.14),0 22px 56px rgba(0,0,0,.28)!important}
 body.couch #p-home h2{text-shadow:0 2px 14px rgba(0,0,0,.45)}
@@ -794,7 +794,8 @@ body.couch.chome .cScene .gclock,body.couch.chome .cScene .cDate{display:none!im
     <div id="shMy" style="display:none"><h2>🔴 فرقك الآن</h2><div class="mrow" id="s-my"></div></div>
     <div class="cRow" id="shMt"><h2>مباريات اليوم</h2><div class="mrow" id="s-cm"></div></div>
     <div id="shLive"><h2>قنوات مباشرة<span id="liveNote"></span></h2><div class="shelf" id="s-live"><div class="empty">جارٍ التحميل…</div></div></div>
-    <div id="shOpen" style="display:none"><h2>🌍 رياضة مفتوحة <small style="opacity:.6;font-size:.6em">من مواقع القنوات · «اشتراكك» من قائمتك أنت</small></h2><div class="shelf grow" id="s-op"></div></div>
+    <div id="shOpen" style="display:none"><h2>🌍 رياضة مفتوحة <small style="opacity:.6;font-size:.6em">من مواقع القنوات · «اشتراكك» من قائمتك أنت</small></h2><div class="shelf grow oprow" id="s-op"></div></div>
+    <div id="shWorld" class="fullonly" hidden><h2>🌐 مجاني عالمي <small style="opacity:.6;font-size:.6em">بث القنوات نفسها · بدون اشتراك</small></h2><div class="shelf grow oprow" id="s-wd"></div></div>
     <div id="shSxfb" class="fullonly"><h2>⚽ Football · Stremio</h2><div class="shelf grow" id="s-sxfb"></div></div>
     <div id="shSer" hidden><h2>🎞️ المسلسلات</h2><div class="serrow" id="s-ser"></div></div>
     <div id="shMbc" hidden><h2>📺 مسلسلات وبرامج وأفلام MBC <small style="opacity:.6;font-size:.6em">من شاهد</small></h2><div class="serrow" id="s-mbc"></div></div>
@@ -802,6 +803,7 @@ body.couch.chome .cScene .gclock,body.couch.chome .cScene .cDate{display:none!im
     <div class="cRow" id="shScr" style="order:1000"><h2>الشاشات</h2><div class="mrow" id="s-scr"></div></div>
     <div class="cRow" id="shVod"><h2>🎬 أفلام</h2><div class="vrow" id="s-vod"></div></div>
     <div id="shRec"><h2>القرّاء</h2><div class="shelf recrow" id="s-hrec"><div class="empty">جارٍ التحميل…</div></div></div>
+    <div id="shSubs" class="fullonly" hidden><h2>🔑 اشتراكاتي <small style="opacity:.6;font-size:.6em">تفتح في تطبيقاتها بحسابك</small></h2><div class="appgrid" id="s-sb"></div></div>
     <div id="shApps"><h2>التطبيقات</h2><div class="appgrid" id="s-apps"></div><div id="sugg1"></div></div>
     <div id="shRecs" style="display:none;order:999"><h2>⏺ تسجيلاتي <small style="opacity:.6;font-size:.6em">على الـSSD · OK يشغّل · OK مطوّل يحذف · الأهداف تنحذف بعد ساعة · البرامج بعد يومين</small></h2><div class="mrow" id="s-recs"></div></div>
     <div id="recEnd" style="order:1000;height:1px"></div>
@@ -1181,7 +1183,7 @@ const rcRe = t => { try { return t ? new RegExp(t, 'i') : null; } catch (e) { re
 function srcMake(j) {
   j = j || {}; const y = (j.episodes || {}).youtube || {}, arrS = x => Array.isArray(x) ? x : [];
   return { moved: arrS(j.moved).filter(x => Array.isArray(x) && rcUrl(x[0]) && rcUrl(x[1])), index: rcUrl(j.index) ? j.index : '', lists: arrS(j.lists).filter(rcUrl), teams: /^\d+(,\d+)*$/.test(j.teams || '') ? j.teams : '',
-    direct: Object.entries(j.direct || {}).map(([n, l]) => [n, arrS(l).filter(rcUrl)]).filter(x => x[1].length), open: arrS(j.open).map(String), names: arrS(j.names).map(x => [String((x || [])[0] || ''), rcRe((x || [])[1]), (x || [])[1]]).filter(x => x[0] && x[1]),
+    direct: Object.entries(j.direct || {}).map(([n, l]) => [n, arrS(l).filter(rcUrl)]).filter(x => x[1].length), open: arrS(j.open).map(String), world: arrS(j.world).filter(Array.isArray).map(([n, en, ...l]) => ({ n: String(n || ''), en: String(en || n || ''), l: l.filter(rcUrl) })).filter(x => x.n && x.l.length), subs: arrS(j.subs).filter(x => Array.isArray(x) && /^#[0-9a-f]{6}$/i.test(x[1]) && x.length > 2 && x.slice(2).every(p => /^[\w.]+$/.test(p))), names: arrS(j.names).map(x => [String((x || [])[0] || ''), rcRe((x || [])[1]), (x || [])[1]]).filter(x => x[0] && x[1]),
     sitev: Math.max(4, +j.siteplayer || 0), sites: arrS(j.sites).filter(x => x && x.k && x.re).map(x => ({ ...x, k: String(x.k), n: String(x.n || x.k), sn: String(x.sn || x.n || x.k), rx: rcRe(x.re), no: x.skip ? rcRe(x.skip) : null, card: arrS(x.card), yt: /^(@[\w.-]+|UC[\w-]{22})$/.test(x.yt || '') ? x.yt : '', ch: arrS(x.ch).filter(c => Array.isArray(c) && rcUrl(c[2])), list: x.list && rcUrl(x.url) ? String(x.list) : '' })).filter(x => x.rx && (x.yt || x.ch.length || x.list)),
     yt: { on: y.on !== false, first: String(y.first || 'مسلسل {name}{season} الحلقة كاملة'), one: String(y.one || 'مسلسل {name}{season} الحلقة {e}'), min: +y.minutes > 0 ? +y.minutes * 60 : 900, n: Math.min(10, y.tries >= 0 ? +y.tries : 4) }, shahid: ((j.episodes || {}).shahid || {}).on !== false };
 }
@@ -1192,7 +1194,7 @@ async function rcFresh() {
     const cur = JSON.stringify(rcRead(n)); let was = ''; try { was = localStorage.getItem('rc:' + n) || ''; if (was === t) continue; localStorage.setItem('rc:' + n, t); } catch (e) { swallow(e); }
     const k = rcRead(n); if (!k || JSON.stringify(k) !== JSON.stringify(j) || JSON.stringify(j) === cur) continue;   // (older than the app's own)
     if (n === 'sources') { const o = SRC.teams; SRC = srcMake(j); PUBT = null; pubFind.ok = 0; if (SRC.teams !== o) { FNEXT.at = 0; loadFnext.t = 0; } } else { LEAGUES = j; LEAGUE_RULES = lgRules(j); }
-    [HKC, CTKC, TOKC, LKC, PUBR].forEach(m => m.clear()); MIDXK = ''; cardsSoon(); openUi(); }
+    [HKC, CTKC, TOKC, LKC, PUBR].forEach(m => m.clear()); MIDXK = ''; cardsSoon(); openUi(); subsUi(); }
 }
 setTimeout(() => rcFresh().catch(swallow), 7000); setInterval(() => { if (!document.hidden) rcFresh().catch(swallow); }, 3 * 36e5);
 // 🌍 (asked 29 Dec) the channels of the Syrian, Algerian and Sudanese leagues, one English name whatever way a list writes them: «DZ| ENTV 6 HD» = «الجزائرية السادسة» =
@@ -3807,6 +3809,8 @@ function homeOrder() {
   for (const [k, q] of secs) { const el = $(q); if (!el) continue; const v = +S('pos-' + k, '') || def[k]; el.style.order = String(v * 2 + (S('pos-' + k, '') ? 0 : 1)); }
   { const L = $('#shLive'), A = $('#shApps'); if (L && A && +L.style.order > +A.style.order) L.style.order = String(+A.style.order - 1); }   // ⚽ the matches always sit above the apps, whatever order was saved
   if ($('#shOpen')) $('#shOpen').style.order = String(+$('#shLive').style.order || 0);
+  if ($('#shWorld')) $('#shWorld').style.order = String(+$('#shLive').style.order || 0);
+  if ($('#shSubs')) $('#shSubs').style.order = String(+$('#shApps').style.order || 0);
   if ($('#shRec')) $('#shRec').style.order = String(+$('#shLive').style.order || 0);
   if ($('#shSxfb')) { const hs = $('#homeScroll'), first = hs ? Math.min(...[...hs.children].map(e => +e.style.order || 0)) : 0; $('#shSxfb').style.order = String(first - 1); }   // ⚽ Football · Stremio: the first row of the full home
   for (const t of ['board', 'subs', 'apps', 'quran']) { const b = $(`#tabs [data-page="${t}"]`); if (b) b.hidden = S('tab-' + t, t === 'quran' ? 'on' : 'off') === 'off'; }
@@ -4023,7 +4027,7 @@ function voiceFind(qs) {
   const now = Date.now() / 1000, best = { s: 0 };
   const take = (s, why, go) => { if (s > best.s) Object.assign(best, { s, why, go }); };
   const pool = []; const seen = new Set();
-  for (const c of [...LIVE, ...PINS, ...MYFAV, ...IFAV, ...(typeof allChannels === 'function' ? allChannels().map(x => x.c || x) : []), ...ILIST]) { if (c && c.name && c.url && !seen.has(favKey(c))) { seen.add(favKey(c)); pool.push(c); } }
+  for (const c of [...LIVE, ...PINS, ...MYFAV, ...IFAV, ...(typeof allChannels === 'function' ? allChannels().map(x => x.c || x) : []), ...ILIST, ...WORLDL]) { if (c && c.name && c.url && !seen.has(favKey(c))) { seen.add(favKey(c)); pool.push(c); } }
   for (const q0 of qs) {
     const t = voiceText(q0); if (t.length < 2) continue;
     const raw = String(q0).split(/\s+/).filter(w => !VFILLW.has(arNorm(w))).map(w => VNUM[arNorm(w)] || VWORD[arNorm(w)] || w).join(' '), tw = t.split(' ');
@@ -4124,7 +4128,7 @@ const BIG5 = [
   ['الكوري', /الكوري/, /spotv|coupang/i, 'SPOTV', [FOREIGN(/spotv|coupang|sbs sports|mbc sports|kbs n sports|sky sports/i)]],
 ];
 let B5 = -1, B5LIST = [], B5F = [], TODAYM = [], SPORTS = null;
-const listOf = n => n === 'gtv' ? GTVF : n === 'open' ? OPENL : n === 'm3uv' ? M3UV.shown : n === 'fav' ? IFAV : n === 'live' ? LIVE : n === 'b5' ? B5LIST : n === 'b5f' ? B5F : n === 'my' ? MYFAV : n === 'ytl' ? YTL : n === 'dyn' ? DYNCH : n === 'gsp' ? GSP : n === 'k4' ? K4 : n === 'pin' ? PINS : n === 'most' ? MOST : window.__shown;
+const listOf = n => n === 'gtv' ? GTVF : n === 'open' ? OPENL : n === 'world' ? WORLDL : n === 'm3uv' ? M3UV.shown : n === 'fav' ? IFAV : n === 'live' ? LIVE : n === 'b5' ? B5LIST : n === 'b5f' ? B5F : n === 'my' ? MYFAV : n === 'ytl' ? YTL : n === 'dyn' ? DYNCH : n === 'gsp' ? GSP : n === 'k4' ? K4 : n === 'pin' ? PINS : n === 'most' ? MOST : window.__shown;
 // 🔴 leagues that stream matches live on YouTube (official channels and broadcasters): searched live-only, every 20 minutes
 const YTLEAGUES = [
   ['الكل', ''], ['الياباني', 'J.League live'], ['الكوري', 'K League live'], ['الأسترالي', 'A-League live'],
@@ -4417,6 +4421,7 @@ function loadApps() {
     '<div class="empty">لا تطبيقات</div>';
   setTimeout(() => { try { gtvUi(); } catch (e) { swallow(e); } }, 0);
   $('#s-apps2').innerHTML = appsHtml(200) || '<div class="empty">ما لقيت تطبيقات على الجهاز — افتح «الإعدادات» وجرّب مرة ثانية</div>';
+  subsUi();
   for (const id of ['#sugg1', '#sugg2']) if ($(id)) $(id).innerHTML = suggestHtml();
 }
 // ⚽ the Matches tab: every match of the day (DriveCast's own list: many sources, the channels that carry them), like its
@@ -5867,7 +5872,7 @@ function allSections() {
     ['🏠', 'الشاشة الرئيسية', [
       { k: 'h-prayer', l: 'كرت الصلاة', o: SHOW, d: 'on' }, { k: 'h-match', l: 'كرت أقرب مباراة', o: SHOW, d: 'on' },
       { k: 'h-quran', l: 'رف القرآن والأذكار', o: SHOW, d: 'on' }, { k: 'h-live', l: 'رف القنوات المباشرة', o: SHOW, d: 'on' },
-      { k: 'h-apps', l: 'التطبيقات', o: SHOW, d: 'on' },
+      { k: 'h-apps', l: 'التطبيقات', o: SHOW, d: 'on' }, { k: 'h-world', l: 'صف «مجاني عالمي»', o: SHOW, d: 'on' }, { k: 'h-subs', l: 'صف «اشتراكاتي»', o: SHOW, d: 'on' },
       { k: 'homeunhide', l: '🗑 القنوات المحذوفة من الرئيسية', o: [['', 'خلّها محذوفة'], ['all', '↩ أرجعها كلها']], d: '' },
       { k: 'pos-hero', l: '↕ مكان «الصلاة والمباراة»', o: POS5, d: '' }, { k: 'pos-live', l: '↕ مكان «القنوات المباشرة»', o: POS5, d: '' },
       { k: 'pos-apps', l: '↕ مكان «التطبيقات»', o: POS5, d: '' }, { k: 'pos-quran', l: '↕ مكان «القرآن والأذكار»', o: POS5, d: '' }, { k: 'pos-ibada', l: '↕ مكان «عبادات اليوم»', o: POS5, d: '' },
@@ -6093,7 +6098,7 @@ function uiApply() {
 }
 function homeLayout() {
   const vis = (sel, k) => { const el = $(sel); if (el) el.style.display = S(k, 'on') === 'off' ? 'none' : ''; };
-  vis('#heroP', 'h-prayer'); vis('#nextm', 'h-match'); vis('#shQuran', 'h-quran'); vis('#shLive', 'h-live'); vis('#shApps', 'h-apps'); vis('#b5wrap', 'big5');
+  vis('#heroP', 'h-prayer'); vis('#nextm', 'h-match'); vis('#shQuran', 'h-quran'); vis('#shLive', 'h-live'); vis('#shApps', 'h-apps'); vis('#shWorld', 'h-world'); vis('#shSubs', 'h-subs'); vis('#b5wrap', 'big5');
   document.body.classList.toggle('nozoom', S('zoom', 'on') === 'off');
   document.body.classList.toggle('nophrase', S('phrase-on', 'on') === 'off');
 }
@@ -7211,7 +7216,18 @@ async function offOpen(a, k) {
 // around a match of theirs the YouTube channel is looked at beforehand, every ten minutes: the card says «يبث الآن», and OK opens at once
 async function offLook() { if (document.hidden || SERIES() || !offYtIn()) return; const w = new Set(); for (const m of MLIST || []) if (m && offSoon(m)) for (const o of offOf(m)) if (o.s.yt) w.add(o.s); let ch = 0; for (const s of [...w].slice(0, 3)) { const h = OFFYT.get(s.k); if (h && Date.now() - h.at < 9 * 60e3) continue; await offYt(s); ch = 1; await new Promise(r => setTimeout(r, 1500)); } if (ch) openUi(); }
 setTimeout(() => offLook().catch(swallow), 75e3); setInterval(() => offLook().catch(swallow), 10 * 60e3);
+// 🌐 (asked 31 Dec) «مجاني عالمي»: the world's free channels from their own broadcasters, and «اشتراكاتي»: the paid services, each in its own app (their picture is protected: it plays nowhere else). Both written in sources.json, on the full home only
+let WORLDL = [];
+function worldUi() {
+  if (LITE) return; WORLDL = SRC.world.map(x => ({ name: x.n, en: x.en, url: x.l[0], palts: x.l.slice(1), logo: '', pl: '🌐 مجاني عالمي', group: '🌐 مجاني عالمي', pub: 1 })); $('#shWorld').hidden = !WORLDL.length;
+  setRow($('#s-wd'), WORLDL.map((c, i) => `<button class="gcard gch f" data-ilist="world" data-i="${i}">${lgImg(c.en, '')}<span>${esc(c.name)}</span></button>`).join(''));
+}
+function subsUi() {
+  if (LITE) return; const l = SRC.subs.map(([n, c, ...p]) => ({ n, c, p: p[0], a: APPS.find(a => p.includes(a.pkg)) })); $('#shSubs').hidden = !l.length;   // those on the TV first
+  setRow($('#s-sb'), [...l.filter(x => x.a), ...l.filter(x => !x.a)].map(x => `<button class="app icon f sugg" ${x.a ? `data-pkg="${esc(x.a.pkg)}"` : `data-store="${esc(x.p)}"`}><b class="sic" style="background:${x.c}">${esc(x.n[0])}</b><span dir="auto">${esc(x.n)}</span><small>${x.a ? 'مثبّت · افتحه' : '⬇ من المتجر'}</small></button>`).join(''));
+}
 function openUi() {
+  worldUi();
   const el = $(GTVH ? '#g-op' : '#s-op'), on = !SERIES() && SRC.open.length > 0; if (!el) return;
   if (GTVH) { el.hidden = $('#g-oph').hidden = !on; } else $('#shOpen').style.display = on ? '' : 'none'; if (!on) return;
   const l = SRC.open.map(n => { const u = openUrls(n); return u.length ? { name: n, url: u[0], palts: u.slice(1), logo: '', pl: '🌍 رياضة مفتوحة', group: '🌍 رياضة مفتوحة', pub: 1 } : null; }).filter(Boolean), rk = c => [1, 3, 2, 0].indexOf(openSt(c));

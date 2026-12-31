@@ -20,6 +20,6 @@ if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 console.log('leagues.json ok: ' + J.leagues.length + ' leagues, every one with a channel');
 // 🌐 sources.json guard: addresses that are addresses, patterns that compile
 { const S = JSON.parse(fs.readFileSync(path.join(__dirname, '../app/src/main/assets/home/sources.json'), 'utf8')), bad = [], url = u => /^https?:\/\/[^\s"'<>]+$/.test(u) || bad.push('not an address: ' + u);
-  [S.index, ...S.lists, ...S.moved.flat(), ...Object.values(S.direct).flat()].forEach(url); for (const [n, re] of S.names) try { new RegExp(re, 'i'); } catch (e) { bad.push('bad pattern of ' + n); }
+  [S.index, ...S.lists, ...S.moved.flat(), ...Object.values(S.direct).flat(), ...S.world.flatMap(x => x.slice(2))].forEach(url); for (const [n, re] of S.names) try { new RegExp(re, 'i'); } catch (e) { bad.push('bad pattern of ' + n); }
   if (!/^\d+(,\d+)*$/.test(S.teams)) bad.push('teams'); if (!/^\d{4}-\d\d-\d\d/.test(S.updated) || !/^\d{4}-\d\d-\d\d/.test(J.updated)) bad.push('updated');
   if (bad.length) { console.error(bad.join('\n')); process.exit(1); } console.log('sources.json ok: ' + S.lists.length + ' lists, ' + Object.keys(S.direct).length + ' channels with direct links'); }
