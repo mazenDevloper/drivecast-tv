@@ -37,7 +37,7 @@ final class Face {
         csc.setPadding(px(34), 0, px(34), 0);
         cmid.addView(ca, new LinearLayout.LayoutParams(px(132), px(132))); cmid.addView(csc); cmid.addView(cb, new LinearLayout.LayoutParams(px(132), px(132))); cmid.addView(cl, new LinearLayout.LayoutParams(px(190), px(190)));
         FrameLayout.LayoutParams mp = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER); mp.bottomMargin = px(46); cover.addView(cmid, mp);
-        ct = text(30, MEDB, Color.WHITE); ct.setGravity(Gravity.CENTER); ct.setMaxLines(2); FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(px(760), -2, Gravity.CENTER); tp.bottomMargin = px(46); cover.addView(ct, tp);
+        ct = text(30, MEDB, Color.WHITE); ct.setGravity(Gravity.CENTER); ct.setMaxLines(5); FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(px(760), -2, Gravity.CENTER); tp.bottomMargin = px(46); cover.addView(ct, tp);
         root.addView(cover, new FrameLayout.LayoutParams(-1, -1));
 
         // ---- the sheet
@@ -114,6 +114,8 @@ final class Face {
         if (height > 0 && ready) { String q = height >= 2100 ? "4K UHD" : height >= 1400 ? "QHD" : height >= 1000 ? "FHD" : height >= 700 ? "HD" : "SD"; chip(q, height >= 2100 ? 0xFFF5C94C : height >= 1000 ? 0xFF3DDC97 : height >= 700 ? 0xFF4DA3FF : 0xFF8A96A3, 0xFF07110C, 15); }
         int n = ready ? 5 : 1; for (int k = 0; k < 5; k++) ((GradientDrawable) signal[k].getBackground()).setColor(k < n ? (n <= 2 ? 0xFFF2994A : 0xFF3DDC97) : 0x40FFFFFF);
     }
+    /** nothing comes: no word of connecting */
+    void off() { chips.removeAllViews(); for (int k = 0; k < 5; k++) ((GradientDrawable) signal[k].getBackground()).setColor(0x40FFFFFF); }
     private void chip(String t, int bg, int fg, float sp) { TextView c = text(sp, MEDB, fg); c.setText(t); c.setSingleLine(true); c.setBackground(box(bg, dp(10))); c.setPadding(px(10), px(4), px(10), px(4)); LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2); p.setMarginEnd(px(6)); chips.addView(c, p); }
     void note(String s) { note.setText(s); note.setVisibility(s == null || s.isEmpty() ? View.GONE : View.VISIBLE); }
     private final Runnable unnote = () -> note(null), hide = () -> { bar().animate().alpha(0f).translationY(dp(24)).setDuration(450); };

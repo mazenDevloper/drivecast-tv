@@ -14,7 +14,7 @@ function link() {
     if ('fit' in m) { fit = m.fit; if (x && x.classList.contains('__dcv')) shape(x); }
     if ('hush' in m) { quiet = m.hush; if (x) quiet ? x.muted = true : loud(x); }   // the adhan: silent until it ends
     if (!x) return;
-    if ('to' in m) x.currentTime = m.to;
+    if ('to' in m) goal(m.to);
     if ('pause' in m) { hold = m.pause; hold ? x.pause() : x.play().catch(() => {}); }
   });
 }
@@ -22,7 +22,8 @@ function link() {
 const css = document.createElement('style');
 css.textContent = `.__dcv{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;margin:0!important;border:0!important;transform:none!important;opacity:1!important;visibility:visible!important;z-index:2147483647!important;background:#000!important;object-fit:contain!important}
 .__dca{transform:none!important;filter:none!important;perspective:none!important;contain:none!important;will-change:auto!important;clip-path:none!important;overflow:visible!important;z-index:2147483647!important;opacity:1!important}
-.__dcv.__dcf1{object-fit:cover!important}.__dcv.__dcf2{object-fit:fill!important}`;
+.__dcv.__dcf1{object-fit:cover!important}.__dcv.__dcf2{object-fit:fill!important}
+.__dcon :is(button,a,svg,img,input,[role=button],[role=slider],[role=toolbar],[class*=cursor-pointer],[data-testid*=btn i],[data-testid*=button i]):not(.__dca){visibility:hidden!important}.__dcon .__dcv.__dcv.__dcv{visibility:visible!important}`;
 (document.head || document.documentElement).append(css);
 const area = e => { try { const r = e.getBoundingClientRect(); return Math.max(0, r.width) * Math.max(0, r.height); } catch (_) { return 0; } };
 const seen = e => area(e) > 16 && getComputedStyle(e).visibility !== 'hidden';
@@ -33,7 +34,10 @@ const videos = () => { const l = all('video'); return l.length || n % 3 ? l : de
 const wide = e => { if (frame && frame !== e) frame.classList.remove('__dcv'); frame = e || null; if (e) { e.classList.add('__dcv'); lift(e); } };
 const lift = e => { for (let p = e.parentElement; p && p !== document.documentElement; p = p.parentElement) p.classList.add('__dca'); };
 const shape = v => { v.classList.toggle('__dcf1', fit === 1); v.classList.toggle('__dcf2', fit === 2); };   // the picture's size, as he chose it: whole, filling the screen, stretched
+// while it plays the page's own buttons do not stand over the picture: a channel is watched, not a page. They are back the moment it stops, an advertisement comes, or he has the pointer
+const clean = on => document.documentElement.classList.toggle('__dcon', !!on);
 const big = on => {
+  if (!on) clean(false);
   for (const v of all('video.__dcv')) if (!on || v !== x) { v.classList.remove('__dcv'); for (const p of all('.__dca')) p.classList.remove('__dca'); }
   if (on && x && !x.classList.contains('__dcv')) { x.classList.add('__dcv'); shape(x); lift(x); }
 };
@@ -44,7 +48,7 @@ const endless = v => { const d = v.duration; if (d === Infinity || d > 2e5) retu
 
 // 🔊 (30 Dec: «يبدأ التشغيل صامت») a page starts its picture muted (a browser lets only a silent one start by itself) and puts its own setting back after each part of the programme: sound
 // given once at the start was lost. While it plays here it has sound, at every look and the moment the page takes it away
-const loud = v => { if (quiet) { v.muted = true; return; } if (v.muted) { v.muted = false; fixes++; } if (v.defaultMuted) v.defaultMuted = false; if (v.volume < 1) v.volume = 1; if (fixes === 4) { fixes++; const b = find('^(unmute|turn sound on|إلغاء كتم الصوت|إلغاء الكتم|تشغيل الصوت)$'); if (b) press(b); } };
+const loud = v => { if (quiet) { v.muted = true; return; } if (v.muted) { v.muted = false; fixes++; } if (v.defaultMuted) v.defaultMuted = false; if (v.volume < 1) v.volume = 1; if (fixes === 4) { fixes++; clean(false); const b = find('^(unmute|turn sound on|إلغاء كتم الصوت|إلغاء الكتم|تشغيل الصوت)$'); if (b) press(b); } };
 document.addEventListener('volumechange', e => { if (e.target === x && begun && !hold && (x.muted || x.volume < 1) && fixes < 60) loud(x); }, true);
 
 /** the smallest thing on the page that says this: exactly first, then as a part of a short text. Channels are often pictures: their alt or title says it */
@@ -105,19 +109,46 @@ function pick(l) {
   return a[1].some(g => g === 2) && (!b || b[0] < a[0]) && timely(a[2]) ? a[2] : null;   // one side only: written whole, no other match with it, and at that hour (a team has another match another day)
 }
 
+/** to another place of an episode: by the page's own bar where it has one, as a mouse would do it. Its player then brings that place itself (with its advertisements between the parts); moved behind its back it may wait there for ever */
+const BAR = () => all('input[type=range]').find(e => /seek|progress|timeline|scrub/i.test([e.getAttribute('data-testid'), e.getAttribute('aria-label'), e.className, e.name].join(' ')));
+function move(t) {
+  const b = BAR(), d = x.duration, r = b && b.getBoundingClientRect(); if (!b || !(d > 0) || r.width < 50) { x.currentTime = t; return; } const lo = +b.min || 0, hi = +b.max || 100, k = Math.min(1, Math.max(0, t / d));
+  // one after the other and at the place itself, as a hand does it: the page reads the place from where the pointer is, and notes it before the hand lets go
+  const at = { bubbles: true, cancelable: true, button: 0, clientX: r.left + r.width * (getComputedStyle(b).direction === 'rtl' ? 1 - k : k), clientY: r.top + r.height / 2 }, ev = (T, buttons, ...l) => l.forEach(q => b.dispatchEvent(new T(q, { ...at, buttons })));
+  ev(PointerEvent, 0, 'pointerover', 'pointermove'); ev(MouseEvent, 0, 'mouseover', 'mousemove'); ev(PointerEvent, 1, 'pointerdown'); ev(MouseEvent, 1, 'mousedown');
+  setTimeout(() => { b.value = String(lo + (hi - lo) * k); ev(Event, 0, 'input', 'change'); ev(MouseEvent, 1, 'mousemove'); setTimeout(() => { ev(PointerEvent, 0, 'pointerup'); ev(MouseEvent, 0, 'mouseup', 'click'); setTimeout(() => ev(MouseEvent, 0, 'mouseout'), 60); }, 80); }, 60);
+}
+const goal = t => { C.goal = t; C.asked = n; C.tries = 1; C.stuck = 0; move(t); };
+/** the place asked for (by him, or where he had stopped the last time): reached, or asked again. A page that has just begun may start its player anew, so the first time waits until it really runs */
+function reach() {
+  if (!C.goal) return; if (C.tries && Math.abs(x.currentTime - C.goal) < 20) { C.goal = C.first = 0; return; }
+  if (n - C.asked < 5 || x.currentTime < 1) return; if (C.tries > 4) { say({ k: 'log', t: 'did not go to ' + (C.goal | 0) + ' s: at ' + (x.currentTime | 0) }); C.goal = C.first = 0; return; }
+  C.asked = n; C.tries++; if (C.tries === 3) x.currentTime = C.goal; else move(C.goal);
+}
+const VIP = /للاستمتاع بهذا المحتوى|مشترك مسبق[اًا]+|to enjoy this content|already (a |have a )?subscri/i;   // Shahid's own words over an episode it keeps for its subscribers
 const VPN = /\bVPN\b|proxy service|شبكة افتراضية|بروكسي/i;   // the site takes this network for one that hides where it is
+const ADS = () => all('iframe').some(f => /imasdk|doubleclick|googlesyndication/i.test(f.src) && seen(f) && area(f) > innerWidth * innerHeight * .3);
 function vod() {
   cookies(); const l = videos(); x = l.find(v => v.duration > 300) || null; const s = small(SKIP); if (s) press(s);
-  if (!x && n > 5 && n % 5 === 0 && VPN.test(document.body ? document.body.innerText : '')) return say({ k: 'vpn' });
+  if (!begun && (n === 20 || n === 45)) { const o = looks(); say({ k: 'log', t: 'not begun at ' + n + ' s · video ' + (o.video.join(' ') || 'none') + ' · «' + o.words.slice(0, 200) + '»' }); }
+  // not the episode's page any more: whatever plays there is not it. The site went on to the next one by itself (ours has ended), or sent us to its front page (it does not give it here)
+  const away = !!C.id && !location.pathname.includes(C.id) && !(begun && x && Math.abs(x.duration - C.long) < 2); if (away) { x = null; big(false); if (begun) { if (!end) { end = 1; say({ t: C.long | 0, d: C.long | 0, end: true }); } return; } }
+  if (!x && !begun && n > 2) { const t = document.body ? document.body.innerText : '', w = VIP.test(t) ? 'vip' : away || REFUSED.test(document.title + ' · ' + t.slice(0, 500)) ? 'geo' : ''; C.no = w && w === C.was ? (C.no || 0) + 1 : 0; C.was = w; if (C.no === 2) say({ k: w }); }   // the page's own «no», seen three times running: said at once, not after a minute
+  if (away) return; if (!x && n > 5 && n % 5 === 0 && VPN.test(document.body ? document.body.innerText : '')) return say({ k: 'vpn' });
   if (!x) return say({ ad: l.some(v => !v.paused && v.currentTime > 0 && v.duration > 0) });
-  const ad = l.some(v => v !== x && plays(v)) || !!(begun && x.paused && !hold && !end && !x.ended);
-  if (!begun && !ad && plays(x)) { begun = 1; if (C.from > 0 && C.from < x.duration - 60) x.currentTime = C.from; }
-  if (begun && !ad && !hold && !end) loud(x);
+  // an advertisement: another picture plays, or the page has stopped the episode for one. Stopped for nothing we can see, it is asked to go on; still so after a while, the page is shown as it is
+  const other = l.some(v => v !== x && plays(v)), halt = !!begun && x.paused && !hold && !end && !x.ended; C.halt = halt && !other ? (C.halt || 0) + 1 : 0; if (C.halt === 6 || C.halt === 14) x.play().catch(() => {});
+  const ad = other || (halt && (ADS() || C.halt > 20));
+  if (!begun && !ad && plays(x)) { begun = 1; C.long = x.duration; if (C.from > 0 && C.from < x.duration - 60) { C.goal = C.from; C.asked = n - 3; C.tries = 0; C.first = 1; } }
+  if (begun && !ad && !hold && !end) { reach(); if (!C.first) loud(x); }
   // shortcut: a page that never starts by itself is asked once at 25 s, unless something stands over it (an advertisement in a frame)
   if (!begun && n === 25 && x.paused && !all('iframe').some(f => f.getBoundingClientRect().width > innerWidth / 2)) x.play().catch(() => {});
-  big(!!begun && !ad);
-  if (begun && !end && (x.ended || x.duration - x.currentTime < 3)) { end = 1; x.pause(); return say({ t: x.duration | 0, d: x.duration | 0, end: true }); }
-  if (!end) say({ t: x.currentTime | 0, d: x.duration | 0, p: x.paused, ad, m: x.muted, h: x.videoHeight });
+  big(!!begun && !ad); clean(begun && !ad && !end); C.stuck = begun && !hold && !ad && x.currentTime === C.at1 ? (C.stuck || 0) + 1 : 0; C.at1 = x.currentTime;
+  if (C.stuck === 8 || C.stuck === 18) {   // it stands still: asked again, a little further on
+    const b = x.buffered, r = []; for (let k = 0; k < b.length; k++) r.push(Math.round(b.start(k)) + '-' + Math.round(b.end(k))); say({ k: 'log', t: 'still at ' + Math.round(x.currentTime) + ' s · ready ' + x.readyState + (x.seeking ? ' · seeking' : '') + (x.paused ? ' · paused' : '') + ' · has ' + (r.join(' ') || 'nothing') }); if (x.duration - x.currentTime > 25) { move(x.currentTime + 2); x.play().catch(() => {}); } }
+  if (begun && !end && (x.ended || x.duration - x.currentTime < 3 || (C.stuck > 5 && x.duration - x.currentTime < 20))) { end = 1; x.pause(); return say({ t: x.duration | 0, d: x.duration | 0, end: true }); }   // (wound to its last seconds, a page may wait there for a piece that does not exist: that is its end)
+  if (C.first && !ad && n - C.asked < 12) return;   // (the poster stays until the place he had stopped at is on the screen)
+  if (!end) say({ t: (C.goal || x.currentTime) | 0, d: x.duration | 0, p: !!hold && x.paused, ad, m: x.muted, h: x.videoHeight });
 }
 
 const picture0 = () => begun || videos().some(plays);
@@ -125,12 +156,12 @@ const picture0 = () => begun || videos().some(plays);
 function picture() {
   const vs = videos(), on = vs.filter(plays), m = on.filter(endless).sort((a, b) => area(b) - area(a))[0] || on.find(v => v.duration > 1200);
   if (m) {
-    if (m !== x) { big(false); x = m; } if (!begun) { begun = 1; hold = 0; say({ k: 'up', w: m.videoWidth }); } clip = still = 0; loud(m); big(true);
+    if (m !== x) { big(false); x = m; } if (!begun) { begun = 1; hold = 0; say({ k: 'up', w: m.videoWidth }); } clip = still = 0; loud(m); big(true); clean(true);
     say({ k: 'at', t: m.currentTime | 0, d: isFinite(m.duration) && !endless(m) ? m.duration | 0 : 0, p: false, m: m.muted, h: m.videoHeight }); return true;
   }
   if (begun && x && hold) { say({ k: 'at', t: x.currentTime | 0, d: 0, p: true, h: x.videoHeight }); return true; }
   if (on.length) { clip++; big(false); say({ ad: true }); if (!begun && clip > 150) why('promo'); return true; }   // an advertisement, or a promo that never ends
-  if (begun) { still++; if (still % 4 === 2 && x && x.isConnected && x.paused && !x.ended) x.play().catch(() => {}); if (still === 40) why('cut'); return true; }
+  if (begun) { if (++still > 2) clean(false); if (still === 4) say({ k: 'wait' }); if (still % 4 === 2 && x && x.isConnected && x.paused && !x.ended) x.play().catch(() => {}); if (still === 40) why('cut'); return true; }
   return false;
 }
 // a page that waits to be told «watch»: its own words for it, one after the other (and what sources.json adds for that site)
@@ -150,7 +181,7 @@ function profile() {
   const l = all('a,button,[role=button]').filter(good); return (l.length ? l : all('li,[class*=profile i],[class*=avatar i]').filter(good)).sort(at)[0] || null;
 }
 function live() {
-  if (done) return; cookies(); if (C.list && (n === 7 || n === 16 || n === 40 || (begun && n % 300 === 0))) mapped(); const b = small(LATER) || small(SKIP); if (b && n > last + 1) { last = n; press(b); }
+  if (done) return; cookies(); if (C.list && (n === 7 || n === 16 || n === 40 || (begun && n % 300 === 0))) { clean(false); mapped(); } const b = small(LATER) || small(SKIP); if (b && n > last + 1) { last = n; press(b); }
   const t = document.title + ' · ' + (document.body ? document.body.innerText.slice(0, 500) : ''); if (/not-?allowed-?countr|geo-?(block|restrict)|unavailable-?(in-?)?(region|countr)/i.test(location.pathname)) return why('geo');
   if (REFUSED.test(t)) return why('geo');
   if (n > 4 && VPN.test(t)) return why('vpn'); if (/failed to verify your browser/i.test(t)) return why('check');

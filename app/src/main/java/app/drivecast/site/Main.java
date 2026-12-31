@@ -36,7 +36,7 @@ public class Main extends Activity implements Hand.Page {
     private static final ArrayDeque<String> LOG = new ArrayDeque<>();
     private static final boolean TEST = false;   // (tools/try.sh turns it on for the made-up site of the tests)
     private static boolean web(String u) { return u.startsWith("https://") || TEST && u.startsWith("http://10.0.2.2:"); }
-    private final Runnable slow = () -> { if (!plays) { if (live) why("none", null); else { f.note("⛔ ما اشتغلت الحلقة · ▲▼ حلقة ثانية"); f.state(false, false, false, 0); f.still(true); f.show(0); } } };
+    private final Runnable slow = () -> { if (!plays) { if (live) why("none", null); else no("ما اشتغلت الحلقة", false); } };
 
     // ---- what stands round the picture: the matches on now with their carriers (ring), or the channels before and after this one (zap)
     static final class Ent { int i, c; String n, l, cm, g; JSONObject it; JSONArray e; Match m; }   // i: its place in DriveCast's lists · c: its place among its match's carriers · it: its page (null: DriveCast's own player plays it)
@@ -101,7 +101,7 @@ public class Main extends Activity implements Hand.Page {
     private String title() { return cur != null && cur.m != null ? "⚽  " + cur.m.t : live && !now.isEmpty() ? now : cur != null ? cur.n : ep().optString("name"); }
     /** the sheet and what stands behind it until the picture comes: the same as when any channel is changed */
     private void dress() {
-        if (ep().optInt("link") == 1) { f.gone(); f.coverOne("", "", ""); return; } JSONObject o = ep();
+        if (ep().optInt("link") == 1) { veil(coming()); return; } JSONObject o = ep();
         if (live) { f.who(cur == null ? "" : String.valueOf(cur.i + 1), title(), sub(), cur == null ? "" : cur.l); f.guide(cur == null ? null : cur.e); if (cur != null && cur.m != null) f.coverMatch(cur.m.a, cur.m.b, cur.m.sc); else f.coverOne(cur == null ? "" : cur.l, "", cur != null && cur.l.isEmpty() ? title() : ""); }
         else { String img = o.optString("img", o.optString("logo")); f.who("", o.optString("name"), eps.length() > 1 ? "الحلقة " + (i + 1) + " من " + eps.length() + "  ·  \u2067▲▼ الحلقات\u2069" : "", img); f.where(0, 0); f.coverOne("", img, o.optString("name")); }
         if (behind != null) f.behind(behind); f.note(null); f.state(false, false, false, 0); f.show(0);
@@ -118,6 +118,7 @@ public class Main extends Activity implements Hand.Page {
         q.setContentDelegate(new GeckoSession.ContentDelegate() {
             @Override public void onCrash(GeckoSession g) { Log.e("DCS", "page crashed"); if (g == pop) unpop(); else finish(); }
             @Override public void onKill(GeckoSession g) { Log.e("DCS", "page killed"); if (g == pop) unpop(); else finish(); }
+            @Override public void onFirstContentfulPaint(GeckoSession g) { if (g == s) { seenPage = true; if (hand.on()) f.uncover(false); } }
             @Override public void onCloseRequest(GeckoSession g) { if (g == pop) { typed = true; unpop(); setup(); } }   // (its sign-in window has done its work)
         });
         q.setNavigationDelegate(new GeckoSession.NavigationDelegate() {
@@ -156,6 +157,7 @@ public class Main extends Activity implements Hand.Page {
     private void tell(String k, long n) { post(port, k, n); for (WebExtension.Port p : frames) post(p, k, n); }
     private JSONObject conf() {
         JSONObject o = ep(), c = new JSONObject(); try {
+            if (!live) { java.util.regex.Matcher q = java.util.regex.Pattern.compile("/id-(\\d+)").matcher(o.optString("url")); if (q.find()) c.put("id", q.group(1)); }
             c.put("mode", hand.on() ? "hand" : live ? "live" : "vod").put("from", o.optLong("st") / 1000).put("step", step).put("wait", o.optInt("wait", 60)).put("sign", signing).put("typed", typed).put("picked", picked).put("free", o.optInt("free") == 1).put("host", root(o.optString("url"))); if (direct) c.put("direct", 1); if (o.has("at")) c.put("at", o.optLong("at")); if (link) c.put("link", 1).put("led", led ? 1 : 0); JSONArray nu = nudges(); if (nu.length() > 0) c.put("nudge", nu);
             JSONObject l = learnt(); if (l != null) { if (!l.optString("press").isEmpty()) c.put("press", new JSONArray().put(exact(l.optString("press")))); }
             else { if (o.has("press")) c.put("press", o.getJSONArray("press")); if (o.has("list")) { JSONArray w = o.optJSONArray("want"), q = new JSONArray(); for (int k = 0; w != null && k < w.length(); k++) q.put(w.optJSONArray(k) == null ? w.optString(k) : w.getJSONArray(k).join("|").replace("\"", "")); c.put("list", o.getString("list")).put("want", q); } }   // (each side «name|name»: the engine takes no list inside a list)
@@ -182,14 +184,14 @@ public class Main extends Activity implements Hand.Page {
         JSONObject o = ep(); String u = o.optString("url"); live = o.optInt("live") == 1; if (live ? !web(u) : !u.startsWith("https://shahid.mbc.net/")) { finish(); return; }
         link = live && o.optInt("link") == 1; direct = live && o.optInt("direct") == 1 && web(o.optString("page")); part = 0;
         JSONObject l = link ? null : learnt(); if (l != null && web(l.optString("u"))) u = l.optString("u");
-        pos = dur = sent = 0; tall = 0; plays = ad = paused = typed = signing = told = led = false; picked = direct; own = direct ? u : ""; step = 0; found = null; now = ""; go(u);
+        pos = dur = sent = 0; tall = same = 0; dry = aim = false; h.removeCallbacks(seek); plays = ad = paused = typed = signing = told = led = false; picked = direct; own = direct ? u : ""; step = 0; found = null; now = ""; go(u);
         if (link) { turn(true); return; } dress(); if (live && home && !asked) { asked = true; h.postDelayed(() -> ask("list"), 2500); }
     }
     /** 🔑 his account linked: he has signed in (or says so). The site's page of matches is read once, and it is seen that it asks for nothing more; then back to DriveCast */
     private void linked() { part = 2; told = false; leave(); signing = false; String u = ep().optString("page"); go(web(u) ? u : ep().optString("url")); veil("🔑 أتأكد من دخولك في " + site() + "…"); }
     private void go(String u) {
         int m = ep().optString("ua").equals("own") ? GeckoSessionSettings.USER_AGENT_MODE_MOBILE : GeckoSessionSettings.USER_AGENT_MODE_DESKTOP; if (s.getSettings().getUserAgentMode() != m) s.getSettings().setUserAgentMode(m);
-        unpop(); leave(); s.setActive(true); f.menu(false); port = null; frames.clear(); log("open " + place(u)); s.loadUri(u.replaceAll(live ? "#dcsite.*" : "#.*", ""));
+        unpop(); leave(); s.setActive(true); f.menu(false); seenPage = false; port = null; frames.clear(); log("open " + place(u)); s.loadUri(u.replaceAll(live ? "#dcsite.*" : "#.*", ""));
         h.postDelayed(() -> { if (port == null && old != null) { port = old; setup(); } }, 3500);   // the same page with another «#…»: it is not loaded again, and is told what is wanted now
         h.removeCallbacks(slow); h.postDelayed(slow, live ? Math.max(60, ep().optInt("wait", 60)) * 1000L + 35000 : 60000);   // (the page itself says sooner; this is for one that says nothing)
     }
@@ -217,20 +219,27 @@ public class Main extends Activity implements Hand.Page {
             case "his": learn(m); return;
             case "signed": log("signed in" + (m.optInt("was") == 1 ? " before" : "")); if (link) { linked(); return; } said("in"); Toast.makeText(this, "✅ تم الدخول — ينحفظ في هالتلفزيون", Toast.LENGTH_LONG).show(); open(); return;
             case "up": if (!top) post(port, "frame", p.sender == null ? "" : p.sender.url); up(); return;
-            case "at": pos = m.optLong("t"); dur = m.optLong("d"); boolean was = paused; paused = m.optBoolean("p"); int tl = m.optInt("h"); if (!plays) up(); if (ad || was != paused || tl != tall) { ad = false; tall = tl; f.state(true, paused, false, tall); } if (SystemClock.elapsedRealtime() - sent > 20000) { sent = SystemClock.elapsedRealtime(); log("plays " + pos + " s · " + (m.optBoolean("m") ? "silent" : "sound") + " · " + tall); } return;
+            case "wait": if (plays && !paused) dry(true); return;
+            case "at": dry(false); pos = m.optLong("t"); dur = m.optLong("d"); boolean was = paused; paused = m.optBoolean("p"); int tl = m.optInt("h"); if (!plays) up(); if (ad || was != paused || tl != tall) { ad = false; tall = tl; f.state(true, paused, false, tall); } if (SystemClock.elapsedRealtime() - sent > 20000) { sent = SystemClock.elapsedRealtime(); log("plays " + pos + " s · " + (m.optBoolean("m") ? "silent" : "sound") + " · " + tall); } return;
             default: if (m.optBoolean("ad")) { h.removeCallbacks(slow); if (!ad) { ad = true; f.uncover(false); f.state(true, false, true, 0); f.show(3000); } }
         }
     }
     private void up() {
         if (plays) return; plays = true; bad = 0; if (live) kept().edit().putBoolean("ok:" + ep().optString("site"), true).apply(); paused = false; h.removeCallbacks(slow); f.menu(false); f.note(null); f.state(true, false, false, tall); f.uncover(true); if (!f.listed()) f.show(live ? 5500 : 4000); said("1");
     }
+    /** the picture stands still, waiting for the network: said as the channels' player says it, and gone with the first picture */
+    private boolean dry; private int same; private void dry(boolean on) { if (dry == on) return; dry = on; f.state(!on, paused, false, tall); if (!f.listed() && !f.asking()) f.show(on ? 0 : 1200); }
+    /** an episode that is not given: said over its poster, and the site's page (its front page, its offers) is put away */
+    private void no(String t, boolean away) { h.removeCallbacks(slow); told = true; plays = ad = false; if (away) { port = null; s.loadUri("about:blank"); } dress(); f.off(); f.still(true); f.note("⛔ " + t + (eps.length() > 1 ? " · ▲▼ حلقة ثانية" : "")); }
     /** an episode, every second: {t, d, p: paused, ad, end} */
     private void episode(JSONObject m) {
-        if (m.optString("k").equals("vpn")) { if (told) return; told = true; h.removeCallbacks(slow); log("answer vpn"); f.note("⛔ شاهد يقول إن النت عليه VPN — وقّفه وجرّب مرة ثانية"); f.still(true); f.show(0); return; }
+        String k = m.optString("k"); if (k.equals("log")) { log(m.optString("t")); return; }
+        if (k.matches("vpn|vip|geo")) { if (told || plays) return; told = true; h.removeCallbacks(slow); log("answer " + k); no(k.equals("vpn") ? "شاهد يقول إن النت عليه VPN — وقّفه وجرّب مرة ثانية" : k.equals("vip") ? "هذي الحلقة لمشتركين شاهد VIP" : "شاهد ما يعرض هذي الحلقة هنا", true); return; }
         boolean was = ad, wp = paused; ad = m.optBoolean("ad");
         if (ad) { h.removeCallbacks(slow); if (!was) { f.uncover(false); f.state(true, false, true, 0); f.show(3000); } return; }
         if (m.optLong("d") <= 0) return;
-        pos = m.optLong("t"); dur = m.optLong("d"); paused = m.optBoolean("p"); if (f.shown()) f.where(pos, dur);
+        if (aim && m.optLong("d") > 0 && !m.optBoolean("end")) return;   // (he is still choosing the place)
+        same = plays && !paused && m.optLong("t") == pos ? same + 1 : 0; pos = m.optLong("t"); dur = m.optLong("d"); paused = m.optBoolean("p"); if (f.shown()) f.where(pos, dur); if (same == 0) dry(false); else if (same == 4) dry(true);
         if (!plays && !paused && pos > 0) { plays = true; h.removeCallbacks(slow); f.note(null); f.state(true, false, false, m.optInt("h")); f.uncover(true); f.show(4000); } else if (plays && (was || wp != paused)) f.state(true, paused, false, m.optInt("h"));
         if (m.optBoolean("end")) { pos = dur; report(); if (i + 1 < eps.length()) { i++; open(); } else finish(); }
         else if (SystemClock.elapsedRealtime() - sent > 15000) { report(); log("plays " + pos + " s · " + (m.optBoolean("m") ? "silent" : "sound")); }
@@ -317,8 +326,10 @@ public class Main extends Activity implements Hand.Page {
     private void mine() { try { sendBroadcast(new Intent("app.drivecast.SITE_HAND").putExtra("on", hand.on() ? 1 : 0).putExtra("field", hand.typing() ? 1 : 0).putExtra("pw", secret ? 1 : 0).putExtra("site", site()), "app.drivecast.SITE"); } catch (Throwable ignored) { } }
 
     // ---- 👆 the viewer's turn
+    private boolean seenPage; private String coming() { return "🔑 أفتح صفحة الدخول في " + site() + "…\n\n📱 جوالك يصير لمس وكتابة:\nالريموت  ←  🔑 حساباتي"; }
     private void turn(boolean sign) {
-        s.setActive(true); signing = sign; typed = false; told = false; f.menu(false); f.list(false); f.gone(); f.uncover(false); handAt = SystemClock.elapsedRealtime(); v.setFocusable(true); v.setFocusableInTouchMode(true); v.requestFocus();
+        s.setActive(true); signing = sign; typed = false; told = false; f.menu(false); f.list(false); f.gone(); if (seenPage) f.uncover(false); else { veil(coming()); h.postDelayed(() -> { if (hand.on()) f.uncover(false); }, 20000); }   // (words until the page has something on it: a small box takes its time)
+        handAt = SystemClock.elapsedRealtime(); v.setFocusable(true); v.setFocusableInTouchMode(true); v.requestFocus();
         hand.show(sign ? "🔑 ادخل بحسابك في " + site() + " مرة وحدة   ·   📱 من ريموت الجوال: لمس وكتابة   ·   رجوع = خلّصت" : "اضغط زر التشغيل: الأسهم تحرّك المؤشر · OK يضغط   ·   📱 أو من ريموت الجوال   ·   رجوع = خلّصت"); setup(); mine(); log(sign ? "signing in" : "by hand");
     }
     private void leave() { if (!hand.on()) return; hand.hide(); mine(); v.clearFocus(); v.setFocusable(false); v.setFocusableInTouchMode(false); handAt = SystemClock.elapsedRealtime(); }
@@ -374,7 +385,8 @@ public class Main extends Activity implements Hand.Page {
     private void pause(boolean p) { if (!plays || ad) return; paused = p; tell("pause", p ? 1 : 0); f.state(true, p, false, tall); if (!live) f.where(pos, dur); f.show(p ? 0 : 3000); }
     // ◀▶ in an episode: a tap 10 s, taps close together step further; held, one step every ~0.4 s (PlayerActivity: vodWind)
     private static final int[] STEPS = { 10, 10, 30, 60, 120, 300 }; private int vix; private long vat;
-    private void wind(boolean on, KeyEvent e) { if (!plays || ad || dur <= 0) return; long t = System.currentTimeMillis(); int rc = e.getRepeatCount(); if (rc == 0) { vix = t - vat < 1500 ? Math.min(STEPS.length - 1, vix + 1) : 0; vat = t; } else if (rc % 4 != 0) return; else vix = Math.max(1, vix); pos = Math.max(0, Math.min(dur - 5, pos + (on ? 1 : -1) * STEPS[vix])); tell("to", pos); f.where(pos, dur); f.show(paused ? 0 : 3000); }
+    private void wind(boolean on, KeyEvent e) { if (!plays || ad || dur <= 0) return; long t = System.currentTimeMillis(); int rc = e.getRepeatCount(); if (rc == 0) { vix = t - vat < 1500 ? Math.min(STEPS.length - 1, vix + 1) : 0; vat = t; } else if (rc % 4 != 0) return; else vix = Math.max(1, vix); pos = Math.max(0, Math.min(dur - 5, pos + (on ? 1 : -1) * STEPS[vix])); aim = true; h.removeCallbacks(seek); h.postDelayed(seek, 420); f.where(pos, dur); f.show(paused ? 0 : 3000); }
+    private boolean aim; private final Runnable seek = () -> { aim = false; tell("to", pos); };   // the place he stopped at only: the page's player loses its way when it is moved ten times in a second
     private static final String[] FITS = { "كامل", "يملى الشاشة", "ممطوط" }; private int fit;
     private void size() { fit = (fit + 1) % 3; tell("fit", fit); f.flash("حجم الصورة: " + FITS[fit] + "  ▶ مطوّلاً", 2500); }
 
@@ -388,7 +400,7 @@ public class Main extends Activity implements Hand.Page {
     }
     private boolean okD, okH, lrH; private int lrC; private String digits = ""; private final Runnable jump = () -> { String t = digits; digits = ""; f.digits(""); if (!t.isEmpty()) back("num:" + t); };
     private void tap() {
-        if (f.goalUntil > System.currentTimeMillis() || offer > System.currentTimeMillis()) { offer = 0; f.goalOff(); back("offer"); return; } if (paused && plays) { pause(false); return; } if (!live) { pause(true); return; } if (cur != null && (home || zap.size() > 1)) f.list(true); else f.show(6000);
+        if (f.goalUntil > System.currentTimeMillis() || offer > System.currentTimeMillis()) { offer = 0; f.goalOff(); back("offer"); return; } if (paused && plays) { pause(false); return; } if (!live) { if (told && !plays) open(); else pause(true); return; } if (cur != null && (home || zap.size() > 1)) f.list(true); else f.show(6000);
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
