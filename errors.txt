@@ -1,0 +1,69 @@
+12-31 12:10:53.948  3418  3454 I GeckoSession: zerdatime 53588 - chrome startup finished
+12-31 12:10:54.375  3418  3418 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@241938b
+12-31 12:10:55.971  3418  3418 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://www.tod.tv/ar/sports/football
+12-31 12:11:14.026  5257  5279 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 12:11:19.355  5525  5550 I GeckoSession: zerdatime 78994 - chrome startup finished
+12-31 12:11:19.566  5525  5525 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@241938b
+12-31 12:11:19.605  5759  5782 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 12:11:20.605  5525  5525 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://app.thmanyah.com/ar
+12-31 12:11:26.831  5525  5525 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://app.thmanyah.com/
+12-31 12:11:29.578  5842  5860 E Isolated Web Content: [JavaScript Error: "Cookie “WZRK_S_6KZ-Z96-557Z” has been rejected for invalid domain." {file: "https://app.thmanyah.com/" line: 0}]
+12-31 12:11:29.996  5842  5860 E Isolated Web Content: [JavaScript Error: "Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://3b095631b08667216e1c18a453b62e720e8cd389.appgw.conviva.com/ctp. (Reason: CORS request did not succeed). Status code: (null)."]
+12-31 12:11:29.996  5842  5860 E Isolated Web Content: [JavaScript Error: "Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://3b095631b08667216e1c18a453b62e720e8cd389.appgw.conviva.com/ctp. (Reason: CORS request did not succeed). Status code: (null)."]
+12-31 12:11:32.025  5525  5525 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://app.thmanyah.com/
+12-31 12:11:32.025  5525  5525 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:11:32.025  5525  5525 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:11:32.025  5525  5525 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:11:32.025  5525  5525 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:11:32.025  5525  5525 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:11:32.025  5525  5525 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:11:32.025  5525  5525 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:11:32.025  5525  5525 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 12:11:32.025  5525  5525 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:11:33.212  5525  5525 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://app.thmanyah.com/
+12-31 12:11:36.801  5842  5860 E Isolated Web Content: [JavaScript Error: "Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://3b095631b08667216e1c18a453b62e720e8cd389.appgw.conviva.com/ctp. (Reason: CORS request did not succeed). Status code: (null)."]
+12-31 12:11:36.802  5842  5860 E Isolated Web Content: [JavaScript Error: "Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://3b095631b08667216e1c18a453b62e720e8cd389.appgw.conviva.com/ctp. (Reason: CORS request did not succeed). Status code: (null)."]
+12-31 12:11:43.352  5842  5860 E Isolated Web Content: [JavaScript Error: "Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://3b095631b08667216e1c18a453b62e720e8cd389.appgw.conviva.com/ctp. (Reason: CORS request did not succeed). Status code: (null)."]
+12-31 12:11:43.352  5842  5860 E Isolated Web Content: [JavaScript Error: "Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://3b095631b08667216e1c18a453b62e720e8cd389.appgw.conviva.com/ctp. (Reason: CORS request did not succeed). Status code: (null)."]
+12-31 12:12:00.609  7142  7163 I GeckoSession: zerdatime 120248 - chrome startup finished
+12-31 12:12:00.774  7142  7142 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@241938b
+12-31 12:12:00.857  7142  7142 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+12-31 12:12:01.626  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://app.thmanyah.com/
+12-31 12:12:02.827  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:12:02.847  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:12:03.150  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://app.thmanyah.com/
+12-31 12:12:03.227  7354  7375 E Isolated Web Content: [JavaScript Error: "Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings." {file: "https://app.thmanyah.com/_next/static/immutable/chunks/1nntusr-getfg.js" line: 19}]
+12-31 12:12:03.285  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:12:03.296  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:12:03.434  7354  7375 E Isolated Web Content: [JavaScript Error: "Cookie “test_WZRK_G2” has been rejected for invalid domain." {file: "https://app.thmanyah.com/" line: 0}]
+12-31 12:12:03.516  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:12:03.528  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:12:03.583  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:12:03.586  7354  7375 E Isolated Web Content: [JavaScript Error: "Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://3b095631b08667216e1c18a453b62e720e8cd389.appgw.conviva.com/ctp. (Reason: CORS request did not succeed). Status code: (null)."]
+12-31 12:12:03.586  7354  7375 E Isolated Web Content: [JavaScript Error: "Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://3b095631b08667216e1c18a453b62e720e8cd389.appgw.conviva.com/ctp. (Reason: CORS request did not succeed). Status code: (null)."]
+12-31 12:12:03.599  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:12:03.690  7142  7142 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 12:12:06.032  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://app.thmanyah.com/login
+12-31 12:12:06.808  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://app.thmanyah.com/login
+12-31 12:12:06.824  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:12:06.830  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:12:06.865  7354  7375 E Isolated Web Content: [JavaScript Error: "Cookie “test_WZRK_G2” has been rejected for invalid domain." {file: "https://app.thmanyah.com/login" line: 0}]
+12-31 12:12:06.915  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:12:06.917  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:12:06.952  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:12:06.958  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:12:06.987  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:12:07.101  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:12:07.104  7142  7142 D GeckoSession: handleMessage: GeckoView:ContentPermission
+12-31 12:12:07.794  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://www.google.com/recaptcha/enterprise/anchor?ar=1&k=6LdiiFIsAAAAABh6PEzlQ0RCQMDyslosECUefIBm&co=aHR0cHM6Ly9hcHAudGhtYW55YWguY29tOjQ0Mw..&hl=en&v=HzvUlBBhftrPtgXS-eyBM8Au&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=bxz7ffpyj3yv
+12-31 12:12:08.193  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:12:09.105  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:12:09.160  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:12:09.190  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://www.google.com/recaptcha/enterprise/bframe?hl=en&v=HzvUlBBhftrPtgXS-eyBM8Au&k=6LdiiFIsAAAAABh6PEzlQ0RCQMDyslosECUefIBm&bft=0dAIVhkDHxvgVe6NBjAjl4a1x1DmHt4O5ZftmGJey32Zs3wn4J4v8_HC-6W1fjK1p_7nCenXDB6sSB5oyx-oEVnE6xZEfL48LI-g
+12-31 12:12:09.589  7142  7142 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 12:12:14.991  7354  7375 E Isolated Web Content: [JavaScript Error: "Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://3b095631b08667216e1c18a453b62e720e8cd389.appgw.conviva.com/ctp. (Reason: CORS request did not succeed). Status code: (null)."]
+12-31 12:12:14.991  7354  7375 E Isolated Web Content: [JavaScript Error: "Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://3b095631b08667216e1c18a453b62e720e8cd389.appgw.conviva.com/ctp. (Reason: CORS request did not succeed). Status code: (null)."]
+12-31 12:12:18.362  7142  7163 E GeckoConsole: [JavaScript Error: "TypeError: can't access property "WindowEventDispatcher", win is null" {file: "resource://gre/modules/GeckoViewSessionStore.sys.mjs" line: 149}]
+12-31 12:12:19.478  7142  7163 E GeckoConsole: [JavaScript Error: "TypeError: can't access property "WindowEventDispatcher", win is null" {file: "resource://gre/modules/GeckoViewSessionStore.sys.mjs" line: 149}]
+12-31 12:12:26.066  7354  7375 E Isolated Web Content: [JavaScript Error: "Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://3b095631b08667216e1c18a453b62e720e8cd389.appgw.conviva.com/ctp. (Reason: CORS request did not succeed). Status code: (null)."]
+12-31 12:12:26.067  7354  7375 E Isolated Web Content: [JavaScript Error: "Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://3b095631b08667216e1c18a453b62e720e8cd389.appgw.conviva.com/ctp. (Reason: CORS request did not succeed). Status code: (null)."]
