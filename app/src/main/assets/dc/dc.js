@@ -4,7 +4,7 @@
 // Nothing the viewer types is read here, and a page's check of the visitor is left to the page and to him.
 const TOP = window === window.top;
 let port = null, C = null, x = null, n = 0, begun = 0, hold = 0, end = 0, last = 0, clip = 0, still = 0, fixes = 0, fit = 0, quiet = 0, looked = 0, done = 0, up = 0, calm = 0, idle = 0, sent = '', maps = '', pressed = [], signs = [], frame = null;
-const say = m => { try { if (port) port.postMessage(m); } catch (e) { port = null; } };
+const say = m => { try { if (port) port.postMessage(C && C.q ? { ...m, q: C.q } : m); } catch (e) { port = null; } };   // (q: which channel this is said of: on a guide the page stays, and its last words of the one before are not of this one)
 function link() {
   port = browser.runtime.connectNative('dc');
   port.onMessage.addListener(m => {
@@ -126,6 +126,9 @@ const mid = e => { const r = e.getBoundingClientRect(), a = (r.left + r.right) /
 /** does the page ask who is watching? fields to fill, or its words in the middle of the screen; and when nothing plays for long, its «log in» button is enough */
 const asks = head => all('input').some(e => (e.type === 'password' || e.type === 'email' || e.type === 'tel') && seen(e)) || words().some(([t, e]) => e.childElementCount < 3 && /^(H\d|P|SPAN|DIV|BUTTON)$/.test(e.tagName) && SIGN.test(t) && seen(e) && mid(e))
   || (head !== 0 && n > 20 && !C.free && !C.mine && !!find(LOGIN, shown) && !find(OUT));   // (C.mine: his account is linked here: a word in a corner is not enough)
+/** his account is known, and what he has paid for does not hold this channel: the page offers it to him. That is no «sign in» */
+const PLAN = /^(subscribe (now )?to (watch|this)|upgrade( now| your (plan|package))?$|get this channel|اشترك (الآن )?(للمشاهدة|لمشاهدة|لتشاهد|في هذه)|(قم ب)?ترقية (ال)?(باقة|باقتك|اشتراك)|(هذه|هذا) (ال)?(قناة|محتوى) (غير|ليس|ليست) (متاح|متاحة|مشمول|ضمن)|رقّ? ?باقتك)/i;
+const sign0 = () => why(C.mine && !all('input').some(e => (e.type === 'password' || e.type === 'email' || e.type === 'tel') && seen(e)) && words().some(([t, e]) => PLAN.test(t) && seen(e) && mid(e)) ? 'plan' : 'sign');
 /** what the page looks like when a channel was not found on it: its own words, for the log (never what is in a field) */
 const looks = () => ({ path: location.host + location.pathname, title: document.title.slice(0, 90), words: (document.body ? document.body.innerText : '').replace(/\s+/g, ' ').slice(0, 400), buttons: [...new Set(all('a,button,[role=button],img[alt]').filter(seen).map(e => text(e).slice(0, 40)).filter(Boolean))].slice(0, 60), links: [...new Set(all('a[href]').map(a => { try { return new URL(a.href).pathname; } catch (e) { return ''; } }).filter(x => x.length > 1))].slice(0, 70), video: videos().map(v => [v.readyState, v.paused ? 1 : 0, Math.round(area(v) / 1000), v.error ? v.error.code : 0].join('/')) });   // (words, not a list in a list: the engine drops the whole message for one)
 /** the page's own refusal of this network or country, in its words */
@@ -293,10 +296,10 @@ function live() {
   }
   if (C.step < C.press.length) {
     if (C.full && (C.fulls = (C.fulls || 0) + 1) > 3 && n % 2 === 0 && n > last + 2) hunt();
-    if (n > last + 7 && asks()) return why('sign'); if ((C.fulls || 0) > 27 || n > 85 || (C.rounds > 1 && n - C.shown > 11)) {   // (the whole guide was gone through, twice: said now, not after half a minute)
+    if (n > last + 7 && asks()) return sign0(); if ((C.fulls || 0) > 27 || n > 85 || (C.rounds > 1 && n - C.shown > 11)) {   // (the whole guide was gone through, twice: said now, not after half a minute)
       guide(); why('lost'); } return;
   }
-  if (picture()) return; if (n > 4 && asks()) return why('sign');
+  if (picture()) return; if (n > 4 && asks()) return sign0();
   start(); const w = C.wait || 60; if (n > w) { guide(); return why('none'); }
   if (C.at0 === undefined && !videos().length) { if (C.direct && n > 20 && !named()) return why('lost'); if (n > 38) why('none'); }   // nothing to play and nothing it could press: an address that is no more this match's (it is looked for on the site), or a page to be shown once how
 }
