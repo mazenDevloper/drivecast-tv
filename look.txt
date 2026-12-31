@@ -1,0 +1,47 @@
+PLAIN https://www.tod.tv/robots.txt 403 6551 <!DOCTYPE html> <html lang="tr"> <head> <meta charset="UTF-8" /> <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <title>4O3 | TOD</title> <link rel="preconnect" href="https://fonts.googleapis.com" /> <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /> <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@100..900&display=swap" rel="stylesheet" /> <style> * { margin: 0; padding: 0; box-sizing: border-box; } body { font-family: "Alexandria vs links 0
+PLAIN https://www.tod.tv/sitemap.xml 403 6551 <!DOCTYPE html> <html lang="tr"> <head> <meta charset="UTF-8" /> <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <title>4O3 | TOD</title> <link rel="preconnect" href="https://fonts.googleapis.com" /> <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /> <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@100..900&display=swap" rel="stylesheet" /> <style> * { margin: 0; padding: 0; box-sizing: border-box; } body { font-family: "Alexandria vs links 0
+PLAIN https://www.tod.tv/en/sports 403 6551 <!DOCTYPE html> <html lang="tr"> <head> <meta charset="UTF-8" /> <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <title>4O3 | TOD</title> <link rel="preconnect" href="https://fonts.googleapis.com" /> <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /> <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@100..900&display=swap" rel="stylesheet" /> <style> * { margin: 0; padding: 0; box-sizing: border-box; } body { font-family: "Alexandria vs links 0
+PLAIN https://www.tod.tv/ar/sports 403 6551 <!DOCTYPE html> <html lang="tr"> <head> <meta charset="UTF-8" /> <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <title>4O3 | TOD</title> <link rel="preconnect" href="https://fonts.googleapis.com" /> <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /> <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@100..900&display=swap" rel="stylesheet" /> <style> * { margin: 0; padding: 0; box-sizing: border-box; } body { font-family: "Alexandria vs links 0
+PLAIN https://www.tod.tv/en/live 403 6551 <!DOCTYPE html> <html lang="tr"> <head> <meta charset="UTF-8" /> <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <title>4O3 | TOD</title> <link rel="preconnect" href="https://fonts.googleapis.com" /> <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /> <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@100..900&display=swap" rel="stylesheet" /> <style> * { margin: 0; padding: 0; box-sizing: border-box; } body { font-family: "Alexandria vs links 0
+===== firefox sports-ar https://www.tod.tv/ar/sports
+status 403
+{"href":"https://www.tod.tv/ar/sports","title":"4O3 | TOD","text":"403 Your access to the site has been temporary blocked. Please try another network then refreshing your browser.","links":[" → https://www.tod.tv/ar/"],"buttons":[],"inputs":[],"frames":[],"data":[]}
+CARDS {"n":0,"first":[],"all":[]}
+===== firefox live-ar https://www.tod.tv/ar/live
+status 403
+{"href":"https://www.tod.tv/ar/live","title":"4O3 | TOD","text":"403 Your access to the site has been temporary blocked. Please try another network then refreshing your browser.","links":[" → https://www.tod.tv/ar/"],"buttons":[],"inputs":[],"frames":[],"data":[]}
+CARDS {"n":0,"first":[],"all":[]}
+===== firefox match https://www.tod.tv/en/sports/football/premier-league/regular-season/crystal-palace-vs-afc-bournemouth-5051594
+status 403
+{"href":"https://www.tod.tv/en/sports/football/premier-league/regular-season/crystal-palace-vs-afc-bournemouth-5051594","title":"4O3 | TOD","text":"403 Your access to the site has been temporary blocked. Please try another network then refreshing your browser.","links":[" → https://www.tod.tv/en/sports/football/premier-league/regular-season/"],"buttons":[],"inputs":[],"frames":[],"data":[]}
+CARDS {"n":0,"first":[],"all":[]}
+watch 0 
+click TimeoutError: locator.click: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('a,button').filter({ hasText: /^
+after watch {"href":"https://www.tod.tv/en/sports/football/premier-league/regular-season/crystal-palace-vs-afc-bournemouth-5051594","title":"4O3 | TOD","text":"403 Your access to the site has been temporary blocked. Please try another network then refreshing your browser.","links":[" → https://www.tod.tv/en/sports/football/premier-league/regular-season/"],"buttons":[],"inputs":[],"frames":[],"data":[]}
+===== firefox login https://www.tod.tv/ar/login
+status 403
+{"href":"https://www.tod.tv/ar/login","title":"4O3 | TOD","text":"403 Your access to the site has been temporary blocked. Please try another network then refreshing your browser.","links":[" → https://www.tod.tv/ar/"],"buttons":[],"inputs":[],"frames":[],"data":[]}
+CARDS {"n":0,"first":[],"all":[]}
+===== chromium sports-ar https://www.tod.tv/ar/sports
+status 403
+{"href":"https://www.tod.tv/ar/sports","title":"4O3 | TOD","text":"403 Your access to the site has been temporary blocked. Please try another network then refreshing your browser.","links":[" → https://www.tod.tv/ar/"],"buttons":[],"inputs":[],"frames":[],"data":[]}
+CARDS {"n":0,"first":[],"all":[]}
+===== chromium live-ar https://www.tod.tv/ar/live
+status 403
+{"href":"https://www.tod.tv/ar/live","title":"4O3 | TOD","text":"403 Your access to the site has been temporary blocked. Please try another network then refreshing your browser.","links":[" → https://www.tod.tv/ar/"],"buttons":[],"inputs":[],"frames":[],"data":[]}
+CARDS {"n":0,"first":[],"all":[]}
+===== chromium match https://www.tod.tv/en/sports/football/premier-league/regular-season/crystal-palace-vs-afc-bournemouth-5051594
+status 403
+{"href":"https://www.tod.tv/en/sports/football/premier-league/regular-season/crystal-palace-vs-afc-bournemouth-5051594","title":"4O3 | TOD","text":"403 Your access to the site has been temporary blocked. Please try another network then refreshing your browser.","links":[" → https://www.tod.tv/en/sports/football/premier-league/regular-season/"],"buttons":[],"inputs":[],"frames":[],"data":[]}
+CARDS {"n":0,"first":[],"all":[]}
+watch 0 
+click TimeoutError: locator.click: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('a,button').filter({ hasText: /^
+after watch {"href":"https://www.tod.tv/en/sports/football/premier-league/regular-season/crystal-palace-vs-afc-bournemouth-5051594","title":"4O3 | TOD","text":"403 Your access to the site has been temporary blocked. Please try another network then refreshing your browser.","links":[" → https://www.tod.tv/en/sports/football/premier-league/regular-season/"],"buttons":[],"inputs":[],"frames":[],"data":[]}
+===== chromium login https://www.tod.tv/ar/login
+status 403
+{"href":"https://www.tod.tv/ar/login","title":"4O3 | TOD","text":"403 Your access to the site has been temporary blocked. Please try another network then refreshing your browser.","links":[" → https://www.tod.tv/ar/"],"buttons":[],"inputs":[],"frames":[],"data":[]}
+CARDS {"n":0,"first":[],"all":[]}
