@@ -1,0 +1,18 @@
+name: SiteLook
+on: { push: { branches: [site-look] } }
+permissions: { contents: write }
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium firefox
+      - run: timeout 600 node tools/look.mjs || true
+      - if: always()
+        run: |
+          mkdir -p site-look; cd site-look && git init -q -b site-looked && git add -A
+          git -c user.name=site-look -c user.email=site-look@users.noreply.github.com commit -qm "Site look ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" site-looked
