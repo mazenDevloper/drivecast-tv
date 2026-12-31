@@ -53,7 +53,7 @@ function head() {
   return top0 = o || ' ';
 }
 /** how much there is to read on it (an empty shell, or a page) */
-const much = () => { let n = 0; for (const [t] of words()) if ((n += t.length) > 900) break; return n; };
+const much = () => head().trim().length;
 const deep = q => { const out = [], walk = r => { out.push(...r.querySelectorAll(q)); for (const e of r.querySelectorAll('*')) { const s = e.openOrClosedShadowRoot || e.shadowRoot; if (s) walk(s); } }; walk(document); return out; };
 const videos = () => { const l = all('video'); return l.length || n % 3 ? l : deep('video'); };
 const wide = e => { if (frame && frame !== e) frame.classList.remove('__dcv'); frame = e || null; if (e) { e.classList.add('__dcv'); lift(e); } };
@@ -235,7 +235,7 @@ function middle() {
 function hunt() {
   if (!C.tab) { C.tab = 1; const e = find(C.tabs || '^((القنوات )?(ال)?رياض(ات|ة|ية|ي)|قنوات رياضية|sports?( channels)?)$', stays); if (e) { say({ k: 'log', t: 'its tab «' + text(e).slice(0, 30) + '»' }); return touch(e); } }
   if (!C.box || !C.box.isConnected) { C.box = null; let bs = 0; for (const e of all('div,ul,section,main,aside')) { if (e.scrollHeight - e.clientHeight < 60 || e.clientHeight < 150 || !/auto|scroll/.test(getComputedStyle(e).overflowY)) continue; const q = e.clientHeight * Math.min(e.clientWidth, 900); if (q > bs) { bs = q; C.box = e; } } }
-  const b = C.box || document.scrollingElement; if (b) b.scrollTop = b.scrollTop + b.clientHeight >= b.scrollHeight - 4 ? 0 : b.scrollTop + b.clientHeight * .75;
+  const b = C.box || document.scrollingElement; if (!C.shown && all('img').filter(i => { const r = i.getBoundingClientRect(); return r.width > 30 && r.height > 20 && r.height < 200; }).length > 5) C.shown = n; if (!b) return; if (b.scrollTop + b.clientHeight < b.scrollHeight - 4) { b.scrollTop += b.clientHeight * .75; return; } if (C.shown) C.rounds = (C.rounds || 0) + 1; b.scrollTop = 0;
 }
 /** how the guide is made, for the report: its pictures (file, words, place), and what one of them stands in */
 function guide() {
@@ -248,12 +248,12 @@ for (const q of ['loadstart', 'emptied', 'playing']) document.addEventListener(q
 addEventListener('click', e => { if (C && C.mark && C.mark.tap && e.isTrusted && hits(e.target, C.mark.tap)) C.mark.heard = 1; }, true);
 const stood = (e, ms) => { const now = performance.now(); if (C.eyed !== e || !C.eye) { C.eyed = e; C.eye = now; return false; } return now - C.eye >= ms; };
 function quick() {
-  if (!C || C.mode !== 'live' || C.link || done || begun || hold || (C.list && !C.picked) || !document.body) return; const now = performance.now(), m = C.mark; if (!C.full && (much() > 150 || (now - C.t0 > 4000 && document.readyState === 'complete' && much() > 8))) { C.full = now; say({ k: 'log', t: 'its words are here after ' + ((now - C.t0) / 1000).toFixed(1) + ' s' }); }
+  if (!C || C.mode !== 'live' || C.link || done || begun || hold || (C.list && !C.picked) || !document.body) return; const now = performance.now(), m = C.mark; if (!C.full && (much() > 150 || (now - C.t0 > 1500 && document.readyState === 'complete' && much() > 8))) { C.full = now; say({ k: 'log', t: 'its words are here after ' + ((now - C.t0) / 1000).toFixed(1) + ' s' }); }
   if (m && m.tap && !m.heard && now - m.t > 1300) { const b = m.tap; m.tap = null; m.t = now; if (b.isConnected) { say({ k: 'log', t: 'that touch was not heard: its own click' }); return press(b); } } if (now < (C.next || 0)) return;
   if (C.step < C.press.length) {   // what is asked for by name (a channel of the guide): «?…» is pressed when it is there, and passed by when it is not
     const bare = z => z[0] === '?' ? z.slice(1) : z, q = C.press[C.step], opt = q[0] === '?'; if (opt && find(bare(C.press[C.press.length - 1]))) { C.step = C.press.length - 1; return; }   // (the channel itself is in sight: nothing need be pressed before it)
     const e = find(bare(q)); if (e) { if (!stood(e, 350)) return; const t = text(e).slice(0, 50) || file(e.tagName === 'IMG' ? e : e.querySelector('img') || e); act(e, t); C.step++; C.next = now + (opt ? 1800 : 1200); return say({ k: 'step', n: C.step, t }); }
-    C.eye = 0; if (C.stay && now - C.t0 > 7000) { done = 1; return say({ k: 'anew' }); } if (opt && C.full && now - Math.max(C.full, C.passed || 0) > 5000) { C.passed = now; C.step++; say({ k: 'step', n: C.step, t: '(not there)' }); } return;
+    C.eye = 0; if (C.stay && (now - C.t0 > 7000 || (C.page && location.pathname.replace(/\/$/, '') !== C.page))) { done = 1; return say({ k: 'anew' }); } if (opt && C.full && now - Math.max(C.full, C.passed || 0) > 5000) { C.passed = now; C.step++; say({ k: 'step', n: C.step, t: '(not there)' }); } return;
   }
   if (m && !m.moved && now - m.t < 3800) return; if (m && !m.moved && m.old && plays(m.old)) { if (!m.again && now - m.t < 10000) { act(m.e, '', 1); C.mark.again = 1; } return; }   // (what played before still plays: that press was not heard)
   if (busy()) { C.eye = 0; return; } if ((C.acts || 0) > 7 || !C.full) return;
@@ -293,7 +293,8 @@ function live() {
   }
   if (C.step < C.press.length) {
     if (C.full && (C.fulls = (C.fulls || 0) + 1) > 3 && n % 2 === 0 && n > last + 2) hunt();
-    if (n > last + 7 && asks()) return why('sign'); if ((C.fulls || 0) > 27 || n > 85) { guide(); why('lost'); } return;
+    if (n > last + 7 && asks()) return why('sign'); if ((C.fulls || 0) > 27 || n > 85 || (C.rounds > 1 && n - C.shown > 11)) {   // (the whole guide was gone through, twice: said now, not after half a minute)
+      guide(); why('lost'); } return;
   }
   if (picture()) return; if (n > 4 && asks()) return why('sign');
   start(); const w = C.wait || 60; if (n > w) { guide(); return why('none'); }
@@ -301,7 +302,7 @@ function live() {
 }
 
 // 👆 the viewer's turn: he signs in, or presses the channel himself. Seen here only: the last thing he pressed (its words, never a field), and when he is through
-addEventListener('click', e => { if (C && C.mode === 'hand' && e.isTrusted && e.target.closest && !e.target.closest('input,textarea,select,form')) { const p = e.target.closest('a,button,[role=button],[role=tab],[role=link],li') || e.target, t = text(p) || (p.querySelector('img') || {}).alt || ''; pressed = [...pressed, t.length < 60 ? t : ''].slice(-6); const g = sign(e.target); signs = [...signs, JSON.stringify(g)].slice(-4); C.pick = { t: performance.now(), pic: g.f ? 1 : 0 }; } }, true);
+addEventListener('click', e => { if (C && C.mode === 'hand' && e.isTrusted && e.target.closest && !e.target.closest('input,textarea,select,form')) { const p = e.target.closest('a,button,[role=button],[role=tab],[role=link],li') || e.target, t = text(p) || (p.querySelector('img') || {}).alt || ''; pressed = [...pressed, t.length < 60 ? t : ''].slice(-6); const g = sign(e.target); signs = [...signs, JSON.stringify(g)].slice(-4); C.pick = { t: performance.now(), pic: g.f || g.m < 3 ? 1 : 0 }; } }, true);   // (one of several alike, with no picture: a tab, whose first channel plays by itself; anything else is the channel, or its play button)
 addEventListener('focusin', e => { const f = e.target; if (C && C.mode === 'hand' && f && ((f.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|range|file|color|image|reset|hidden)$/.test(f.type)) || f.tagName === 'TEXTAREA' || f.isContentEditable)) { const r = f.getBoundingClientRect(); say({ k: 'field', on: 1, pw: f.type === 'password', low: r.top + r.height / 2 > innerHeight * .5 }); } }, true);
 addEventListener('focusout', () => { if (C && C.mode === 'hand') say({ k: 'field', on: 0 }); }, true);
 const GATE = () => /(^|[\/_-])(sign-?in|log-?in|sign-?up|auth|otp|verify)([\/_-]|$)/i.test(location.pathname);

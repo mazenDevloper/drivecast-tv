@@ -159,7 +159,7 @@ public class Main extends Activity implements Hand.Page {
         JSONObject o = ep(), c = new JSONObject(); try {
             if (!live) { java.util.regex.Matcher q = java.util.regex.Pattern.compile("/id-(\\d+)").matcher(o.optString("url")); if (q.find()) c.put("id", q.group(1)); }
             c.put("mode", hand.on() ? "hand" : live ? "live" : "vod").put("from", o.optLong("st") / 1000).put("step", step).put("wait", o.optInt("wait", 60)).put("sign", signing).put("typed", typed).put("mine", o.optInt("mine")).put("picked", picked).put("free", o.optInt("free") == 1).put("host", root(o.optString("url"))); if (direct) c.put("direct", 1); if (o.has("at")) c.put("at", o.optLong("at")); if (link) c.put("link", 1).put("led", led ? 1 : 0); JSONArray nu = nudges(); if (nu.length() > 0) c.put("nudge", nu);
-            JSONObject l = learnt(); if (stay) c.put("stay", 1); if (l != null && l.has("sg")) c.put("press", steps(l.getJSONArray("sg"))); else if (stay && !o.has("press") && nu.length() > 0) c.put("press", new JSONArray().put(nu.getString(0))); else if (l != null) { if (!l.optString("press").isEmpty()) c.put("press", new JSONArray().put(exact(l.optString("press")))); }
+            JSONObject l = learnt(); if (stay) { c.put("stay", 1); try { c.put("page", String.valueOf(android.net.Uri.parse(where()).getPath()).replaceAll("/$", "")); } catch (Throwable ignored) { } } if (l != null && l.has("sg")) c.put("press", steps(l.getJSONArray("sg"))); else if (stay && !o.has("press") && nu.length() > 0) c.put("press", new JSONArray().put(nu.getString(0))); else if (l != null) { if (!l.optString("press").isEmpty()) c.put("press", new JSONArray().put(exact(l.optString("press")))); }
             else { if (o.has("press")) c.put("press", o.getJSONArray("press")); if (o.has("list")) { JSONArray w = o.optJSONArray("want"), q = new JSONArray(); for (int k = 0; w != null && k < w.length(); k++) q.put(w.optJSONArray(k) == null ? w.optString(k) : w.getJSONArray(k).join("|").replace("\"", "")); c.put("list", o.getString("list")).put("want", q); } }   // (each side «name|name»: the engine takes no list inside a list)
         } catch (JSONException ignored) { } return c;
     }
@@ -192,7 +192,7 @@ public class Main extends Activity implements Hand.Page {
         link = live && o.optInt("link") == 1; direct = live && o.optInt("direct") == 1 && web(o.optString("page")); part = 0;
         u = live ? where() : u; boolean guide = live && !link && !direct && port != null && base(u).equals(base(loaded)) && plays && (o.has("press") || o.has("nudge") || learnt() != null); stay = guide; okAt = SystemClock.elapsedRealtime();
         pos = dur = sent = 0; tall = same = good = 0; dry = aim = false; h.removeCallbacks(seek); plays = ad = paused = typed = signing = told = led = false; picked = direct; own = direct ? u : ""; step = 0; found = null; now = ""; if (link && ep().optInt("check") == 1) { linked(); return; } if (stay) { s.setActive(true); f.menu(false); log("on its page: " + o.optString("name")); setup(); h.removeCallbacks(slow); h.postDelayed(slow, Math.max(60, o.optInt("wait", 60)) * 1000L + 35000); } else go(u);
-        if (link) { turn(true); return; } dress(); if (live && home && !asked) { asked = true; h.postDelayed(() -> ask("list"), 2500); }
+        if (link) { turn(true); return; } dress(); if (live && home && !asked) h.postDelayed(this::whole, 45000);
     }
     /** 🔑 his account linked: he has signed in (or says so). The site's page of matches is read once, and it is seen that it asks for nothing more; then back to DriveCast */
     private void linked() { part = 2; told = false; leave(); signing = false; String u = ep().optString("page"); go(web(u) ? u : ep().optString("url")); veil("🔑 أتأكد من دخولك في " + site() + "…" + (ep().optInt("check") == 1 && eps.length() > 1 ? "\n\n" + (i + 1) + " من " + eps.length() : "")); }
@@ -243,8 +243,10 @@ public class Main extends Activity implements Hand.Page {
         }
     }
     private void up() {
-        if (plays) return; plays = true; bad = 0; if (live) kept().edit().putBoolean("ok:" + ep().optString("site"), true).apply(); paused = false; h.removeCallbacks(slow); f.menu(false); f.note(null); f.state(true, false, false, tall); f.uncover(true); if (!f.listed()) f.show(live ? 5500 : 4000); said("1");
+        if (plays) return; plays = true; bad = 0; if (live) kept().edit().putBoolean("ok:" + ep().optString("site"), true).apply(); paused = false; h.removeCallbacks(slow); f.menu(false); f.note(null); f.state(true, false, false, tall); f.uncover(true); if (!f.listed()) f.show(live ? 5500 : 4000); said("1"); if (live && home && !asked) h.postDelayed(this::whole, 2500);
     }
+    /** his whole channel list for the side list (six thousand of them): once the picture is on, or he opens the list. A small box has the page to bring first */
+    private void whole() { if (!asked && home) { asked = true; ask("list"); } }
     /** the picture stands still, waiting for the network: said as the channels' player says it, and gone with the first picture */
     private int again, good; private boolean dry; private int same; private void dry(boolean on) { if (dry == on) return; dry = on; f.state(!on, paused, false, tall); if (!f.listed() && !f.asking()) f.show(on ? 0 : 1200); }
     /** an episode that is not given: said over its poster, and the site's page (its front page, its offers) is put away */
@@ -304,7 +306,7 @@ public class Main extends Activity implements Hand.Page {
         if (o != null) { l.add("📺  " + o.n); a.add(() -> { bad++; to(o, false); }); } else if (fb && !home) { l.add("📺  من قائمتي"); a.add(() -> { said(code, true); finish(); }); }
         if (!code.equals("sign")) { l.add("🔁  أعد المحاولة"); a.add(this::open); if (!new1 && !code.equals("net") && !code.equals("geo")) { l.add("👆  أشغّلها بالمؤشر"); a.add(() -> turn(false)); } }
         Intent ap = app(); if (ap != null && !code.equals("sign")) { l.add("📺  في تطبيق " + w); a.add(() -> { try { startActivity(ap); } catch (Throwable t) { log("app: " + t); } }); }
-        if (cur != null && (ring.size() > 1 || zap.size() > 1)) { l.add("☰  قناة ثانية"); a.add(() -> f.list(true)); }
+        if (cur != null && (ring.size() > 1 || zap.size() > 1)) { l.add("☰  قناة ثانية"); a.add(() -> { whole(); f.list(true); }); }
         question(code.equals("sign") ? "🔑 " + w + " يطلب حسابك" : code.equals("choose") ? "اختر المباراة" : "⛔ " + ep().optString("name"), code.equals("sign") ? "مرة وحدة بس: تكتبه أنت بالريموت أو من جوالك، ويتذكرك على هالتلفزيون. ما ينحفظ عندنا." : code.equals("choose") ? "" : new1 ? "أول مرة نشغّل من " + w + ": اضغط القناة مرة وحدة، وأحفظها للمرات الجاية" : w + " " + words(code), l, a);
     }
     private void question(String t, String x, List<String> l, List<Runnable> a) { f.menu(t, x, l, a, true); s.setActive(false); }   // (the page rests behind the question: a small box has little to spare)
@@ -422,13 +424,13 @@ public class Main extends Activity implements Hand.Page {
     private void options() {
         List<String> l = new ArrayList<>(); List<Runnable> a = new ArrayList<>(); String w = site();
         if (!live) { l.add("⏮  من البداية"); a.add(() -> { pos = 0; tell("to", 0); f.where(0, dur); f.show(3000); }); if (i + 1 < eps.length()) { l.add("⏭  الحلقة التالية"); a.add(() -> episode(1)); } }
-        if (live && home) { l.add("📺  قائمة القنوات"); a.add(() -> f.list(true)); l.add("⚽  المباريات الآن"); a.add(() -> back("red")); l.add("📅  دليل البرامج"); a.add(() -> back("back")); if (prev >= 0 && prev != playing()) { String b = near(prev).n; l.add("⏮  القناة السابقة" + (b.isEmpty() ? "" : ": " + b)); a.add(this::recall); } }
+        if (live && home) { l.add("📺  قائمة القنوات"); a.add(() -> { whole(); f.list(true); }); l.add("⚽  المباريات الآن"); a.add(() -> back("red")); l.add("📅  دليل البرامج"); a.add(() -> back("back")); if (prev >= 0 && prev != playing()) { String b = near(prev).n; l.add("⏮  القناة السابقة" + (b.isEmpty() ? "" : ": " + b)); a.add(this::recall); } }
         l.add("📐  حجم الصورة: " + FITS[fit]); a.add(this::size); l.add("🔁  أعد التشغيل"); a.add(this::open); if (live) { l.add("👆  أشغّلها بالمؤشر"); a.add(() -> turn(false)); l.add("🔑  حسابي في " + w); a.add(() -> turn(true)); }
         Intent ap = live ? app() : null; if (ap != null) { l.add("📺  في تطبيق " + w); a.add(() -> { try { startActivity(ap); } catch (Throwable t) { log("app: " + t); } }); } f.menu("☰  " + (live ? title() : ep().optString("name")), "", l, a, false);
     }
     private boolean okD, okH, lrH; private int lrC; private String digits = ""; private final Runnable jump = () -> { String t = digits; digits = ""; f.digits(""); if (!t.isEmpty()) back("num:" + t); };
     private void tap() {
-        if (f.goalUntil > System.currentTimeMillis() || offer > System.currentTimeMillis()) { offer = 0; f.goalOff(); back("offer"); return; } if (paused && plays) { pause(false); return; } if (!live) { if (told && !plays) { again = 0; open(); } else pause(true); return; } if (cur != null && (home || zap.size() > 1)) f.list(true); else f.show(6000);
+        if (f.goalUntil > System.currentTimeMillis() || offer > System.currentTimeMillis()) { offer = 0; f.goalOff(); back("offer"); return; } if (paused && plays) { pause(false); return; } if (!live) { if (told && !plays) { again = 0; open(); } else pause(true); return; } if (cur != null && (home || zap.size() > 1)) { whole(); f.list(true); } else f.show(6000);
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
