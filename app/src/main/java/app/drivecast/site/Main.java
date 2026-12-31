@@ -184,7 +184,7 @@ public class Main extends Activity implements Hand.Page {
         JSONObject o = ep(); String u = o.optString("url"); live = o.optInt("live") == 1; if (live ? !web(u) : !u.startsWith("https://shahid.mbc.net/")) { finish(); return; }
         link = live && o.optInt("link") == 1; direct = live && o.optInt("direct") == 1 && web(o.optString("page")); part = 0;
         JSONObject l = link ? null : learnt(); if (l != null && web(l.optString("u"))) u = l.optString("u");
-        pos = dur = sent = 0; tall = same = 0; dry = aim = false; h.removeCallbacks(seek); plays = ad = paused = typed = signing = told = led = false; picked = direct; own = direct ? u : ""; step = 0; found = null; now = ""; go(u);
+        pos = dur = sent = 0; tall = same = good = 0; dry = aim = false; h.removeCallbacks(seek); plays = ad = paused = typed = signing = told = led = false; picked = direct; own = direct ? u : ""; step = 0; found = null; now = ""; go(u);
         if (link) { turn(true); return; } dress(); if (live && home && !asked) { asked = true; h.postDelayed(() -> ask("list"), 2500); }
     }
     /** 🔑 his account linked: he has signed in (or says so). The site's page of matches is read once, and it is seen that it asks for nothing more; then back to DriveCast */
@@ -228,20 +228,21 @@ public class Main extends Activity implements Hand.Page {
         if (plays) return; plays = true; bad = 0; if (live) kept().edit().putBoolean("ok:" + ep().optString("site"), true).apply(); paused = false; h.removeCallbacks(slow); f.menu(false); f.note(null); f.state(true, false, false, tall); f.uncover(true); if (!f.listed()) f.show(live ? 5500 : 4000); said("1");
     }
     /** the picture stands still, waiting for the network: said as the channels' player says it, and gone with the first picture */
-    private boolean dry; private int same; private void dry(boolean on) { if (dry == on) return; dry = on; f.state(!on, paused, false, tall); if (!f.listed() && !f.asking()) f.show(on ? 0 : 1200); }
+    private int again, good; private boolean dry; private int same; private void dry(boolean on) { if (dry == on) return; dry = on; f.state(!on, paused, false, tall); if (!f.listed() && !f.asking()) f.show(on ? 0 : 1200); }
     /** an episode that is not given: said over its poster, and the site's page (its front page, its offers) is put away */
     private void no(String t, boolean away) { h.removeCallbacks(slow); told = true; plays = ad = false; if (away) { port = null; s.loadUri("about:blank"); } dress(); f.off(); f.still(true); f.note("⛔ " + t + (eps.length() > 1 ? " · ▲▼ حلقة ثانية" : "")); }
     /** an episode, every second: {t, d, p: paused, ad, end} */
     private void episode(JSONObject m) {
         String k = m.optString("k"); if (k.equals("log")) { log(m.optString("t")); return; }
+        if (k.equals("again")) { if (again++ < 2) { log("opened anew at " + m.optInt("t") + " s"); try { ep().put("st", m.optLong("t") * 1000); } catch (JSONException ignored) { } open(); } else no("الحلقة واقفة — OK يعيد المحاولة", false); return; }   // (the page's player has lost its way)
         if (k.matches("vpn|vip|geo")) { if (told || plays) return; told = true; h.removeCallbacks(slow); log("answer " + k); no(k.equals("vpn") ? "شاهد يقول إن النت عليه VPN — وقّفه وجرّب مرة ثانية" : k.equals("vip") ? "هذي الحلقة لمشتركين شاهد VIP" : "شاهد ما يعرض هذي الحلقة هنا", true); return; }
         boolean was = ad, wp = paused; ad = m.optBoolean("ad");
         if (ad) { h.removeCallbacks(slow); if (!was) { f.uncover(false); f.state(true, false, true, 0); f.show(3000); } return; }
         if (m.optLong("d") <= 0) return;
         if (aim && m.optLong("d") > 0 && !m.optBoolean("end")) return;   // (he is still choosing the place)
-        same = plays && !paused && m.optLong("t") == pos ? same + 1 : 0; pos = m.optLong("t"); dur = m.optLong("d"); paused = m.optBoolean("p"); if (f.shown()) f.where(pos, dur); if (same == 0) dry(false); else if (same == 4) dry(true);
+        same = plays && !paused && m.optLong("t") == pos ? same + 1 : 0; pos = m.optLong("t"); dur = m.optLong("d"); paused = m.optBoolean("p"); if (f.shown()) f.where(pos, dur); if (same == 0) { dry(false); if (++good > 240) again = 0; } else if (same == 4) dry(true);
         if (!plays && !paused && pos > 0) { plays = true; h.removeCallbacks(slow); f.note(null); f.state(true, false, false, m.optInt("h")); f.uncover(true); f.show(4000); } else if (plays && (was || wp != paused)) f.state(true, paused, false, m.optInt("h"));
-        if (m.optBoolean("end")) { pos = dur; report(); if (i + 1 < eps.length()) { i++; open(); } else finish(); }
+        if (m.optBoolean("end")) { pos = dur; report(); if (i + 1 < eps.length()) { i++; again = 0; open(); } else finish(); }
         else if (SystemClock.elapsedRealtime() - sent > 15000) { report(); log("plays " + pos + " s · " + (m.optBoolean("m") ? "silent" : "sound")); }
     }
     private void report() {
@@ -381,7 +382,7 @@ public class Main extends Activity implements Hand.Page {
             try { startActivity(n, android.app.ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle()); h.postDelayed(this::finish, 3000); } catch (Throwable t) { log("back: " + t); finish(); } };
         if (!pic) { go.accept(null); return; } h.postDelayed(() -> go.accept(null), 700); try { v.capturePixels().accept(b -> h.post(() -> go.accept(b)), e -> h.post(() -> go.accept(null))); } catch (Throwable t) { go.accept(null); }
     }
-    private void episode(int by) { int k = i + by; if (k < 0 || k >= eps.length()) { f.flash(by > 0 ? "هذي آخر حلقة موجودة" : "هذي أول حلقة", 2500); return; } report(); i = k; open(); }
+    private void episode(int by) { int k = i + by; if (k < 0 || k >= eps.length()) { f.flash(by > 0 ? "هذي آخر حلقة موجودة" : "هذي أول حلقة", 2500); return; } report(); i = k; again = 0; open(); }
     private void pause(boolean p) { if (!plays || ad) return; paused = p; tell("pause", p ? 1 : 0); f.state(true, p, false, tall); if (!live) f.where(pos, dur); f.show(p ? 0 : 3000); }
     // ◀▶ in an episode: a tap 10 s, taps close together step further; held, one step every ~0.4 s (PlayerActivity: vodWind)
     private static final int[] STEPS = { 10, 10, 30, 60, 120, 300 }; private int vix; private long vat;
@@ -400,7 +401,7 @@ public class Main extends Activity implements Hand.Page {
     }
     private boolean okD, okH, lrH; private int lrC; private String digits = ""; private final Runnable jump = () -> { String t = digits; digits = ""; f.digits(""); if (!t.isEmpty()) back("num:" + t); };
     private void tap() {
-        if (f.goalUntil > System.currentTimeMillis() || offer > System.currentTimeMillis()) { offer = 0; f.goalOff(); back("offer"); return; } if (paused && plays) { pause(false); return; } if (!live) { if (told && !plays) open(); else pause(true); return; } if (cur != null && (home || zap.size() > 1)) f.list(true); else f.show(6000);
+        if (f.goalUntil > System.currentTimeMillis() || offer > System.currentTimeMillis()) { offer = 0; f.goalOff(); back("offer"); return; } if (paused && plays) { pause(false); return; } if (!live) { if (told && !plays) { again = 0; open(); } else pause(true); return; } if (cur != null && (home || zap.size() > 1)) f.list(true); else f.show(6000);
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {

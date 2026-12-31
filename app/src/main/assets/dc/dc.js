@@ -111,19 +111,22 @@ function pick(l) {
 
 /** to another place of an episode: by the page's own bar where it has one, as a mouse would do it. Its player then brings that place itself (with its advertisements between the parts); moved behind its back it may wait there for ever */
 const BAR = () => all('input[type=range]').find(e => /seek|progress|timeline|scrub/i.test([e.getAttribute('data-testid'), e.getAttribute('aria-label'), e.className, e.name].join(' ')));
-function move(t) {
-  const b = BAR(), d = x.duration, r = b && b.getBoundingClientRect(); if (!b || !(d > 0) || r.width < 50) { x.currentTime = t; return; } const lo = +b.min || 0, hi = +b.max || 100, k = Math.min(1, Math.max(0, t / d));
-  // one after the other and at the place itself, as a hand does it: the page reads the place from where the pointer is, and notes it before the hand lets go
+function move(t, slow) {
+  const b = BAR(), d = x.duration, r = b && b.getBoundingClientRect(); if (!b || !(d > 0) || r.width < 50) { x.currentTime = t; return; } const lo = +b.min || 0, hi = +b.max || 100, k = Math.min(1, Math.max(0, t / d)), want = lo + (hi - lo) * k;
+  // one after the other and at the place itself, as a hand does it: the page reads the place from where the pointer is, and it must have noted it before the hand lets go (a small box is slow to note anything)
   const at = { bubbles: true, cancelable: true, button: 0, clientX: r.left + r.width * (getComputedStyle(b).direction === 'rtl' ? 1 - k : k), clientY: r.top + r.height / 2 }, ev = (T, buttons, ...l) => l.forEach(q => b.dispatchEvent(new T(q, { ...at, buttons })));
-  ev(PointerEvent, 0, 'pointerover', 'pointermove'); ev(MouseEvent, 0, 'mouseover', 'mousemove'); ev(PointerEvent, 1, 'pointerdown'); ev(MouseEvent, 1, 'mousedown');
-  setTimeout(() => { b.value = String(lo + (hi - lo) * k); ev(Event, 0, 'input', 'change'); ev(MouseEvent, 1, 'mousemove'); setTimeout(() => { ev(PointerEvent, 0, 'pointerup'); ev(MouseEvent, 0, 'mouseup', 'click'); setTimeout(() => ev(MouseEvent, 0, 'mouseout'), 60); }, 80); }, 60);
+  let held = -1, turn = 0; ev(PointerEvent, 0, 'pointerover', 'pointermove'); ev(MouseEvent, 0, 'mouseover', 'mousemove'); ev(PointerEvent, 1, 'pointerdown'); ev(MouseEvent, 1, 'mousedown');
+  setTimeout(function hold() {
+    if (held < 0 || Math.abs(+b.value - want) > (hi - lo) / 200) { b.value = String(want); ev(Event, 0, 'input', 'change'); ev(MouseEvent, 1, 'mousemove'); held = 0; } else held++;
+    if (++turn < 16 && held < (slow ? 5 : 2)) return setTimeout(hold, slow ? 170 : 90); ev(PointerEvent, 0, 'pointerup'); ev(MouseEvent, 0, 'mouseup', 'click'); setTimeout(() => ev(MouseEvent, 0, 'mouseout'), 60);
+  }, 60);
 }
-const goal = t => { C.goal = t; C.asked = n; C.tries = 1; C.stuck = 0; move(t); };
+const goal = t => { C.goal = t; C.asked = n; C.tries = 1; C.dry = 0; move(t); };
 /** the place asked for (by him, or where he had stopped the last time): reached, or asked again. A page that has just begun may start its player anew, so the first time waits until it really runs */
 function reach() {
-  if (!C.goal) return; if (C.tries && Math.abs(x.currentTime - C.goal) < 20) { C.goal = C.first = 0; return; }
-  if (n - C.asked < 5 || x.currentTime < 1) return; if (C.tries > 4) { say({ k: 'log', t: 'did not go to ' + (C.goal | 0) + ' s: at ' + (x.currentTime | 0) }); C.goal = C.first = 0; return; }
-  C.asked = n; C.tries++; if (C.tries === 3) x.currentTime = C.goal; else move(C.goal);
+  if (!C.goal) return; if (C.tries && Math.abs(x.currentTime - C.goal) < 20) { if (C.tries > 1) say({ k: 'log', t: 'at ' + (C.goal | 0) + ' s after ' + C.tries + ' tries' }); C.goal = C.first = 0; return; }
+  if (n - C.asked < 6 || x.currentTime < 1) return; if (C.tries) say({ k: 'log', t: 'asked for ' + (C.goal | 0) + ' s: at ' + (x.currentTime | 0) + (BAR() ? ' · bar ' + BAR().value : ' · no bar') }); if (C.tries > 4) { C.goal = C.first = 0; return; }
+  C.asked = n; C.tries++; move(C.goal, C.tries > 1);
 }
 const VIP = /للاستمتاع بهذا المحتوى|مشترك مسبق[اًا]+|to enjoy this content|already (a |have a )?subscri/i;   // Shahid's own words over an episode it keeps for its subscribers
 const VPN = /\bVPN\b|proxy service|شبكة افتراضية|بروكسي/i;   // the site takes this network for one that hides where it is
@@ -143,10 +146,11 @@ function vod() {
   if (begun && !ad && !hold && !end) { reach(); if (!C.first) loud(x); }
   // shortcut: a page that never starts by itself is asked once at 25 s, unless something stands over it (an advertisement in a frame)
   if (!begun && n === 25 && x.paused && !all('iframe').some(f => f.getBoundingClientRect().width > innerWidth / 2)) x.play().catch(() => {});
-  big(!!begun && !ad); clean(begun && !ad && !end); C.stuck = begun && !hold && !ad && x.currentTime === C.at1 ? (C.stuck || 0) + 1 : 0; C.at1 = x.currentTime;
-  if (C.stuck === 8 || C.stuck === 18) {   // it stands still: asked again, a little further on
-    const b = x.buffered, r = []; for (let k = 0; k < b.length; k++) r.push(Math.round(b.start(k)) + '-' + Math.round(b.end(k))); say({ k: 'log', t: 'still at ' + Math.round(x.currentTime) + ' s · ready ' + x.readyState + (x.seeking ? ' · seeking' : '') + (x.paused ? ' · paused' : '') + ' · has ' + (r.join(' ') || 'nothing') }); if (x.duration - x.currentTime > 25) { move(x.currentTime + 2); x.play().catch(() => {}); } }
-  if (begun && !end && (x.ended || x.duration - x.currentTime < 3 || (C.stuck > 5 && x.duration - x.currentTime < 20))) { end = 1; x.pause(); return say({ t: x.duration | 0, d: x.duration | 0, end: true }); }   // (wound to its last seconds, a page may wait there for a piece that does not exist: that is its end)
+  big(!!begun && !ad); clean(begun && !ad && !end); const went = x.currentTime - (C.at1 || 0); C.at1 = x.currentTime; C.dry = begun && !hold && !ad && !(went > .1 && went < 1.8 && x.readyState > 2) ? (C.dry || 0) + 1 : 0;   // seconds without a picture that moves
+  if (begun && !end && (x.ended || x.duration - x.currentTime < 3 || (C.dry > 6 && x.duration - x.currentTime < 20))) { end = 1; x.pause(); return say({ t: x.duration | 0, d: x.duration | 0, end: true }); }   // (wound to its last seconds, a page may wait there for a piece that does not exist: that is its end)
+  if (C.dry === 8 || C.dry === 17) {   // it stands still: asked again, a little further on; still so, the page is opened anew at that place (its player has lost its way: what one would do by hand)
+    const b = x.buffered, r = []; for (let k = 0; k < b.length; k++) r.push(Math.round(b.start(k)) + '-' + Math.round(b.end(k))); say({ k: 'log', t: 'still at ' + Math.round(x.currentTime) + ' s · ready ' + x.readyState + (x.seeking ? ' · seeking' : '') + (x.paused ? ' · paused' : '') + ' · has ' + (r.join(' ') || 'nothing') });
+    if (C.dry === 17) return say({ k: 'again', t: (C.goal || x.currentTime) | 0 }); move(x.currentTime + 2, 1); x.play().catch(() => {}); }
   if (C.first && !ad && n - C.asked < 12) return;   // (the poster stays until the place he had stopped at is on the screen)
   if (!end) say({ t: (C.goal || x.currentTime) | 0, d: x.duration | 0, p: !!hold && x.paused, ad, m: x.muted, h: x.videoHeight });
 }
