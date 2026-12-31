@@ -380,13 +380,16 @@ public class HomeActivity extends Activity {
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); h2.removeCallbacks(watch); if (f) h2.postDelayed(watch, 20_000); }
     /** where an episode stopped in the Shahid player: kept like the lists' own (vodPos) */
     /** the site player's words: where an episode stopped · what became of a channel · that it is the viewer's turn on the page (his phone may then be its pointer and keyboard) */
-    private static android.content.IntentFilter siteWords() { android.content.IntentFilter f = new android.content.IntentFilter("app.drivecast.SITE_POS"); f.addAction("app.drivecast.SITE_SAID"); f.addAction("app.drivecast.SITE_HAND"); f.addAction("app.drivecast.SITE_LIST"); return f; }
+    private static android.content.IntentFilter siteWords() { android.content.IntentFilter f = new android.content.IntentFilter("app.drivecast.SITE_POS"); f.addAction("app.drivecast.SITE_SAID"); f.addAction("app.drivecast.SITE_HAND"); f.addAction("app.drivecast.SITE_LIST"); f.addAction("app.drivecast.SITE_ASK"); return f; }
     static volatile String siteHand = "{}"; static volatile long siteHandAt;
     private static final android.content.BroadcastReceiver sitePos = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent in) {
         HomeActivity a = alive; String act = String.valueOf(in.getAction());
         if (act.endsWith("SITE_HAND")) { try { siteHand = new JSONObject().put("on", in.getIntExtra("on", 0)).put("field", in.getIntExtra("field", 0)).put("pw", in.getIntExtra("pw", 0)).put("site", in.getStringExtra("site")).toString(); siteHandAt = System.currentTimeMillis(); } catch (org.json.JSONException ignored) { } return; }
+        if (act.endsWith("SITE_ASK")) {   // 🏛️ a broadcaster's page plays as one of the channels: it asks for the whole list, and every 20 s for what a playing channel asks of this page (the scores, the goals, the matches that start)
+            String w = String.valueOf(in.getStringExtra("what")); PlayerActivity.siteBeat(!w.equals("bye")); if (w.equals("list")) PlayerActivity.siteRows(c); else if (w.equals("kick") && a != null) a.run("window.remindLoop && remindLoop();try{matchAlerts()}catch(e){}"); return;
+        }
         if (act.endsWith("SITE_LIST")) { if (a != null) a.run("window.siteList && siteList(" + JSONObject.quote(String.valueOf(in.getStringExtra("site"))) + "," + JSONObject.quote(String.valueOf(in.getStringExtra("l"))) + ")"); return; }   // 🔗 the addresses of the matches that site lists (public pages)
-        if (act.endsWith("SITE_SAID")) { String l = in.getStringExtra("log"); if (l != null) for (String x : l.split("\n")) if (!x.isEmpty()) PlayerActivity.siteLog("· " + x);
+        if (act.endsWith("SITE_SAID")) { PlayerActivity.sitePlays = "1".equals(in.getStringExtra("code")); PlayerActivity.siteName = String.valueOf(in.getStringExtra("name")); String l = in.getStringExtra("log"); if (l != null) for (String x : l.split("\n")) if (!x.isEmpty()) PlayerActivity.siteLog("· " + x);
             if (a != null) a.run("window.siteTold && siteTold(" + JSONObject.quote(String.valueOf(in.getStringExtra("site"))) + "," + JSONObject.quote(String.valueOf(in.getStringExtra("name"))) + "," + JSONObject.quote(String.valueOf(in.getStringExtra("code"))) + "," + (in.getIntExtra("back", 0) == 1) + ")"); return; }
         String u = in.getStringExtra("url"); if (u == null) return; long p = in.getLongExtra("pos", 0), d = in.getLongExtra("dur", 0);
         try { Access.set(c).edit().putString("sitelast", new JSONObject().put("url", u).put("pos", p).put("dur", d).put("at", System.currentTimeMillis()).toString()).apply(); } catch (org.json.JSONException ignored) { }   // the page may be away (the TV took its memory): it reads this when it is back
@@ -495,16 +498,16 @@ public class HomeActivity extends Activity {
     /** the player for a list of channels [{url,name,logo,group,cc,ua,ref,org,epg,alts}] — from the page, or from the player itself
      *  (a match's channels: the player opens them without the home page, which Android may have put away) */
     static Intent playerIntent(android.content.Context ctx, JSONArray a, int index) throws org.json.JSONException {
-        int n = a.length(); String[] us = new String[n], ns = new String[n], ls = new String[n], gs = new String[n], cs = new String[n], ps = new String[n], tm = new String[n], mt = new String[n], mk = new String[n], cm = new String[n];
+        int n = a.length(); String[] us = new String[n], ns = new String[n], ls = new String[n], gs = new String[n], cs = new String[n], ps = new String[n], tm = new String[n], mt = new String[n], mk = new String[n], cm = new String[n], mx = new String[n];
         java.util.Map<String, JSONArray> epg = new HashMap<>(); java.util.Map<String, String[]> alts = new HashMap<>();
-        for (int k = 0; k < n; k++) { JSONObject c = a.getJSONObject(k); us[k] = c.optString("url"); ns[k] = c.optString("name"); ls[k] = c.optString("logo"); gs[k] = c.optString("group"); ps[k] = c.optString("pl"); cs[k] = c.optString("cc"); tm[k] = c.optString("tm"); mt[k] = c.optString("mt"); mk[k] = c.optString("mk"); cm[k] = c.optString("cm");
+        for (int k = 0; k < n; k++) { JSONObject c = a.getJSONObject(k); us[k] = c.optString("url"); ns[k] = c.optString("name"); ls[k] = c.optString("logo"); gs[k] = c.optString("group"); ps[k] = c.optString("pl"); cs[k] = c.optString("cc"); tm[k] = c.optString("tm"); mt[k] = c.optString("mt"); mk[k] = c.optString("mk"); cm[k] = c.optString("cm"); mx[k] = c.optString("mx");
             if (!c.optString("ua").isEmpty() || !c.optString("ref").isEmpty() || !c.optString("org").isEmpty()) Iptv.HDR.put(us[k], new String[]{c.optString("ua"), c.optString("ref"), c.optString("org")});
             JSONArray e = c.optJSONArray("epg"); if (e != null && e.length() > 0) epg.put(us[k], e);
             JSONArray al = c.optJSONArray("alts"); if (al != null && al.length() > 0) { String[] x = new String[al.length()]; for (int q = 0; q < x.length; q++) x[q] = al.optString(q); alts.put(us[k], x); } }
         PlayerActivity.EPG = epg; PlayerActivity.ALTS = alts;
         boolean auto = n > 0 && a.getJSONObject(0).optInt("auto") == 1;
         long[] st = new long[n]; int[] vd = new int[n]; for (int k = 0; k < n; k++) { st[k] = a.getJSONObject(k).optLong("st", 0); vd[k] = a.getJSONObject(k).optInt("vod", 0); }   // 🎞️ an episode resumes where it stopped
-        return PlayerActivity.big(ctx, new Intent().putExtra("starts", st).putExtra("vods", vd).putExtra("auto", auto).putExtra("urls", us).putExtra("names", ns).putExtra("logos", ls).putExtra("groups", gs).putExtra("pls", ps).putExtra("ccs", cs).putExtra("tms", tm).putExtra("ring", n > 0 ? a.getJSONObject(0).optInt("ring", 0) : 0).putExtra("rk", n > 0 ? a.getJSONObject(0).optString("rk") : "").putExtra("mt", mt).putExtra("mk", mk).putExtra("cm", cm).putExtra("i", index));
+        return PlayerActivity.big(ctx, new Intent().putExtra("starts", st).putExtra("vods", vd).putExtra("auto", auto).putExtra("urls", us).putExtra("names", ns).putExtra("logos", ls).putExtra("groups", gs).putExtra("pls", ps).putExtra("ccs", cs).putExtra("tms", tm).putExtra("ring", n > 0 ? a.getJSONObject(0).optInt("ring", 0) : 0).putExtra("rk", n > 0 ? a.getJSONObject(0).optString("rk") : "").putExtra("mt", mt).putExtra("mk", mk).putExtra("cm", cm).putExtra("mx", mx).putExtra("i", index));
     }
 
     class Bridge {
@@ -646,14 +649,14 @@ public class HomeActivity extends Activity {
         /** channels and matches on their broadcasters' own sites; back = 1: when the site does not play it says so, and the page plays his own source (siteTold) */
         @JavascriptInterface
         public void siteOpen(String itemsJson, int index, int back) {
-            runOnUiThread(() -> { try { PlayerActivity.give(); startActivity(new Intent().setClassName("app.drivecast.site", "app.drivecast.site.Main").putExtra("eps", itemsJson).putExtra("i", index).putExtra("fb", back)); } catch (Exception e) { Crash.note(HomeActivity.this, "site: " + e); run("window.toast && toast('⛔ مشغّل المواقع ما انفتح')"); } });
+            runOnUiThread(() -> { try { PlayerActivity.giveOwn(); startActivity(new Intent().setClassName("app.drivecast.site", "app.drivecast.site.Main").putExtra("from", getPackageName()).putExtra("eps", itemsJson).putExtra("i", index).putExtra("fb", back)); } catch (Exception e) { Crash.note(HomeActivity.this, "site: " + e); run("window.toast && toast('⛔ مشغّل المواقع ما انفتح')"); } });
         }
         /** the site player from its own release on GitHub, put on this TV as the app's own updates are (siteGot hears how it goes) */
         @JavascriptInterface
         public void siteGet() { new Thread(() -> Update.site(getApplicationContext(), (st, pct) -> { String[] w = st.split("\\|", 2); HomeActivity h = alive; if (h != null) h.run("window.siteGot && siteGot(" + JSONObject.quote(w[0]) + "," + pct + "," + JSONObject.quote(w.length > 1 ? w[1] : "") + ")"); }), "site-get").start(); }
         @JavascriptInterface
         public void sitePlay(String itemsJson, int index) {
-            runOnUiThread(() -> { try { PlayerActivity.give(); startActivity(new Intent().setClassName("app.drivecast.site", "app.drivecast.site.Main").putExtra("eps", itemsJson).putExtra("i", index)); } catch (Exception e) { Crash.note(HomeActivity.this, "site: " + e); run("window.toast && toast('⛔ مشغّل شاهد ما انفتح')"); } });
+            runOnUiThread(() -> { try { PlayerActivity.giveOwn(); startActivity(new Intent().setClassName("app.drivecast.site", "app.drivecast.site.Main").putExtra("from", getPackageName()).putExtra("eps", itemsJson).putExtra("i", index)); } catch (Exception e) { Crash.note(HomeActivity.this, "site: " + e); run("window.toast && toast('⛔ مشغّل شاهد ما انفتح')"); } });
         }
 
         /** IPTV with each channel's logo and group too (the player's info bar): [{url,name,logo,group}] */
@@ -882,7 +885,7 @@ public class HomeActivity extends Activity {
         public String updFail() { String f = getSharedPreferences("upd", MODE_PRIVATE).getString("fail", ""); getSharedPreferences("upd", MODE_PRIVATE).edit().remove("fail").apply(); return f; }
         /** an app's page in the TV's store (Google Play), else on the web */
         @JavascriptInterface
-        public void setMatches(String j) { PlayerActivity.MATCHES = j == null ? "[]" : j; }
+        public void setMatches(String j) { PlayerActivity.MATCHES = j == null ? "[]" : j; if (PlayerActivity.siteOn()) try { JSONArray a = new JSONArray(PlayerActivity.MATCHES), o = new JSONArray(); for (int k = 0; k < a.length(); k++) { JSONObject m = a.getJSONObject(k); o.put(new JSONObject().put("k", m.optString("k")).put("t", m.optString("t")).put("sc", m.optString("sc"))); } PlayerActivity.siteTell(new Intent().putExtra("matches", o.toString())); } catch (org.json.JSONException ignored) { } }
 
         @JavascriptInterface
         public void setTicker(String t) {
@@ -919,19 +922,19 @@ public class HomeActivity extends Activity {
         /** ⚽ a goal over a playing channel: the card with «حوّل للقناة» (OK), gone after 6 s; false when no channel plays */
         @JavascriptInterface
         public boolean playerGoal(String t, String logo, String photo) {
-            if (PlayerActivity.live == null) return false;
+            if (PlayerActivity.live == null) return PlayerActivity.siteGoal(t, logo, photo, "", "", "", "");
             runOnUiThread(() -> PlayerActivity.goal(t, logo, photo)); return true;
         }
         @JavascriptInterface
         public boolean playerGoal(String t, String logo, String photo, String sc, String logo2, String sub, String side) {
-            if (PlayerActivity.live == null) return false;
+            if (PlayerActivity.live == null) return PlayerActivity.siteGoal(t, logo, photo, sc, logo2, sub, side);
             runOnUiThread(() -> PlayerActivity.goal(t, logo, photo, sc, logo2, sub, side)); return true;
         }
 
         /** the launcher's alert over a playing channel: true when a channel is playing (the alert went there) */
         @JavascriptInterface
         public boolean playerAlert(String t) {
-            if (PlayerActivity.live == null) return false;
+            if (PlayerActivity.live == null) return PlayerActivity.siteTell(new Intent().putExtra("offer", t));
             runOnUiThread(() -> PlayerActivity.offer(t)); return true;
         }
 

@@ -10,6 +10,7 @@ const players = Object.keys(J).filter(f => /ExoPlayer\.Builder\(/.test(J[f])).ma
 ok(players === 'PlayerActivity.java,VodActivity.java', 'only the two players may open a stream: ' + players);
 ok((P.match(/ExoPlayer\.Builder\(/g) || []).length === 1 && (V.match(/ExoPlayer\.Builder\(/g) || []).length === 1, 'one player each');
 ok(/live != this\) give\(\)/.test(P) && /super\.onCreate\(b\); PlayerActivity\.give\(\)/.test(V), 'a new player: the one before lets go first');
+ok(/player\.stop\(\); \} catch \(Throwable ignored\) \{ \} seatFree\(\); out = true;/.test(P) && /else siteClose\(\);/.test(P) && /static void give\(\) \{ siteClose\(\); giveOwn\(\); \}/.test(P), 'a broadcaster\'s page (31 Dec: a carrier like the others) and a channel: the one lets go before the other opens');
 ok((S.match(/Iptv\.seat\(u\)/g) || []).length >= 3, 'the scan leaves the accounts out');
 const I = J[dirs[0] + 'Iptv.java']; ok(/boolean EMU = .*ranchu/.test(I) && /boolean barred\(String url\) \{ return EMU && seat\(url\)/.test(I) && /m\.find\(\) \|\| barred\(url\)/.test(I) && /private void open\(\) \{[\s\S]{0,260}Iptv\.barred\(urls\[i\]\)/.test(P) && /Iptv\.barred\(/.test(V), 'the tests\' emulator (GitHub) never opens an account, nor asks its server');
 ok(/if \(Iptv\.seat\(u\) \|\|/.test(P.slice(P.indexOf('warmNext = () ->'), P.indexOf('void warm(String'))), 'nothing of an account is warmed ahead');
@@ -29,12 +30,13 @@ const HOME = process.env.HOME_PAGE ? fs.readFileSync(process.env.HOME_PAGE, 'utf
       const W = window, z = ms => new Promise(r => setTimeout(r, ms)), out = { scan: [], kick: [], play: [] }, T = Math.floor(Date.now() / 1000);
       TV.scanStart = j => { out.scan.push(...JSON.parse(j)); return true; }; TV.scanState = () => '{"r":{},"t":0}'; TV.kick = (j, n) => { out.kick.push(...JSON.parse(j)); setTimeout(() => W[n]({}), 5); }; TV.watchFull = (j, i) => out.play.push(JSON.parse(j)[i].url);
       const st0 = W.setTimeout; W.setTimeout = (f, ms, ...a) => st0(f, Math.min(ms || 0, 400), ...a);   // what waits a minute runs now
+      OFFIN = { tod: 1 }; TV.siteVer = () => 6; TV.siteOpen = j => out.play.push('site ' + j);   // (a linked service: its pages are opened by the player alone too)
       setPref('m3u', 'http://l.t/a.m3u'); listsAt = 0; await loadLists(); await z(2500); out.n = ILIST.filter(c => /acc\.t/.test(c.url)).length;
       MLIST = [{ id: 'm1', home: { name: 'أ' }, away: { name: 'ب' }, league: { name: 'الدوري الإنجليزي' }, status: 'live', timestamp: T - 60, score: { home: 0, away: 0 }, channels: ['beIN SPORTS 1'] }]; try { await remindRun(); couchRows(); } catch (e) { out.e = String(e); }
       await z(800); out.auto = [...out.scan, ...out.kick, ...out.play].length;
       W.setTimeout = st0; scanAll(); scanList([...ILIST, { url: 'http://open.t/y/index.m3u8' }], 'x'); await lgCheck(); await z(300); out.lg = $('#ctxBody').textContent; return out;
     });
-    const mine = l => l.filter(u => /acc\.t/.test(u));
+    const mine = l => l.filter(u => /acc\.t|^site[: ]|tod\.tv/.test(u));
     ok(o.n >= 9, n + ': the account\'s channels are in the list ' + o.n); ok(!o.e, n + ' ' + o.e);
     ok(!o.auto, n + ': something ran by itself ' + JSON.stringify([o.scan, o.kick, o.play]).slice(0, 300)); ok(!mine(o.scan).length && !mine(o.kick).length && !net.length, n + ': an account\'s channel was opened by a check ' + [...mine(o.scan), ...mine(o.kick), ...net].slice(0, 3));
     ok(o.scan.some(u => /open\.t/.test(u)), n + ': an open channel is still scanned by hand'); ok(/من قائمتك · OK يشغّلها/.test(o.lg) && !/الرابط ما يرد/.test(o.lg), n + ': the leagues\' card ' + o.lg.slice(0, 200)); await cx.close();

@@ -255,7 +255,7 @@ public class PlayerActivity extends Activity {
     private boolean siteOk;
     /** what the player does at this moment, asked from any thread: its channel, the pictures drawn so far, the page's own answer (the test, and /now) */
     static org.json.JSONObject probe() {
-        final PlayerActivity p = live; if (p == null) return null; final org.json.JSONObject o = new org.json.JSONObject(); final java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
+        final PlayerActivity p = live; if (p == null && siteOn()) try { return new org.json.JSONObject().put("name", siteName).put("site", 1).put("siteOk", sitePlays ? 1 : 0).put("playing", sitePlays ? 1 : 0); } catch (org.json.JSONException ignored) { } if (p == null) return null; final org.json.JSONObject o = new org.json.JSONObject(); final java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
         p.runOnUiThread(() -> { try { String u = p.urls[p.i]; o.put("name", p.names[p.i]).put("site", p.siteNow != null ? 1 : 0).put("siteOk", p.siteNow != null && p.siteOk ? 1 : 0).put("note", p.note.getVisibility() == View.VISIBLE ? String.valueOf(p.note.getText()) : "").put("seat", Iptv.seat(u) ? 1 : 0); if (!Iptv.seat(u)) o.put("raw", u); o.put("host", hostOf(u));
             if (p.player != null) { androidx.media3.exoplayer.DecoderCounters d = p.player.getVideoDecoderCounters(); o.put("frames", d == null ? 0 : d.renderedOutputBufferCount).put("dropped", d == null ? 0 : d.droppedBufferCount).put("state", p.player.getPlaybackState()).put("playing", p.player.isPlaying() ? 1 : 0).put("pos", p.player.getCurrentPosition()).put("buf", p.player.getTotalBufferedDuration()).put("w", p.player.getVideoSize().width).put("h", p.player.getVideoSize().height); androidx.media3.common.PlaybackException e = p.player.getPlayerError(); if (e != null) o.put("err", e.getErrorCodeName()); } } catch (Throwable ignored) { } l.countDown(); });
         try { l.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (InterruptedException ignored) { } return o;
@@ -438,7 +438,8 @@ public class PlayerActivity extends Activity {
     }
     /** a channel is playing here now (also in the corner) */
     /** 🪑 one connection: the player on screen (or in the corner) lets its channel go at once — before anything else opens */
-    static void give() {
+    static void give() { siteClose(); giveOwn(); }
+    static void giveOwn() {
         PlayerActivity p = live; if (p == null) return;
         try { p.net.removeCallbacksAndMessages(null); p.h.removeCallbacksAndMessages(null); if (p.player != null) p.player.stop(); seatFree(); } catch (Throwable ignored) { }
         p.finish();
@@ -448,11 +449,11 @@ public class PlayerActivity extends Activity {
     /** what is left of that moment (0: the place is free) */
     static long rest() { return Math.max(0, SEAT_REST - (System.currentTimeMillis() - seatEnd)); }
     static void seatFree() { if (seatOn) { seatOn = false; seatEnd = System.currentTimeMillis(); } }
-    static boolean playing() { PlayerActivity p = live; try { return p != null && p.player != null && p.player.getPlayWhenReady(); } catch (Throwable t) { return false; } }
+    static boolean playing() { PlayerActivity p = live; if (p == null && siteOn()) return true; try { return p != null && p.player != null && p.player.getPlayWhenReady(); } catch (Throwable t) { return false; } }
     /** 🕌 the adhan / iqamah sounds: the channel's own sound off until it ends (the picture goes on, nothing written over it) */
     private boolean hushed;
     static void hush(boolean on, String why) {
-        PlayerActivity p = live; if (p == null || p.player == null) return;
+        PlayerActivity p = live; if (p == null) siteTell(new Intent().putExtra("hush", on ? 1 : 0)); if (p == null || p.player == null) return;
         try {
             if (on == p.hushed) return; p.hushed = on;
             p.player.setVolume(on ? 0f : 1f);
@@ -609,7 +610,7 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onUserLeaveHint() {
         super.onUserLeaveHint();
-        if (PlayTest.on) return;   // the test opens the next channel itself: no small window
+        if (PlayTest.on || out || hold) return;   // the test opens the next channel itself: no small window (nor when a page of the ring takes its place)
         leftAt = android.os.SystemClock.elapsedRealtime();
         try {
             if (!"on".equals(Access.set(this).getString("pip", "on")) || player == null || !player.getPlayWhenReady()) return;
@@ -623,7 +624,7 @@ public class PlayerActivity extends Activity {
     public void onPictureInPictureModeChanged(boolean pip, android.content.res.Configuration c) {
         super.onPictureInPictureModeChanged(pip, c);
         int v = pip ? View.GONE : View.VISIBLE;
-        if (bar != null) bar.setVisibility(v);
+        if (bar != null) bar.setVisibility(v); if (pip && mcov != null) mcov.setVisibility(View.GONE);
         if (hang != null && !"off".equals(Access.set(this).getString("pclock", "on"))) hang.setVisibility(v);
         if (pip && listOn) listShow(false); if (pip && brw != null && brw.on()) brw.close();
         if (!pip) showBar(3000);
@@ -687,16 +688,18 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        final String back = getIntent().getStringExtra("resume"); if (back != null) overridePendingTransition(0, 0); else siteClose();   // (from a broadcaster's page that was one of the channels: below, resumed)
         if (live != null && live != this) give();   // one player at a time (the one in the corner gives way)
         live = this;
         HomeActivity.playing(true);   // 🎞️ the page holds its heavy work while this plays
         try { TRIES = Integer.parseInt(Access.set(this).getString("tries", "6")); } catch (Exception ignored) { }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         Intent in = getIntent();
+        if (back != null) { if (KEEP == null) { startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); finish(); return; } in.putExtras(KEEP); in.putExtra("i", in.getIntExtra("at", 0)); }
         if (in.getBooleanExtra("big", false) && PEND != null) { in.putExtras(PEND); PEND = null; }   // the list handed over in memory
         urls = in.getStringArrayExtra("urls"); names = in.getStringArrayExtra("names");
         logos = in.getStringArrayExtra("logos"); groups = in.getStringArrayExtra("groups"); ccs = in.getStringArrayExtra("ccs"); pls = in.getStringArrayExtra("pls"); tms = in.getStringArrayExtra("tms"); groupsLoad();
-        ring = in.getIntExtra("ring", 0); mts_ = in.getStringArrayExtra("mt"); mks = in.getStringArrayExtra("mk"); cms = in.getStringArrayExtra("cm");
+        ring = in.getIntExtra("ring", 0); mts_ = in.getStringArrayExtra("mt"); mks = in.getStringArrayExtra("mk"); cms = in.getStringArrayExtra("cm"); mxs = in.getStringArrayExtra("mx");
         i = in.getIntExtra("i", 0); starts = in.getLongArrayExtra("starts"); vods = in.getIntArrayExtra("vods");
         if (urls == null || urls.length == 0) { finish(); return; }
 
@@ -707,7 +710,7 @@ public class PlayerActivity extends Activity {
         view.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT);
         view.setShutterBackgroundColor(Color.BLACK);
         root.addView(view, new FrameLayout.LayoutParams(-1, -1));
-        buildBar(root); buildList(root); buildGuide(root); buildMenu(root); buildSearch(root); buildDig(root); brw = new Browse(this); root.addView(brw, new FrameLayout.LayoutParams(-1, -1)); HomeActivity.quiet(root);
+        buildCover(root); buildBar(root); buildList(root); buildGuide(root); buildMenu(root); buildSearch(root); buildDig(root); brw = new Browse(this); root.addView(brw, new FrameLayout.LayoutParams(-1, -1)); HomeActivity.quiet(root);
         ticker = text(17, Typeface.create("sans-serif-medium", Typeface.BOLD), 0xFFFFFFFF);
         ticker.setSingleLine(true); ticker.setEllipsize(android.text.TextUtils.TruncateAt.MARQUEE); ticker.setMarqueeRepeatLimit(-1); ticker.setHorizontallyScrolling(true);
         GradientDrawable tb = new GradientDrawable(); tb.setColor(0xE6101216); tb.setCornerRadius(dp(18)); ticker.setBackground(tb);
@@ -741,7 +744,7 @@ public class PlayerActivity extends Activity {
         if (up4k) try { player.setVideoEffects(Up4K.effects(this)); } catch (Throwable t) { up4k = false; }   // 🔷 sharpened at its own size; scaled only on a 4K output
         pmode = Access.set(this).getString("pmode", "fb"); if (!"off".equals(pmode)) pSend(this, pcur(), null);   // quiet: a box with no engine is not told so on every channel
         player.addListener(new Player.Listener() {
-            @Override public void onRenderedFirstFrame() { if (ENGINE && !"off".equals(pmode)) { sent = null; pSend(PlayerActivity.this, pcur(), null); } }   // the engine may fall back with a new stream: the mode written again after its first picture
+            @Override public void onRenderedFirstFrame() { coverHide(); if (ENGINE && !"off".equals(pmode)) { sent = null; pSend(PlayerActivity.this, pcur(), null); } }   // the engine may fall back with a new stream: the mode written again after its first picture
             @Override public void onPlaybackStateChanged(int s) {
                 if (s == Player.STATE_READY && replayAt != 0) h.postDelayed(PlayerActivity.this::replayTry, 1500);
                 if (s == Player.STATE_READY && listNext) { listNext = false; h.postDelayed(() -> { if (listOn || menuOn) return; listShow(true);
@@ -782,7 +785,7 @@ public class PlayerActivity extends Activity {
                 if (up4k && n >= 30 && ms > 0 && ms < 20000 && System.currentTimeMillis() - since > 6000) up4kOff("🔷 الجهاز ما لحق على تحسين الصورة — أطفأته لتبقى القنوات سلسة", true);
             }
         });
-        play();
+        if (back != null) resumed(back, in); else play();
         tick.run();
         sleepArm();
     }
@@ -896,6 +899,23 @@ public class PlayerActivity extends Activity {
         if (fitMode == 2) z = Math.max(screen / ar, 1f);
         else if (fitMode == 0) z = ar >= screen ? 1f : Math.min(screen / ar, 1.16f);
         view.setScaleX(z); view.setScaleY(z);
+    }
+
+    // ---- ⚽ (31 Dec) while a match's carrier connects: its two sides and the score, not black. The same picture whoever carries it (the site player's Face.coverMatch has the same measures)
+    private FrameLayout mcov; private ImageView mcA, mcB; private TextView mcS;
+    private void buildCover(FrameLayout root) {
+        mcov = new FrameLayout(this); LinearLayout mid = new LinearLayout(this); mid.setGravity(Gravity.CENTER); mid.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); mcA = new ImageView(this); mcB = new ImageView(this); mcS = text(50, Typeface.create("sans-serif-medium", Typeface.BOLD), 0xFFFFFFFF); mcS.setGravity(Gravity.CENTER); mcS.setPadding((int) dp(34), 0, (int) dp(34), 0);
+        int L = (int) dp(132); mid.addView(mcB, new LinearLayout.LayoutParams(L, L)); mid.addView(mcS); mid.addView(mcA, new LinearLayout.LayoutParams(L, L));   // (the home side on the right, its number beside it)
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER); p.bottomMargin = (int) dp(46); mcov.addView(mid, p); root.addView(mcov, new FrameLayout.LayoutParams(-1, -1)); mcov.setVisibility(View.GONE);
+    }
+    private void coverShow() {
+        mcov.animate().cancel(); org.json.JSONObject x = null; try { if (inRing() && mxs != null && i < mxs.length && mxs[i] != null && mxs[i].startsWith("{") && (brw == null || !brw.on())) x = new org.json.JSONObject(mxs[i]); } catch (Throwable ignored) { }
+        if (x == null) { mcov.setVisibility(View.GONE); return; } org.json.JSONObject m = matchOf(mkOf(i)); String sc = m == null || m.optString("sc").isEmpty() ? x.optString("sc") : m.optString("sc"); mcov.setBackgroundColor(still != null ? 0 : Color.BLACK); mcS.setText("\u200F" + sc); mcS.setVisibility(sc.isEmpty() ? View.GONE : View.VISIBLE); crest(mcA, x.optString("a")); crest(mcB, x.optString("b")); mcov.setAlpha(1f); mcov.setVisibility(View.VISIBLE);
+    }
+    private void coverHide() { if (mcov != null && mcov.getVisibility() == View.VISIBLE) mcov.animate().alpha(0f).setDuration(220).withEndAction(() -> mcov.setVisibility(View.GONE)); }
+    private void crest(ImageView v, String u) {
+        v.setTag(u); v.setVisibility(u.isEmpty() ? View.GONE : View.VISIBLE); String k = u + "#264"; Bitmap c = LOGOS.get(k); v.setImageBitmap(c); if (c != null || u.isEmpty()) return;
+        new Thread(() -> { try { java.net.HttpURLConnection con = (java.net.HttpURLConnection) new java.net.URL(u).openConnection(); con.setConnectTimeout(6000); con.setReadTimeout(8000); Bitmap bm = small(con.getInputStream(), 264); if (bm != null) { LOGOS.put(k, bm); runOnUiThread(() -> { if (u.equals(v.getTag())) v.setImageBitmap(bm); }); } } catch (Exception ignored) { } }, "crest").start();
     }
 
     // ---- the bar: a tvOS glass sheet at the bottom
@@ -1324,7 +1344,7 @@ public class PlayerActivity extends Activity {
     }
     // ⚽ (asked 29 Dec) opened from a match: the first `ring` channels are the matches on now, each with the channels that carry it side by side. ▲▼ go from a match to the next,
     //    ◀ ▶ through the channels of the one playing; a channel picked in the lists leaves them
-    private int ring; private String[] mts_, mks, cms;
+    private int ring; private String[] mts_, mks, cms, mxs;
     private int ringBad; private final java.util.HashMap<String, Integer> ringAt = new java.util.HashMap<>();
     private String mkOf(int k) { return mks != null && k >= 0 && k < mks.length && mks[k] != null ? mks[k] : ""; }
     /** the playing match's channels: [first, how many] */
@@ -1348,6 +1368,13 @@ public class PlayerActivity extends Activity {
         if (ring > 0) { if (!inRing()) return false; int[] b = block(i); if (b[1] < 2 || ++ringBad >= b[1]) return false; to = b[0] + (i - b[0] + 1) % b[1]; ringAt.put(mkOf(to), to); }
         setNote(note); showBar(3000); i = to; play(); return true;
     }
+    private String mNof; private final Map<String, String> mN = new HashMap<>();
+    /** the match a carrier shows, with its score as the page last said it ("" for any other channel) */
+    String matchName(int k) {
+        if (mts_ == null || k < 0 || k >= mts_.length || mts_[k] == null || mts_[k].isEmpty()) return ""; String j = MATCHES;
+        if (j != mNof) { mNof = j; mN.clear(); try { org.json.JSONArray a = new org.json.JSONArray(j == null ? "[]" : j); for (int q = 0; q < a.length(); q++) { org.json.JSONObject m = a.optJSONObject(q); if (m != null) mN.put(m.optString("k"), m.optString("t")); } } catch (Throwable ignored) { } }
+        String t = mN.get(mkOf(k)); return t == null || t.isEmpty() ? mts_[k] : t;
+    }
     private boolean inRing() { return ring > 0 && i < ring && mts_ != null && i < mts_.length && mts_[i] != null && !mts_[i].isEmpty(); }
     /** the match playing, with its score as the page last said it */
     private String ringTitle() {
@@ -1358,7 +1385,7 @@ public class PlayerActivity extends Activity {
     private void ringBar() {
         if (!inRing()) return; name.setText("⚽  " + ringTitle());
         String who = cms != null && i < cms.length && cms[i] != null ? cms[i] : "";
-        int[] b = block(i), n = matchNo(); group.setText(nOf(i) + (who.isEmpty() ? "" : "  ·  🎙 " + who) + (b[1] > 1 ? "  ·  \u2067◀▶ ناقل " + (i - b[0] + 1) + " من " + b[1] + "\u2069" : "") + (n[1] > 1 ? "  ·  \u2067▲▼ مباراة " + (n[0] + 1) + " من " + n[1] + "\u2069" : ""));
+        int[] b = block(i), n = matchNo(); group.setText(neat(nOf(i)) + (who.isEmpty() ? "" : "  ·  🎙 " + who) + (b[1] > 1 ? "  ·  \u2067◀▶ ناقل " + (i - b[0] + 1) + " من " + b[1] + "\u200F\u2069" : "") + (n[1] > 1 ? "  ·  \u2067▲▼ مباراة " + (n[0] + 1) + " من " + n[1] + "\u200F\u2069" : ""));
     }
     private int nextOf(int d) {
         if (inRing()) {   // the next match, on the channel it was left on
@@ -1438,7 +1465,7 @@ public class PlayerActivity extends Activity {
         String on = nowNext(k)[0].replaceFirst("  \\(باقي.*$", "");
         TextView n = (TextView) r.getChildAt(0), t = (TextView) r.getChildAt(1);
         n.setText(String.valueOf(k + 1));
-        android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder((k == cur ? "▶  " : "") + (favs.contains(key) ? "⭐ " : "") + (pins.contains(key) ? "📌 " : "") + (fl.isEmpty() ? "" : fl + "  ") + nOf(k));
+        android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder((k == cur ? "▶  " : "") + (favs.contains(key) ? "⭐ " : "") + (pins.contains(key) ? "📌 " : "") + (fl.isEmpty() ? "" : fl + "  ") + neat(nOf(k)));
         String tm = tms != null && k < tms.length && tms[k] != null ? tms[k] : "";
         if (!tm.isEmpty()) { int a0 = sb.length(); sb.append("  ").append(tm); sb.setSpan(new android.text.style.ForegroundColorSpan(q == sel ? 0xFF0A8F4E : 0xFF39FF88), a0, sb.length(), 0); sb.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), a0, sb.length(), 0); }   // ⚽ the kick-off, Muscat time, phosphor green
         sb.append((rateOf(k) > 0 ? String.format(Locale.US, "  ·  📶 %.1f", rateOf(k) / 1e6) : "") + (on.isEmpty() ? "" : "  ·  " + on));
@@ -2002,17 +2029,101 @@ public class PlayerActivity extends Activity {
         if (on) { siteOk = true; ytSay("siteSaid", siteNow, "1"); return; }
         if (siteEar++ < 2) { siteTap(); h.postDelayed(siteHear, 6000); } else siteFail("ما شغّل البث", "0");
     }
-    /** 🏛️ the site player (its own app, a current engine) shows the channels' own pages when this TV has it: an old TV's browser could not play them. This player steps aside */
-    private boolean siteOut() {
-        try {
-            android.content.pm.PackageInfo p = getPackageManager().getPackageInfo("app.drivecast.site", 0); if ((android.os.Build.VERSION.SDK_INT >= 28 ? p.getLongVersionCode() : p.versionCode) < 3) return false;
-            org.json.JSONArray l = new org.json.JSONArray(); int at = 0; for (int k = 0; k < urls.length; k++) if (isSite(urls[k])) { if (k == i) at = l.length(); l.put(new org.json.JSONObject().put("live", 1).put("free", 1).put("site", "open").put("sname", "الموقع الرسمي").put("url", urls[k]).put("name", label(k))); }
-            try { if (player != null) player.stop(); } catch (Throwable ignored) { } seatFree(); startActivity(new Intent().setClassName("app.drivecast.site", "app.drivecast.site.Main").putExtra("eps", l.toString()).putExtra("i", at)); finish(); return true;
-        } catch (Throwable t) { return false; }
+    // ---- 🏛️ (31 Dec: «لا أريد أن أشعر أني دخلت موقع في مشغل القنوات») a broadcaster's own page («site:{…}»: TOD, Thmanyah, Alkass…) is one more channel of this list. The site player (its own
+    // app, a current engine: an old TV's browser could not play them) shows it, with this player's own face and keys («face» tells it what stands round it), and when the next one is not a page,
+    // or the guide / the groups / the menu are asked for, this player opens again where it was left («resume»). What it had in hand waits in KEEP; nothing of an account is in it but the page's address
+    static final int SITEV = 6; private static android.os.Bundle KEEP; private boolean hold, out; ImageView still; private static byte[] stillB; private static int stillAt = -1; private static volatile boolean siteUp; private static volatile long siteSeen; static volatile boolean sitePlays; static volatile String siteName = "";
+    static boolean isPage(String u) { return u != null && u.startsWith("site:"); }
+    /** the site player is in front (or in the corner) and plays: it speaks every 20 s */
+    static boolean siteOn() { return siteUp && System.currentTimeMillis() - siteSeen < 75_000; }
+    static void siteBeat(boolean on) { siteUp = on; siteSeen = System.currentTimeMillis(); }
+    /** a word to it (heard only by an app signed with our key); false: it is not there */
+    static boolean siteTell(Intent n) { if (!siteOn()) return false; try { android.content.Context c = HomeActivity.alive != null ? HomeActivity.alive.getApplicationContext() : live; if (c == null) return false; c.sendBroadcast(n.setAction("app.drivecast.SITE_DO").setPackage("app.drivecast.site"), "app.drivecast.SITE"); return true; } catch (Throwable t) { return false; } }
+    /** ⚽ a goal while a page plays: the same pill there; OK on it comes back here and opens its carrier */
+    static boolean siteGoal(String t, String logo, String photo, String sc, String logo2, String sub, String side) { try { return siteTell(new Intent().putExtra("goal", new org.json.JSONObject().put("t", t).put("logo", logo).put("photo", photo).put("sc", sc).put("logo2", logo2).put("sub", sub).put("side", side).toString())); } catch (org.json.JSONException e) { return false; } }
+    static void siteClose() { if (siteTell(new Intent().putExtra("close", 1))) siteUp = false; }
+    private int siteVer() { try { android.content.pm.PackageInfo p = getPackageManager().getPackageInfo("app.drivecast.site", 0); return (int) (android.os.Build.VERSION.SDK_INT >= 28 ? p.getLongVersionCode() : p.versionCode); } catch (Throwable t) { return 0; } }
+    private org.json.JSONObject pageOf(int k) {
+        try { String u = urls[k]; if (isPage(u)) return new org.json.JSONObject(u.substring(5)); if (isSite(u)) return new org.json.JSONObject().put("live", 1).put("free", 1).put("site", "open").put("sname", neat(nOf(k))).put("url", u).put("name", neat(nOf(k))); } catch (Throwable ignored) { } return null;
     }
+    private org.json.JSONObject entry(int k) throws org.json.JSONException {
+        org.json.JSONObject o = new org.json.JSONObject().put("i", k).put("n", neat(nOf(k))).put("l", logos != null && k < logos.length && logos[k] != null ? logos[k] : "").put("cm", cms != null && k < cms.length && cms[k] != null ? cms[k] : "").put("g", gOf(k)); org.json.JSONObject it = pageOf(k); if (it != null) o.put("it", it); org.json.JSONArray e = ahead(EPG.get(key0(k)), 6); if (e != null) o.put("e", e); return o;
+    }
+    /** the programmes of a guide from now on, a few of them */
+    private static org.json.JSONArray ahead(org.json.JSONArray a, int n) { if (a == null) return null; org.json.JSONArray o = new org.json.JSONArray(); long now = System.currentTimeMillis() / 1000; for (int q = 0; q < a.length() && o.length() < n; q++) { org.json.JSONArray r = a.optJSONArray(q); if (r != null && r.optLong(1) > now) o.put(new org.json.JSONArray().put(r.optLong(0)).put(r.optLong(1)).put(r.optString(2))); } return o.length() == 0 ? null : o; }
+    /** what stands round the page: the matches on now with their carriers (else the channels before and after it), the clock, the prayers, and where the remote had been */
+    private String face() throws org.json.JSONException {
+        android.content.SharedPreferences st = Access.set(this), ps = getSharedPreferences("pset", MODE_PRIVATE); org.json.JSONObject f = new org.json.JSONObject().put("at", i).put("prev", prevI).put("bad", ringBad).put("total", urls.length).put("clock", "off".equals(st.getString("pclock", "on")) ? 0 : 1).put("pip", "on".equals(st.getString("pip", "on")) ? 1 : 0).put("pray", new org.json.JSONArray(java.util.Arrays.asList(Adhan.NAMES)));
+        if (!"off".equals(st.getString("iqama", "sound"))) f.put("iq", ps.getString("iqnext", "")); if (!"off".equals(st.getString("adhan", "sound"))) f.put("ad", ps.getString("next", ""));
+        if (inRing()) {
+            org.json.JSONArray r = new org.json.JSONArray(); for (int k = 0, n = 0; k < ring && n < 16; n++) { int[] b = block(k); org.json.JSONObject x = mxs != null && k < mxs.length && mxs[k] != null && mxs[k].startsWith("{") ? new org.json.JSONObject(mxs[k]) : new org.json.JSONObject(), m = matchOf(mkOf(k)); org.json.JSONArray c = new org.json.JSONArray(); for (int q = b[0]; q < b[0] + b[1]; q++) c.put(entry(q));
+                r.put(new org.json.JSONObject().put("k", mkOf(k)).put("t", m == null ? mts_[k] : m.optString("t")).put("sc", m == null || m.optString("sc").isEmpty() ? x.optString("sc") : m.optString("sc")).put("a", x.optString("a")).put("b", x.optString("b")).put("c", c)); k = b[0] + b[1]; }
+            org.json.JSONObject l = new org.json.JSONObject(); for (Map.Entry<String, Integer> e : ringAt.entrySet()) l.put(e.getKey(), e.getValue()); f.put("ring", r).put("left", l);
+        } else {
+            java.util.List<Integer> v = zapList(); org.json.JSONArray z = new org.json.JSONArray(); int n = v == null ? urls.length : v.size(), p = v == null ? i : v.indexOf(i); for (int q = Math.max(0, p - 24); q < Math.min(n, p + 25); q++) z.put(entry(v == null ? q : v.get(q))); f.put("zap", z);
+        }
+        return f.toString();
+    }
+    private org.json.JSONObject matchOf(String k) { try { org.json.JSONArray a = new org.json.JSONArray(MATCHES == null ? "[]" : MATCHES); for (int q = 0; q < a.length(); q++) { org.json.JSONObject m = a.optJSONObject(q); if (m != null && k.equals(m.optString("k"))) return m; } } catch (Throwable ignored) { } return null; }
+    /** the page takes the screen: this player stays under it until it is drawn, with the same sheet, then goes (onStop) */
+    private boolean siteOut() {
+        org.json.JSONObject it = pageOf(i); int v = siteVer(); if (it == null || v < (isPage(urls[i]) ? SITEV : 3)) return false;
+        try {
+            android.os.Bundle b = new android.os.Bundle(); b.putStringArray("urls", urls); b.putStringArray("names", names); b.putStringArray("logos", logos); b.putStringArray("groups", groups); b.putStringArray("ccs", ccs); b.putStringArray("pls", pls); b.putStringArray("tms", tms); b.putInt("ring", ring); b.putStringArray("mt", mts_); b.putStringArray("mk", mks); b.putStringArray("cm", cms); b.putStringArray("mx", mxs); b.putLongArray("starts", starts); b.putIntArray("vods", vods); b.putBoolean("auto", auto); KEEP = b;
+            Intent n = new Intent().setClassName("app.drivecast.site", "app.drivecast.site.Main").putExtra("from", getPackageName()).putExtra("eps", new org.json.JSONArray().put(it).toString()).putExtra("i", 0).putExtra("face", face()).putExtra("still", stillAt == i ? stillB : null).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
+            try { if (player != null) player.stop(); } catch (Throwable ignored) { } seatFree(); out = true; stillAt = -1; stillB = null; siteBeat(true); sitePlays = false; siteName = inRing() ? mts_[i] : neat(nOf(i)); startActivity(n, android.app.ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle()); h.postDelayed(() -> { out = false; siteUp = false; siteNo("ما انفتح"); }, 15000); return true;
+        } catch (Throwable t) { Crash.note(this, "page: " + t); out = false; return false; }
+    }
+    private void siteNo(String why) { String w = neat(nOf(i)); if (nextCarrier(w + " " + why + " — الناقل التالي")) return; setNote("⛔ " + w + " " + why + " · ▲▼ قناة ثانية"); showBar(0); }
+    /** back from the page: a channel chosen there opens; what was asked of this player (the guide, the groups, the matches, the search) opens with the page's last picture behind it, and closed without a choice the page comes back */
+    private void resumed(String w, Intent in) {
+        siteUp = false; prevI = in.getIntExtra("prev", -1); cur = i; ringBad = in.getIntExtra("bad", 0); if (inRing()) ringAt.put(mkOf(i), i); int c = w.indexOf(':'); String k = c < 0 ? w : w.substring(0, c), x = c < 0 ? "" : w.substring(c + 1);
+        if (k.equals("go")) { int n = i; try { n = Integer.parseInt(x); } catch (Exception ignored) { } if (n >= 0 && n < urls.length) i = n; if (inRing()) ringAt.put(mkOf(i), i); play(); return; }
+        if (k.equals("zap")) { zap(x.startsWith("-") ? -1 : 1); return; }
+        hold = true; num.setText(String.valueOf(i + 1)); name.setText(neat(nOf(i))); group.setText(gOf(i)); ringBar(); loadLogo(logos != null && i < logos.length ? logos[i] : null); hide.run(); bar.setAlpha(0f);
+        byte[] b = in.getByteArrayExtra("still"); stillB = b; stillAt = i; Bitmap p = b == null ? null : android.graphics.BitmapFactory.decodeByteArray(b, 0, b.length); if (p != null) { still = new ImageView(this); still.setScaleType(ImageView.ScaleType.CENTER_CROP); still.setImageBitmap(p); rootF.addView(still, 1, new FrameLayout.LayoutParams(-1, -1)); }
+        switch (k) {
+            case "num": digits = x; h.post(jump); break;
+            case "red": colorKey(KeyEvent.KEYCODE_PROG_RED); break; case "green": colorKey(KeyEvent.KEYCODE_PROG_GREEN); break; case "blue": colorKey(KeyEvent.KEYCODE_PROG_BLUE); break;
+            case "offer": { offerUntil = 0; HomeActivity hm = HomeActivity.alive; if (hm != null) hm.run("window.playOffer && playOffer()"); break; }
+            case "list": listShow(true); { int g = lists.indexOf(x); if (g >= 0) { li = g; listView(); sel = Math.max(0, posLike(cur)); listFill(); listMark(); } } break;
+            default: rootF.post(() -> { if (hold && brw != null) brw.open(); });
+        }
+        h.postDelayed(holdSee, k.equals("offer") ? 6000 : 1200);
+    }
+    private final Runnable holdSee = new Runnable() { @Override public void run() { if (!hold || isFinishing()) return; if (!brw.on() && !listOn && !menuOn && !guideOn && !sOn && numFor < 0) { play(); return; } h.postDelayed(this, 350); } };
+    private void holdOff() { if (!hold) return; hold = false; h.removeCallbacks(holdSee); }
+    /** the page's last picture: dim while the page comes back, away for anything else */
+    private void stillOff() { if (still == null) return; if (i == stillAt && isPage(urls[i])) { still.animate().alpha(.45f).setDuration(200); return; } rootF.removeView(still); still = null; }
+    /** the whole channel list for the page's own side list, as this player shows it: sent once, packed, off the screen's thread */
+    static void siteRows(android.content.Context c) {
+        final android.os.Bundle b = KEEP; if (b == null) return; final android.content.Context app = c.getApplicationContext(); new Thread(() -> { try {
+            String[] us = b.getStringArray("urls"), ns = b.getStringArray("names"), cc = b.getStringArray("ccs"), tm = b.getStringArray("tms"), gs = b.getStringArray("groups"); java.util.Set<String> fav = new java.util.HashSet<>(), had = new java.util.HashSet<>();
+            try { org.json.JSONArray a = new org.json.JSONArray(Access.set(app).getString("favs", "[]")); for (int k = 0; k < a.length(); k++) fav.add(a.getJSONObject(k).optString("name").trim().toLowerCase(Locale.ROOT)); } catch (Throwable ignored) { }
+            java.util.LinkedHashMap<String, Integer> n = new java.util.LinkedHashMap<>(); for (int k = 0; k < us.length; k++) { String g = gs == null || k >= gs.length || gs[k] == null ? "" : gs[k]; if (!g.isEmpty()) n.merge(g, 1, Integer::sum); }
+            java.util.LinkedHashMap<String, Integer> o = new java.util.LinkedHashMap<>(); for (String g : new String[] { HOMEG, ARS }) if (n.containsKey(g)) o.put(g, n.get(g)); for (Map.Entry<String, Integer> e : new java.util.ArrayList<>(GX.entrySet())) o.put(e.getKey(), Math.max(e.getValue(), n.getOrDefault(e.getKey(), 0))); for (Map.Entry<String, Integer> e : n.entrySet()) o.putIfAbsent(e.getKey(), e.getValue());
+            java.util.List<String> gl = new java.util.ArrayList<>(o.keySet()); Map<String, Integer> at = new HashMap<>(); for (int k = 0; k < gl.size(); k++) at.put(gl.get(k), k + 1); byte[] z = null;
+            for (int guide = 8; ; guide = guide > 0 ? 0 : -1) {
+                had.clear(); org.json.JSONArray rows = new org.json.JSONArray(), groups = new org.json.JSONArray().put(new org.json.JSONArray().put("الكل").put(us.length)); for (String g : gl) groups.put(new org.json.JSONArray().put(g).put(o.get(g))); int max = guide < 0 ? 1500 : 6000;
+                for (int k = 0; k < us.length && rows.length() < max; k++) { if (!isPage(us[k]) && !had.add(us[k])) continue; String nm = ns == null || ns[k] == null ? "قناة " + (k + 1) : ns[k], g = gs == null || k >= gs.length || gs[k] == null ? "" : gs[k]; org.json.JSONArray w = new org.json.JSONArray().put(k).put(neat(nm)).put(cc == null || k >= cc.length || cc[k] == null ? "" : cc[k]).put(tm == null || k >= tm.length || tm[k] == null ? "" : tm[k]).put(at.containsKey(g) ? at.get(g) : 0).put(fav.contains(nm.trim().toLowerCase(Locale.ROOT)) ? 1 : 0); org.json.JSONArray e = guide > 0 ? ahead(EPG.get(us[k]), guide) : null; if (e != null) w.put(e); rows.put(w); }
+                java.io.ByteArrayOutputStream q = new java.io.ByteArrayOutputStream(); try (java.util.zip.GZIPOutputStream y = new java.util.zip.GZIPOutputStream(q)) { y.write(new org.json.JSONObject().put("rows", rows).put("groups", groups).toString().getBytes("UTF-8")); } z = q.toByteArray(); if (z.length < 600_000 || guide < 0) break;
+            }
+            siteTell(new Intent().putExtra("list", z));
+        } catch (Throwable t) { Crash.note(app, "page list: " + t); } }, "site-rows").start();
+    }
+    /** ✨ a channel's name as one says it: «MBC 1 (1080p)», «Oman Sports TV (1080p) [Not 24/7]», «AR:Dubai_Sport_2» without what only the list's maker needs. Shown so; it is still found and kept by its own name */
+    static String neat(String n) {
+        if (n == null) return ""; String c = NEATC.get(n); if (c != null) return c; String t = NEATI.matcher(n).replaceAll("").trim(); t = NEATP.matcher(t).replaceFirst(""); if (t.indexOf('_') >= 0 && t.trim().indexOf(' ') < 0) t = t.replace('_', ' '); t = t.replaceAll("\\s{2,}", " ").trim(); if (t.isEmpty()) t = n;
+        for (int k = 0; k < NEATN.length; k++) { if (NEATX[k] == null) NEATX[k] = java.util.regex.Pattern.compile("(?i)^" + NEATN[k][0] + "$"); java.util.regex.Matcher m = NEATX[k].matcher(t); if (m.matches()) { String d = m.groupCount() > 0 && m.group(1) != null ? m.group(1) : ""; int w = java.util.Arrays.asList("one", "two", "three", "four", "five", "six").indexOf(d.toLowerCase(Locale.ROOT)); t = (NEATN[k][1] + " " + (w >= 0 ? String.valueOf(w + 1) : d)).trim(); break; } }
+        if (NEATC.size() > 6000) NEATC.clear(); NEATC.put(n, t); return t;
+    }
+    private static final Map<String, String> NEATC = new java.util.concurrent.ConcurrentHashMap<>(); private static final java.util.regex.Pattern NEATI = java.util.regex.Pattern.compile("(?i)\\s*[(\\[](?:\\d{3,4}[pi]?|not 24/7|geo-?blocked|offline)[)\\]]"), NEATP = java.util.regex.Pattern.compile("(?i)^\\s*(?:MY-?HD|AR|ARB|ARAB|VIP|MENA|KSA|UAE|QA|OM|EG)\\s*[:|]+\\s*");
+    private static final String[][] NEATN = { { "oman sports?(?: tv)?", "عُمان الرياضية" }, { "oman tv (?:mubashir|live)", "عُمان مباشر" }, { "oman tv", "تلفزيون عُمان" }, { "oman (?:tv )?cultur(?:e|al)(?: tv)?", "عُمان الثقافية" }, { "al ?quran al ?kareem(?: tv)?", "القرآن الكريم" }, { "dubai ?sports?(?: tv)?(?: (\\d))?", "دبي الرياضية" }, { "(?:ad|abu ?dhabi) ?sports?(?: tv)?(?: (\\d))?", "أبوظبي الرياضية" }, { "al ?kass?(?: tv)?(?: (one|two|three|four|five|six|\\d))?", "الكأس" },
+        { "sharjah ?sports?(?: tv)?", "الشارقة الرياضية" }, { "(?:al )?iraqia sports?(?: tv)?", "العراقية الرياضية" }, { "al ?jazeera(?: arabic)?", "الجزيرة" }, { "al ?arabiya", "العربية" }, { "al ?hadath", "الحدث" }, { "dubai tv", "دبي" }, { "abu ?dhabi tv", "أبوظبي" }, { "sharjah tv", "الشارقة" }, { "bahrain sports?(?: tv)?(?: (\\d))?", "البحرين الرياضية" }, { "kuwait sports?(?: tv)?", "الكويت الرياضية" }, { "ktv ?(\\d)", "الكويت" }, { "jordan sports?(?: tv)?", "الأردن الرياضية" } };
+    private static final java.util.regex.Pattern[] NEATX = new java.util.regex.Pattern[NEATN.length];
     private void sitePlay(String u) {
         try { if (player != null) player.stop(); } catch (Throwable ignored) { } seatFree();
-        ytHide(); webView(); int p = u.indexOf("#dcsite"); String k = u.substring(p + 7); sitePick = k.startsWith("=") ? android.net.Uri.decode(k.substring(1)) : "";
+        coverHide(); ytHide(); webView(); int p = u.indexOf("#dcsite"); String k = u.substring(p + 7); sitePick = k.startsWith("=") ? android.net.Uri.decode(k.substring(1)) : "";
         siteFrom = vod() && starts != null && i < starts.length ? starts[i] / 1000 : 0; if (siteFrom > 0) starts[i] = 0; ytPos = siteFrom * 1000; ytDur = 0; ytTick = 0; reportUrl = u;
         siteNow = u; siteOk = false; siteFrame = false; sitePaused = false; yt.setVisibility(View.VISIBLE); try { java.util.regex.Matcher cv = java.util.regex.Pattern.compile("Chrome/[\\d.]+").matcher(siteUa); yt.getSettings().setUserAgentString("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) " + (cv.find() ? cv.group() : "Chrome/124.0.0.0") + " Safari/537.36"); /* «the computer's page»: a big screen, not a phone that is sent to an app */ } catch (Throwable ignored) { }
         setNote(vod() ? "📺 أفتح الحلقة من شاهد…" : "🌐 أفتح الموقع الرسمي للقناة…"); showBar(0); yt.loadUrl(u.substring(0, p)); h.removeCallbacks(siteSlow); h.postDelayed(siteSlow, sitePick.isEmpty() ? 45000 : 70000); siteLog("open " + u); h.removeCallbacks(siteWatch); h.postDelayed(siteWatch, 6000);   // an older box needs longer for a page
@@ -2028,7 +2139,7 @@ public class PlayerActivity extends Activity {
     private void siteOff() { h.removeCallbacks(siteSlow); h.removeCallbacks(siteWatch); h.removeCallbacks(siteHear); if (siteNow == null) return; siteFullOff(); siteNow = null; siteFrame = false; try { yt.getSettings().setUserAgentString(siteUa); } catch (Throwable ignored) { } }
     private void ytPlay(String id) {
         try { if (player != null) player.stop(); } catch (Throwable ignored) { }
-        webView(); siteOff();
+        coverHide(); webView(); siteOff();
 
         long from = vod() && starts != null && i < starts.length ? starts[i] / 1000 : 0; if (from > 0) starts[i] = 0;
         ytNow = id; ytPos = from * 1000; ytDur = 0; ytPaused = false; ytTick = 0; reportUrl = urls[i]; yt.setVisibility(View.VISIBLE);
@@ -2057,6 +2168,7 @@ public class PlayerActivity extends Activity {
     private void open() {
         lastSig = null; playedOnce = false; httpCode = 0; try { if (player == null) return;
         if (PlayTest.on && Iptv.seat(urls[i]) || Iptv.barred(urls[i])) { setNote("⛔ هذي من اشتراكك، التجربة ما تفتحها"); return; }   // 🪑
+        if (isPage(urls[i])) { if (!siteOut()) siteNo("يحتاج مشغّله، ينزل مع التحديث"); return; }
         if (isSite(urls[i])) { if (!vod() && siteOut()) return; sitePlay(urls[i]); return; }
         String yid = ytIdOf(urls[i]); if (yid != null) { ytPlay(yid); return; } ytHide();
         if (Iptv.seat(urls[i])) {
@@ -2081,7 +2193,7 @@ public class PlayerActivity extends Activity {
     private void fill0() {
         if (player == null) return;
         chips.removeAllViews(); chips2.removeAllViews(); row = chips;
-        boolean ready = player.getPlaybackState() == Player.STATE_READY, paused = !player.getPlayWhenReady();
+        boolean ready = player.getPlaybackState() == Player.STATE_READY, paused = !player.getPlayWhenReady() && player.getPlaybackState() != Player.STATE_IDLE;   // (not opened yet is «connecting», not «stopped»)
         long behind = behindLive();
         if (siteNow != null) { if (sitePaused) chip("⏸ متوقف", 0xE6F2994A, 0xFF1A0E00); else chip("🌐 الموقع الرسمي", 0x40FFFFFF, Color.WHITE); }
         else if (ytNow != null) { if (ytPaused) chip("⏸ متوقف", 0xE6F2994A, 0xFF1A0E00); }
@@ -2140,7 +2252,7 @@ public class PlayerActivity extends Activity {
     }
 
     private static String mmss(long ms) { long sec = Math.max(0, ms / 1000); return sec >= 3600 ? String.format(Locale.US, "%d:%02d:%02d", sec / 3600, sec / 60 % 60, sec % 60) : String.format(Locale.US, "%d:%02d", sec / 60, sec % 60); }
-    private String label(int k) { return names != null && k < names.length && names[k] != null && !names[k].isEmpty() ? names[k] : String.valueOf(k + 1); }
+    private String label(int k) { return names != null && k < names.length && names[k] != null && !names[k].isEmpty() ? neat(names[k]) : String.valueOf(k + 1); }
     /** a recording, or a live stream with a window to wind back in (≥ 1 min) */
     private boolean canWind() {
         if (player == null || !player.isCurrentMediaItemSeekable()) return false;
@@ -2359,15 +2471,15 @@ public class PlayerActivity extends Activity {
 
     void play() { rateBps = 0; segRate = false; try { play0(); } catch (Throwable t) { Crash.note(this, "player play: " + t); setNote("تعذّر تشغيل القناة · ↑↓ قناة ثانية"); } }
     private void play0() {
-        tally(); since = System.currentTimeMillis(); sinceName = names != null && i < names.length && names[i] != null ? names[i] : "";
+        holdOff(); stillOff(); tally(); since = System.currentTimeMillis(); sinceName = names != null && i < names.length && names[i] != null ? names[i] : "";
         errors = 0; offered = false; decoder = ""; audioPick = -1;
         if (cur >= 0 && cur != i) prevI = cur;
         cur = i;
         try { player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon().clearOverridesOfType(C.TRACK_TYPE_AUDIO).build()); } catch (Throwable ignored) { }
         net.removeCallbacksAndMessages(null);
-        num.setText(String.valueOf(i + 1));
+        num.setText(String.valueOf(i + 1)); coverShow();
         String fl = fOf(i);
-        name.setText((fl.isEmpty() ? "" : fl + "  ") + (names != null && i < names.length ? names[i] : ""));
+        name.setText((fl.isEmpty() ? "" : fl + "  ") + neat(names != null && i < names.length ? names[i] : ""));
         String g = groups != null && i < groups.length ? groups[i] : "";
         group.setText((g == null || g.isEmpty() ? "" : g + " · ") + (i + 1) + " من " + urls.length);
         ringBar();

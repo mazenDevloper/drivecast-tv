@@ -3,4 +3,8 @@
     <style name="Home" parent="@android:style/Theme.Black.NoTitleBar.Fullscreen">
         <item name="android:windowBackground">@drawable/cover</item>
     </style>
+    <!-- the players: nothing of the system's between a broadcaster's page and the next channel -->
+    <style name="Player" parent="@android:style/Theme.Black.NoTitleBar.Fullscreen">
+        <item name="android:windowDisablePreview">true</item>
+    </style>
 </resources>

@@ -1,0 +1,43 @@
+name: One player test
+# 📺 DriveCast TV and the site player together on an emulator (tools/one-test.sh): built from the «one-try» branch (tools/one.sh of the branch site-player makes it); the screenshots go to the «one-test» branch. Nothing is released
+on:
+  push: { branches: [one-try] }
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo apt-get install -y -q ffmpeg >/dev/null
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.13' }
+      - name: Build
+        run: |
+          mkdir -p one-test; (cd site && gradle -q assembleRelease) 2>&1 | tee one-test/build-site.txt; chmod +x gradlew; (./gradlew -q assembleFullRelease || gradle -q assembleFullRelease) 2>&1 | tee one-test/build.txt
+          test -f site/app/build/outputs/apk/release/app-release.apk && test -f app/build/outputs/apk/full/release/app-full-release.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 31
+          target: google_apis
+          arch: x86_64
+          profile: tv_1080p
+          ram-size: 6144M
+          cores: 4
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: timeout 900 bash tools/one-test.sh app/build/outputs/apk/full/release/app-full-release.apk site/app/build/outputs/apk/release/app-release.apk
+      - name: Results branch
+        if: always()
+        run: |
+          mkdir -p one-test && cd one-test && git init -q -b one-test && git add -A
+          git -c user.name=one-test -c user.email=one-test@users.noreply.github.com commit -qm "One player test ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" one-test

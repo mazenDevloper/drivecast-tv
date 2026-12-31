@@ -78,7 +78,7 @@ final class Browse extends View {
     /** the picture's place: the small window while this is open, else the whole screen */
     void frame() {
         View root = (View) getParent(); if (root == null) return; float s = root.getWidth() / 960f;
-        for (View v : new View[] { a.view, a.yt }) {
+        for (View v : new View[] { a.view, a.yt, a.still }) {
             if (v == null) continue; FrameLayout.LayoutParams q;
             if (st == OFF || s <= 0) q = new FrameLayout.LayoutParams(-1, -1);
             else { q = new FrameLayout.LayoutParams(Math.round(PW * s), Math.round(PH * s), Gravity.TOP | Gravity.LEFT); q.leftMargin = Math.round((shift() + PX) * s); q.topMargin = Math.round(PY * s); v.setScaleX(1f); v.setScaleY(1f); }
@@ -181,6 +181,8 @@ final class Browse extends View {
         if (st != GUIDE) { groups(c, H, st == MENU ? RAILX : RAIL); rail(c, H); }
         c.restore();
     }
+    /** no guide for it: a match's carrier says its match */
+    private String none(int k) { String m = a.matchName(k); return m.isEmpty() ? "لا توجد معلومات" : m; }
     private String dateOf(long ms) { try { return new java.text.SimpleDateFormat("EEEE، d MMMM", new Locale("ar")).format(new java.util.Date(ms)); } catch (Throwable x) { return ""; } }
     private void guide(Canvas c, float H) {
         long now = System.currentTimeMillis() / 1000; int k = a.sel < a.lview.length ? a.lview[a.sel] : -1;
@@ -188,8 +190,8 @@ final class Browse extends View {
         // the chosen programme: its name, its time and how far it has gone, what comes after
         if (k >= 0) {
             List<Object[]> l = progs(k); float R = 936, W = R - (PX + PW + 24); Object[] g = cell < l.size() ? l.get(cell) : null;
-            text(c, a.nOf(k), R, 34, 14, ACC, bold, W, Paint.Align.RIGHT);
-            text(c, g == null ? "لا توجد معلومات" : (String) g[2], R, 64, 21, WHITE, bold, W, Paint.Align.RIGHT);
+            text(c, PlayerActivity.neat(a.nOf(k)), R, 34, 14, ACC, bold, W, Paint.Align.RIGHT);
+            text(c, g == null ? none(k) : (String) g[2], R, 64, 21, WHITE, bold, W, Paint.Align.RIGHT);
             if (g != null) {
                 long b = (Long) g[0], e = (Long) g[1]; String tm = PlayerActivity.clock(b) + " – " + PlayerActivity.clock(e); text(c, tm, R, 94, 14, 0xD9FFFFFF, plain, W, Paint.Align.RIGHT); float x = R - t.measureText(tm) - 14;
                 if (b <= now && e > b) { box(c, x - 60, 92.5f, 60, 3, 1.5f, 0x40FFFFFF); float w = 60f * (now - b) / (e - b); box(c, x - w, 92.5f, w, 3, 1.5f, ACC); x -= 74; }
@@ -207,11 +209,11 @@ final class Browse extends View {
             float y = Y0 + (q - topRow) * RH, mid = y + RH / 2; if (y > H) break; int ch = a.lview[q]; boolean me = q == a.sel && st == GUIDE; int col = me ? ACC : WHITE;
             text(c, String.valueOf(q + 1), 38, mid, q < 999 ? 14 : 10.5f, col, bold, 34, Paint.Align.CENTER);
             logo(c, ch, 58, y + 7, 46, RH - 14);
-            text(c, a.nOf(ch), 114, mid, 14, col, bold, a.same(ch, a.cur) ? 128 : 144, Paint.Align.LEFT);
+            text(c, PlayerActivity.neat(a.nOf(ch)), 114, mid, 14, col, bold, a.same(ch, a.cur) ? 128 : 144, Paint.Align.LEFT);
             if (a.same(ch, a.cur)) { path.reset(); path.moveTo(249, mid - 5); path.lineTo(258, mid); path.lineTo(249, mid + 5); path.close(); p.setColor(ACC); c.drawPath(path, p); }
             c.save(); c.clipRect(TX, y, 960, y + RH);
             List<Object[]> l = progs(ch);
-            if (l.isEmpty()) cellAt(c, TX, 962, y, "لا توجد معلومات", me);
+            if (l.isEmpty()) cellAt(c, TX, 962, y, none(ch), me);
             else for (int z = 0; z < l.size(); z++) { Object[] g = l.get(z); float x1 = TX + ((Long) g[0] - t0) / 60f * MIN, x2 = TX + ((Long) g[1] - t0) / 60f * MIN; if (x2 <= TX) continue; if (x1 > 960) break; cellAt(c, x1, x2, y, (String) g[2], me && z == cell); }
             c.restore();
         }

@@ -488,6 +488,7 @@ public class MessageServer extends Service {
         if (pl != null && pl.hasWindowFocus() && code != 0) { press(pl, code, longp); return; }
         HomeActivity h = HomeActivity.front;
         if (h != null) { h.remote(longp ? (kk.equals("ok") ? "hold" : kk) : kk); return; }
+        if (code != 0 && PlayerActivity.siteTell(new Intent().putExtra("key", code).putExtra("long", longp))) return;   // 🏛️ a broadcaster's page plays as one of the channels: the key goes to it at once, as to our own player
         // another app in front (YouTube, Shahid…): through the TV's own network debugging, where it was allowed once
         if (code != 0) {
             final int c = code; final boolean lp = longp;

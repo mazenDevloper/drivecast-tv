@@ -61,7 +61,8 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".PlayerActivity" android:exported="false" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+        <!-- opened from outside by our own site player only (a permission of our signing key): the next channel after a broadcaster's page -->
+        <activity android:name=".PlayerActivity" android:exported="true" android:permission="app.drivecast.SITE" android:theme="@style/Player"
             android:screenOrientation="landscape" android:supportsPictureInPicture="true" android:resizeableActivity="true"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|uiMode" />
 
