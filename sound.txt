@@ -1,0 +1,13 @@
+shahid 8 s: 0 track(s) sounding
+shahid 16 s: 0 track(s) sounding
+shahid 24 s: 1 track(s) sounding
+shahid 32 s: 1 track(s) sounding
+shahid 40 s: 1 track(s) sounding
+shahid 48 s: 1 track(s) sounding
+shahid 56 s: 1 track(s) sounding
+shahid 64 s: 1 track(s) sounding
+sharjah 34 s: 1 track(s) sounding
+sharjah 44 s: 1 track(s) sounding
+idman 30 s: 1 track(s) sounding
+ksa 34 s: 0 track(s) sounding
+arryadia 34 s: 0 track(s) sounding

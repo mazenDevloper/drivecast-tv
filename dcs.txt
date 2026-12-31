@@ -1,0 +1,51 @@
+--------- beginning of main
+12-31 23:20:05.213  3192  3192 I DCS     : === an episode of Shahid
+12-31 23:20:09.323  3214  3214 I DCS     : engine started in 2720 ms
+12-31 23:20:09.324  3214  3214 I DCS     : open shahid.mbc.net/ar/player/episodes/x/id-…
+12-31 23:20:22.303  3214  3214 I DCS     : plays 0 s · silent
+12-31 23:20:23.518  3214  3214 I DCS     : plays 0 s · silent
+12-31 23:20:24.639  3214  3214 I DCS     : plays 0 s · silent
+12-31 23:20:25.035  3214  3214 I DCS     : plays 0 s · silent
+12-31 23:20:25.820  3214  3214 I DCS     : plays 0 s · silent
+12-31 23:20:27.141  3214  3214 I DCS     : plays 0 s · sound
+12-31 23:20:27.692  3214  3214 I DCS     : plays 1 s · sound
+12-31 23:20:43.071  3214  3214 I DCS     : plays 15 s · sound
+12-31 23:20:58.139  3214  3214 I DCS     : plays 30 s · sound
+12-31 23:21:13.341  3214  3214 I DCS     : plays 45 s · sound
+12-31 23:21:22.800  6844  6844 I DCS     : engine started in 1169 ms
+12-31 23:21:22.808  6844  6844 I DCS     : open maraya.sba.net.ae/live/2
+12-31 23:21:30.120  6844  6844 I DCS     : its words are here after 5.4 s
+12-31 23:21:33.375  6844  6844 I DCS     : pressed «play»
+12-31 23:21:34.918  6844  6844 I DCS     : that touch was not heard: its own click
+12-31 23:21:38.805  6844  6844 I DCS     : picture 16.0 s after OK (14.2 s on the page) · 1280
+12-31 23:21:38.965  6844  6844 I DCS     : time: answered 0.7 · its page 1.7 · ours 1.8 · 89 scripts until 12.5 (6774 KB, 0 kept here) · stream asked 12.7, had 13.6 · its first part 14.1–15.1 · picture 16.1
+12-31 23:21:38.979  6844  6844 I DCS     : plays 42 s · sound · 720
+12-31 23:21:40.430  6844  6844 I DCS     : guide: fa54868ec464aabac5799c.png| شعار (1172 8) |قم بالتنزيل على Ap (645 893) |قم بالتنزيل على Go (514 893)
+12-31 23:21:40.433  6844  6844 I DCS     : its words: شعار · الرئيسية · تصفح · البرامج · الأفلام · المسلسلات · بودكاست · مباشر · واجهة الأطفال · البحث · تسجيل الدّخول · اشترك الآن · Video Player · Pause · Mute · Volume Level · Video Quality · Fullscreen · Share · قناة الشارقة الرياضية · إغلاق · المسابقات · مركز الدعم · سياسة الخصوصية · من نحن · شروط الاستخدام · تطبيقات · Twitter · Instagram · TikTok · قم بالتنزيل على App Store · 9+ · العربية · 0:42 · -:-:-
+12-31 23:21:59.714  6844  6844 I DCS     : plays 61 s · sound · 720
+12-31 23:22:13.624  8381  8381 I DCS     : engine started in 1032 ms
+12-31 23:22:13.628  8381  8381 I DCS     : open www.aztv.az/live-tv/player/idmantv
+12-31 23:22:19.101  8381  8381 I DCS     : its words are here after 1.8 s
+12-31 23:22:22.910  8381  8381 I DCS     : picture 9.3 s after OK (5.6 s on the page) · 1280
+12-31 23:22:22.913  8381  8381 I DCS     : time: answered 1.7 · its page 3.6 · ours 3.7 · 1 scripts until 3.4 (1656 KB, 0 kept here) · stream asked 3.5, had 5.6 · its first part 6.1–7.2 · picture 9.3
+12-31 23:22:22.927  8381  8381 I DCS     : plays 6 s · sound · 720
+12-31 23:22:27.473  8381  8381 I DCS     : guide: 
+12-31 23:22:27.474  8381  8381 I DCS     : its words: Video Player
+12-31 23:22:43.610  8381  8381 I DCS     : plays 25 s · sound · 720
+12-31 23:22:57.371  8898  8898 I DCS     : === KSA Sports 1
+12-31 23:22:58.905  8905  8905 I DCS     : engine started in 774 ms
+12-31 23:22:58.912  8905  8905 I DCS     : open www.aloula.sa/live/ksa-sports1
+12-31 23:22:59.760  8905  8905 I DCS     : net 37 www.aloula.sa/live/ksa-sports1
+12-31 23:22:59.760  8905  8905 I DCS     : answer net
+12-31 23:23:33.091  9211  9211 I DCS     : === Arryadia
+12-31 23:23:34.745  9218  9218 I DCS     : engine started in 915 ms
+12-31 23:23:34.748  9218  9218 I DCS     : open snrtlive.ma/arryadia
+12-31 23:23:37.202  9218  9218 I DCS     : its words are here after 0.3 s
+12-31 23:24:10.173  9849  9849 I DCS     : === Dubai Sports 1
+12-31 23:24:11.755  9856  9856 I DCS     : engine started in 926 ms
+12-31 23:24:11.759  9856  9856 I DCS     : open www.dubaiplus.net/epg
+12-31 23:24:14.007  9856  9856 I DCS     : its words are here after 0.7 s
+12-31 23:24:24.222  9856  9856 I DCS     : pressed «play»
+12-31 23:24:24.855  9856  9856 I DCS     : page: {"k":"why","q":2,"code":"sign","path":"www.dubaiplus.net\/epg","links":["\/footer\/information\/faq","\/footer\/information\/terms","\/footer\/information\/privacy-policy","\/footer\/information\/about-us","\/store\/apps\/details","\/us\/app\/dubai\/id…","\/solutions\/consent-and-preferences\/"],"title":"Epg | Dubai+","video":[],"words":"Home Emirati Series Movies Programs Live Kids Home Emirati Series Movies Programs Live Kids EN Log in \/ Sign up Settings Autoplay Next Episode VERSION 2.11 Create an account or log in to continue Log in to your Dubai+ account. New here? Create an account to access more features. Create a new account Log in On Now محمد سلطان الفتوحات:: Ep 55 22:30 - 23:30 Up Next | منصات رقمية: Ep 35 23:30 - 00:00 ","buttons":["Log in \/ Sign up","App Header Logo","Create a new account","Log in","Upcoming","Catch Up","caas","FAQ","Terms of Use","Privacy Policy","About Us","google-play-badge","appstore-badge"]}
+12-31 23:24:24.856  9856  9856 I DCS     : answer sign
+12-31 23:24:36.449  9856  9856 I DCS     : signing in

@@ -1,0 +1,6 @@
+Starting: Intent { cmp=app.drivecast.site/.Main (has extras) }
+Starting: Intent { cmp=app.drivecast.site/.Main (has extras) }
+Starting: Intent { cmp=app.drivecast.site/.Main (has extras) }
+Starting: Intent { cmp=app.drivecast.site/.Main (has extras) }
+Starting: Intent { cmp=app.drivecast.site/.Main (has extras) }
+Starting: Intent { cmp=app.drivecast.site/.Main (has extras) }
