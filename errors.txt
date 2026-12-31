@@ -1,0 +1,13 @@
+12-31 11:48:09.620  3527  3585 I GeckoSession: zerdatime 53082 - chrome startup finished
+12-31 11:48:09.982  3527  3527 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@aa33d92
+12-31 11:48:11.389  3527  3527 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://www.tod.tv/ar/sports/football
+12-31 11:48:23.954  5438  5462 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 11:48:33.847  5926  6115 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 11:49:06.359  6400  6422 I GeckoSession: zerdatime 109821 - chrome startup finished
+12-31 11:49:06.575  6400  6400 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@aa33d92
+12-31 11:49:06.626  6400  6400 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+12-31 11:49:07.185  6400  6400 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://www.tod.tv/ar/sign-in
+12-31 11:49:11.292  6400  6400 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+12-31 11:49:33.038  7062  7082 I GeckoSession: zerdatime 136500 - chrome startup finished
+12-31 11:49:33.129  7062  7062 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@aa33d92
+12-31 11:49:33.882  7062  7062 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://www.tod.tv/ar/live

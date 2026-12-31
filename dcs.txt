@@ -1,0 +1,14 @@
+--------- beginning of main
+12-31 11:48:07.393  3506  3506 I DCS     : === TOD: a match of tomorrow
+12-31 11:48:09.983  3527  3527 I DCS     : open www.tod.tv/ar/sports/football
+12-31 11:48:15.662  3527  3527 I DCS     : page: {"k":"why","code":"geo","path":"www.tod.tv\/ar\/sports\/football","links":["\/ar\/sports\/"],"title":"4O3 | TOD","video":[],"words":"403 Your access to the site has been temporary blocked. Please try another network then refreshing your browser.","buttons":["not-found"]}
+12-31 11:48:15.750  3527  3527 I DCS     : answer geo
+12-31 11:49:05.121  6393  6393 I DCS     : === TOD: its sign-in
+12-31 11:49:06.576  6400  6400 I DCS     : open www.tod.tv/ar/sign-in
+12-31 11:49:06.599  6400  6400 I DCS     : signing in
+12-31 11:49:11.269  6400  6400 I DCS     : page: {"k":"why","code":"geo","path":"www.tod.tv\/ar\/sign-in","links":["\/ar\/"],"title":"4O3 | TOD","video":[],"words":"403 Your access to the site has been temporary blocked. Please try another network then refreshing your browser.","buttons":["not-found"]}
+12-31 11:49:11.270  6400  6400 I DCS     : answer geo
+12-31 11:49:31.708  7054  7054 I DCS     : === TOD: its channels
+12-31 11:49:33.137  7062  7062 I DCS     : open www.tod.tv/ar/live
+12-31 11:49:37.706  7062  7062 I DCS     : page: {"k":"why","code":"geo","path":"www.tod.tv\/ar\/live","links":["\/ar\/"],"title":"4O3 | TOD","video":[],"words":"403 Your access to the site has been temporary blocked. Please try another network then refreshing your browser.","buttons":["not-found"]}
+12-31 11:49:37.706  7062  7062 I DCS     : answer geo
