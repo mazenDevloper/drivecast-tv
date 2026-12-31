@@ -228,7 +228,7 @@ function picture() {
   return false;
 }
 // a page that waits to be told «watch»: its own words for it, one after the other (and what sources.json adds for that site)
-const WATCH = ['^[▶►⏵ ]*(شاهد|مشاهدة|تابع) (الآن|المباراة|البث|البث المباشر|مباشر|مباشرة|القناة)( الآن)?$', '^[▶►⏵ ]*(watch|play)( now| live| live now| match| channel)?$', '^[▶►⏵ ]*(شاهد|مشاهدة|تشغيل|ابدأ المشاهدة|(استمر في|أكمل|متابعة) المشاهدة|البث المباشر|start watching|resume)$'];
+const WATCH = ['^[▶►⏵ ]*(شاهد|مشاهدة|تابع) (الآن|المباراة|البث|البث المباشر|مباشر|مباشرة|القناة)( الآن)?$', '^[▶►⏵ ]*(watch|play)( now| live| live now| match| channel)?$', '^[▶►⏵ ]*(شاهد|مشاهدة|تشغيل|ابدأ المشاهدة|(استمر في|أكمل|متابعة) المشاهدة|البث المباشر|start watching|resume)$'], WATCHES = new RegExp(WATCH.join('|'), 'i');
 // ⚡ (1 Jan: «بطء في التحميل») until it plays: what is waited for is pressed as soon as it stands on the page (and has stood there a moment: a page is drawn before it listens), not at some second of a count
 let load = -1e9; const busy = () => performance.now() - load < 5000 || videos().some(v => !v.paused && !v.ended && area(v) > 900);   // (one that stands there paused, ready or not, waits to be told)
 /** on the page itself: not in its menus, nor a link that leads to another page of it (Alkass: «البث المباشر» at its top is no «watch» button) */
@@ -256,28 +256,31 @@ function guide(told) {
 function act(e, t, how) { const old = videos().find(plays) || null; C.eye = 0; last = n; C.acts = (C.acts || 0) + 1; C.mark = { t: performance.now(), e, old, src: old ? old.currentSrc : '' }; say({ k: 'log', t: (how ? 'clicked' : 'pressed') + ' «' + (t || file(e.tagName === 'IMG' ? e : e.querySelector('img') || e) || e.tagName).slice(0, 50) + '»' }); how ? press(e) : touch(e); }
 for (const q of ['loadstart', 'emptied', 'playing']) document.addEventListener(q, e => { if (q === 'loadstart' && C && C.mark && area(e.target) > 900) load = performance.now(); if (C && C.mark && e.target.tagName === 'VIDEO' && (q !== 'playing' || e.target !== C.mark.old)) C.mark.moved = 1; }, true);
 addEventListener('click', e => { if (C && C.mark && C.mark.tap && e.isTrusted && hits(e.target, C.mark.tap)) C.mark.heard = 1; }, true);
+/** the page's «watch», for what was asked for: not one that stood on the guide before its channel was pressed (a film's) */
+const watch = () => { for (const q of WATCH) { const e = find(q, z => here(z) && !(C.had && C.had.has(z))); if (e) return e; } return null; };
 const stood = (e, ms) => { const now = performance.now(); if (C.eyed !== e || !C.eye) { C.eyed = e; C.eye = now; return false; } return now - C.eye >= ms; };
 function quick() {
   if (!C || C.mode !== 'live' || C.link || done || begun || hold || (C.list && !C.picked) || !document.body) return; const now = performance.now(), m = C.mark; if (!C.full && (much() > 150 || (now - C.t0 > 1500 && document.readyState === 'complete' && much() > 8))) { C.full = now; say({ k: 'log', t: 'its words are here after ' + ((now - C.t0) / 1000).toFixed(1) + ' s' }); }
   if (m && m.tap && !m.heard && now - m.t > 1300) { const b = m.tap; m.tap = null; m.t = now; if (b.isConnected) { say({ k: 'log', t: 'that touch was not heard: its own click' }); return press(b); } } if (now < (C.next || 0)) return;
   if (C.step < C.press.length) {   // what is asked for by name (a channel of the guide): «?…» is pressed when it is there, and passed by when it is not
     const bare = z => z[0] === '?' ? z.slice(1) : z, q = C.press[C.step], opt = q[0] === '?'; if (opt && find(bare(C.press[C.press.length - 1]))) { C.step = C.press.length - 1; return; }   // (the channel itself is in sight: nothing need be pressed before it)
-    const e = find(bare(q)); if (e) { if (!stood(e, 350)) return; const t = text(e).slice(0, 50) || file(e.tagName === 'IMG' ? e : e.querySelector('img') || e); act(e, t); C.step++; C.next = now + (opt ? 1800 : 1200); return say({ k: 'step', n: C.step, t }); }
+    const e = find(bare(q)); if (e) { if (!stood(e, 350)) return; const t = text(e).slice(0, 50) || file(e.tagName === 'IMG' ? e : e.querySelector('img') || e); C.had = new Set(words().filter(w => WATCHES.test(w[0])).map(w => w[1])); act(e, t); C.step++; C.next = now + (opt ? 1800 : 1200); return say({ k: 'step', n: C.step, t }); }
     C.eye = 0; if (C.stay && (now - C.t0 > (C.brief ? 2600 : 7000) || (C.page && location.pathname.replace(/\/$/, '') !== C.page))) { done = 1; return say({ k: 'anew' }); } if (opt && C.full && now - Math.max(C.full, C.passed || 0) > 5000) { C.passed = now; C.step++; say({ k: 'step', n: C.step, t: '(not there)' }); } return;
   }
+  if (m && !m.moved && C.had && now - m.t > 1800 && C.full && (C.acts || 0) < 8) { const e = watch(); if (e) { if (!stood(e, 500)) return; act(e, text(e).slice(0, 50)); C.next = now + 5000; return; } }   // (a channel pressed in the guide may open a sheet with «watch» on it)
   if (C.brief && m && !m.moved && now - m.t > 3800) { done = 1; return say({ k: 'anew', dumb: 1 }); }   // (it was only a word of the page: the channel has its own address)
   if (m && !m.moved && now - m.t < 3800) return; if (m && !m.moved && m.old && plays(m.old)) { if (!m.again && now - m.t < 10000) { act(m.e, '', 1); C.mark.again = 1; } return; }   // (what played before still plays: that press was not heard)
   if (busy()) { C.eye = 0; return; } if ((C.acts || 0) > 7 || !C.full) return;
   if (m && !m.moved && !m.again && m.e.isConnected && seen(m.e) && C.step) { act(m.e, '', 1); C.mark.again = 1; C.next = now + 4000; return; }
   const p = middle(); if (p) { if (!stood(p, 700)) return; act(p, 'play', (C.mids = (C.mids || 0) + 1) % 2 === 0); C.next = now + 14000; return; }
-  let e = null, k = 0; for (const q of C.nudge || []) if ((e = find(q))) { k = 1; break; } if (!e && (C.direct || C.picked) && n > 1) for (const q of WATCH) if ((e = find(q, here))) break;
+  let e = null, k = 0; for (const q of C.nudge || []) if ((e = find(q))) { k = 1; break; } if (!e && (C.direct || C.picked || (C.step > 0 && C.step >= C.press.length && !m)) && n > 1) e = watch();   // (…or a page of its own)
   if (!e) { C.eye = 0; return; } if (!stood(e, k ? 2500 : 800)) return; C.at0 = 1; act(e, text(e).slice(0, 50), k && (C.nuds = (C.nuds || 0) + 1) % 2 === 0); C.next = now + (k ? 12000 : 7000);
 }
 /** does this page speak of the match asked for? */
 const named = () => { const t = ' ' + flat(document.title + ' ' + all('h1,h2').map(text).join(' ')) + ' '; return (C.want || []).some(s => String(s).split('|').map(flat).some(q => q.length > 2 && t.includes(q))); };
 function start() {   // asked to play, as a press on its play button would
   const v = videos().filter(seen).sort((a, b) => area(b) - area(a))[0]; if (v && v.paused && n % 3 === 0) v.play().catch(() => {});
-  if (TOP && n > last + 7 && n > 12 && !busy()) { const k = (C.turn = (C.turn === undefined ? -1 : C.turn) + 1) % (WATCH.length + 1), e = k < WATCH.length ? find(WATCH[k], here) : null; if (e) { last = n; C.at0 = 1; say({ k: 'log', t: 'asked it to play: «' + text(e).slice(0, 40) + '»' }); return press(e); } }
+  if (TOP && n > last + 7 && n > 12 && !busy()) { const k = (C.turn = (C.turn === undefined ? -1 : C.turn) + 1) % (WATCH.length + 1), e = k < WATCH.length ? find(WATCH[k], z => here(z) && !(C.had && C.had.has(z))) : null; if (e) { last = n; C.at0 = 1; say({ k: 'log', t: 'asked it to play: «' + text(e).slice(0, 40) + '»' }); return press(e); } }
   if (n % 4 === 3 && n > last + 5 && !busy()) { const b = all('.vjs-big-play-button,.jw-icon-display,.plyr__control--overlaid,[class*=play-button],[class*=playButton],[class*=play_btn],[class*=PlayButton],button[aria-label*=play i],button[title*=play i],[aria-label="تشغيل"]').filter(e => area(e) > 300 && seen(e))[0]; if (b) { last = n; press(b); } }
 }
 // «who is watching?»: the first of his own profiles, as he would (never a new one, never the children's)
