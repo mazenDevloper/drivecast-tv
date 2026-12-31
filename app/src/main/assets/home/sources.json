@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01 02:36",
+ "updated": "2027-01-01 02:57",
  "about": "مصادر التطبيق الخارجية. أي تعديل هنا يوصل لكل التلفزيونات بدون تحديث (غيّر updated لتاريخ اليوم). moved: خدمة غيّرت عنوانها [القديم، الجديد] · index: فهرس القنوات المفتوحة · lists: قوائم مفتوحة إضافية (m3u أو json) · direct: روابط مباشرة لقناة باسمها الإنجليزي · names: اسم القناة وكل طرق كتابته (regex) · teams: أرقام الفرق في 365Scores · episodes: مصادر الحلقات الناقصة · open: قنوات صف «رياضة مفتوحة» في الرئيسية بالترتيب (كل اسم له روابط في direct) · #dcsite: صفحة البث في موقع القناة نفسها، تنفتح داخل المشغل إذا ما رد رابط (بعد = اسم الزر اللي ينضغط فيها) · (30 ديسمبر) فحص تلفزيون صاحب المشروع: روابط دبي وأبوظبي والكأس والكويت وياس والسادسة ما ترد من عُمان أو مواقعها تطلب حساب، فانشالت · sites: (30 ديسمبر) مصادر القنوات الرسمية. k: اسمها عندنا · n: الاسم · re: أي ناقل يخصها · yt: قناتها الرسمية على يوتيوب (تنفتح وقت البث بدون حساب) · skip: عناوين ما نبيها (رياضات ثانية) · ch: قنواتها في موقعها [الإنجليزي، العربي، الرابط، شنو ينضغط بالترتيب، شنو يُجرّب إذا ما بدأ] · list+url: صفحة مباريات اليوم والمباراة تُختار باسم الفريقين · free: بدون حساب · ua own: هوية المتصفح الحقيقية · card: الكروت في الرئيسية (yt, site) · siteplayer: أقل نسخة من مشغّل المواقع (فرع site-player)، اللي عنده أقدم منها يتحدّث لحاله · world: صف «مجاني عالمي» [الاسم، اسم الشعار، روابط] · subs: صف «اشتراكاتي» [الاسم، اللون، أسماء الحزم] · (31 ديسمبر) acct: يظهر في «حساباتي»، ومعناه اللي يفيدك فيه · how: طرق الدخول فيه · in: صفحة دخوله · list: روابط المباريات في صفحته (محدد CSS) · paid: خدمة باشتراك، ما تنفتح إلا لمن ربطها · to: رابط المباراة قبل بدايتها، وبديله وهي شغّالة · tv: قنوات خدمة المباريات نفسها (beIN من TOD): [الاسم، ما يُكتب، الصفحة، الضغطات] · rows: صفوف الرئيسية المجانية (تنس، الدوريات الخمسة): ch قنوات من direct أو site:اسم الموقع، own قنوات قوائمه بهذا الاسم، now برنامج الدليل، site صفحة من حسابه",
  "moved": [],
  "index": "https://iptv-org.github.io/iptv/index.m3u",
@@ -232,14 +232,14 @@
    "skip": "ليوا|رالي|سباق|دراج|طائرة|سلة|مؤتمر|الصحفي|جوجيتسو|فروسي|خيل|هجن|تنس|بادل|جري|ماراثون|صمل",
    "card": ["site"],
    "ch": [
-    ["Alkass 1", "الكأس 1", "https://shoof.alkass.net/live-tv?ch=one"],
-    ["Alkass 2", "الكأس 2", "https://shoof.alkass.net/live-tv?ch=two"],
-    ["Alkass 3", "الكأس 3", "https://shoof.alkass.net/live-tv?ch=three"],
-    ["Alkass 4", "الكأس 4", "https://shoof.alkass.net/live-tv?ch=four"],
-    ["Alkass 5", "الكأس 5", "https://shoof.alkass.net/live-tv?ch=five"],
-    ["Alkass 6", "الكأس 6", "https://shoof.alkass.net/live-tv?ch=six"],
-    ["Alkass 7", "الكأس 7", "https://shoof.alkass.net/live-tv?ch=seven"],
-    ["Alkass 8", "الكأس 8", "https://shoof.alkass.net/live-tv?ch=eight"]
+    ["Alkass 1", "الكأس 1", "https://shoof.alkass.net/live-tv?ch=one", [], [], "^(قناة |channel |ch )?((ال)?(كأس|كاس)|al ?kass|kass)( ?(sports?|tv|channel|قناة|digital|shoof|شوف))* ?(1|١|one|ون|واحد|الأولى|الاولى)( ?(hd|fhd|uhd|4k|sd|live|مباشر|logo|white|color|new|icon|\\d{2,4} ?x ?\\d{2,4}))*$"],
+    ["Alkass 2", "الكأس 2", "https://shoof.alkass.net/live-tv?ch=two", [], [], "^(قناة |channel |ch )?((ال)?(كأس|كاس)|al ?kass|kass)( ?(sports?|tv|channel|قناة|digital|shoof|شوف))* ?(2|٢|two|تو|الثانية)( ?(hd|fhd|uhd|4k|sd|live|مباشر|logo|white|color|new|icon|\\d{2,4} ?x ?\\d{2,4}))*$"],
+    ["Alkass 3", "الكأس 3", "https://shoof.alkass.net/live-tv?ch=three", [], [], "^(قناة |channel |ch )?((ال)?(كأس|كاس)|al ?kass|kass)( ?(sports?|tv|channel|قناة|digital|shoof|شوف))* ?(3|٣|three|ثري|الثالثة)( ?(hd|fhd|uhd|4k|sd|live|مباشر|logo|white|color|new|icon|\\d{2,4} ?x ?\\d{2,4}))*$"],
+    ["Alkass 4", "الكأس 4", "https://shoof.alkass.net/live-tv?ch=four", [], [], "^(قناة |channel |ch )?((ال)?(كأس|كاس)|al ?kass|kass)( ?(sports?|tv|channel|قناة|digital|shoof|شوف))* ?(4|٤|four|فور|الرابعة)( ?(hd|fhd|uhd|4k|sd|live|مباشر|logo|white|color|new|icon|\\d{2,4} ?x ?\\d{2,4}))*$"],
+    ["Alkass 5", "الكأس 5", "https://shoof.alkass.net/live-tv?ch=five", [], [], "^(قناة |channel |ch )?((ال)?(كأس|كاس)|al ?kass|kass)( ?(sports?|tv|channel|قناة|digital|shoof|شوف))* ?(5|٥|five|فايف|الخامسة)( ?(hd|fhd|uhd|4k|sd|live|مباشر|logo|white|color|new|icon|\\d{2,4} ?x ?\\d{2,4}))*$"],
+    ["Alkass 6", "الكأس 6", "https://shoof.alkass.net/live-tv?ch=six", [], [], "^(قناة |channel |ch )?((ال)?(كأس|كاس)|al ?kass|kass)( ?(sports?|tv|channel|قناة|digital|shoof|شوف))* ?(6|٦|six|سيكس|السادسة)( ?(hd|fhd|uhd|4k|sd|live|مباشر|logo|white|color|new|icon|\\d{2,4} ?x ?\\d{2,4}))*$"],
+    ["Alkass 7", "الكأس 7", "https://shoof.alkass.net/live-tv?ch=seven", [], [], "^(قناة |channel |ch )?((ال)?(كأس|كاس)|al ?kass|kass)( ?(sports?|tv|channel|قناة|digital|shoof|شوف))* ?(7|٧|seven|سفن|السابعة)( ?(hd|fhd|uhd|4k|sd|live|مباشر|logo|white|color|new|icon|\\d{2,4} ?x ?\\d{2,4}))*$"],
+    ["Alkass 8", "الكأس 8", "https://shoof.alkass.net/live-tv?ch=eight", [], [], "^(قناة |channel |ch )?((ال)?(كأس|كاس)|al ?kass|kass)( ?(sports?|tv|channel|قناة|digital|shoof|شوف))* ?(8|٨|eight|ايت|إيت|الثامنة)( ?(hd|fhd|uhd|4k|sd|live|مباشر|logo|white|color|new|icon|\\d{2,4} ?x ?\\d{2,4}))*$"]
    ],
    "acct": "قنوات الكأس كلها",
    "how": "جوجل · أبل · أو إيميل وكلمة سر",
