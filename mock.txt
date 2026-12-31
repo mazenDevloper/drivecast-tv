@@ -1,0 +1,9 @@
+mock on 8123
+GET /ar/code?c=1 out
+CODE 1
+GET /ar out
+GET /ar/sports/football out
+GET /ar/pick?p=m&to=%2Far%2Fsports%2Ffootball out
+GET /ar/sports/football out
+GET /ar/sports/football out
+GET /ar/me out

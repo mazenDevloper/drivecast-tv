@@ -1,0 +1,33 @@
+12-31 21:18:00.530  3357  3464 I GeckoSession: zerdatime 54164 - chrome startup finished
+12-31 21:18:00.879  3357  3357 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@de42f7c
+12-31 21:18:00.969  3357  3357 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+12-31 21:18:01.929  3357  3357 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/ar
+12-31 21:18:10.339  3357  3357 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+12-31 21:18:10.877  3357  3357 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/ar/sports/football
+12-31 21:18:14.954  3357  3357 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/ar/sports/football
+12-31 21:18:19.697  5167  5199 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 21:18:26.191  3357  3357 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+12-31 21:18:26.231  3357  3357 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 21:18:33.044  6002  6030 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 21:18:33.146  3357  3357 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 21:18:45.927  6270  6294 I GeckoSession: zerdatime 99561 - chrome startup finished
+12-31 21:18:46.084  6270  6270 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@7763b02
+12-31 21:18:46.477  6270  6270 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/ar/sports/football
+12-31 21:18:56.017  6270  6270 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://www.dubaiplus.net/epg?channel=702096936067
+12-31 21:18:57.573  6520  6537 E Isolated Web Content: [JavaScript Error: "Cookie “XSRF-TOKEN” has been rejected for invalid domain." {file: "https://d1vr1mlm6fadud.cloudfront.net/getCsrfToken?platform=web&region=IN&maxParentalRatings=&language=en" line: 0}]
+12-31 21:18:57.574  6270  6270 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 21:18:57.575  6270  6270 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 21:19:06.461  6270  6270 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://www.recaptcha.net/recaptcha/api2/anchor?ar=1&k=6LfMjaUrAAAAAOWVfSlaAuoBqxDSnhwVJ9jaJsA5&co=aHR0cHM6Ly93d3cuZHViYWlwbHVzLm5ldDo0NDM.&hl=en&v=HzvUlBBhftrPtgXS-eyBM8Au&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=ne67yqqlnmin
+12-31 21:19:07.335  6270  6270 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 21:19:07.940  6270  6270 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 21:19:08.080  6270  6270 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 21:19:17.302  6270  6294 E GeckoConsole: [JavaScript Error: "TypeError: can't access property "WindowEventDispatcher", win is null" {file: "resource://gre/modules/GeckoViewSessionStore.sys.mjs" line: 149}]
+12-31 21:19:25.152  6270  6270 D GeckoSession: handleMessage GeckoView:LocationChange uri=https://starzplay.com/ar/live
+12-31 21:19:26.520  6270  6270 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/ar/me
+12-31 21:19:41.613  7155  7155 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 21:19:41.676  6931  6931 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 21:19:41.717  6520  6520 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 21:19:42.202  6270  6270 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+12-31 21:19:42.342  6472  6472 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 21:19:42.348  6270  6270 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+12-31 21:19:49.257  6270  6270 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
