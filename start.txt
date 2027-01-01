@@ -1,0 +1,14 @@
+Starting: Intent { cmp=app.drivecast.site/.Main (has extras) }
+Starting: Intent { cmp=app.drivecast.site/.Main (has extras) }
+Starting: Intent { cmp=app.drivecast.site/.Main (has extras) }
+Starting: Intent { cmp=app.drivecast.site/.Main (has extras) }
+Starting: Intent { cmp=app.drivecast.site/.Main (has extras) }
+    mResumedActivity: ActivityRecord{86f57d8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t11}
+  ResumedActivity: ActivityRecord{86f57d8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t11}
+Starting: Intent { cmp=app.drivecast.site/.Main (has extras) }
+Starting: Intent { cmp=app.drivecast.site/.Main (has extras) }
+Broadcasting: Intent { act=app.drivecast.SITE_DO flg=0x400000 (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { act=app.drivecast.SITE_DO flg=0x400000 (has extras) }
+Broadcast completed: result=0
+Starting: Intent { cmp=app.drivecast.site/.Main (has extras) }

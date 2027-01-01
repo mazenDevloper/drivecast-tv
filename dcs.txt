@@ -1,0 +1,157 @@
+--------- beginning of main
+01-01 08:59:18.083  3848  3848 I DCS     : === its big play
+01-01 08:59:20.571  3861  3861 I DCS     : engine started in 1031 ms
+01-01 08:59:20.577  3861  3861 I DCS     : open 10.0.2.2/guide/g1
+01-01 08:59:22.874  3861  3861 I DCS     : its words are here after 1.8 s
+01-01 08:59:23.830  3861  3861 I DCS     : pressed «play»
+01-01 08:59:26.114  3861  3861 I DCS     : it is the one asked for: the page says so
+01-01 08:59:26.114  3861  3861 I DCS     : picture 5.5 s after OK (5.1 s on the page) · 640
+01-01 08:59:26.125  3861  3861 I DCS     : time: answered 0.1 · its page 0.4 · ours 0.5 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 5.5
+01-01 08:59:26.126  3861  3861 I DCS     : plays 0 s · sound · 360
+01-01 08:59:31.126  3861  3861 I DCS     : guide: Dsports_1_1280x720_v2.png (802 599) DTV_1280x720_v2.png (1139 81) SamaTV_1280x720_v2.png (1139 169) Dsports_2_1280x720_v2.png (1139 257) Racing_2_1280x720_v2.png (1139 345) Noor_1280x720_v2.png (1139 433) OneTV_1280x720_v2.png (1139 521) Dsports_1_1280x720_v2.png (1139 609) Racing_1_1280x720_v2.png (1139 697)
+01-01 08:59:31.126  3861  3861 I DCS     : one of them: img.* < div.row* < div. < body.__dca < html.
+01-01 08:59:31.127  3861  3861 I DCS     : its words: البث المباشر · رياضة · Dsports 1 1280 x 720 v 2 · DTV 1280 x 720 v 2 · SamaTV 1280 x 720 v 2 · Dsports 2 1280 x 720 v 2 · Racing 2 1280 x 720 v 2 · Noor 1280 x 720 v 2 · OneTV 1280 x 720 v 2 · Racing 1 1280 x 720 v 2 · برنامج 19 · برنامج 22 · برنامج 25 · برنامج 24 · برنامج 20 · برنامج 21
+01-01 08:59:35.868  5030  5030 I DCS     : === the next one, on the same page
+01-01 08:59:35.960  3861  3861 I DCS     : on its page: دبي الرياضية 2
+01-01 08:59:36.810  3861  3861 I DCS     : pressed «Dsports 2 1280 x 720 v 2»
+01-01 08:59:37.758  3861  3861 I DCS     : its words are here after 1.6 s
+01-01 08:59:38.723  3861  3861 I DCS     : it is the one asked for: the page says so
+01-01 08:59:38.734  3861  3861 I DCS     : picture 2.8 s after OK, on the same page (2.6 s on the page) · 640
+01-01 08:59:38.744  3861  3861 I DCS     : plays 0 s · sound · 360
+01-01 08:59:46.210  5614  5614 I DCS     : === and back
+01-01 08:59:46.266  3861  3861 I DCS     : on its page: دبي الرياضية 1
+01-01 08:59:46.998  3861  3861 I DCS     : pressed «Dsports 1 1280 x 720 v 2»
+01-01 08:59:47.903  3861  3861 I DCS     : its words are here after 1.6 s
+01-01 08:59:48.914  3861  3861 I DCS     : it is the one asked for: the page says so
+01-01 08:59:48.914  3861  3861 I DCS     : picture 2.6 s after OK, on the same page (2.5 s on the page) · 640
+01-01 08:59:48.921  3861  3861 I DCS     : plays 0 s · sound · 360
+01-01 08:59:57.672  6167  6167 I DCS     : === a channel far down
+01-01 08:59:59.937  6174  6174 I DCS     : engine started in 904 ms
+01-01 08:59:59.953  6174  6174 I DCS     : open 10.0.2.2/guide/g2
+01-01 09:00:01.993  6174  6174 I DCS     : its words are here after 1.5 s
+01-01 09:00:05.036  6174  6174 I DCS     : its tab «رياضات»
+01-01 09:00:05.946  6174  6174 I DCS     : pressed «AD Sports 2 HD»
+01-01 09:00:07.787  6174  6174 I DCS     : it is the one asked for: the page says so
+01-01 09:00:07.787  6174  6174 I DCS     : picture 7.8 s after OK (7.3 s on the page) · 640
+01-01 09:00:07.800  6174  6174 I DCS     : time: answered 0.1 · its page 0.4 · ours 0.5 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 7.8
+01-01 09:00:07.801  6174  6174 I DCS     : plays 0 s · sound · 360
+01-01 09:00:11.487  6174  6174 I DCS     : guide: AD_Sports_2_HD.png (802 599) AD_Sports_1_HD.png (1139 81) AD_Sports_2_HD.png (1139 169) Yas_HD.png (1139 257)
+01-01 09:00:11.488  6174  6174 I DCS     : one of them: img.* < div.row* < div. < body.__dca < html.
+01-01 09:00:11.493  6174  6174 I DCS     : its words: البث المباشر · رياضة · AD Sports 2 HD · AD Sports 1 HD · Yas HD · الكل · رياضات · أخبار · برنامج 18 · برنامج 10
+01-01 09:00:22.270  6890  6890 I DCS     : === the other one
+01-01 09:00:22.314  6174  6174 I DCS     : on its page: أبوظبي الرياضية 1
+01-01 09:00:23.225  6174  6174 I DCS     : pressed «AD Sports 1 HD»
+01-01 09:00:24.130  6174  6174 I DCS     : its words are here after 1.7 s
+01-01 09:00:24.993  6174  6174 I DCS     : it is the one asked for: the page says so
+01-01 09:00:24.993  6174  6174 I DCS     : picture 2.7 s after OK, on the same page (2.5 s on the page) · 640
+01-01 09:00:24.997  6174  6174 I DCS     : plays 0 s · sound · 360
+01-01 09:00:34.902  7068  7068 I DCS     : === a channel by its address, its page names the others
+01-01 09:00:36.722  7075  7075 I DCS     : engine started in 816 ms
+01-01 09:00:36.725  7075  7075 I DCS     : open 10.0.2.2/shoof
+01-01 09:00:38.886  7075  7075 I DCS     : its words are here after 1.8 s
+01-01 09:00:39.735  7075  7075 I DCS     : picture 3.0 s after OK (2.7 s on the page) · 640
+01-01 09:00:39.736  7075  7075 I DCS     : time: answered 0.0 · its page 0.3 · ours 0.3 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 3.0
+01-01 09:00:39.737  7075  7075 I DCS     : plays 0 s · sound · 360
+01-01 09:00:42.069  7075  7075 I DCS     : guide: 
+01-01 09:00:42.069  7075  7075 I DCS     : one of them: its name in span. < div.ch < div. < body.__dca < html.
+01-01 09:00:42.070  7075  7075 I DCS     : its words: الرئيسية · البث المباشر · كأس آسيا 2 · الإعادة · الكأس 1 · الكأس 2 · الكأس 3 HD
+01-01 09:00:57.276  7410  7410 I DCS     : === its name there
+01-01 09:00:57.298  7075  7075 I DCS     : on its page: الكأس 2
+01-01 09:00:58.072  7075  7075 I DCS     : pressed «الكأس 2»
+01-01 09:00:59.008  7075  7075 I DCS     : its words are here after 1.7 s
+01-01 09:00:59.276  7075  7075 I DCS     : picture 2.0 s after OK, on the same page (2.0 s on the page) · 640
+01-01 09:00:59.292  7075  7075 I DCS     : plays 0 s · sound · 360
+01-01 09:01:06.579  7448  7448 I DCS     : === one more
+01-01 09:01:06.623  7075  7075 I DCS     : on its page: الكأس 3
+01-01 09:01:07.351  7075  7075 I DCS     : pressed «الكأس 3 HD»
+01-01 09:01:08.289  7075  7075 I DCS     : its words are here after 1.6 s
+01-01 09:01:08.536  7075  7075 I DCS     : picture 1.9 s after OK, on the same page (1.9 s on the page) · 640
+01-01 09:01:08.539  7075  7075 I DCS     : plays 0 s · sound · 360
+01-01 09:01:16.755  7490  7490 I DCS     : === the same with no names on it
+01-01 09:01:18.412  7497  7497 I DCS     : engine started in 764 ms
+01-01 09:01:18.416  7497  7497 I DCS     : open 10.0.2.2/shoof
+01-01 09:01:20.580  7497  7497 I DCS     : its words are here after 1.8 s
+01-01 09:01:20.590  7497  7497 I DCS     : picture 2.2 s after OK (1.8 s on the page) · 640
+01-01 09:01:20.592  7497  7497 I DCS     : time: answered 0.1 · its page 0.3 · ours 0.4 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 2.2
+01-01 09:01:20.601  7497  7497 I DCS     : plays 0 s · sound · 360
+01-01 09:01:23.779  7497  7497 I DCS     : guide: 
+01-01 09:01:23.779  7497  7497 I DCS     : its words: الرئيسية · البث المباشر · كأس آسيا 2 · الإعادة
+01-01 09:01:28.795  7802  7802 I DCS     : === bare one
+01-01 09:01:28.825  7497  7497 I DCS     : on its page: الكأس 2
+01-01 09:01:30.595  7497  7497 I DCS     : its words are here after 1.8 s
+01-01 09:01:31.496  7497  7497 I DCS     : not on this page: opened anew
+01-01 09:01:31.496  7497  7497 I DCS     : open 10.0.2.2/shoof
+01-01 09:01:33.236  7497  7497 I DCS     : picture 4.4 s after OK (1.7 s on the page) · 640
+01-01 09:01:33.237  7497  7497 I DCS     : time: answered 0.0 · its page 0.0 · ours 0.1 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 1.7
+01-01 09:01:33.254  7497  7497 I DCS     : plays 0 s · sound · 360
+01-01 09:01:39.862  7814  7814 I DCS     : === bare two
+01-01 09:01:39.915  7497  7497 I DCS     : on its page: الكأس 3
+01-01 09:01:41.523  7497  7497 I DCS     : its words are here after 1.6 s
+01-01 09:01:42.726  7497  7497 I DCS     : not on this page: opened anew
+01-01 09:01:42.727  7497  7497 I DCS     : open 10.0.2.2/shoof
+01-01 09:01:44.487  7497  7497 I DCS     : picture 4.6 s after OK (1.7 s on the page) · 640
+01-01 09:01:44.500  7497  7497 I DCS     : time: answered 0.0 · its page 0.1 · ours 0.1 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 1.8
+01-01 09:01:44.501  7497  7497 I DCS     : plays 0 s · sound · 360
+01-01 09:01:50.996  7825  7825 I DCS     : === bare three
+01-01 09:01:51.071  7497  7497 I DCS     : open 10.0.2.2/shoof
+01-01 09:01:52.852  7497  7497 I DCS     : picture 1.8 s after OK (1.6 s on the page) · 640
+01-01 09:01:52.853  7497  7497 I DCS     : time: answered 0.0 · its page 0.1 · ours 0.1 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 1.8
+01-01 09:01:52.854  7497  7497 I DCS     : plays 0 s · sound · 360
+01-01 09:02:03.971  7873  7873 I DCS     : === a channel that opens a page of its own
+01-01 09:02:05.569  7880  7880 I DCS     : engine started in 613 ms
+01-01 09:02:05.571  7880  7880 I DCS     : open 10.0.2.2/tvnow
+01-01 09:02:07.553  7880  7880 I DCS     : pressed «beIN SPORTS 2»
+01-01 09:02:07.852  7880  7880 I DCS     : its words are here after 1.8 s
+01-01 09:02:08.330  7880  7880 I DCS     : its words are here after 0.3 s
+01-01 09:02:11.028  7880  7880 I DCS     : pressed «شاهد الآن»
+01-01 09:02:11.492  7880  7880 I DCS     : picture 5.9 s after OK (0.3 s on the page) · 640
+01-01 09:02:11.494  7880  7880 I DCS     : time: answered 0.0 · its page 0.1 · ours 0.1 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 0.3
+01-01 09:02:11.500  7880  7880 I DCS     : plays 0 s · sound · 360
+01-01 09:02:16.248  7880  7880 I DCS     : guide: 
+01-01 09:02:16.249  7880  7880 I DCS     : its words: الرياضية 2 · sound 4
+01-01 09:02:24.487  8227  8227 I DCS     : === the next one, from there
+01-01 09:02:24.527  7880  7880 I DCS     : on its page: beIN 3
+01-01 09:02:24.644  7880  7880 I DCS     : not on this page: opened anew
+01-01 09:02:24.644  7880  7880 I DCS     : open 10.0.2.2/tvnow
+01-01 09:02:26.252  7880  7880 I DCS     : pressed «beIN SPORTS 3»
+01-01 09:02:26.551  7880  7880 I DCS     : its words are here after 1.8 s
+01-01 09:02:27.000  7880  7880 I DCS     : its words are here after 0.3 s
+01-01 09:02:29.701  7880  7880 I DCS     : pressed «شاهد الآن»
+01-01 09:02:30.019  7880  7880 I DCS     : picture 5.5 s after OK (0.1 s on the page) · 640
+01-01 09:02:30.024  7880  7880 I DCS     : time: answered 0.0 · its page 0.0 · ours 0.1 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 0.2
+01-01 09:02:30.024  7880  7880 I DCS     : plays 0 s · sound · 360
+01-01 09:02:41.402  8253  8253 I DCS     : === left, and opened again: the engine is still there
+01-01 09:02:48.493  8282  8282 I DCS     : engine started in 698 ms
+01-01 09:02:48.496  8282  8282 I DCS     : open 10.0.2.2/shoof
+01-01 09:02:50.413  8282  8282 I DCS     : its words are here after 1.5 s
+01-01 09:02:51.389  8282  8282 I DCS     : picture 2.9 s after OK (2.5 s on the page) · 640
+01-01 09:02:51.390  8282  8282 I DCS     : time: answered 0.0 · its page 0.4 · ours 0.4 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 2.9
+01-01 09:02:51.391  8282  8282 I DCS     : plays 0 s · sound · 360
+01-01 09:02:57.907  8581  8581 I DCS     : === one it cannot know: by hand, once
+01-01 09:02:59.624  8588  8588 I DCS     : engine started in 783 ms
+01-01 09:02:59.627  8588  8588 I DCS     : open 10.0.2.2/guide/g2
+01-01 09:03:01.747  8588  8588 I DCS     : its words are here after 1.8 s
+01-01 09:03:03.974  8588  8588 I DCS     : its tab «رياضات»
+01-01 09:03:26.990  8588  8588 I DCS     : guide: Chan_1_1280x720.png (802 599) AD_Sports_1_HD.png (1139 81) AD_Sports_2_HD.png (1139 169) Yas_HD.png (1139 257)
+01-01 09:03:26.990  8588  8588 I DCS     : one of them: img.* < div.row* < div. < body. < html.
+01-01 09:03:26.991  8588  8588 I DCS     : its words: البث المباشر · رياضة · Chan 1 1280 x 720 · AD Sports 1 HD · AD Sports 2 HD · Yas HD · الكل · رياضات · أخبار · برنامج 18 · برنامج 10
+01-01 09:03:26.991  8588  8588 I DCS     : page: {"k":"why","q":2,"code":"lost","path":"10.0.2.2:8123\/guide\/g2","links":["\/guide\/g2","\/today"],"title":"ON AD_Sports_1_HD.png","video":["4\/0\/434\/0"],"words":"البث المباشررياضة الكلرياضاتأخبار برنامج 18 برنامج 18 برنامج 10","buttons":["البث المباشر","رياضة"]}
+01-01 09:03:26.991  8588  8588 I DCS     : answer lost
+01-01 09:03:29.713  8588  8588 I DCS     : by hand
+01-01 09:03:39.791  8588  8588 I DCS     : by hand: 10.0.2.2/guide/g2 «برنامج 18»
+01-01 09:03:40.815  8588  8588 I DCS     : time: answered 0.1 · its page 0.3 · ours 40.2 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 41.2
+01-01 09:03:40.816  8588  8588 I DCS     : plays 4 s · sound · 360
+01-01 09:03:44.826  8588  8588 I DCS     : guide: AD_Sports_1_HD.png (802 599) AD_Sports_1_HD.png (1139 81) AD_Sports_2_HD.png (1139 169) Yas_HD.png (1139 257)
+01-01 09:03:44.826  8588  8588 I DCS     : one of them: img.* < div.row* < div. < body.__dca < html.
+01-01 09:03:44.826  8588  8588 I DCS     : its words: البث المباشر · رياضة · AD Sports 1 HD · AD Sports 2 HD · Yas HD · الكل · رياضات · أخبار · برنامج 18 · برنامج 10
+01-01 09:03:46.600  8987  8987 I DCS     : === then by itself
+01-01 09:03:48.225  8994  8994 I DCS     : engine started in 786 ms
+01-01 09:03:48.234  8994  8994 I DCS     : open 10.0.2.2/guide/g2
+01-01 09:03:50.107  8994  8994 I DCS     : its words are here after 1.5 s
+01-01 09:03:52.946  8994  8994 I DCS     : its tab «رياضات»
+01-01 09:03:53.774  8994  8994 I DCS     : pressed «AD Sports 1 HD»
+01-01 09:03:55.533  8994  8994 I DCS     : pressed once more, to be sure
+01-01 09:03:55.534  8994  8994 I DCS     : pressed «AD Sports 1 HD»
+01-01 09:03:57.349  8994  8994 I DCS     : picture 9.1 s after OK (8.7 s on the page) · 640
+01-01 09:03:57.375  8994  8994 I DCS     : time: answered 0.1 · its page 0.3 · ours 0.4 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 9.1
+01-01 09:03:57.378  8994  8994 I DCS     : plays 0 s · sound · 360

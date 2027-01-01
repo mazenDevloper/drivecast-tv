@@ -1,0 +1,67 @@
+01-01 08:59:20.298  3861  3901 I GeckoSession: zerdatime 46860 - chrome startup finished
+01-01 08:59:20.571  3861  3861 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@548a2c0
+01-01 08:59:20.982  3861  3861 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/guide/g1?channel=1
+01-01 08:59:22.036  4206  4224 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 08:59:25.632  3861  3861 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 08:59:25.633  3861  3861 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 08:59:59.767  6174  6202 I GeckoSession: zerdatime 86329 - chrome startup finished
+01-01 08:59:59.937  6174  6174 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@548a2c0
+01-01 09:00:00.432  6174  6174 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/guide/g2
+01-01 09:00:02.784  6484  6504 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 09:00:02.917  6174  6174 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:00:02.919  6174  6174 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:00:36.457  7075  7100 I GeckoSession: zerdatime 123019 - chrome startup finished
+01-01 09:00:36.722  7075  7075 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@548a2c0
+01-01 09:00:37.016  7075  7075 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/shoof?ch=one
+01-01 09:00:37.043  7075  7075 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:00:37.044  7075  7075 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:00:58.230  7075  7075 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/shoof?ch=two
+01-01 09:01:07.500  7075  7075 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/shoof?ch=three
+01-01 09:01:18.216  7497  7521 I GeckoSession: zerdatime 164778 - chrome startup finished
+01-01 09:01:18.412  7497  7497 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@548a2c0
+01-01 09:01:18.721  7497  7497 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/shoof?ch=one&kind=bare
+01-01 09:01:18.763  7497  7497 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:01:18.763  7497  7497 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:01:31.527  7497  7497 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/shoof?ch=two&kind=bare
+01-01 09:01:31.539  7497  7497 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:01:31.539  7497  7497 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:01:42.772  7497  7497 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/shoof?ch=three&kind=bare
+01-01 09:01:42.794  7497  7497 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:01:42.794  7497  7497 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:01:51.144  7497  7497 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/shoof?ch=one&kind=bare
+01-01 09:01:51.165  7497  7497 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:01:51.165  7497  7497 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:02:05.509  7880  7949 I GeckoSession: zerdatime 212071 - chrome startup finished
+01-01 09:02:05.568  7880  7880 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@548a2c0
+01-01 09:02:06.000  7880  7880 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/tvnow?kind=page
+01-01 09:02:07.998  7880  7880 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/tvnow/2
+01-01 09:02:11.170  7880  7880 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/ch/2
+01-01 09:02:11.225  7880  7880 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:02:11.227  7880  7880 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:02:24.722  7880  7880 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/tvnow?kind=page
+01-01 09:02:26.696  7880  7880 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/tvnow/3
+01-01 09:02:29.839  7880  7880 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/ch/3
+01-01 09:02:29.848  7880  7880 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:02:29.848  7880  7880 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:02:42.895  7880  7880 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+01-01 09:02:43.003  7880  7880 D GeckoSession: handleMessage GeckoView:LocationChange uri=about:blank
+01-01 09:02:43.199  7880  7880 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 09:02:48.344  8282  8306 I GeckoSession: zerdatime 254907 - chrome startup finished
+01-01 09:02:48.492  8282  8282 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@548a2c0
+01-01 09:02:48.846  8282  8282 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/shoof?ch=one
+01-01 09:02:48.889  8282  8282 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:02:48.889  8282  8282 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:02:59.381  8588  8615 I GeckoSession: zerdatime 265943 - chrome startup finished
+01-01 09:02:59.624  8588  8588 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@548a2c0
+01-01 09:02:59.902  8588  8588 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/guide/g2
+01-01 09:03:02.332  8588  8588 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:03:02.332  8588  8588 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:03:29.719  8588  8588 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+01-01 09:03:39.813  8588  8588 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+01-01 09:03:39.813  8588  8588 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+01-01 09:03:39.813  8588  8588 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+01-01 09:03:48.014  8994  9018 I GeckoSession: zerdatime 314576 - chrome startup finished
+01-01 09:03:48.224  8994  8994 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@548a2c0
+01-01 09:03:48.549  8994  8994 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/guide/g2
+01-01 09:03:51.011  8994  8994 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:03:51.011  8994  8994 D GeckoSession: handleMessage: GeckoView:ContentPermission
