@@ -1,0 +1,24 @@
+name: Free sports
+# ⚽ the free sports channels of Samsung TV Plus as one short list (tools/free_sport.py) → branch «lists», file sport.m3u. Releases nothing
+on:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/free_sport.py', '.github/workflows/free-sport.yml']
+permissions:
+  contents: write
+concurrency: free-sport
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir out && python3 tools/free_sport.py out/sport.m3u
+      - name: Publish
+        run: |
+          cd out && git init -q -b lists && git add sport.m3u
+          git -c user.name=guide -c user.email=guide@users.noreply.github.com commit -qm "free sports $(date -u +%FT%RZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" lists
