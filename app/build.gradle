@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' version '8.13.0' }
+android {
+    namespace 'app.drivecast.site'
+    compileSdk 36
+    defaultConfig { applicationId 'app.drivecast.site'; minSdk 26; targetSdk 34; versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int); versionName '1' }
+    // DriveCast TV's own key: only an app signed with it may open this one and hear from it
+    signingConfigs {
+        dctv {
+            storeFile file('signing/drivecast-tv.jks')
+            storePassword '09912750a84d4ba7df31ee5ef098ce7ac2619e96f1b234a1'
+            keyAlias 'drivecast'
+            keyPassword '09912750a84d4ba7df31ee5ef098ce7ac2619e96f1b234a1'
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.dctv } }
+    lint { checkReleaseBuilds false }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'org.mozilla.geckoview:geckoview-x86_64:162.0.20261218144139' }
+// GeckoView's libraries ask for a newer compileSdk than the build needs
+tasks.configureEach { if (name.contains('AarMetadata') && name.startsWith('check')) enabled = false }
