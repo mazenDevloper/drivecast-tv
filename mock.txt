@@ -1,0 +1,24 @@
+mock on 8123
+GET /live out
+GET /login out
+GET /enter?e=ew%40gmail.com&p=qqqq&c=%D8%B9%D9%8F%D9%85%D8%A7%D9%86 out
+TYPED ew@gmail.com len 4
+GET /live in
+GET /live in
+GET /ch/1 in
+GET /live in
+GET /ch/2 in
+GET /live in
+GET /ch/1 in
+GET /today in
+GET /m/11 in
+GET /today in
+GET /m/12 in
+GET /hard in
+GET /hard in
+GET /hard in
+GET /login in
+GET /enter?e=phone%40test.com&p=s3cret+Pw&c=%D8%B9%D9%8F%D9%85%D8%A7%D9%86 in
+TYPED phone@test.com len 9
+GET /live in
+GET /login in

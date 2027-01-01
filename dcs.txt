@@ -1,0 +1,88 @@
+--------- beginning of main
+01-01 09:19:47.501  3943  3943 I DCS     : === sign in once
+01-01 09:19:50.528  3951  3951 I DCS     : engine started in 1266 ms
+01-01 09:19:50.536  3951  3951 I DCS     : open 10.0.2.2/live
+01-01 09:19:52.094  3951  3951 I DCS     : pressed «الرياضية 1»
+01-01 09:19:53.003  3951  3951 I DCS     : its words are here after 1.8 s
+01-01 09:19:56.016  3951  3951 I DCS     : clicked «IMG»
+01-01 09:19:56.217  3951  3951 I DCS     : page: {"k":"why","q":2,"code":"sign","path":"10.0.2.2:8123\/live","links":["\/login"],"title":"قناة التجربة","video":[],"words":"تسجيل الدخول القنوات سجّل الدخول للمتابعة حساب مجاني تسجيل الدخول","buttons":["تسجيل الدخول","الرياضية 1"]}
+01-01 09:19:56.217  3951  3951 I DCS     : answer sign
+01-01 09:20:16.129  3951  3951 I DCS     : signing in
+01-01 09:20:44.633  3951  3951 I DCS     : signed in
+01-01 09:20:44.636  3951  3951 I DCS     : open 10.0.2.2/live
+01-01 09:20:46.079  3951  3951 I DCS     : pressed «الرياضية 1»
+01-01 09:20:46.531  3951  3951 I DCS     : it is the one asked for: the page says so
+01-01 09:20:46.531  3951  3951 I DCS     : picture 1.9 s after OK (0.2 s on the page) · 640
+01-01 09:20:46.533  3951  3951 I DCS     : time: answered 0.0 · its page 0.1 · ours 0.1 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 0.3
+01-01 09:20:46.533  3951  3951 I DCS     : plays 0 s · sound · 360
+01-01 09:20:51.263  3951  3951 I DCS     : guide: 
+01-01 09:20:51.264  3951  3951 I DCS     : its words: الرياضية 1 · sound 4
+01-01 09:21:07.280  3951  3951 I DCS     : plays 20 s · sound · 360
+01-01 09:21:23.134  3951  3951 I DCS     : on its page: الرياضية 2
+01-01 09:21:23.327  3951  3951 I DCS     : not on this page: opened anew
+01-01 09:21:23.328  3951  3951 I DCS     : open 10.0.2.2/live
+01-01 09:21:24.484  3951  3951 I DCS     : pressed «الرياضية 2»
+01-01 09:21:24.765  3951  3951 I DCS     : it is the one asked for: the page says so
+01-01 09:21:24.766  3951  3951 I DCS     : picture 1.6 s after OK (0.1 s on the page) · 640
+01-01 09:21:24.768  3951  3951 I DCS     : time: answered 0.0 · its page 0.0 · ours 0.1 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 0.2
+01-01 09:21:24.774  3951  3951 I DCS     : plays 0 s · sound · 360
+01-01 09:21:37.038  6948  6948 I DCS     : === again: still signed in
+01-01 09:21:38.505  6955  6955 I DCS     : engine started in 669 ms
+01-01 09:21:38.508  6955  6955 I DCS     : open 10.0.2.2/live
+01-01 09:21:39.860  6955  6955 I DCS     : pressed «الرياضية 1»
+01-01 09:21:40.360  6955  6955 I DCS     : it is the one asked for: the page says so
+01-01 09:21:40.362  6955  6955 I DCS     : picture 1.9 s after OK (0.3 s on the page) · 640
+01-01 09:21:40.364  6955  6955 I DCS     : time: answered 0.0 · its page 0.0 · ours 0.1 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 0.4
+01-01 09:21:40.364  6955  6955 I DCS     : plays 0 s · sound · 360
+01-01 09:21:55.093  7275  7275 I DCS     : === a match by its sides
+01-01 09:21:56.730  7282  7282 I DCS     : engine started in 782 ms
+01-01 09:21:56.730  7282  7282 I DCS     : open 10.0.2.2/today
+01-01 09:22:01.096  7282  7282 I DCS     : lists 3 matches
+01-01 09:22:01.096  7282  7282 I DCS     : chose «الهلال ضد النصر مباشر»
+01-01 09:22:01.097  7282  7282 I DCS     : open 10.0.2.2/m/11
+01-01 09:22:01.502  7282  7282 I DCS     : picture 4.8 s after OK (0.2 s on the page) · 640
+01-01 09:22:01.505  7282  7282 I DCS     : time: answered 0.0 · its page 0.1 · ours 0.2 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 0.4
+01-01 09:22:01.506  7282  7282 I DCS     : plays 0 s · sound · 360
+01-01 09:22:13.233  7598  7598 I DCS     : === no match named
+01-01 09:22:14.821  7605  7605 I DCS     : engine started in 728 ms
+01-01 09:22:14.822  7605  7605 I DCS     : open 10.0.2.2/today
+01-01 09:22:22.133  7605  7605 I DCS     : lists 3 matches
+01-01 09:22:30.136  7605  7605 I DCS     : page: {"k":"why","q":2,"code":"choose","path":"10.0.2.2:8123\/today","links":["\/m\/11","\/m\/12","\/m\/13"],"title":"قناة التجربة","video":[],"words":"مباريات اليوم الهلال ضد النصر مباشرالاتحاد - الأهلي مباشرالفتح - ضمك 21:00","buttons":["الهلال ضد النصر مباشر","الاتحاد - الأهلي مباشر","الفتح - ضمك 21:00"]}
+01-01 09:22:30.137  7605  7605 I DCS     : answer choose
+01-01 09:22:35.479  7605  7605 I DCS     : open 10.0.2.2/m/12
+01-01 09:22:36.329  7605  7605 I DCS     : picture 21.5 s after OK (0.2 s on the page) · 640
+01-01 09:22:36.331  7605  7605 I DCS     : time: answered 0.5 · its page 0.6 · ours 0.6 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 0.8
+01-01 09:22:36.331  7605  7605 I DCS     : plays 0 s · sound · 360
+01-01 09:22:46.315  7948  7948 I DCS     : === the page changed: by hand, once
+01-01 09:22:47.862  7955  7955 I DCS     : engine started in 762 ms
+01-01 09:22:47.871  7955  7955 I DCS     : open 10.0.2.2/hard
+01-01 09:22:49.773  7955  7955 I DCS     : its words are here after 1.5 s
+01-01 09:23:17.271  7955  7955 I DCS     : guide: 
+01-01 09:23:17.273  7955  7955 I DCS     : its words: موقع غيّر صفحته · شاهد القناة الأولى
+01-01 09:23:17.273  7955  7955 I DCS     : page: {"k":"why","q":2,"code":"lost","path":"10.0.2.2:8123\/hard","links":[],"title":"قناة التجربة","video":["4\/1\/0\/0"],"words":"موقع غيّر صفحته شاهد القناة الأولى","buttons":["شاهد القناة الأولى"]}
+01-01 09:23:17.274  7955  7955 I DCS     : answer lost
+01-01 09:23:28.549  7955  7955 I DCS     : by hand
+01-01 09:23:35.504  7955  7955 I DCS     : by hand: 10.0.2.2/hard «شاهد القناة الأولى»
+01-01 09:23:36.508  7955  7955 I DCS     : time: answered 0.1 · its page 0.4 · ours 47.6 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 48.6
+01-01 09:23:36.517  7955  7955 I DCS     : plays 5 s · sound · 360
+01-01 09:23:44.939  8294  8294 I DCS     : === then by itself
+01-01 09:23:46.553  8301  8301 I DCS     : engine started in 787 ms
+01-01 09:23:46.557  8301  8301 I DCS     : open 10.0.2.2/hard
+01-01 09:23:47.809  8301  8301 I DCS     : pressed «شاهد القناة الأولى»
+01-01 09:23:48.708  8301  8301 I DCS     : its words are here after 1.8 s
+01-01 09:23:51.901  8301  8301 I DCS     : picture 5.3 s after OK (5.0 s on the page) · 640
+01-01 09:23:51.902  8301  8301 I DCS     : time: answered 0.0 · its page 0.3 · ours 0.3 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 5.3
+01-01 09:23:51.904  8301  8301 I DCS     : plays 3 s · sound · 360
+01-01 09:24:04.799  8647  8647 I DCS     : === falls back to the list
+01-01 09:24:06.434  8654  8654 I DCS     : engine started in 807 ms
+01-01 09:24:06.439  8654  8654 I DCS     : open 10.0.2.2/hard
+01-01 09:24:07.708  8654  8654 I DCS     : pressed «شاهد القناة الأولى»
+01-01 09:24:09.278  8960  8960 I DCS     : === signing in from the phone
+01-01 09:24:10.881  8967  8967 I DCS     : engine started in 799 ms
+01-01 09:24:10.886  8967  8967 I DCS     : open 10.0.2.2/login
+01-01 09:24:13.042  8967  8967 I DCS     : its words are here after 1.8 s
+01-01 09:24:16.243  8967  8967 I DCS     : page: {"k":"why","q":2,"code":"sign","path":"10.0.2.2:8123\/login","links":[],"title":"قناة التجربة","video":[],"words":"تسجيل الدخول دخول","buttons":["دخول"]}
+01-01 09:24:16.243  8967  8967 I DCS     : answer sign
+01-01 09:24:23.319  8967  8967 I DCS     : signing in
+01-01 09:24:41.407  8967  8967 I DCS     : signed in
+01-01 09:24:41.410  8967  8967 I DCS     : open 10.0.2.2/login

@@ -1,0 +1,73 @@
+01-01 09:19:50.021  3951  4005 I GeckoSession: zerdatime 47564 - chrome startup finished
+01-01 09:19:50.527  3951  3951 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@5628467
+01-01 09:19:51.110  3951  3951 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/live
+01-01 09:20:00.357  5353  5379 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 09:20:00.881  5462  5482 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 09:20:16.146  3951  3951 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+01-01 09:20:20.726  3951  3951 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/login
+01-01 09:20:27.728  4214  4234 E Isolated Web Content: [JavaScript Error: "uncaught exception: undefined"]
+01-01 09:20:34.349  4214  4234 E Isolated Web Content: [JavaScript Error: "uncaught exception: undefined"]
+01-01 09:20:38.092  3951  3951 D GeckoSession: handleMessage GeckoView:Prompt
+01-01 09:20:38.094  3951  4005 E GeckoConsole: [JavaScript Error: "NS_ERROR_ILLEGAL_VALUE: Component returned failure code: 0x80070057 (NS_ERROR_ILLEGAL_VALUE) [nsIObserverService.notifyObservers]" {file: "resource://autofill/FormAutofillParent.sys.mjs" line: 862}]
+01-01 09:20:38.624  3951  3951 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/live
+01-01 09:20:44.641  3951  3951 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+01-01 09:20:44.641  3951  3951 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+01-01 09:20:44.641  3951  3951 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+01-01 09:20:45.172  3951  3951 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/live
+01-01 09:20:46.215  3951  3951 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/ch/1
+01-01 09:20:46.256  3951  3951 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:20:46.256  3951  3951 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:21:23.556  3951  3951 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/live
+01-01 09:21:24.627  3951  3951 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/ch/2
+01-01 09:21:24.657  3951  3951 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:21:24.660  3951  3951 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:21:38.417  6955  6980 I GeckoSession: zerdatime 155960 - chrome startup finished
+01-01 09:21:38.504  6955  6955 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@eef3005
+01-01 09:21:38.915  6955  6955 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/live
+01-01 09:21:40.002  6955  6955 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/ch/1
+01-01 09:21:40.020  6955  6955 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:21:40.020  6955  6955 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:21:56.488  7282  7306 I GeckoSession: zerdatime 174031 - chrome startup finished
+01-01 09:21:56.729  7282  7282 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@eef3005
+01-01 09:21:57.047  7282  7282 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/today
+01-01 09:22:01.149  7282  7282 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/m/11
+01-01 09:22:01.228  7282  7282 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:22:01.238  7282  7282 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:22:14.584  7605  7642 I GeckoSession: zerdatime 192127 - chrome startup finished
+01-01 09:22:14.821  7605  7605 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@eef3005
+01-01 09:22:15.086  7605  7605 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/today
+01-01 09:22:36.039  7605  7605 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/m/12
+01-01 09:22:36.073  7605  7605 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:22:36.074  7605  7605 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:22:47.688  7955  7980 I GeckoSession: zerdatime 225231 - chrome startup finished
+01-01 09:22:47.860  7955  7955 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@eef3005
+01-01 09:22:48.208  7955  7955 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/hard
+01-01 09:22:48.252  7955  7955 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:22:48.253  7955  7955 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:23:28.558  7955  7955 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+01-01 09:23:35.521  7955  7955 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+01-01 09:23:35.521  7955  7955 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+01-01 09:23:35.521  7955  7955 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+01-01 09:23:46.288  8301  8325 I GeckoSession: zerdatime 283831 - chrome startup finished
+01-01 09:23:46.552  8301  8301 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@eef3005
+01-01 09:23:46.836  8301  8301 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/hard
+01-01 09:23:46.885  8301  8301 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:23:46.886  8301  8301 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:24:06.178  8654  8678 I GeckoSession: zerdatime 303721 - chrome startup finished
+01-01 09:24:06.433  8654  8654 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@eef3005
+01-01 09:24:06.740  8654  8654 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/hard
+01-01 09:24:06.783  8654  8654 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:24:06.784  8654  8654 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:24:10.620  8967  8992 I GeckoSession: zerdatime 308163 - chrome startup finished
+01-01 09:24:10.881  8967  8967 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@eef3005
+01-01 09:24:11.188  8967  8967 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/login
+01-01 09:24:23.329  8967  8967 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+01-01 09:24:28.061  9173  9190 E Isolated Web Content: [JavaScript Error: "uncaught exception: undefined"]
+01-01 09:24:32.223  9173  9190 E Isolated Web Content: [JavaScript Error: "uncaught exception: undefined"]
+01-01 09:24:34.872  8967  8967 D GeckoSession: handleMessage GeckoView:Prompt
+01-01 09:24:34.872  8967  8992 E GeckoConsole: [JavaScript Error: "NS_ERROR_ILLEGAL_VALUE: Component returned failure code: 0x80070057 (NS_ERROR_ILLEGAL_VALUE) [nsIObserverService.notifyObservers]" {file: "resource://autofill/FormAutofillParent.sys.mjs" line: 862}]
+01-01 09:24:35.397  8967  8967 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/live
+01-01 09:24:41.421  8967  8967 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+01-01 09:24:41.421  8967  8967 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+01-01 09:24:41.421  8967  8967 D GeckoSession: handleMessage: GeckoView:DismissClipboardPermissionRequest
+01-01 09:24:41.990  8967  8967 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/login
