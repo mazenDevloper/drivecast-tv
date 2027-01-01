@@ -95,6 +95,8 @@ for (const q of ['loadedmetadata', 'playing', 'durationchange']) document.addEve
   const v = e.target; if (v.tagName !== 'VIDEO') return; if (q === 'loadedmetadata') { v.__new = /^blob:/.test(v.currentSrc) ? v.currentSrc : ''; v.__t0 = v.__d0 = undefined; } else if (q === 'playing') { if (v.__new && v.__new === v.currentSrc && v.__t0 === undefined) { v.__t0 = v.currentTime; v.__n0 = performance.now(); } } else if (C && C.mode === 'live' && !begun && !done && plays(v)) setTimeout(look, 0);
 }, true);
 
+// 🎯 (1 Jan) not a word of it is heard either before it is known to be the one asked for: a picture that starts is silent from its first moment, until then. An advertisement keeps its sound (picture)
+for (const q of ['play', 'loadstart', 'loadedmetadata', 'playing']) document.addEventListener(q, e => { const v = e.target; if (v.tagName === 'VIDEO' && C && C.mode === 'live' && !C.link && !begun && !C.hand1 && (C.must || C.list || C.hold1) && !v.muted) { v.muted = true; v.__hush = 1; } }, true);
 // 🔊 (30 Dec: «يبدأ التشغيل صامت») a page starts its picture muted (a browser lets only a silent one start by itself) and puts its own setting back after each part of the programme: sound
 // given once at the start was lost. While it plays here it has sound, at every look and the moment the page takes it away
 const loud = v => { if (quiet) { v.muted = true; return; } if (v.muted) { v.muted = false; fixes++; } if (v.defaultMuted) v.defaultMuted = false; if (v.volume < 1) v.volume = 1; if (fixes === 4) { fixes++; clean(false); const b = find('^(unmute|turn sound on|إلغاء كتم الصوت|إلغاء الكتم|تشغيل الصوت)$'); if (b) press(b); } };
@@ -319,7 +321,7 @@ function picture() {
     say({ k: 'at', t: m.currentTime | 0, d: isFinite(m.duration) && !endless(m) ? m.duration | 0 : 0, p: false, m: m.muted, h: m.videoHeight }); return true;
   }
   if (begun && x && hold) { say({ k: 'at', t: x.currentTime | 0, d: 0, p: true, h: x.videoHeight }); return true; }
-  if (on.length) { clip++; if (!begun && clip < 4 && on.every(v => v.__new) && !ADS()) return true; big(false); say({ ad: true }); if (!begun && clip > 150) why('promo'); return true; }   // an advertisement, or a promo that never ends
+  if (on.length) { clip++; if (!begun && clip < 4 && on.every(v => v.__new) && !ADS()) return true; big(false); for (const v of on) if (v.__hush && !quiet) { v.__hush = 0; v.muted = false; } say({ ad: true }); if (!begun && clip > 150) why('promo'); return true; }   // an advertisement, or a promo that never ends
   if (begun) { if (++still > 2) clean(false); if (still === 4) say({ k: 'wait' }); if (still % 4 === 2 && x && x.isConnected && x.paused && !x.ended) x.play().catch(() => {}); if (still === 40) why('cut'); return true; }
   return false;
 }
