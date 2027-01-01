@@ -33,6 +33,7 @@ final class Hand extends FrameLayout {
     boolean on() { return getVisibility() == VISIBLE; }
     boolean typing() { return keys.getVisibility() == VISIBLE; }
     void show(String t) { if (x < 0) { x = getResources().getDisplayMetrics().widthPixels / 2f; y = getResources().getDisplayMetrics().heightPixels / 2f; } hint.setText(t); keys.setVisibility(GONE); setVisibility(VISIBLE); invalidate(); }
+    float[] at() { return new float[] { x, y }; }
     void hide() { setVisibility(GONE); keys.setVisibility(GONE); }
     /** a field of the page is ready for letters (or no more). In the lower half of the screen the field would be under the keyboard: the keyboard stands at the top then */
     void field(boolean on, boolean low) {
@@ -85,6 +86,8 @@ final class Hand extends FrameLayout {
         }
         if (dx != 0 || dy != 0) { if (down) { float s = Math.min(46, 9 + n * 3.2f) * d; float ny = y + dy * s; if (ny > getHeight() - 6 * d || ny < 0) page.scroll((int) (dy * 120 * d)); x = Math.max(0, Math.min(getWidth() - 4 * d, x + dx * s)); y = Math.max(0, Math.min(getHeight() - 6 * d, ny)); page.over(x, y); invalidate(); } return true; }
         if (ok) { if (down && n == 0) page.press(x, y); return true; }
+        int roll = k == KeyEvent.KEYCODE_CHANNEL_DOWN || k == KeyEvent.KEYCODE_PAGE_DOWN || k == KeyEvent.KEYCODE_MEDIA_NEXT || k == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD ? 1 : k == KeyEvent.KEYCODE_CHANNEL_UP || k == KeyEvent.KEYCODE_PAGE_UP || k == KeyEvent.KEYCODE_MEDIA_PREVIOUS || k == KeyEvent.KEYCODE_MEDIA_REWIND ? -1 : 0;
+        if (roll != 0) { if (down && n % 4 == 0) page.scroll((int) (roll * getHeight() * .5f)); return true; }   // the list under the pointer, half a screen at a time
         return false;
     }
     @Override protected void onDraw(Canvas g) { super.onDraw(g); if (x < 0) return; g.save(); g.translate(x, y); g.drawPath(arrow, fill); g.drawPath(arrow, edge); g.restore(); }

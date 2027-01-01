@@ -12,6 +12,7 @@ function link() {
     if (m.frame) return wide([...document.querySelectorAll('iframe')].sort((a, b) => (b.src === m.frame) - (a.src === m.frame) || area(b) - area(a))[0]);   // the player stands in another site's frame: that frame fills the screen
     if (m.ins) { const f = document.activeElement; if (f && C && C.mode === 'hand') document.execCommand('insertText', false, m.ins); return; }   // letters that have no key (Arabic), from his phone
     if ('fit' in m) { fit = m.fit; if (x && x.classList.contains('__dcv')) shape(x); }
+    if (m.roll) return roll(m.roll);
     if ('fin' in m) { if (C) { C.fin = 1; look(); } return; }
     if ('hush' in m) { quiet = m.hush; if (x) quiet ? x.muted = true : loud(x); }   // the adhan: silent until it ends
     if (!x) return;
@@ -70,7 +71,8 @@ const press = e => (e.closest('a,button,[role=button],[role=tab],[role=link]') |
 /** as a hand does it: brought into view, then the TV itself touches that very place (Main.tap), whatever the page is made with: a guide's channels are often not links nor buttons. Covered, or not heard: the element's own click */
 const hits = (t, e) => !!t && (t === e || e.contains(t) || t.contains(e));
 function touch(e) {
-  const b = e.closest('a,button,[role=button],[role=tab],[role=link]') || e; let r = b.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth) { b.scrollIntoView({ block: 'center', inline: 'center' }); r = b.getBoundingClientRect(); }
+  const b = e.closest('a,button,[role=button],[role=tab],[role=link]') || e; let r = b.getBoundingClientRect(); const over = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), cut = !over || (over !== b && !b.contains(over) && over.contains(b) && area(over) > area(b) * 6);   // (inside the window, yet below the edge of the guide's own list)
+  if (cut || r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth) { b.scrollIntoView({ block: 'center', inline: 'center' }); r = b.getBoundingClientRect(); }
   const q = e.getBoundingClientRect(), z = q.width * q.height > 16 && q.width <= r.width + 1 ? q : r, a = z.left + z.width / 2, c = z.top + z.height / 2, w = window.visualViewport || { offsetLeft: 0, offsetTop: 0, width: innerWidth };
   if (a > 0 && c > 0 && a < innerWidth && c < innerHeight && hits(document.elementFromPoint(a, c), b)) { if (C.mark) C.mark.tap = b; return say({ k: 'tap', x: (a - w.offsetLeft) / w.width, y: (c - w.offsetTop) / w.width }); } press(e);
 }
@@ -322,12 +324,25 @@ function live() {
 }
 
 // 👆 the viewer's turn: he signs in, or presses the channel himself. Seen here only: the last thing he pressed (its words, never a field), and when he is through
-addEventListener('click', e => { if (C && C.mode === 'hand' && e.isTrusted && e.target.closest && !e.target.closest('input,textarea,select,form')) { const p = e.target.closest('a,button,[role=button],[role=tab],[role=link],li') || e.target, t = text(p) || (p.querySelector('img') || {}).alt || ''; pressed = [...pressed, t.length < 60 ? t : ''].slice(-6); const g = sign(e.target); signs = [...signs, JSON.stringify(g)].slice(-4); C.pick = { t: performance.now(), pic: g.f || g.m < 3 ? 1 : 0 }; } }, true);   // (one of several alike, with no picture: a tab, whose first channel plays by itself; anything else is the channel, or its play button)
+// Many guides draw themselves anew under the finger, and then no click is ever told: the touch itself is enough. What he pressed is told to the app at once, since the page may go to another one
+let down = null; const ours = e => C && C.mode === 'hand' && e.isTrusted && e.target.closest && !e.target.closest('input,textarea,select,form');
+const mark = e => { const p = e.closest('a,button,[role=button],[role=tab],[role=link],li') || e, t = text(p) || (p.querySelector('img') || {}).alt || ''; return { t: t.length < 60 ? t : '', g: sign(e) }; };
+const took = d => { down = null; pressed = [...pressed, d.t].slice(-6); signs = [...signs, JSON.stringify(d.g)].slice(-4); C.pick = { t: performance.now(), pic: d.g.f || d.g.m < 3 ? 1 : 0 }; say({ k: 'hit', t: d.t, all: pressed.filter(Boolean), sg: signs }); };
+addEventListener('pointerdown', e => { if (!ours(e)) return; const d = down = mark(e.target); setTimeout(() => { if (down === d) took(d); }, 900); }, true); addEventListener('pointercancel', () => { down = null; }, true);
+addEventListener('click', e => { if (ours(e)) took(down || mark(e.target)); }, true);   // (one of several alike, with no picture: a tab, whose first channel plays by itself; anything else is the channel, or its play button)
 addEventListener('focusin', e => { const f = e.target; if (C && C.mode === 'hand' && f && ((f.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|range|file|color|image|reset|hidden)$/.test(f.type)) || f.tagName === 'TEXTAREA' || f.isContentEditable)) { const r = f.getBoundingClientRect(); say({ k: 'field', on: 1, pw: f.type === 'password', low: r.top + r.height / 2 > innerHeight * .5 }); } }, true);
 addEventListener('focusout', () => { if (C && C.mode === 'hand') say({ k: 'field', on: 0 }); }, true);
 const GATE = () => /(^|[\/_-])(sign-?in|log-?in|sign-?up|auth|otp|verify)([\/_-]|$)/i.test(location.pathname);
+/** the list under the pointer goes up or down (a guide's own list, which the page's scrolling does not move): what scrolls there, else in that column, else the biggest one with room left, else the page */
+function roll(r) {
+  const X = Math.min(.99, Math.max(.01, r.x)) * innerWidth, dy = r.y2 * innerHeight, room = e => { const s = getComputedStyle(e), h = e.scrollHeight - e.clientHeight; return h > 8 && e.clientHeight > 60 && (e === document.scrollingElement || /auto|scroll|overlay/.test(s.overflowY)) && (dy > 0 ? e.scrollTop < h - 2 : e.scrollTop > 1); };
+  let t = null; for (const y of [r.y, .5, .7, .3]) { for (let e = document.elementFromPoint(X, Math.min(.99, Math.max(.01, y)) * innerHeight); e && !t; e = e.parentElement) if (e !== document.scrollingElement && e !== document.body && room(e)) t = e; if (t) break; }
+  if (!t) t = [...document.querySelectorAll('div,ul,ol,section,aside,main,nav')].filter(e => seen(e) && room(e)).sort((a, b) => area(b) - area(a))[0]; const d = document.scrollingElement; if (!t && d && room(d)) t = d;
+  if (t) return t.scrollBy({ top: dy, behavior: Math.abs(r.y2) > .3 ? 'smooth' : 'auto' }); say({ k: 'rolled', dy: r.y2 });   // (nothing of this page: a frame's, or its end. The engine's own scrolling is tried)
+}
 function hand() {
-  cookies(); const v = videos().filter(v => plays(v) && endless(v) && area(v) > innerWidth * innerHeight * .1)[0]; up = v ? up + 1 : 0; if (!C.link && v && (C.fin || (up >= 4 && signs.length && performance.now() - C.pick.t > (C.pick.pic ? 4000 : 14000)))) return say({ k: 'his', u: location.href, press: pressed[pressed.length - 1] || '', all: pressed.filter(Boolean), sg: signs }); if (C.fin) { C.fin = 0; return say({ k: 'quit' }); }
+  cookies(); const v = videos().filter(v => plays(v) && endless(v) && area(v) > innerWidth * innerHeight * .1)[0]; up = v ? up + 1 : 0; if (!C.link && v && (C.fin || (up >= 4 && signs.length && performance.now() - C.pick.t > (C.pick.pic ? 4000 : 14000)))) return say({ k: 'his', u: location.href, press: pressed[pressed.length - 1] || '', all: pressed.filter(Boolean), sg: signs });
+  if (C.fin && !C.link && !C.sign && !GATE() && !asks()) { C.fin = 0; return say({ k: 'his', u: location.href, press: pressed[pressed.length - 1] || '', all: pressed.filter(Boolean), sg: signs, blind: videos().some(v => plays(v) && area(v) > 3e4) ? 0 : 1 }); } if (C.fin) { C.fin = 0; return say({ k: 'quit' }); }   // (he says it is through: what he pressed is kept also where its picture cannot be seen from here, in a frame)
   const open = all('input').some(field), here = !C.host || location.hostname === C.host || location.hostname.endsWith('.' + C.host), quiet = here && !document.hidden && document.readyState === 'complete' && !open && !GATE() && !asks();
   if (C.link && n > 3 && !open && much() < 600 && REFUSED.test(document.title + ' · ' + head())) return why('geo');
   if (C.link && !C.typed && here && !open) {   // he came to link his account: the page's own «log in» is pressed for him, once. A page with no such word, and nothing to fill, knows him already

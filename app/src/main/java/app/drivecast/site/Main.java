@@ -246,6 +246,8 @@ public class Main extends Activity implements Hand.Page {
             case "go": picked = true; own = m.optString("u"); now = brief(m.optString("t")); log("chose «" + now + "»"); go(m.optString("u")); f.title(title()); return;
             case "why": if (top) why(m.optString("code"), m); return;
             case "his": learn(m); return;
+            case "hit": hit = m; hitAt = base(String.valueOf(loaded)); return;   // what he pressed, told at once: the page may go to another one, which knows nothing of it
+            case "rolled": pan((int) (m.optDouble("dy") * v.getHeight())); return;
             case "signed": log("signed in" + (m.optInt("was") == 1 ? " before" : "")); if (link) { said("in"); linked(); return; } said("in"); Toast.makeText(this, "✅ تم الدخول — ينحفظ في هالتلفزيون", Toast.LENGTH_LONG).show(); open(); return;
             case "up": if (!top) post(port, "frame", p.sender == null ? "" : p.sender.url); if (!plays) log("picture " + took() + " after OK" + (stay ? ", on the same page" : "") + (m.has("s") ? " (" + m.optDouble("s") + " s on the page)" : "") + " · " + m.optInt("w")); up(); return;
             case "wait": if (plays && !paused) dry(true); return;
@@ -364,27 +366,33 @@ public class Main extends Activity implements Hand.Page {
     private void ask(String what) { try { sendBroadcast(new Intent("app.drivecast.SITE_ASK").setPackage(from).putExtra("what", what), "app.drivecast.SITE"); } catch (Throwable ignored) { } }
 
     /** the phone's page is told that it is his turn (and whether a field waits for letters) */
-    private void mine() { try { sendBroadcast(new Intent("app.drivecast.SITE_HAND").putExtra("on", hand.on() ? 1 : 0).putExtra("field", hand.typing() ? 1 : 0).putExtra("pw", secret ? 1 : 0).putExtra("site", site()), "app.drivecast.SITE"); } catch (Throwable ignored) { } }
+    private void mine() { try { sendBroadcast(new Intent("app.drivecast.SITE_HAND").putExtra("on", hand.on() ? 1 : 0).putExtra("field", hand.typing() ? 1 : 0).putExtra("pw", secret ? 1 : 0).putExtra("pick", signing ? 0 : 1).putExtra("site", site()), "app.drivecast.SITE"); } catch (Throwable ignored) { } }
 
     // ---- 👆 the viewer's turn
     private boolean seenPage; private String coming() { return "🔑 أفتح صفحة الدخول في " + site() + "…\n\n📱 جوالك يصير لمس وكتابة:\nالريموت  ←  🔑 حساباتي"; }
     private void turn(boolean sign) {
-        s.setActive(true); signing = sign; typed = false; told = false; f.menu(false); f.list(false); f.gone(); if (seenPage) f.uncover(false); else { veil(coming()); h.postDelayed(() -> { if (hand.on()) f.uncover(false); }, 20000); }   // (words until the page has something on it: a small box takes its time)
+        s.setActive(true); hit = null; signing = sign; typed = false; told = false; f.menu(false); f.list(false); f.gone(); if (seenPage) f.uncover(false); else { veil(coming()); h.postDelayed(() -> { if (hand.on()) f.uncover(false); }, 20000); }   // (words until the page has something on it: a small box takes its time)
         handAt = SystemClock.elapsedRealtime(); v.setFocusable(true); v.setFocusableInTouchMode(true); v.requestFocus();
-        hand.show(sign ? "🔑 ادخل بحسابك في " + site() + " مرة وحدة   ·   📱 من ريموت الجوال: لمس وكتابة   ·   رجوع = خلّصت" : "اضغط القناة نفسها (أو زر التشغيل)، ولما تشتغل: رجوع = خلّصت، وأحفظها   ·   الأسهم تحرّك المؤشر · OK يضغط   ·   📱 أو من ريموت الجوال"); setup(); mine(); log(sign ? "signing in" : "by hand");
+        hand.show(sign ? "🔑 ادخل بحسابك في " + site() + " مرة وحدة   ·   📱 من ريموت الجوال: لمس وكتابة   ·   رجوع = خلّصت" : "👆 حط المؤشر على قناتك واضغط OK، ولما تشتغل: رجوع = أحفظها   ·   قنوات أكثر: انزل بالسهم لآخر الشاشة أو زر CH   ·   📱 أو من ريموت الجوال"); setup(); mine(); log(sign ? "signing in" : "by hand");
     }
     private void leave() { if (!hand.on()) return; hand.hide(); mine(); v.clearFocus(); v.setFocusable(false); v.setFocusableInTouchMode(false); handAt = SystemClock.elapsedRealtime(); }
     /** the press led nowhere else: the same page has to be pressed on the next time too */
     private boolean same(String u) { return base(u).equals(base(ep().optString("url"))); }
+    private JSONObject hit; private String hitAt = "";
     private void learn(JSONObject m) {
-        String u = m.optString("u"), t = m.optString("press"); log("by hand: " + place(u) + " «" + t + "»");
+        try { if (hit != null && (m.optJSONArray("sg") == null || m.getJSONArray("sg").length() == 0)) m.put("sg", hit.optJSONArray("sg")).put("press", hit.optString("t")).put("all", hit.optJSONArray("all")); } catch (JSONException ignored) { } hit = null;
+        boolean blind = m.optInt("blind") == 1, none = m.optJSONArray("sg") == null || m.optJSONArray("sg").length() == 0;
+        if (blind && none && same(m.optString("u"))) { log("by hand: nothing was pressed"); leave(); Toast.makeText(this, "ما ضغطت أي قناة، فما حفظت شي", Toast.LENGTH_LONG).show(); open(); return; }
+        String u = m.optString("u"), t = m.optString("press"); log("by hand: " + place(u) + " «" + t + "»" + (blind ? " (its picture not seen from here)" : ""));
         if (!ep().has("want") && web(u)) try { kept().edit().putString(key(), new JSONObject().put("u", u).put("press", u.replaceAll("#dcsite.*", "").equals(ep().optString("url").replaceAll("#dcsite.*", "")) ? t : "").put("sg", same(u) && m.optJSONArray("sg") != null ? m.getJSONArray("sg") : new JSONArray()).toString()).apply(); } catch (JSONException ignored) { }
         else { JSONArray a = m.optJSONArray("all"), b = new JSONArray(); for (int k = a == null ? 0 : Math.max(0, a.length() - 4); a != null && k < a.length(); k++) if (a.optString(k).length() > 1) b.put(a.optString(k)); if (b.length() > 0) kept().edit().putString("nudge:" + ep().optString("site"), b.toString()).apply(); }   // a match: its page is new every time, what he pressed on it is not
-        leave(); step = 99; picked = true; setup(); up(); Toast.makeText(this, "👍 حفظت الطريقة — المرة الجاية تفتح بنفسها", Toast.LENGTH_LONG).show();
+        leave(); if (blind) { stay = false; plays = false; Toast.makeText(this, "👍 حفظت القناة — أفتحها الحين بنفسي", Toast.LENGTH_LONG).show(); loaded = ""; open(); return; } step = 99; picked = true; setup(); up(); Toast.makeText(this, "👍 حفظت الطريقة — المرة الجاية تفتح بنفسها", Toast.LENGTH_LONG).show();
     }
     @Override public void press(float x, float y) { long t = SystemClock.uptimeMillis(); for (int a : new int[] { MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP }) { MotionEvent e = MotionEvent.obtain(t, t + (a == MotionEvent.ACTION_DOWN ? 0 : 60), a, x, y, 0); e.setSource(InputDevice.SOURCE_TOUCHSCREEN); v.dispatchTouchEvent(e); e.recycle(); } }
     @Override public void over(float x, float y) { }
-    @Override public void scroll(int dy) { GeckoSession q = pop != null ? pop : s; q.getPanZoomController().scrollBy(ScreenLength.zero(), ScreenLength.fromPixels(dy)); }
+    /** the list under the pointer (a guide's channels are in a list of their own); where the page has none, the page */
+    @Override public void scroll(int dy) { float[] at = hand.at(); int w = Math.max(1, v.getWidth()), q = Math.max(1, v.getHeight()); if (pop != null || port == null) { pan(dy); return; } try { post(port, "roll", new JSONObject().put("x", at[0] / w).put("y", at[1] / q).put("y2", dy / (double) q)); } catch (JSONException e) { pan(dy); } }
+    private void pan(int dy) { GeckoSession q = pop != null ? pop : s; q.getPanZoomController().scrollBy(ScreenLength.zero(), ScreenLength.fromPixels(dy)); }
     @Override public void type(String t) {
         if (!typed) { typed = true; setup(); } SessionTextInput q = (pop != null ? pop : s).getTextInput(); KeyEvent[] l = KeyCharacterMap.load(KeyCharacterMap.VIRTUAL_KEYBOARD).getEvents(t.toCharArray()); if (l == null) { post(port, "ins", t); return; }
         for (KeyEvent e : l) if (e.getAction() == KeyEvent.ACTION_DOWN) q.onKeyDown(e.getKeyCode(), e); else q.onKeyUp(e.getKeyCode(), e);
@@ -479,12 +487,11 @@ public class Main extends Activity implements Hand.Page {
     }
     @Override public void onPictureInPictureModeChanged(boolean on, android.content.res.Configuration c) { super.onPictureInPictureModeChanged(on, c); f.small(on); if (!on && !isFinishing()) f.show(3000); }
     @Override protected void onDestroy() { super.onDestroy(); if (f != null) f.end(); if (warm) try { s.close(); } catch (Throwable ignored) { } if (heardPhone) try { unregisterReceiver(phone); } catch (Throwable ignored) { } }
-    /** 🪶 left, on a TV with room to spare: the engine (nothing open in it) waits half an hour, so that the next page starts at once (1 Jan: «بطء في التحميل»: each one opened from the home started the engine anew, seconds on
-     *  a TV's processor); the TV takes its memory whenever it needs it. Where there is no room, it goes at once */
-    private boolean warm; private boolean roomy() { try { android.app.ActivityManager.MemoryInfo m = new android.app.ActivityManager.MemoryInfo(); ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(m); return !m.lowMemory && m.availMem > 900L << 20; } catch (Throwable t) { return false; } }
+    /** 🪶 left: the engine goes at once, whatever room the TV has. Kept for half an hour (v16, 1 Jan) it went on using most of a processor's core and hundreds of MB behind the channel, the episode or Stremio's film that came after it */
+    private boolean warm;
     // left in any way: where it stopped is told, and the engine's memory goes back to the TV at once — but a sign-in made a moment ago is first written down by the engine
     @Override protected void onStop() {
         super.onStop(); h.removeCallbacksAndMessages(null); report(); if (live) logs(); if (!leaving) ask("bye"); if (hand != null && hand.on()) { hand.hide(); mine(); } finish(); try { if (pop != null) pop.close(); if (s != null) { s.setActive(false); s.loadUri("about:blank"); } } catch (Throwable ignored) { }
-        warm = roomy(); exitIn(warm ? 1800000 : link || handAt > 0 && SystemClock.elapsedRealtime() - handAt < 20000 ? 7000 : 300);   // (what a site keeps of his signing in is written down first)
+        exitIn(link || handAt > 0 && SystemClock.elapsedRealtime() - handAt < 20000 ? 7000 : 300);   // (what a site keeps of his signing in is written down first)
     }
 }
