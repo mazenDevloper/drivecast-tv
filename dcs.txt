@@ -1,0 +1,12 @@
+--------- beginning of main
+01-01 09:19:38.116  3716  3716 I DCS     : === Sharjah
+01-01 09:19:40.420  3738  3738 I DCS     : engine started in 1316 ms
+01-01 09:19:40.423  3738  3738 I DCS     : open maraya.sba.net.ae/live/2
+01-01 09:19:46.520  3738  3738 I DCS     : its words are here after 4.2 s
+01-01 09:19:53.232  3738  3738 I DCS     : it is the one asked for: the page says so
+01-01 09:19:53.233  3738  3738 I DCS     : picture 12.8 s after OK (11.0 s on the page) · 640
+01-01 09:19:53.267  3738  3738 I DCS     : time: answered 0.7 · its page 1.0 · ours 1.8 · 89 scripts until 10.1 (6774 KB, 0 kept here) · stream asked 10.2, had 10.6 · its first part 11.1–12.2 · picture 12.8
+01-01 09:19:53.267  3738  3738 I DCS     : plays 42 s · sound · 360
+01-01 09:19:57.634  3738  3738 I DCS     : guide: fa54868ec464aabac5799c.png| شعار (1172 8) |قم بالتنزيل على Ap (645 893) |قم بالتنزيل على Go (514 893)
+01-01 09:19:57.635  3738  3738 I DCS     : its words: شعار · الرئيسية · تصفح · البرامج · الأفلام · المسلسلات · بودكاست · مباشر · واجهة الأطفال · البحث · تسجيل الدّخول · اشترك الآن · Video Player · Pause · Mute · Volume Level · Video Quality · Fullscreen · Share · قناة الشارقة الرياضية · إغلاق · المسابقات · مركز الدعم · سياسة الخصوصية · من نحن · شروط الاستخدام · تطبيقات · Twitter · Instagram · TikTok · قم بالتنزيل على App Store · 9+ · العربية · 0:45 · -:-:-
+01-01 09:20:13.746  3738  3738 I DCS     : plays 61 s · sound · 1080

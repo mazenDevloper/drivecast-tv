@@ -1,0 +1,313 @@
+## before
+  Processes:
+  Process Pid override:
+  Events logs (most recent at top):
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679410112)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679410112)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679420864)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679420864)
+    01-01 09:19:23 reclaimResourcesFromClientsPendingRemoval(pid 816)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679402944)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679402944)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 816)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 816)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679427696)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679427696)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679469248)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679469248)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679524912)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679524912)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679496912)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679496912)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679432960)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679432960)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679470928)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679470928)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+-- processes
+-- cpu
+-- frozen
+-- memory
+MemTotal:        6068740 kB
+MemFree:         1564252 kB
+MemAvailable:    4220376 kB
+## while it plays
+  Processes:
+    Pid: 5502
+      Client:
+        Id: 135395679419184
+        Name: c2.goldfish.h264.decoder
+        Resources:
+          non-secure-codec/video-codec:[]:1
+          battery/video-codec:[]:1
+  Process Pid override:
+  Events logs (most recent at top):
+    01-01 09:19:52 addResource(pid 5502, clientId 135395679419184, resources battery/video-codec:[]:1 )
+    01-01 09:19:52 addResource(pid 5502, clientId 135395679419184, resources graphic-memory/unspecified:[]:0 )
+    01-01 09:19:52 addResource(pid 5502, clientId 135395679419184, resources non-secure-codec/video-codec:[]:1 )
+    01-01 09:19:52 reclaimResourcesFromClientsPendingRemoval(pid 5502)
+    01-01 09:19:52 reclaimResourcesFromClientsPendingRemoval(pid 5502)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679410112)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679410112)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679420864)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679420864)
+    01-01 09:19:23 reclaimResourcesFromClientsPendingRemoval(pid 816)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679402944)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679402944)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 816)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 816)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679427696)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679427696)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679469248)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679469248)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679524912)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679524912)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679496912)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679496912)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679432960)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679432960)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679470928)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679470928)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+-- processes
+ 3738 379228 R<    app.drivecast.site
+ 3907  94996 S     app.drivecast.site:crashhelper_disable_art_image_
+ 3970 196104 S<    app.drivecast.site:gpu_disable_art_image_
+ 4019 195748 S     app.drivecast.site:sandboxed_tab_disable_art_image_23
+ 4125 442204 S<    app.drivecast.site:sandboxed_tab_disable_art_image_8
+ 4170 182036 S     app.drivecast.site:sandboxed_tab_disable_art_image_27
+ 5481 126944 S<    app.drivecast.site:utility_disable_art_image_
+ 5502 113776 S<    app.drivecast.site:media
+-- cpu
+ 3970 u0_a145      10 -10  14G 192M  97M S 57.1   3.2   0:16.08 app.drivecast.site:gpu_disable_art_image_
+ 5502 u0_a145      10 -10  14G 111M  63M S 25.0   1.8   0:03.86 app.drivecast.site:media
+ 4125 u0_a145      10 -10  17G 431M 159M S 17.8   7.2   0:06.62 app.drivecast.site:sandboxed_tab_disable_art_image_8
+ 3738 u0_a145      10 -10  17G 371M 198M S 14.2   6.2   0:09.75 app.drivecast.site
+ 5481 u0_a145      10 -10  14G 124M  74M S  0.0   2.0   0:00.05 app.drivecast.site:utility_disable_art_image_
+ 4170 u0_a145      20   0  17G 178M 110M S  0.0   2.9   0:00.11 app.drivecast.site:sandboxed_tab_disable_art_image_27
+ 4019 u0_a145      20   0  17G 191M 119M S  0.0   3.2   0:00.20 app.drivecast.site:sandboxed_tab_disable_art_image_23
+ 3907 u0_a145      20   0  14G  93M  50M S  0.0   1.5   0:00.03 app.drivecast.site:crashhelper_disable_art_image_
+ 3970 u0_a145      10 -10  14G 192M  97M S 60.3   3.2   0:16.24 app.drivecast.site:gpu_disable_art_image_
+ 3738 u0_a145      10 -10  17G 370M 198M S 32.6   6.2   0:09.79 app.drivecast.site
+ 4125 u0_a145      10 -10  17G 441M 159M S 14.8   7.4   0:06.67 app.drivecast.site:sandboxed_tab_disable_art_image_8
+ 5502 u0_a145      10 -10  14G 111M  63M S 11.3   1.8   0:03.93 app.drivecast.site:media
+ 5481 u0_a145      10 -10  14G 124M  74M S  0.0   2.0   0:00.05 app.drivecast.site:utility_disable_art_image_
+ 4170 u0_a145      20   0  17G 178M 110M S  0.0   2.9   0:00.11 app.drivecast.site:sandboxed_tab_disable_art_image_27
+ 4019 u0_a145      20   0  17G 191M 119M S  0.0   3.2   0:00.20 app.drivecast.site:sandboxed_tab_disable_art_image_23
+ 3907 u0_a145      20   0  14G  93M  50M S  0.0   1.5   0:00.03 app.drivecast.site:crashhelper_disable_art_image_
+-- frozen
+-- memory
+MemTotal:        6068740 kB
+MemFree:          646800 kB
+MemAvailable:    3540380 kB
+## 5 s after leaving
+  Processes:
+    Pid: 5502
+    Pid: 6317
+  Process Pid override:
+  Events logs (most recent at top):
+    01-01 09:20:20 removeResource(pid 6317, clientId 135395679439568)
+    01-01 09:20:20 removeResource(pid 6317, clientId 135395679439568)
+    01-01 09:20:20 removeResource(pid 6317, clientId 135395679431392)
+    01-01 09:20:20 removeResource(pid 6317, clientId 135395679431392)
+    01-01 09:20:20 removeResource(pid 6317, clientId 135395679423552)
+    01-01 09:20:20 removeResource(pid 6317, clientId 135395679423552)
+    01-01 09:20:18 removeResource(pid 6317, clientId 135395679419520)
+    01-01 09:20:18 removeResource(pid 6317, clientId 135395679419520)
+    01-01 09:20:18 markClientForPendingRemoval(pid 6317, clientId 135395679419520)
+    01-01 09:20:18 addResource(pid 6317, clientId 135395679439568, resources non-secure-codec/video-codec:[]:1 )
+    01-01 09:20:18 reclaimResourcesFromClientsPendingRemoval(pid 6317)
+    01-01 09:20:18 addResource(pid 6317, clientId 135395679431392, resources non-secure-codec/video-codec:[]:1 )
+    01-01 09:20:18 reclaimResourcesFromClientsPendingRemoval(pid 6317)
+    01-01 09:20:18 addResource(pid 6317, clientId 135395679423552, resources non-secure-codec/video-codec:[]:1 )
+    01-01 09:20:18 reclaimResourcesFromClientsPendingRemoval(pid 6317)
+    01-01 09:20:18 reclaimResourcesFromClientsPendingRemoval(pid 6317)
+    01-01 09:20:18 removeResource(pid 5502, clientId 135395679419184)
+    01-01 09:20:18 overridePid(originalPid 5502, newPid -1)
+    01-01 09:19:52 addResource(pid 5502, clientId 135395679419184, resources battery/video-codec:[]:1 )
+    01-01 09:19:52 addResource(pid 5502, clientId 135395679419184, resources graphic-memory/unspecified:[]:0 )
+    01-01 09:19:52 addResource(pid 5502, clientId 135395679419184, resources non-secure-codec/video-codec:[]:1 )
+    01-01 09:19:52 reclaimResourcesFromClientsPendingRemoval(pid 5502)
+    01-01 09:19:52 reclaimResourcesFromClientsPendingRemoval(pid 5502)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679410112)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679410112)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679420864)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679420864)
+    01-01 09:19:23 reclaimResourcesFromClientsPendingRemoval(pid 816)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679402944)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679402944)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 816)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 816)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679427696)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679427696)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679469248)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679469248)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679524912)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679524912)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679496912)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679496912)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679432960)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679432960)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679470928)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679470928)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+-- processes
+ 3907  95156 S     app.drivecast.site:crashhelper_disable_art_image_
+ 6317 103492 S     app.drivecast.site:media
+-- cpu
+ 6317 u0_a145      20   0  14G 101M  58M S  0.0   1.7   0:00.06 app.drivecast.site:media
+ 3907 u0_a145      20   0  14G  93M  51M S  0.0   1.5   0:00.03 app.drivecast.site:crashhelper_disable_art_image_
+ 6317 u0_a145      20   0  14G 101M  58M S  0.5   1.7   0:00.06 app.drivecast.site:media
+ 3907 u0_a145      20   0  14G  93M  51M S  0.0   1.5   0:00.03 app.drivecast.site:crashhelper_disable_art_image_
+-- frozen
+-- memory
+MemTotal:        6068740 kB
+MemFree:         1232016 kB
+MemAvailable:    4108824 kB
+## 30 s after leaving
+  Processes:
+    Pid: 5502
+    Pid: 6317
+  Process Pid override:
+  Events logs (most recent at top):
+    01-01 09:20:20 removeResource(pid 6317, clientId 135395679439568)
+    01-01 09:20:20 removeResource(pid 6317, clientId 135395679439568)
+    01-01 09:20:20 removeResource(pid 6317, clientId 135395679431392)
+    01-01 09:20:20 removeResource(pid 6317, clientId 135395679431392)
+    01-01 09:20:20 removeResource(pid 6317, clientId 135395679423552)
+    01-01 09:20:20 removeResource(pid 6317, clientId 135395679423552)
+    01-01 09:20:18 removeResource(pid 6317, clientId 135395679419520)
+    01-01 09:20:18 removeResource(pid 6317, clientId 135395679419520)
+    01-01 09:20:18 markClientForPendingRemoval(pid 6317, clientId 135395679419520)
+    01-01 09:20:18 addResource(pid 6317, clientId 135395679439568, resources non-secure-codec/video-codec:[]:1 )
+    01-01 09:20:18 reclaimResourcesFromClientsPendingRemoval(pid 6317)
+    01-01 09:20:18 addResource(pid 6317, clientId 135395679431392, resources non-secure-codec/video-codec:[]:1 )
+    01-01 09:20:18 reclaimResourcesFromClientsPendingRemoval(pid 6317)
+    01-01 09:20:18 addResource(pid 6317, clientId 135395679423552, resources non-secure-codec/video-codec:[]:1 )
+    01-01 09:20:18 reclaimResourcesFromClientsPendingRemoval(pid 6317)
+    01-01 09:20:18 reclaimResourcesFromClientsPendingRemoval(pid 6317)
+    01-01 09:20:18 removeResource(pid 5502, clientId 135395679419184)
+    01-01 09:20:18 overridePid(originalPid 5502, newPid -1)
+    01-01 09:19:52 addResource(pid 5502, clientId 135395679419184, resources battery/video-codec:[]:1 )
+    01-01 09:19:52 addResource(pid 5502, clientId 135395679419184, resources graphic-memory/unspecified:[]:0 )
+    01-01 09:19:52 addResource(pid 5502, clientId 135395679419184, resources non-secure-codec/video-codec:[]:1 )
+    01-01 09:19:52 reclaimResourcesFromClientsPendingRemoval(pid 5502)
+    01-01 09:19:52 reclaimResourcesFromClientsPendingRemoval(pid 5502)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679410112)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679410112)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679420864)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679420864)
+    01-01 09:19:23 reclaimResourcesFromClientsPendingRemoval(pid 816)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679402944)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679402944)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 816)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 816)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679427696)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679427696)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679469248)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679469248)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679524912)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679524912)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679496912)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679496912)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679432960)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679432960)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679470928)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679470928)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+-- processes
+ 3907  95152 S     app.drivecast.site:crashhelper_disable_art_image_
+ 6317 103372 S     app.drivecast.site:media
+-- cpu
+ 6317 u0_a145      20   0  14G 101M  59M S  0.0   1.7   0:00.07 app.drivecast.site:media
+ 3907 u0_a145      20   0  14G  93M  51M S  0.0   1.5   0:00.03 app.drivecast.site:crashhelper_disable_art_image_
+ 6317 u0_a145      20   0  14G 101M  59M S  0.0   1.7   0:00.07 app.drivecast.site:media
+ 3907 u0_a145      20   0  14G  93M  51M S  0.0   1.5   0:00.03 app.drivecast.site:crashhelper_disable_art_image_
+-- frozen
+-- memory
+MemTotal:        6068740 kB
+MemFree:         1239588 kB
+MemAvailable:    4120228 kB
+## 90 s after leaving
+  Processes:
+    Pid: 5502
+    Pid: 6317
+  Process Pid override:
+  Events logs (most recent at top):
+    01-01 09:20:20 removeResource(pid 6317, clientId 135395679439568)
+    01-01 09:20:20 removeResource(pid 6317, clientId 135395679439568)
+    01-01 09:20:20 removeResource(pid 6317, clientId 135395679431392)
+    01-01 09:20:20 removeResource(pid 6317, clientId 135395679431392)
+    01-01 09:20:20 removeResource(pid 6317, clientId 135395679423552)
+    01-01 09:20:20 removeResource(pid 6317, clientId 135395679423552)
+    01-01 09:20:18 removeResource(pid 6317, clientId 135395679419520)
+    01-01 09:20:18 removeResource(pid 6317, clientId 135395679419520)
+    01-01 09:20:18 markClientForPendingRemoval(pid 6317, clientId 135395679419520)
+    01-01 09:20:18 addResource(pid 6317, clientId 135395679439568, resources non-secure-codec/video-codec:[]:1 )
+    01-01 09:20:18 reclaimResourcesFromClientsPendingRemoval(pid 6317)
+    01-01 09:20:18 addResource(pid 6317, clientId 135395679431392, resources non-secure-codec/video-codec:[]:1 )
+    01-01 09:20:18 reclaimResourcesFromClientsPendingRemoval(pid 6317)
+    01-01 09:20:18 addResource(pid 6317, clientId 135395679423552, resources non-secure-codec/video-codec:[]:1 )
+    01-01 09:20:18 reclaimResourcesFromClientsPendingRemoval(pid 6317)
+    01-01 09:20:18 reclaimResourcesFromClientsPendingRemoval(pid 6317)
+    01-01 09:20:18 removeResource(pid 5502, clientId 135395679419184)
+    01-01 09:20:18 overridePid(originalPid 5502, newPid -1)
+    01-01 09:19:52 addResource(pid 5502, clientId 135395679419184, resources battery/video-codec:[]:1 )
+    01-01 09:19:52 addResource(pid 5502, clientId 135395679419184, resources graphic-memory/unspecified:[]:0 )
+    01-01 09:19:52 addResource(pid 5502, clientId 135395679419184, resources non-secure-codec/video-codec:[]:1 )
+    01-01 09:19:52 reclaimResourcesFromClientsPendingRemoval(pid 5502)
+    01-01 09:19:52 reclaimResourcesFromClientsPendingRemoval(pid 5502)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679410112)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679410112)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679420864)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679420864)
+    01-01 09:19:23 reclaimResourcesFromClientsPendingRemoval(pid 816)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679402944)
+    01-01 09:19:23 removeResource(pid 816, clientId 135395679402944)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 816)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 816)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679427696)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679427696)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679469248)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679469248)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679524912)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679524912)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679496912)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679496912)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679432960)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679432960)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679470928)
+    01-01 09:19:22 removeResource(pid 551, clientId 135395679470928)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+    01-01 09:19:22 reclaimResourcesFromClientsPendingRemoval(pid 551)
+-- processes
+-- cpu
+-- frozen
+-- memory
+MemTotal:        6068740 kB
+MemFree:         1286804 kB
+MemAvailable:    4172548 kB
