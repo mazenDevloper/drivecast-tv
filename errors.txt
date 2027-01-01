@@ -1,0 +1,36 @@
+01-01 09:20:10.628  3632  3812 I GeckoSession: zerdatime 56256 - chrome startup finished
+01-01 09:20:11.306  3632  3632 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@1429042
+01-01 09:20:12.154  3632  3632 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/mix?a=1
+01-01 09:20:12.903  4063  4111 E Isolated Web Content: [JavaScript Error: "ReferenceError: late is not defined" {file: "http://10.0.2.2:8123/mix?a=1" line: 9}]
+01-01 09:20:16.981  3632  3632 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:20:16.982  3632  3632 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:20:44.363  5554  5576 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 09:20:44.679  5271  5443 I GeckoSession: zerdatime 90306 - chrome startup finished
+01-01 09:20:44.956  5271  5271 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@99bdabc
+01-01 09:20:45.512  5271  5271 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/mix?kind=ad
+01-01 09:20:46.305  5852  5886 E Isolated Web Content: [JavaScript Error: "ReferenceError: late is not defined" {file: "http://10.0.2.2:8123/mix?kind=ad" line: 9}]
+01-01 09:20:47.992  5271  5271 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:20:48.006  5271  5271 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:21:04.418  6442  6477 I GeckoSession: zerdatime 110046 - chrome startup finished
+01-01 09:21:04.721  6442  6442 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@1429042
+01-01 09:21:05.246  6442  6442 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/mix?kind=stuck
+01-01 09:21:06.022  6660  6677 E Isolated Web Content: [JavaScript Error: "ReferenceError: late is not defined" {file: "http://10.0.2.2:8123/mix?kind=stuck" line: 9}]
+01-01 09:21:08.217  6776  6794 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 09:21:10.126  6442  6442 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:21:10.126  6442  6442 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:21:38.540  7524  7599 I GeckoSession: zerdatime 144168 - chrome startup finished
+01-01 09:21:38.706  7524  7524 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@1429042
+01-01 09:21:39.349  7524  7524 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/day
+01-01 09:21:43.542  7524  7524 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/day/live/neom-vs-al-ahli-303
+01-01 09:21:43.680  7524  7524 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:21:43.680  7524  7524 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:21:59.594  8023  8047 I GeckoSession: zerdatime 165221 - chrome startup finished
+01-01 09:21:59.845  8023  8023 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@1429042
+01-01 09:22:00.268  8023  8023 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/day?gone=1
+01-01 09:22:25.256  8391  8415 I GeckoSession: zerdatime 190884 - chrome startup finished
+01-01 09:22:25.569  8391  8391 I WebExtension: releasePendingMessages: extension=dc@drivecast.app nativeApp=dc session=org.mozilla.geckoview.GeckoSession@1429042
+01-01 09:22:25.914  8391  8391 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/day/live/neom-vs-al-ahli-303?now=al-nassr-vs-al-hilal-301
+01-01 09:22:25.973  8391  8391 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/day/live/al-nassr-vs-al-hilal-301
+01-01 09:22:25.975  8391  8391 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:22:25.975  8391  8391 D GeckoSession: handleMessage: GeckoView:ContentPermission
+01-01 09:22:32.581  8391  8391 D GeckoSession: handleMessage GeckoView:LocationChange uri=http://10.0.2.2:8123/day?gone=1

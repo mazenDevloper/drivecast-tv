@@ -1,0 +1,72 @@
+--------- beginning of main
+01-01 09:20:07.300  3592  3592 I DCS     : === Dubai Sports 1, racing plays by itself
+01-01 09:20:11.306  3632  3632 I DCS     : engine started in 2284 ms
+01-01 09:20:11.315  3632  3632 I DCS     : open 10.0.2.2/mix
+01-01 09:20:12.562  3632  3632 I DCS     : its words are here after 0.3 s
+01-01 09:20:15.901  3632  3632 I DCS     : pressed «Dsports 1 1280 x 720 v 2»
+01-01 09:20:17.619  3632  3632 I DCS     : it is the one asked for: the page says so
+01-01 09:20:17.620  3632  3632 I DCS     : picture 6.3 s after OK (5.3 s on the page) · 640
+01-01 09:20:17.630  3632  3632 I DCS     : time: answered 0.3 · its page 0.8 · ours 0.9 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 6.2
+01-01 09:20:17.630  3632  3632 I DCS     : plays 0 s · sound · 360
+01-01 09:20:22.677  3632  3632 I DCS     : guide: Dsports_1_1280x720_v2.png (320 580) SamaTV_1280x720_v2.png (37 60) Dsports_2_1280x720_v2.png (37 148) Racing_2_1280x720_v2.png (37 236) Dsports_1_1280x720_v2.png (37 324) Racing_1_1280x720_v2.png (37 412)
+01-01 09:20:22.680  3632  3632 I DCS     : one of them: img. < div.row < div. < body.__dca < html.
+01-01 09:20:22.681  3632  3632 I DCS     : its words: البث المباشر · Dsports 1 1280 x 720 v 2 · SamaTV 1280 x 720 v 2 · Dsports 2 1280 x 720 v 2 · Racing 2 1280 x 720 v 2 · Racing 1 1280 x 720 v 2
+01-01 09:20:29.812  4413  4413 I DCS     : === Dubai Sports 2, on the same page
+01-01 09:20:29.939  3632  3632 I DCS     : on its page: دبي الرياضية 2
+01-01 09:20:30.105  3632  3632 I DCS     : its words are here after 0.2 s
+01-01 09:20:30.846  3632  3632 I DCS     : pressed «Dsports 2 1280 x 720 v 2»
+01-01 09:20:32.397  3632  3632 I DCS     : it is the one asked for: the page says so
+01-01 09:20:32.424  3632  3632 I DCS     : picture 2.5 s after OK, on the same page (2.4 s on the page) · 640
+01-01 09:20:32.441  3632  3632 I DCS     : plays 0 s · sound · 360
+01-01 09:20:42.123  5195  5195 I DCS     : === AD Sports 2, the news plays by itself
+01-01 09:20:44.956  5271  5271 I DCS     : engine started in 1451 ms
+01-01 09:20:44.961  5271  5271 I DCS     : open 10.0.2.2/mix
+01-01 09:20:46.011  5271  5271 I DCS     : its words are here after 0.3 s
+01-01 09:20:46.916  5271  5271 I DCS     : pressed «AD Sports 2»
+01-01 09:20:48.636  5271  5271 I DCS     : it is the one asked for: the page says so
+01-01 09:20:48.637  5271  5271 I DCS     : picture 3.7 s after OK (2.9 s on the page) · 640
+01-01 09:20:48.643  5271  5271 I DCS     : time: answered 0.1 · its page 0.6 · ours 0.7 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 3.7
+01-01 09:20:48.645  5271  5271 I DCS     : plays 0 s · sound · 360
+01-01 09:20:50.779  5271  5271 I DCS     : guide: 
+01-01 09:20:50.779  5271  5271 I DCS     : its words: البث المباشر · Sky News Arabia · AD Sports 1 · AD Sports 2 · AD Sports 2 Premium · Abu Dhabi TV
+01-01 09:21:02.589  6435  6435 I DCS     : === racing whatever is pressed
+01-01 09:21:04.722  6442  6442 I DCS     : engine started in 997 ms
+01-01 09:21:04.733  6442  6442 I DCS     : open 10.0.2.2/mix
+01-01 09:21:05.665  6442  6442 I DCS     : its words are here after 0.3 s
+01-01 09:21:09.003  6442  6442 I DCS     : pressed «Dsports 1 1280 x 720 v 2»
+01-01 09:21:10.566  6442  6442 I DCS     : another one plays: «قناة التجربة»
+01-01 09:21:12.548  6442  6442 I DCS     : pressed «Dsports 1 1280 x 720 v 2»
+01-01 09:21:16.602  6442  6442 I DCS     : pressed «Dsports 1 1280 x 720 v 2»
+01-01 09:21:20.824  6442  6442 I DCS     : clicked «Dsports 1 1280 x 720 v 2»
+01-01 09:21:26.018  6442  6442 I DCS     : page: {"k":"why","q":2,"code":"other","path":"10.0.2.2:8123\/mix","links":["\/mix"],"title":"قناة التجربة","video":["4\/0\/416\/0"],"words":"البث المباشر كلام الصفحة وما فيها كلام الصفحة وما فيها كلام الصفحة وما فيها كلام الصفحة وما فيها كلام الصفحة وما فيها كلام الصفحة وما فيها كلام الصفحة وما فيها كلام الصفحة وما فيها كلام الصفحة وما فيها كلام الصفحة وما فيها كلام الصفحة وما فيها كلام الصفحة وما فيها","buttons":["البث المباشر"]}
+01-01 09:21:26.018  6442  6442 I DCS     : answer other
+01-01 09:21:36.365  7500  7500 I DCS     : === Neom x Al-Ahli
+01-01 09:21:38.708  7524  7524 I DCS     : engine started in 1088 ms
+01-01 09:21:38.710  7524  7524 I DCS     : open 10.0.2.2/day
+01-01 09:21:43.424  7524  7524 I DCS     : lists 5 matches
+01-01 09:21:43.427  7524  7524 I DCS     : chose «نيوم × الأهلي مباشر»
+01-01 09:21:43.429  7524  7524 I DCS     : open 10.0.2.2/day/live/neom-vs-al-ahli-303
+01-01 09:21:44.172  7524  7524 I DCS     : it is the one asked for: the page says so
+01-01 09:21:44.172  7524  7524 I DCS     : picture 5.5 s after OK (0.1 s on the page) · 640
+01-01 09:21:44.242  7524  7524 I DCS     : time: answered 0.0 · its page 0.2 · ours 0.7 · 0 scripts until 0.0 (0 KB, 0 kept here) · picture 0.7
+01-01 09:21:44.244  7524  7524 I DCS     : plays 0 s · sound · 360
+01-01 09:21:48.887  7524  7524 I DCS     : guide: 
+01-01 09:21:48.890  7524  7524 I DCS     : its words: نيوم × الأهلي · sound 5
+01-01 09:21:57.900  8016  8016 I DCS     : === Neom x Al-Ahli, not there
+01-01 09:21:59.845  8023  8023 I DCS     : engine started in 924 ms
+01-01 09:21:59.852  8023  8023 I DCS     : open 10.0.2.2/day
+01-01 09:22:07.344  8023  8023 I DCS     : lists 3 matches
+01-01 09:22:15.347  8023  8023 I DCS     : page: {"k":"why","q":2,"code":"choose","path":"10.0.2.2:8123\/day","links":["\/day\/live\/al-nassr-vs-al-hilal-301","\/day\/live\/al-ahly-vs-petrojet-302","\/day\/live\/man-united-vs-leeds-305"],"title":"قناة التجربة","video":[],"words":"مباريات اليوم كل المباريات في مكان واحد. كل المباريات في مكان واحد. كل المباريات في مكان واحد. كل المباريات في مكان واحد. كل المباريات في مكان واحد. كل المباريات في مكان واحد. كل المباريات في مكان واحد. كل المباريات في مكان واحد. النصر × الهلال مباشرالأهلي × بتروجت مباشرمانشستر يونايتد × ليدز 18:00","buttons":["النصر × الهلال مباشر","الأهلي × بتروجت مباشر","مانشستر يونايتد × ليدز 18:00"]}
+01-01 09:22:15.348  8023  8023 I DCS     : answer choose
+01-01 09:22:23.644  8384  8384 I DCS     : === its address is another match now
+01-01 09:22:25.569  8391  8391 I DCS     : engine started in 971 ms
+01-01 09:22:25.570  8391  8391 I DCS     : open 10.0.2.2/day/live/neom-vs-al-ahli-303
+01-01 09:22:27.329  8391  8391 I DCS     : another one plays: «قناة التجربة»
+01-01 09:22:27.591  8391  8391 I DCS     : its words are here after 1.6 s
+01-01 09:22:32.022  8391  8391 I DCS     : page: {"k":"why","q":2,"code":"other","path":"10.0.2.2:8123\/day\/live\/al-nassr-vs-al-hilal-301","links":[],"title":"قناة التجربة","video":["4\/0\/230\/0"],"words":"النصر × الهلال silent 4","buttons":[]}
+01-01 09:22:32.023  8391  8391 I DCS     : answer other
+01-01 09:22:32.023  8391  8391 I DCS     : not on its own page: looked for on the site
+01-01 09:22:32.024  8391  8391 I DCS     : open 10.0.2.2/day
+01-01 09:22:39.615  8391  8391 I DCS     : lists 3 matches
+01-01 09:22:47.620  8391  8391 I DCS     : page: {"k":"why","q":2,"code":"choose","path":"10.0.2.2:8123\/day","links":["\/day\/live\/al-nassr-vs-al-hilal-301","\/day\/live\/al-ahly-vs-petrojet-302","\/day\/live\/man-united-vs-leeds-305"],"title":"قناة التجربة","video":[],"words":"مباريات اليوم كل المباريات في مكان واحد. كل المباريات في مكان واحد. كل المباريات في مكان واحد. كل المباريات في مكان واحد. كل المباريات في مكان واحد. كل المباريات في مكان واحد. كل المباريات في مكان واحد. كل المباريات في مكان واحد. النصر × الهلال مباشرالأهلي × بتروجت مباشرمانشستر يونايتد × ليدز 18:00","buttons":["النصر × الهلال مباشر","الأهلي × بتروجت مباشر","مانشستر يونايتد × ليدز 18:00"]}
+01-01 09:22:47.621  8391  8391 I DCS     : answer choose
