@@ -1355,7 +1355,8 @@ async function gtvMatchPlay(mi, off) {
 }
 /** 🎯 no channel is known for certain to carry it: those that may are named, and he chooses. Nothing plays by itself. always: with nothing to offer, it says so */
 function askCh(m, always) {
-  const seen = new Set(), l = matchLinks(m).filter(x => x.c && !x.sure && !x.local && certOf(m, x.want) < 2 && !seen.has(k1N(x.c.name)) && seen.add(k1N(x.c.name))).slice(0, 8).concat(MPINS().filter(c => !seen.has(k1N(c.name))).slice(0, 4).map(c => ({ c }))), t = `${m.home?.name || ''} × ${m.away?.name || ''}`;
+  const seen = new Set(), house = [...new Set(mChannels(m).filter(n => manyCh(n) && isArabChannel(n)).map(n => chEn(noTag(n))))].slice(0, 2).flatMap(n => [1, 2, 3, 4, 5].map(i => ({ want: n + ' ' + i, c: ownFor(n + ' ' + i) }))).filter(x => x.c);   // («beIN» with no number: its channels you have, by their numbers)
+  const l = [...matchLinks(m).filter(x => x.c && !x.sure && !x.local && certOf(m, x.want) < 2), ...house].filter(x => !seen.has(k1N(x.c.name)) && seen.add(k1N(x.c.name))).slice(0, 8).concat(MPINS().filter(c => !seen.has(k1N(c.name))).slice(0, 4).map(c => ({ c }))), t = `${m.home?.name || ''} × ${m.away?.name || ''}`;
   if (!l.length) { if (always) toast(`ما لقيت قناة مؤكدة لمباراة ${t}` + (mChannels(m)[0] ? ` («${chEn(mChannels(m)[0])}» مو في قوائمك)` : ''), 5000); return !!always; }
   CTX = { ask: l, b: document.activeElement }; $('#ctxLogo').src = ''; $('#ctxName').textContent = t + ' — ما أقدر أتأكد من قناتها، اختر:'; $('#ctxBody').innerHTML = l.map((x, k) => `<button class="f" data-ctx="ask:${k}"><i>📺</i>${esc(chEn(x.c.name))}</button>`).join('') + '<button class="f" data-ctx="later"><i>✕</i>رجوع</button>'; $('#ctx').classList.add('on'); $('#ctxBody .f').focus(); return true;
 }
@@ -4952,7 +4953,7 @@ const PLUS = n => /(^|[^a-z])plus([^a-z]|$)|\+/i.test(noTag(n).replace(/canal ?\
 /** is this channel of the lists the one named, and no other? */
 function sureCh(want, c) {
   if (!c || !c.name) return false; const a = k1N(noTag(want)), many = manyCh(want), eq = n => { const q = noTag(n); return !!q && k1N(q) === a && !(many && /\d/.test(hk(q))); };
-  if (!a || !(eq(c.name) || (c.en && eq(c.en)) || (sameChannel(want, c) >= 100 && PLUS(want) === PLUS(c.name)))) return false;   // («Sportitalia Plus» is not «Sportitalia»)
+  if (!a || !(eq(c.name) || (c.en && eq(c.en)) || (sameChannel(want, c) >= 100 && PLUS(want) === PLUS(c.name) && !(K4N.test(c.name) && !K4N.test(want) && !/\d/.test(hk(noTag(c.name))))))) return false;   // («Sportitalia Plus» is not «Sportitalia»)
   const w = chToks(want).cc, cc = chToks(c.name).cc || ccOf(c) || c.cc || ''; return !(w && !ARABCC.has(w) && (cc ? cc !== w : TWINS.test(a)));
 }
 /** what was said of this very match, by the best witness first: the channels' own guides, the day's page with the commentators, then 365Scores and the feed: [[names], …] */
@@ -5177,7 +5178,7 @@ function sxRest(off = 0, list = MLIST) {
   return out.sort(([a], [b]) => sxLive(b) - sxLive(a) || (sxT(a) || 0) - (sxT(b) || 0));
 }
 function lkGet(m) {
-  const k = mKey(m) + '|' + (m.timestamp || ''), e = LKC.get(k), src = [ILIST, ILIST.length, GSP, PINS, MYFAV, IFAV, EPG, YTLIVE, DYNCH, APPS, GSXR, COMM, SPG, (m.det || []).length + (m.channels || []).length, (MLIST || []).length];
+  const k = mKey(m) + '|' + (m.timestamp || ''), e = LKC.get(k), src = [ILIST, ILIST.length, GSP, PINS, MYFAV, IFAV, EPG, YTLIVE, DYNCH, APPS, GSXR, COMM, SPG, OWNIX, (m.det || []).length + (m.channels || []).length, (MLIST || []).length];
   if (e && e.st === m.status && Date.now() - e.t < 5 * 60e3 && e.src.every((x, i) => x === src[i])) return e;
   const n = { t: Date.now(), st: m.status, src }; LKC.set(k, n); if (LKC.size > 300) LKC.delete(LKC.keys().next().value); return n;
 }
@@ -5193,7 +5194,7 @@ function matchLinks(m) {
   }
   let yt = ys.map(c => ({ want: (c.lgn || c.name) + ' · YouTube', c, found: 1, sure: c.both ? 1 : 0 }));
   if (!ylg.length) yt = YTLG.filter(([, , re]) => re.test(m.league?.name || '')).map(([name, h]) => ({ want: name + ' · YouTube', c: { name: name + ' · YouTube', url: 'yt-live:' + h, logo: '', group: '▶️ دوريات على يوتيوب' }, found: 1, sure: 0 }));   // (whatever that league has on the air: it may be another match of it)
-  const pools = MPOOLS(), v = mChannels(m).filter(w => !NEWSCH.test(w)).map(want => { const hp = mpFind(want, pools); if (hp) return { want, c: hp, hand: 1 }; const pf = ok(want, prioFor(want, pools)); if (pf) return { want, c: pf }; const c = ok(want, bestFor(want, pools)); if (c) return { want, c }; const f = ok(want, carrierFind(want, pools)); if (f) return { want, c: f, found: 1 }; const z = ok(want, srchFor(want)) || ok(want, sureCh(want, pubGot(want)) ? pubGot(want) : null); return z ? { want, c: z, found: 1 } : { want, c: null }; });
+  const pools = MPOOLS(), v = mChannels(m).filter(w => !NEWSCH.test(w)).map(want => { const hp = mpFind(want, pools); if (hp) return { want, c: hp, hand: 1 }; const pf = ok(want, prioFor(want, pools)); if (pf) return { want, c: pf }; const c = ok(want, bestFor(want, pools)) || ok(want, ownFor(want)); if (c) return { want, c }; const f = ok(want, carrierFind(want, pools)); if (f) return { want, c: f, found: 1 }; const z = ok(want, srchFor(want)) || ok(want, sureCh(want, pubGot(want)) ? pubGot(want) : null); return z ? { want, c: z, found: 1 } : { want, c: null }; });
   for (const x of yt) if (!v.some(y => y.c && y.c.url === x.c.url)) v.unshift(x);
   // 🌍 the two sides' local sports channels join the carriers (after the named ones)
   for (const c of localChannels(m).filter(c => !THMDYN(c)).slice(0, 3)) if (!v.some(x => x.c && favKey(x.c) === favKey(c))) v.push({ want: '🌍 ' + c.name, c, local: 1 });
@@ -5320,6 +5321,8 @@ async function warmNames() {
         await calm(); if (window.__playing || document.hidden) return; const re = nameRe(w); let l = []; if (re) try { l = (await storeFind(re, 200)).filter(c => ownM(c) && k1N(c.name) === k).slice(0, 8); } catch (er) { swallow(er); } OWNX.set(k, { t: Date.now(), l }); } } } finally { warmNames.busy = 0; }
 }
 const readyRun = () => ownIxRun().then(warmNames).catch(swallow); setInterval(() => { if (!document.hidden && !window.__playing) readyRun(); }, 60e3); setTimeout(readyRun, 12e3);
+/** your own channel of that name, however it is written («Thmanayh-2-4K»), from the index made beforehand */
+const ownFor = n => { const l = (OWNIX.get(k1N(noTag(n))) || []).filter(c => sureCh(n, c)); return l.map((c, i) => [qRank(c, n), i, c]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2])[0] || null; };
 /** the channels of yours that carry the match, best first, at once: [{ channel…, altl: its other links }] */
 function fastRing(m, links) {
   if (!m || m.__sx) return []; if (!OWNIX.size) { const M = new Map(); for (const l of ownPools()) for (let i = 0; i < l.length && i < 1500; i++) ownPut(M, l[i]); OWNIX = M; }
@@ -5422,13 +5425,15 @@ async function rgLoad() {
 }
 window.remoteGoals = () => { if (Date.now() - RGAT > 4 * 60e3) rgLoad().catch(() => {}); return JSON.stringify({ g: RGOALS.map(x => ({ ...x, d: RGD[x.id] || 0 })), at: RGAT }); };
 window.remoteGoalPlay = id => { if (/^[\w-]{11}$/.test(String(id || '').trim())) { lastSet({ k: 'yt', id: String(id).trim(), t: '' }); TV.youtube(String(id).trim()); } };
+/** what the phone offers for a match: the channels known to carry it; with none, those that may, each with a question mark. Never its country's other channels among them */
+const rmLinks = m => { const l = matchLinks(m).filter(x => x.c), s = l.filter(x => x.sure); return s.length ? s : l.filter(x => !x.local); };
 window.remoteMatches = () => {
   if ((!MLIST || !MLIST.length) && Date.now() - (window.__rmAt || 0) > 60e3) { window.__rmAt = Date.now(); try { loadMatches(); } catch (e) { swallow(e); } }
   if ((MLIST || []).length && Date.now() - (window.__rmFix || 0) > 15e3) { window.__rmFix = Date.now(); liveFix(MLIST).catch(() => {}); }   // the next ask carries the new scores
   const ord = m => m.status === 'live' ? 0 : m.status === 'upcoming' ? 1 : 2;
   const out = (MLIST || []).map((m, i) => [m, i]).sort((x, y) => ord(x[0]) - ord(y[0]) || (ord(x[0]) === 2 ? y[0].timestamp - x[0].timestamp : 0)).slice(0, 50).map(([m, i]) => {
-    let v = []; if (m.status !== 'finished') try { v = matchLinks(m).filter(x => x.c); } catch (e) { swallow(e); }
-    const sx = v.find(x => x.sx && x.c); return { ...rmRow(m, i), ch: v.slice(0, 8).map(x => chEn(x.c.name)), cw: v.slice(0, 8).map(x => x.hand ? 1 : 0), bg: sx ? sx.c.bg || '' : '' };
+    let v = []; if (m.status !== 'finished') try { v = rmLinks(m); } catch (e) { swallow(e); }
+    const sx = v.find(x => x.sx && x.c); return { ...rmRow(m, i), ch: v.slice(0, 8).map(x => chEn(x.c.name) + (x.sure ? '' : ' ؟')), cw: v.slice(0, 8).map(x => x.hand ? 1 : 0), bg: sx ? sx.c.bg || '' : '' };
   });
   for (const x of out) { const m = MLIST[x.i], o = m && m.status !== 'finished' && offSoon(m) ? offOf(m)[0] : null; if (o) { x.off = o.s.sn; x.offin = offIn(o.s.k) ? 1 : 0; } }   // 🏛️ its broadcaster's own source, by name
   return JSON.stringify({ loading: !MLIST || !MLIST.length, m: out });
@@ -5738,8 +5743,9 @@ window.remoteCall = q => {
 };
 window.remotePlayMatch = (i, k) => {
   const m = MLIST && MLIST[i]; if (!m) return; if (+k === 90) return offGo(m, 1).catch(e => (swallow(e), false)).then(ok => ok || playMatch(i, 0, 0, 1));   // (the phone's «الرسمي»)
-  const v = matchLinks(m).filter(x => x.c); if (!v.length) return playMatch(i);
-  const c = v[Math.max(0, Math.min(+k || 0, v.length - 1))].c; return matchGo(m, { c, force: 1, pool: [c, ...v.map(x => x.c).filter(x => x !== c)] });
+  const v = rmLinks(m); if (!v.length) return playMatch(i);
+  const p = v[Math.max(0, Math.min(+k || 0, v.length - 1))], c = p.c; if (!p.sure) return playChannel([c], 0);   // (perhaps: he chose it by its name, and it is not said to be that match)
+  return matchGo(m, { c, force: 1, pool: [c, ...v.map(x => x.c).filter(x => x !== c)] });
 };
 function playMatch(i, other, looked, off) {
   const m = MLIST[i]; if (!m) return; if (m.status === 'finished' && !other) return goals(m); if (!other && !off && !looked && offOf(m).length && offSoon(m)) return offGo(m).catch(e => (swallow(e), false)).then(ok => ok || playMatch(MLIST.indexOf(m) >= 0 ? MLIST.indexOf(m) : i, other, looked, 1)); const say = t => { const n = $('#mnote'); if (n) n.textContent = t; toast(t, 5000); };
@@ -7297,7 +7303,7 @@ function offItems(o, m, eng) {
   const s = o.s, b = { live: 1, site: s.k, sname: s.sn, ...(offIn(s.k) ? { mine: 1 } : {}), ...(s.ua ? { ua: s.ua } : {}), ...(s.free ? { free: 1 } : {}), ...(s.app ? { app: s.app } : {}), ...(s.wait ? { wait: s.wait } : {}), ...(s.nudge ? { nudge: s.nudge } : {}) };
   if (s.list && !o.tv) { const want = m ? [m.home, m.away].map((t, i) => [...new Set([...offNames(t), ...(eng && eng[i] ? [eng[i]] : [])])]) : [], hit0 = m ? offHit(s, m, want) : '', hit = hit0 && Array.isArray(s.to) && liveNow(m) ? hit0.replace(String(s.to[0]), String(s.to[1])) : hit0; return [{ ...b, url: hit || s.url, page: s.url, ...(hit ? { direct: 1 } : {}), name: m ? `${m.home?.name || ''} × ${m.away?.name || ''}` : s.n, list: s.list, want, ...(m ? { at: m.timestamp || 0 } : {}) }]; }
   const l = (o.tv ? s.tv : s.ch).map(([n, ar, u, press, nudge, same]) => ({ ...b, en: n, url: u, name: ar || n, ...(Array.isArray(press) && press.length ? { press } : {}), ...(Array.isArray(nudge) && nudge.length ? { nudge } : {}), ...(same ? { same: String(same) } : {}) })), k = l.findIndex(x => k1N(x.en) === k1N(o.n || ''));
-  const pic = x => (x.nudge || x.press || []).filter(q => /^img:/.test(q)); for (const x of l) x.not = [...new Set([...l.filter(y => y !== x).flatMap(y => [y.en, y.name, ...pic(y)]), ...(s.others || [])])];   // 🎯 what the page is held to: this channel's names, and the others' of the same guide
+  const pic = x => (x.nudge || x.press || []).filter(q => /^img:/.test(q)); for (const x of l) if (pic(x).length) x.names = pic(x); for (const x of l) x.not = [...new Set([...l.filter(y => y !== x).flatMap(y => [y.en, y.name, ...pic(y)]), ...(s.others || [])])];   // 🎯 what the page is held to: this channel's names, and the others' of the same guide
   if (m && k < 0) return []; return k > 0 ? [l[k], ...l.filter((x, j) => j !== k)] : l;
 }
 let OFFB = null;   // what plays instead when the site does not: his own list's channel of the same match
