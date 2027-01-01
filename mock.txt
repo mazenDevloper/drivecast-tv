@@ -1,0 +1,9 @@
+mock on 8123
+GET /handy out
+GET /ch/24 out
+GET /handy out
+GET /ch/24 out
+GET /ch/24 out
+GET /handy out
+GET /ch/24 out
+GET /ch/24 out
