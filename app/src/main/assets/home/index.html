@@ -4977,7 +4977,7 @@ function certOf(m, n) {
   if (isOmL(m) && OMNM.test(n)) { const a = omNamed(m), s = omSlot(m); v = a ? (k1N(a) === k ? 2 : 0) : s ? (s.n && !s.q && k1N(s.n) === k ? 2 : 0) : sameHour(m).some(isOmL) ? 0 : 2; }
   else if (v === 2 && arab) { const r = said0(m).get(k).r; if (sameHour(m).some(x => { const h = said0(x).get(k); return h && h.v === 2 && h.r <= r; })) v = 1; }   // (one channel does not show two matches at once)
   else if (!v && arab && !manyCh(n) && !/\d/.test(hk(noTag(n))) && mChannels(m).filter(y => isArabChannel(y) && !NEWSCH.test(y)).length === 1 && !sameHour(m).some(x => mChannels(x).some(y => k1N(noTag(y)) === k))) v = 2;   // (its league's one channel, and no other match of it at that hour)
-  if (arab && !isOmL(m)) { const s = guideSays(m, n); if (s > 0) v = 2; else if (s < 0 && v) v = 1; }
+  if (arab && !isOmL(m)) { const s = guideSays(m, n); if (s > 0) v = 2; else if (s < 0 && v && (said0(m).get(k) || { r: 9 }).r > 1) v = 1; }   // (a guide may run an hour late: it does not outweigh the day's page nor the guides read together)
   C.set(k, v); return v;
 }
 // 🔗 every carrier of a match with the best channel of the lists for it (the ⭐ list first, a working one before one not checked)
