@@ -7,7 +7,7 @@ SRC = 'https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/pl
 UA = 'Mozilla/5.0 (Linux; Android 14; TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'
 # group → the channels: «name in the list[/another writing] [> the name to show]». One whose name is another channel's too (FOX Sports 1, beIN Xtra 1, the UK's Premier Sports) is shown under a name of its own: a match is never opened on it
 WANT = {
- '⚽ كرة قدم': 'FIFA+/FIFA +;FIFA+ Women;UEFA Champions League > UEFA Champions League FAST;CBS Sports Golazo Network;GFN Football;Sportitalia;Solocalcio;INTER 24/7;Real Madrid TV;Juventus Play;Bundesliga > Bundesliga FAST;Scottish Professional Football League;Sportdigital Free',
+ '⚽ كرة قدم': 'FIFA+/FIFA +;FIFA+ Women;UEFA Champions League > UEFA Champions League FAST;CBS Sports Golazo Network;GFN Football;Sportitalia;Solocalcio;INTER 24/7;Real Madrid TV;Juventus Play;Bundesliga > Bundesliga FAST;Scottish Professional Football League;Sportdigital Free;Ligue 1 TV;DFB Play TV',
  '🎾 تنس وبادل': 'Tennis+;SuperTennis;Tennis TV;Tennis Channel;Padel Time TV;MyPadel TV',
  '🏎️ محركات': 'Red Bull TV;Red Bull TV Motorsport;MotorRacing/Motor Racing > Motor Racing;MAVTV Motorsports Network;NASCAR Channel',
  '🏅 منوعة': "WedoTV Sports/wedotv Sports;World of Freesports - WoF > World of Freesports;More than Sports TV;Trace Sports Stars/TRACE Sport Stars/Trace Sport Stars;Sportface;Women's Sports Network;Womens Sport Channel;Unbeaten Sports Channel;Team USA TV;Stadium;CBS Sports HQ;NBC Sports NOW;FOX Sports > FOX Sports USA FAST;beIN SPORTS XTRA > beIN XTRA USA FAST;talkSPORT;Sports Live;Premier Sports > Premier Sports PH 1;Premier Sports 2 > Premier Sports PH 2;Strongman Champions League",
