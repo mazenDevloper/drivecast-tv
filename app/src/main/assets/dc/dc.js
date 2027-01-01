@@ -106,19 +106,23 @@ function sign(e) {
   const b = e.closest('a,button,[role=button],[role=tab],[role=link],li') || e, i = b.tagName === 'IMG' ? b : b.querySelector('img') || (e.tagName !== 'IMG' && e.parentElement && area(e.parentElement) < innerWidth * innerHeight * .15 ? e.parentElement.querySelector('img') : null), t = tidy(text(b)).slice(0, 60), l = like(b);
   return { t: t.length < 60 ? t : '', f: i ? (i.currentSrc || i.src || '').replace(/^https?:\/\/[^/]+|[?#].*$/g, '').slice(-90) : '', h: b.getAttribute('href') || '', d: b.id || b.getAttribute('data-testid') || '', g: b.tagName, n: l.indexOf(b), m: l.length };
 }
+/** of the places where one picture stands, the one in the guide's own line of channels */
+function lined(c) {
+  if (c.length < 2) return c[0] || null; const l = all('img').filter(seen), src = e => e.currentSrc || e.src, box = new Map(l.map(e => [e, e.getBoundingClientRect()]));
+  const line = e => { const r = box.get(e); return new Set(l.filter(o => { const q = box.get(o); return Math.abs(q.width - r.width) < 4 && (Math.abs(q.left - r.left) < 4 || Math.abs(q.top - r.top) < 4); }).map(src)).size; }; return c.map(e => [line(e), area(e), e]).sort((p, q) => q[0] - p[0] || p[1] - q[1])[0][2];
+}
 function kept(j) {
   let k; try { k = JSON.parse(j); } catch (e) { return null; } if (C && C.names.length && (clash(k.t) || clash(fileOf(k.f)))) { if (!C.forgot) { C.forgot = 1; say({ k: 'forget' }); } return null; }   // (another channel was pressed for this one that time)
   const up = i => i.closest('a,button,[role=button],[role=tab],[role=link],li') || i;
   if (k.h && k.h.length > 1 && !/^(#|javascript)/.test(k.h)) { const e = all('a[href]').find(a => a.getAttribute('href') === k.h && seen(a)); if (e) return e; }
-  if (k.f && k.f.length > 5) { const l = all('img').filter(i => (i.currentSrc || i.src || '').includes(k.f) && seen(i)), e = (k.t && l.find(i => tidy(text(up(i))) === k.t)) || (l.length < 3 || !k.t ? l[0] : null); if (e && (k.t || new Set(l.map(i => tidy(text(up(i))))).size < 2)) return up(e); }   // (one picture for many of them says nothing)
+  if (k.f && k.f.length > 5) { const l = all('img').filter(i => (i.currentSrc || i.src || '').includes(k.f) && seen(i)), t = k.t ? l.filter(i => tidy(text(up(i))) === k.t) : [], e = t.length ? lined(t) : l.length < 3 || !k.t ? lined(l) : null; if (e && (k.t || new Set(l.map(i => tidy(text(up(i))))).size < 2)) return up(e); }   // (one picture for many of them says nothing)
   if (k.t) { const e = words().filter(w => w[0] === k.t && seen(w[1])).map(w => w[1]).sort((a, b) => (b.tagName === k.g) - (a.tagName === k.g) || area(a) - area(b))[0]; if (e) return e; }
   if (k.d) { const l = all('[data-testid]').filter(q => q.getAttribute('data-testid') === k.d && seen(q)), e = document.getElementById(k.d) || (l.length === 1 ? l[0] : null); if (e && seen(e)) return e; } return null;
 }
 /** the smallest thing on the page that says this: exactly first, then as a part of a short text. Channels are often pictures: their alt or title says it */
 function find(re, ok, ch) {
   if (/^sig:/.test(re)) return kept(re.slice(4)); if (/^img:/.test(re)) {   // a channel known by its picture's file only. The same picture may stand elsewhere too (under the player, on its programmes): the one meant stands in a line of other channels' pictures
-    const w = re.slice(4), l = all('img').filter(seen), src = e => e.currentSrc || e.src, c = l.filter(e => src(e).includes(w)); if (c.length < 2) return c[0] || null; const box = new Map(l.map(e => [e, e.getBoundingClientRect()]));
-    const line = e => { const r = box.get(e); return new Set(l.filter(o => { const q = box.get(o); return Math.abs(q.width - r.width) < 4 && (Math.abs(q.left - r.left) < 4 || Math.abs(q.top - r.top) < 4); }).map(src)).size; }; return c.map(e => [line(e), area(e), e]).sort((p, q) => q[0] - p[0] || p[1] - q[1])[0][2];
+    const w = re.slice(4); return lined(all('img').filter(e => (e.currentSrc || e.src).includes(w) && seen(e)));
   }
   let R; try { R = new RegExp(re, 'i'); } catch (e) { return null; } let best = null, bs = 1e9;
   for (const [t, e, pic] of words()) {
