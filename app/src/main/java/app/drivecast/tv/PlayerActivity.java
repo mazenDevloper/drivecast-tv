@@ -1367,8 +1367,8 @@ public class PlayerActivity extends Activity {
     }
     /** a match's channel is dead: its next carrier, each of them once; never a channel of something else */
     private boolean nextCarrier(String note) {
-        if (!auto || urls.length < 2) return false; int to = (i + 1) % urls.length;
-        if (ring > 0) { if (!inRing()) return false; int[] b = block(i); if (b[1] < 2 || ++ringBad >= b[1]) return false; to = b[0] + (i - b[0] + 1) % b[1]; ringAt.put(mkOf(to), to); }
+        if (!auto || urls.length < 2 || ring < 1 || !inRing()) return false;   // (1 Jan: with no ring it went on to whatever came next in the list)
+        int[] b = block(i); if (b[1] < 2 || ++ringBad >= b[1]) return false; int to = b[0] + (i - b[0] + 1) % b[1]; ringAt.put(mkOf(to), to);
         setNote(note); showBar(3000); i = to; play(); return true;
     }
     private String mNof; private final Map<String, String> mN = new HashMap<>();
