@@ -45,6 +45,17 @@ elif [ "$2" = real ]; then
   go "KSA Sports 1" '[{"url":"https://www.aloula.sa/live/ksa-sports1","name":"السعودية الرياضية 1","live":1,"site":"ksa","sname":"الأولى","free":1}]'; sleep 34; shot v3-ksa; snd "ksa 34 s"; save
   go "Arryadia" '[{"url":"https://snrtlive.ma/arryadia","name":"الرياضية المغربية","live":1,"site":"snrt","sname":"SNRT","free":1}]'; sleep 34; shot v4-arryadia; snd "arryadia 34 s"; save
   go "Dubai Sports 1" '[{"url":"https://www.dubaiplus.net/epg?channel=702096936067","name":"دبي الرياضية 1","live":1,"site":"dubai","sname":"دبي+"},{"url":"https://www.dubaiplus.net/epg?channel=702096936079","name":"دبي الرياضية 2","live":1,"site":"dubai","sname":"دبي+"}]'; sleep 26; shot t1-dubai; key 23; sleep 4; shot t2-dubai-hand; save
+elif [ "$2" = sure ]; then   # 🎯 (1 Jan, match day) never another channel or match than the one asked for, with the TV's own touch
+  node tools/mock.mjs > $O/mock.txt 2>&1 & sleep 1; M=http://10.0.2.2:8123; note() { $A shell log -t DCS "=== $1"; }; N='"not":["دبي ريسنج 1","Dubai Racing 1","img:Racing_1_","img:Racing_2_","img:SamaTV_"'
+  D='[{"url":"'$M'/mix?a=1","name":"دبي الرياضية 1","en":"Dubai Sports 1","live":1,"site":"gd","sname":"دليل","nudge":["img:Dsports_1_"],'$N',"img:Dsports_2_","Dubai Sports 2"],"mine":1},{"url":"'$M'/mix?a=1","name":"دبي الرياضية 2","en":"Dubai Sports 2","live":1,"site":"gd","sname":"دليل","nudge":["img:Dsports_2_"],'$N',"img:Dsports_1_","Dubai Sports 1"],"mine":1}]'
+  go "Dubai Sports 1, racing plays by itself" "$D"; for k in 1 2 3 4 5 6; do sleep 3; shot n1-$k; done; snd "Dubai Sports 1"; note "Dubai Sports 2, on the same page"; key 19; sleep 10; shot n2-second; save
+  G='[{"url":"'$M'/mix?kind=ad","name":"أبوظبي الرياضية 2","en":"AD Sports 2","live":1,"site":"gs","sname":"دليل","press":["([أا]بو ?ظبي الرياضية|ad ?sports?) ?(2|٢)( |$)"],"not":["AD Sports 1"],"mine":1}]'
+  go "AD Sports 2, the news plays by itself" "$G"; for k in 1 2 3 4 5; do sleep 3; shot n3-$k; done; save
+  go "racing whatever is pressed" "$(echo "$D" | sed 's/mix?a=1/mix?kind=stuck/g; s/"gd"/"gq"/g')"; sleep 32; shot n4-stuck; snd "stuck (must be 0)"; save
+  L='"live":1,"site":"gm","sname":"مباريات","list":"a[href*=\"/day/live/\"]","want":[["الأهلي","الأهلي السعودي","Al-Ahli Saudi FC"],["نيوم","NEOM SC"]],"mine":1'
+  go "Neom x Al-Ahli" '[{"url":"'$M'/day","name":"نيوم × الأهلي",'"$L"'}]'; sleep 18; shot n5-match; snd "the match"; save
+  go "Neom x Al-Ahli, not there" '[{"url":"'$M'/day?gone=1","name":"نيوم × الأهلي",'"$L"'}]'; sleep 24; shot n6-gone; snd "not there (must be 0)"; save
+  go "its address is another match now" '[{"url":"'$M'/day/live/neom-vs-al-ahli-303?now=al-nassr-vs-al-hilal-301","page":"'$M'/day?gone=1","direct":1,"name":"نيوم × الأهلي",'"$L"'}]'; sleep 30; shot n7-moved; snd "another match (must be 0)"; save
 elif [ "$2" = handy ]; then   # his own hand on a long guide: down its list with CH-, a channel pressed, BACK, kept, and the next time by itself
   node tools/mock.mjs > $O/mock.txt 2>&1 & sleep 1; M=http://10.0.2.2:8123; H='[{"url":"'$M'/handy","name":"قناة بعيدة","live":1,"site":"hd","sname":"دليل","press":["^لا توجد هنا$"],"mine":1}]'
   go "by hand, far down" "$H"; for _ in $(seq 1 60); do $A logcat -d -s DCS:V | grep -q answer && break; sleep 1; done; sleep 2; shot y1-lost; key 23; sleep 2; key $(rep 21 38); sleep 1; shot y2-hand; key 166; sleep 2; key 166; sleep 2; shot y3-up; key 167; sleep 2; shot y3a-down; key 23; sleep 5; shot y4-pressed; key 4; sleep 10; shot y5-kept; save

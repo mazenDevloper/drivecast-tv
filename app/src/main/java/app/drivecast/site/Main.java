@@ -163,18 +163,28 @@ public class Main extends Activity implements Hand.Page {
     private JSONObject conf() {
         JSONObject o = ep(), c = new JSONObject(); try {
             if (!live) { java.util.regex.Matcher q = java.util.regex.Pattern.compile("/id-(\\d+)").matcher(o.optString("url")); if (q.find()) c.put("id", q.group(1)); }
-            c.put("q", turn).put("mode", hand.on() ? "hand" : live ? "live" : "vod").put("from", o.optLong("st") / 1000).put("step", step).put("wait", o.optInt("wait", 60)).put("sign", signing).put("typed", typed).put("mine", o.optInt("mine")).put("picked", picked).put("free", o.optInt("free") == 1).put("host", root(o.optString("url"))); if (direct) c.put("direct", 1); if (o.has("at")) c.put("at", o.optLong("at")); if (link) c.put("link", 1).put("led", led ? 1 : 0); JSONArray nu = nudges(); if (nu.length() > 0) c.put("nudge", nu);
+            c.put("q", turn).put("mode", hand.on() ? "hand" : live ? "live" : "vod").put("from", o.optLong("st") / 1000).put("step", step).put("wait", o.optInt("wait", 60)).put("sign", signing).put("typed", typed).put("mine", o.optInt("mine")).put("picked", picked).put("free", o.optInt("free") == 1).put("host", root(o.optString("url"))); if (direct) c.put("direct", 1); if (o.has("at")) c.put("at", o.optLong("at")); if (live && !link) who(c, o); if (link) c.put("link", 1).put("led", led ? 1 : 0); JSONArray nu = nudges(); if (nu.length() > 0) c.put("nudge", nu);
             JSONObject l = learnt(); if (o.has("same")) c.put("same", o.optString("same")); if (live && !link && !hand.on() && kept().getInt("guide:" + o.optString("site"), 0) != ver()) c.put("tell", 1); if (stay) { c.put("stay", 1); try { c.put("page", String.valueOf(android.net.Uri.parse(where()).getPath()).replaceAll("/$", "")); } catch (Throwable ignored) { } } if (l != null && l.has("sg")) c.put("press", steps(l.getJSONArray("sg"))); else if (stay && named()) c.put("brief", 1).put("press", new JSONArray().put(o.optString("same"))); else if (stay && !o.has("press") && nu.length() > 0) c.put("press", new JSONArray().put(nu.getString(0))); else if (l != null) { if (!l.optString("press").isEmpty()) c.put("press", new JSONArray().put(exact(l.optString("press")))); }
             else { if (o.has("press")) c.put("press", o.getJSONArray("press")); if (o.has("list")) { JSONArray w = o.optJSONArray("want"), q = new JSONArray(); for (int k = 0; w != null && k < w.length(); k++) q.put(w.optJSONArray(k) == null ? w.optString(k) : w.getJSONArray(k).join("|").replace("\"", "")); c.put("list", o.getString("list")).put("want", q); } }   // (each side «name|name»: the engine takes no list inside a list)
         } catch (JSONException ignored) { } return c;
     }
+    /** 🎯 (1 Jan, match day: «لا أريد أي خطأ أو قناة في غير اسمها») what the page is held to before its picture is shown: the channel's names, the site's other ones, its own place in the guide (must: it has to be pressed there), the address it was opened with */
+    private void who(JSONObject c, JSONObject o) throws JSONException {
+        c.put("url", loaded.replaceAll("#dcsite.*", "")); if (chosen) c.put("hand1", 1); if (watched) c.put("watched", 1); if (!sure) c.put("hold1", 1); if (o.has("list")) return;
+        JSONArray a = new JSONArray().put(o.optString("name")), b = o.optJSONArray("names"); if (!o.optString("en").isEmpty()) a.put(o.optString("en")); for (int k = 0; b != null && k < b.length(); k++) a.put(b.optString(k)); c.put("names", a); if (o.optJSONArray("not") != null) c.put("not", o.getJSONArray("not"));
+        JSONObject l = learnt(); JSONArray p = l != null && l.has("sg") && l.getJSONArray("sg").length() > 0 ? steps(l.getJSONArray("sg")) : o.optJSONArray("press"), n = o.optJSONArray("nudge"); String t = p != null && p.length() > 0 ? p.optString(p.length() - 1) : n != null && n.optString(0).startsWith("img:") ? n.optString(0) : ""; if (t.startsWith("?")) t = t.substring(1);
+        if (!t.isEmpty()) c.put("tile", t).put("must", 1); else if (o.has("same")) c.put("tile", o.optString("same"));
+    }
+    private boolean sure, chosen, watched;
     private void setup() { JSONObject c = conf(); post(port != null ? port : old, "conf", c); for (WebExtension.Port p : frames) post(p, "conf", c); }
 
     /** the words to press on the site's page when it waits: those he pressed himself there once, then the ones sources.json names */
     private JSONArray nudges() {
-        JSONArray a = new JSONArray(), o = ep().optJSONArray("nudge"); try { JSONArray l = new JSONArray(kept().getString("nudge:" + ep().optString("site"), "[]")); for (int k = 0; l.length() > k && k < 4; k++) a.put(exact(l.optString(k))); } catch (JSONException ignored) { }
+        JSONArray a = new JSONArray(), o = ep().optJSONArray("nudge"); try { JSONArray l = ep().has("want") ? new JSONArray(kept().getString("nudge:" + ep().optString("site"), "[]")) : new JSONArray(); for (int k = 0; l.length() > k && k < 4; k++) if (PLAY.matcher(l.optString(k)).find()) a.put(exact(l.optString(k))); } catch (JSONException ignored) { }
         for (int k = 0; o != null && k < o.length(); k++) a.put(o.optString(k)); return a;
     }
+    /** («a team's name» he pressed on the way to one match is no word for the next one) */
+    private static final java.util.regex.Pattern PLAY = java.util.regex.Pattern.compile("^.{0,12}(شاهد|مشاهد|تشغيل|شغ[ّ]?ل|ابدأ|استمر|أكمل|متابعة|تابع|مباشر|watch|play|start|resume|continue|live)(?!.*( ضد | vs\\.? |×)).{0,24}$", java.util.regex.Pattern.CASE_INSENSITIVE);
     private static String exact(String t) { return "^" + t.replaceAll("([\\\\.\\[\\]{}()*+?^$|])", "\\\\$1") + "$"; }
 
     // ---- what was shown to it once: the page (and the press on it) with which the viewer himself opened a channel. Never what he typed
@@ -202,7 +212,7 @@ public class Main extends Activity implements Hand.Page {
         JSONObject o = ep(); String u = o.optString("url"); live = o.optInt("live") == 1; if (live ? !web(u) : !u.startsWith("https://shahid.mbc.net/")) { finish(); return; }
         link = live && o.optInt("link") == 1; direct = live && o.optInt("direct") == 1 && web(o.optString("page")); part = 0;
         u = live ? where() : u; boolean guide = live && !link && !direct && port != null && base(u).equals(base(loaded)) && plays && (o.has("press") || o.has("nudge") || learnt() != null || (named() && !stiff())); stay = guide; turn++; okAt = pressed > 0 ? pressed : SystemClock.elapsedRealtime(); pressed = 0;
-        pos = dur = sent = 0; tall = same = good = 0; dry = aim = false; h.removeCallbacks(seek); plays = ad = paused = typed = signing = told = led = false; picked = direct; own = direct ? u : ""; step = 0; found = null; now = ""; if (link && ep().optInt("check") == 1) { linked(); return; } if (stay) { s.setActive(true); f.menu(false); log("on its page: " + o.optString("name")); setup(); h.removeCallbacks(slow); h.postDelayed(slow, Math.max(60, o.optInt("wait", 60)) * 1000L + 35000); } else go(u);
+        pos = dur = sent = 0; tall = same = good = 0; dry = aim = false; h.removeCallbacks(seek); plays = ad = paused = typed = signing = told = led = false; picked = direct; sure = chosen = false; own = direct ? u : ""; step = 0; found = null; now = ""; if (link && ep().optInt("check") == 1) { linked(); return; } if (stay) { loaded = u; s.setActive(true); f.menu(false); log("on its page: " + o.optString("name")); setup(); h.removeCallbacks(slow); h.postDelayed(slow, Math.max(60, o.optInt("wait", 60)) * 1000L + 35000); } else go(u);
         if (link) { turn(true); return; } dress(); if (live && home && !asked) h.postDelayed(this::whole, 45000);
     }
     /** 🔑 his account linked: he has signed in (or says so). The site's page of matches is read once, and it is seen that it asks for nothing more; then back to DriveCast */
@@ -217,7 +227,7 @@ public class Main extends Activity implements Hand.Page {
     }
     private void go(String u) {
         int m = ep().optString("ua").equals("own") ? GeckoSessionSettings.USER_AGENT_MODE_MOBILE : GeckoSessionSettings.USER_AGENT_MODE_DESKTOP; if (s.getSettings().getUserAgentMode() != m) s.getSettings().setUserAgentMode(m);
-        unpop(); leave(); s.setActive(true); f.menu(false); seenPage = false; port = null; frames.clear(); log("open " + place(u)); loaded = u; s.loadUri(u.replaceAll(live ? "#dcsite.*" : "#.*", ""));
+        unpop(); leave(); s.setActive(true); f.menu(false); seenPage = watched = false; port = null; frames.clear(); log("open " + place(u)); loaded = u; s.loadUri(u.replaceAll(live ? "#dcsite.*" : "#.*", ""));
         h.postDelayed(() -> { if (port == null && old != null) { port = old; setup(); } }, 3500);   // the same page with another «#…»: it is not loaded again, and is told what is wanted now
         h.removeCallbacks(slow); h.postDelayed(slow, live ? Math.max(60, ep().optInt("wait", 60)) * 1000L + 35000 : 60000);   // (the page itself says sooner; this is for one that says nothing)
     }
@@ -246,6 +256,11 @@ public class Main extends Activity implements Hand.Page {
             case "go": picked = true; own = m.optString("u"); now = brief(m.optString("t")); log("chose «" + now + "»"); go(m.optString("u")); f.title(title()); return;
             case "why": if (top) why(m.optString("code"), m); return;
             case "his": learn(m); return;
+            case "watch": watched = true; return;
+            case "fup": log("its picture is in a frame"); post(port, "fr", 1); return;   // (not shown, nor heard, before the page around it is known to be the one asked for)
+            case "sure": sure = true; for (WebExtension.Port w : frames) post(w, "free", 1); return;
+            case "forget": log("what was shown by hand for it was another channel: forgotten"); kept().edit().remove(key()).apply(); stay = false; step = 0; go(where()); return;
+            case "notit": log("by hand: «" + m.optString("t") + "» is not «" + ep().optString("name") + "»"); hit = null; Toast.makeText(this, "هذي «" + m.optString("t") + "»، مو «" + ep().optString("name") + "» — اضغط القناة الصح", Toast.LENGTH_LONG).show(); return;
             case "hit": hit = m; hitAt = base(String.valueOf(loaded)); return;   // what he pressed, told at once: the page may go to another one, which knows nothing of it
             case "rolled": pan((int) (m.optDouble("dy") * v.getHeight())); return;
             case "signed": log("signed in" + (m.optInt("was") == 1 ? " before" : "")); if (link) { said("in"); linked(); return; } said("in"); Toast.makeText(this, "✅ تم الدخول — ينحفظ في هالتلفزيون", Toast.LENGTH_LONG).show(); open(); return;
@@ -310,25 +325,28 @@ public class Main extends Activity implements Hand.Page {
             boolean s = code.matches("sign|unsure"); if (!code.equals("unsure")) said(code); f.uncover(false); f.coverOne("", "", " "); f.still(true);
             if (s) { l.add("✅  دخلت خلاص — اربطه"); a.add(() -> { said("in"); Toast.makeText(this, "✅ انربط حسابك في " + w, Toast.LENGTH_LONG).show(); finish(); }); } l.add(s ? "🔑  أكمل الدخول" : "🔁  أعد المحاولة"); a.add(this::open); l.add("بعدين"); a.add(this::finish);
             question(s ? "🔑 دخلت بحسابك في " + w + "؟" : "⛔ " + w, s ? "ما قدرت أتأكد من صفحته" : w + " " + words(code), l, a); return; }
-        if (direct && code.matches("lost|choose|net")) { direct = picked = told = false; log("not on its own page: looked for on the site"); go(ep().optString("page")); return; }   // (its address has changed since)
+        if (direct && code.matches("lost|choose|net|other")) { direct = picked = told = false; log("not on its own page: looked for on the site"); go(ep().optString("page")); return; }   // (its address has changed since)
         if (code.equals("cut") && cuts++ < 2) { open(); return; }
-        Ent o = other(); boolean new1 = code.matches("none|lost|choose") && !kept().getBoolean("ok:" + ep().optString("site"), false);   // it has never played here: he may show it how, once, before the next carrier is taken instead
+        Ent o = other(); boolean new1 = code.matches("none|lost|choose|other") && !kept().getBoolean("ok:" + ep().optString("site"), false);   // it has never played here: he may show it how, once, before the next carrier is taken instead
         boolean list = fb && !home && !code.equals("sign") && !new1; said(code, list); f.state(false, false, false, 0); f.still(true); if (list) { finish(); return; }   // (opened by an edition before the 495th: it plays his own source itself)
         if (o != null && !code.equals("sign") && !new1) { bad++; f.note(w + " " + words(code) + " — الناقل التالي"); f.show(0); h.postDelayed(() -> { if (!leaving && !plays) to(o, false); }, 1400); return; }
-        if (code.equals("choose") && found != null) for (int pass = 1; pass >= 0; pass--) for (int k = 0; k < found.length() && l.size() < 7; k++) { JSONObject x = found.optJSONObject(k); if (x.optInt("live") != pass) continue; l.add((pass == 1 ? "🔴  " : "") + brief(x.optString("t"))); a.add(() -> { plays = told = false; picked = true; own = x.optString("u"); now = brief(x.optString("t")); go(own); dress(); }); }
+        // (1 Jan) a match was asked for and is not there: the others are named under it, never under his finger — one more OK would have opened Al-Nassr × Al-Hilal for Neom × Al-Ahli
+        boolean named = code.equals("choose") && ep().optJSONArray("want") != null && ep().optJSONArray("want").length() > 0; Runnable rest = () -> { if (code.equals("choose") && found != null) for (int pass = 1; pass >= 0; pass--) for (int k = 0; k < found.length() && l.size() < 7; k++) { JSONObject x = found.optJSONObject(k); if (x.optInt("live") != pass) continue; l.add((pass == 1 ? "🔴  " : "") + brief(x.optString("t"))); a.add(() -> { plays = told = false; picked = true; own = x.optString("u"); now = brief(x.optString("t")); chosen = true; go(own); dress(); }); } };
+        if (!named) rest.run();
         if (code.equals("sign")) { l.add("🔑  أسجّل دخولي"); a.add(() -> turn(true)); }
         if (code.equals("plan")) { l.add("🔑  أسجّل دخولي من جديد"); a.add(() -> turn(true)); }   // (a page that has forgotten him speaks the same words)
         if (new1) { l.add("👆  أضغطها بنفسي"); a.add(() -> turn(false)); }
         if (o != null) { l.add("📺  " + o.n); a.add(() -> { bad++; to(o, false); }); } else if (fb && !home) { l.add("📺  من قائمتي"); a.add(() -> { said(code, true); finish(); }); }
         if (!code.equals("sign")) { l.add("🔁  أعد المحاولة"); a.add(this::open); if (!new1 && !code.equals("net") && !code.equals("geo")) { l.add("👆  أشغّلها بالمؤشر"); a.add(() -> turn(false)); } }
         Intent ap = app(); if (ap != null && !code.equals("sign")) { l.add("📺  في تطبيق " + w); a.add(() -> { try { startActivity(ap); } catch (Throwable t) { log("app: " + t); } }); }
+        if (named) rest.run();
         if (cur != null && (ring.size() > 1 || zap.size() > 1)) { l.add("☰  قناة ثانية"); a.add(() -> { whole(); f.list(true); }); }
-        question(code.equals("sign") ? "🔑 " + w + " يطلب حسابك" : code.equals("choose") ? "اختر المباراة" : "⛔ " + ep().optString("name"), code.equals("sign") ? "مرة وحدة بس: تكتبه أنت بالريموت أو من جوالك، ويتذكرك على هالتلفزيون. ما ينحفظ عندنا." : code.equals("choose") ? "" : new1 ? "أول مرة نشغّل من " + w + ": اضغط القناة مرة وحدة، وأحفظها للمرات الجاية" : w + " " + words(code), l, a);
+        question(code.equals("sign") ? "🔑 " + w + " يطلب حسابك" : named ? "⛔ ما لقيت «" + ep().optString("name") + "» في " + w : code.equals("choose") ? "اختر المباراة" : "⛔ " + ep().optString("name"), code.equals("sign") ? "مرة وحدة بس: تكتبه أنت بالريموت أو من جوالك، ويتذكرك على هالتلفزيون. ما ينحفظ عندنا." : code.equals("choose") ? named && found != null && found.length() > 0 ? "الموجود هناك الحين تحت" : "" : code.equals("other") ? w + " عرض غيرها، فما شغّلتها" + (new1 ? ". اضغطها مرة وحدة بنفسك، وأحفظها للمرات الجاية" : "") : new1 ? "أول مرة نشغّل من " + w + ": اضغط القناة مرة وحدة، وأحفظها للمرات الجاية" : w + " " + words(code), l, a);
     }
     private void question(String t, String x, List<String> l, List<Runnable> a) { f.menu(t, x, l, a, true); s.setActive(false); }   // (the page rests behind the question: a small box has little to spare)
     /** the same match in the service's own app, when it is on this TV and takes the page's address (asked of the TV each time) */
     private Intent app() { String p = ep().optString("app"); if (p.isEmpty() || own.isEmpty()) return null; try { Intent n = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(own)).setPackage(p).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION); return getPackageManager().resolveActivity(n, 0) == null ? null : n; } catch (Throwable t) { return null; } }
-    private static String words(String c) { switch (c) { case "geo": return "ما يفتح من هالنت أو هالبلد"; case "check": return "ما قبل متصفح التلفزيون"; case "plan": return "يقول إنها مو في باقتك"; case "lost": return "غيّر صفحته، ما لقيت القناة فيها"; case "promo": return "يعرض إعلان بدل القناة"; case "cut": return "انقطع بثه"; case "net": return "ما فتح — تأكد من النت"; case "vpn": return "يقول إن النت عليه VPN — وقّفه وجرّب"; default: return "ما بدأ البث"; } }
+    private static String words(String c) { switch (c) { case "geo": return "ما يفتح من هالنت أو هالبلد"; case "check": return "ما قبل متصفح التلفزيون"; case "plan": return "يقول إنها مو في باقتك"; case "lost": return "غيّر صفحته، ما لقيت القناة فيها"; case "other": return "عرض غيرها، فما شغّلتها"; case "promo": return "يعرض إعلان بدل القناة"; case "cut": return "انقطع بثه"; case "net": return "ما فتح — تأكد من النت"; case "vpn": return "يقول إن النت عليه VPN — وقّفه وجرّب"; default: return "ما بدأ البث"; } }
 
     // ---- 📱 (30 Dec: «ليش ما أسجل الدخول من الريموت») his phone is the pointer and the keyboard too, in his turn only: DriveCast's remote page on the home's own network hands each touch and
     // letter to DriveCast TV, and DriveCast TV to this player (app.drivecast.SITE_DO, heard only from an app signed with our key). Passed on to the page at once; nothing of it is kept or logged
@@ -385,8 +403,8 @@ public class Main extends Activity implements Hand.Page {
         if (blind && none && same(m.optString("u"))) { log("by hand: nothing was pressed"); leave(); Toast.makeText(this, "ما ضغطت أي قناة، فما حفظت شي", Toast.LENGTH_LONG).show(); open(); return; }
         String u = m.optString("u"), t = m.optString("press"); log("by hand: " + place(u) + " «" + t + "»" + (blind ? " (its picture not seen from here)" : ""));
         if (!ep().has("want") && web(u)) try { kept().edit().putString(key(), new JSONObject().put("u", u).put("press", u.replaceAll("#dcsite.*", "").equals(ep().optString("url").replaceAll("#dcsite.*", "")) ? t : "").put("sg", same(u) && m.optJSONArray("sg") != null ? m.getJSONArray("sg") : new JSONArray()).toString()).apply(); } catch (JSONException ignored) { }
-        else { JSONArray a = m.optJSONArray("all"), b = new JSONArray(); for (int k = a == null ? 0 : Math.max(0, a.length() - 4); a != null && k < a.length(); k++) if (a.optString(k).length() > 1) b.put(a.optString(k)); if (b.length() > 0) kept().edit().putString("nudge:" + ep().optString("site"), b.toString()).apply(); }   // a match: its page is new every time, what he pressed on it is not
-        leave(); if (blind) { stay = false; plays = false; Toast.makeText(this, "👍 حفظت القناة — أفتحها الحين بنفسي", Toast.LENGTH_LONG).show(); loaded = ""; open(); return; } step = 99; picked = true; setup(); up(); Toast.makeText(this, "👍 حفظت الطريقة — المرة الجاية تفتح بنفسها", Toast.LENGTH_LONG).show();
+        else { JSONArray a = m.optJSONArray("all"), b = new JSONArray(); for (int k = a == null ? 0 : Math.max(0, a.length() - 4); a != null && k < a.length(); k++) if (PLAY.matcher(a.optString(k)).find()) b.put(a.optString(k)); if (b.length() > 0) kept().edit().putString("nudge:" + ep().optString("site"), b.toString()).apply(); }   // a match: its page is new every time, what he pressed on it is not
+        leave(); if (blind) { stay = false; plays = false; Toast.makeText(this, "👍 حفظت القناة — أفتحها الحين بنفسي", Toast.LENGTH_LONG).show(); loaded = ""; open(); return; } step = 99; picked = chosen = sure = true; setup(); up(); Toast.makeText(this, "👍 حفظت الطريقة — المرة الجاية تفتح بنفسها", Toast.LENGTH_LONG).show();
     }
     @Override public void press(float x, float y) { long t = SystemClock.uptimeMillis(); for (int a : new int[] { MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP }) { MotionEvent e = MotionEvent.obtain(t, t + (a == MotionEvent.ACTION_DOWN ? 0 : 60), a, x, y, 0); e.setSource(InputDevice.SOURCE_TOUCHSCREEN); v.dispatchTouchEvent(e); e.recycle(); } }
     @Override public void over(float x, float y) { }
