@@ -384,7 +384,7 @@ public class HomeActivity extends Activity {
     static volatile String siteHand = "{}"; static volatile long siteHandAt;
     private static final android.content.BroadcastReceiver sitePos = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, Intent in) {
         HomeActivity a = alive; String act = String.valueOf(in.getAction());
-        if (act.endsWith("SITE_HAND")) { try { siteHand = new JSONObject().put("on", in.getIntExtra("on", 0)).put("field", in.getIntExtra("field", 0)).put("pw", in.getIntExtra("pw", 0)).put("site", in.getStringExtra("site")).toString(); siteHandAt = System.currentTimeMillis(); } catch (org.json.JSONException ignored) { } return; }
+        if (act.endsWith("SITE_HAND")) { try { siteHand = new JSONObject().put("on", in.getIntExtra("on", 0)).put("field", in.getIntExtra("field", 0)).put("pw", in.getIntExtra("pw", 0)).put("pick", in.getIntExtra("pick", 0)).put("site", in.getStringExtra("site")).toString(); siteHandAt = System.currentTimeMillis(); } catch (org.json.JSONException ignored) { } return; }
         if (act.endsWith("SITE_LOG")) { PlayerActivity.siteLines(in.getStringExtra("log")); return; }   // (its last lines alone, for his report)
         if (act.endsWith("SITE_ASK")) {   // 🏛️ a broadcaster's page plays as one of the channels: it asks for the whole list, and every 20 s for what a playing channel asks of this page (the scores, the goals, the matches that start)
             String w = String.valueOf(in.getStringExtra("what")); PlayerActivity.siteBeat(!w.equals("bye")); if (w.equals("list")) PlayerActivity.siteRows(c); else if (w.equals("kick") && a != null) a.run("window.remindLoop && remindLoop();try{matchAlerts()}catch(e){}"); return;

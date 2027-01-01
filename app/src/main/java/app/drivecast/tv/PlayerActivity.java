@@ -721,7 +721,7 @@ public class PlayerActivity extends Activity {
         root.post(() -> HomeActivity.quiet(getWindow().getDecorView()));   // 🔇 the side list's moves without clicks
 
         // 🎞️ smooth and sharp: the first guess of the line is fast (so a channel starts at its top quality), the buffer is deep
-        // (60 s ahead, 3 s to start, 6 s after a stall), the quality goes up after 3 s of room and down only after 25 s of a weak line.
+        // (60 s ahead, 1 s to start, 3 s after a stall: 3 and 6 until 1 Jan, and a server that sends a channel at its own pace took as long to fill them), the quality goes up after 3 s of room and down only after 25 s of a weak line.
         // Setting «pq» = max: the top quality always (never lower).
         boolean pqMax = "max".equals(Access.set(this).getString("pq", "smart"));
         meter = new DefaultBandwidthMeter.Builder(this).setInitialBitrateEstimate(25_000_000L).build();
@@ -729,7 +729,7 @@ public class PlayerActivity extends Activity {
                 new androidx.media3.exoplayer.trackselection.AdaptiveTrackSelection.Factory(3_000, 25_000, 25_000, 0.8f));
         trackSel.setParameters(trackSel.buildUponParameters().setForceHighestSupportedBitrate(pqMax).setExceedVideoConstraintsIfNecessary(true).setExceedRendererCapabilitiesIfNecessary(false));
         androidx.media3.exoplayer.DefaultLoadControl loadCtl = new androidx.media3.exoplayer.DefaultLoadControl.Builder()
-                .setBufferDurationsMs(30_000, 60_000, 3_000, 6_000).setPrioritizeTimeOverSizeThresholds(true).setBackBuffer(10_000, true).build();
+                .setBufferDurationsMs(30_000, 60_000, 1_000, 3_000).setPrioritizeTimeOverSizeThresholds(true).setBackBuffer(10_000, true).build();
         http = new Net.Http(Iptv.ua(), 12000, 15000);
         // ⚙️ the decoder fed on its own thread (asynchronous queueing): Media3 does it by itself from Android 12; on older boxes it is
         // asked here — and if the decoder fails with it, it is switched off on this box for good (setting «asyncq»)
@@ -750,8 +750,9 @@ public class PlayerActivity extends Activity {
                 if (s == Player.STATE_READY && listNext) { listNext = false; h.postDelayed(() -> { if (listOn || menuOn) return; listShow(true);
                     if (PAGED && plNext == null) { zapList(); int gi = zg == null ? -1 : lists.indexOf(zg); if (gi > 0) { li = gi; listView(); sel = Math.max(0, posOf(cur)); listFill(); listMark(); } }   // a group's card: the panel on that group
                     String pn = plNext; plNext = null; int at = pn == null ? -1 : plists.indexOf(pn); if (at > 0) { pi = at; li = 0; listsBuild(); level = 1; lsel = Math.min(1, lists.size() - 1); listFill(); listMark(); } }, 400); }   // 📂 a group card   // ⏪ «شاهد الهدف»
+                if (s == Player.STATE_READY && !playedOnce) timed("ready");
                 if (s == Player.STATE_READY) { ringBad = 0; cools = 0; HFAIL.remove(hostOf(urls[i])); srcKeep(); playedOnce = true; net.removeCallbacks(stall); net.postDelayed(() -> errors = 0, 20000); if (errors > 0 || retryNote) { retryNote = false; setNote(null); if (bar.getAlpha() > 0.01f && player.getPlayWhenReady()) showBar(2500); } fill(); h.removeCallbacks(warmNext); h.postDelayed(warmNext, 3000); }
-                if (s == Player.STATE_BUFFERING) { net.removeCallbacks(stall); net.postDelayed(stall, playedOnce ? 12000 : 6000); }   // a source that never played: 6 s, then the next
+                if (s == Player.STATE_BUFFERING) { net.removeCallbacks(stall); stallGot = -1; net.postDelayed(stall, playedOnce ? 12000 : 6000); }   // a source that never played: 6 s, then the next
                 if (s == Player.STATE_ENDED && vod()) { vodEnd(); return; }
                 if (s == Player.STATE_ENDED) retry();   // a live stream that "ends" has dropped
             }
@@ -765,6 +766,7 @@ public class PlayerActivity extends Activity {
                     up4kOff("تحسين الصورة ما يشتغل على هالجهاز — رجعت الصورة العادية", false);
                 }
                 httpCode = 0; for (Throwable q = e; q != null; q = q.getCause()) if (q instanceof androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) { httpCode = ((androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) q).responseCode; break; }
+                if (!playedOnce) timed("error " + e.getErrorCodeName());
                 retry();
             }
             @Override public void onVideoSizeChanged(androidx.media3.common.VideoSize vs) { vw = vs.width * (vs.pixelWidthHeightRatio > 0 ? vs.pixelWidthHeightRatio : 1f); vh = vs.height; fit(); }
@@ -775,6 +777,7 @@ public class PlayerActivity extends Activity {
             @Override public void onVideoInputFormatChanged(EventTime t, Format f, DecoderReuseEvaluation r) { fill(); }
             @Override public void onBandwidthEstimate(EventTime t, int ms, long bytes, long bps) { if (!segRate && ms > 300 && bytes > 0 && System.currentTimeMillis() - since > 8000) { long r = bytes * 8000L / ms; rateBps = rateBps <= 0 ? r : (rateBps * 3 + r) / 4; } fill(); }
             @Override public void onLoadCompleted(EventTime t, androidx.media3.exoplayer.source.LoadEventInfo in, androidx.media3.exoplayer.source.MediaLoadData d) {
+                if (d.dataType == C.DATA_TYPE_MEDIA || loads < 2) loads++; if (firstAt == 0) firstAt = System.currentTimeMillis();
                 long dur = d.mediaEndTimeMs - d.mediaStartTimeMs;
                 if (d.dataType != C.DATA_TYPE_MEDIA || d.trackType == C.TRACK_TYPE_AUDIO || dur < 500 || in.bytesLoaded <= 0) return;
                 long r = in.bytesLoaded * 8000L / dur; if (!segRate) rateBps = 0; segRate = true; rateBps = rateBps <= 0 ? r : (rateBps * 2 + r) / 3;
@@ -2168,7 +2171,7 @@ public class PlayerActivity extends Activity {
         if (id != null) { setNote("يوتيوب ما سمح بتشغيله هنا — أفتحه في تطبيق يوتيوب"); try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/watch?v=" + id))); } catch (Throwable ignored) { } }
     }
     private void open() {
-        lastSig = null; playedOnce = false; httpCode = 0; try { if (player == null) return;
+        lastSig = null; playedOnce = false; httpCode = 0; openAt = System.currentTimeMillis(); firstAt = 0; loads = 0; stallGot = -1; try { if (player == null) return;
         if (PlayTest.on && Iptv.seat(urls[i]) || Iptv.barred(urls[i])) { setNote("⛔ هذي من اشتراكك، التجربة ما تفتحها"); return; }   // 🪑
         if (isPage(urls[i])) { if (!siteOut()) siteNo("يحتاج مشغّله، ينزل مع التحديث"); return; }
         if (isSite(urls[i])) { if (!vod() && siteOut()) return; sitePlay(urls[i]); return; }
@@ -2446,7 +2449,15 @@ public class PlayerActivity extends Activity {
 
     private final Runnable clearNote = () -> { if (!offered && errors == 0) setNote(null); };
 
-    private final Runnable stall = this::retry;
+    /** nothing on the screen for a while. On a busy line its first piece may still be coming: it is left to come while it does (up to 20 s), not cut and asked for again from its start (1 Jan: so a slow line never played anything) */
+    private final Runnable stall = this::stalled; private long stallGot = -1, openAt, firstAt; private int loads;
+    private void stalled() {
+        long got = 0; try { got = player.getTotalBufferedDuration() + loads * 1000L; } catch (Throwable ignored) { } long w = System.currentTimeMillis() - openAt;
+        if (!playedOnce && got > Math.max(0, stallGot) && w < 20000) { stallGot = got; net.postDelayed(stall, 3000); return; }
+        if (!playedOnce) timed("nothing"); retry();
+    }
+    /** for his report: how long this one took, and where it stood. Neither its name nor its address */
+    private void timed(String what) { try { long now = System.currentTimeMillis(); String u = String.valueOf(urls[i]); siteLog("قناة/حلقة " + what + " " + (now - openAt) + " ms · أول رد " + (firstAt > 0 ? (firstAt - openAt) + " ms" : "-") + " · قطع " + loads + " · محمّل " + player.getTotalBufferedDuration() + " ms · سرعة " + meter.getBitrateEstimate() / 1000 + " kbps" + (httpCode > 0 ? " · رمز " + httpCode : "") + " · " + (Iptv.seat(u) ? "اشتراك" : u.startsWith("https") ? "https" : "http") + (decoder.isEmpty() ? " · بدون فكّاك" : " · " + decoder) + (Update.siteBusy() ? " · المشغّل ينزل" : "")); } catch (Throwable ignored) { } }
 
     /** a drop or a stall: reconnect the same channel, a little later each time; after TRIES in a row, offer another player */
     private void retry() {
