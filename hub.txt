@@ -1,0 +1,15 @@
+ok the TV is on the hub (dctv-91ewz4td,dctv-8cp44pdw,dctv-ifb5bns)
+ok a wrong code is refused
+ok ping with the code
+ok snapshot: 5 apps, board 25 chars, prayers yes
+ok web remote: /status {"mouse":true,"enabled":true,"force":true,"home":true,"ip":"10.0.2.16","name":"AOSP TV on x86","id":"dctv-91ewz4td","wv":"com.google.android.webview 90.0.4430.91","os":30,"lite":false}
+ok event from the TV: prefs
+ok a setting from the web
+ok a page fetched by the TV
+ok event from the TV: prefs
+ok cloud copy saved by the TV (124860 chars)
+ok cloud copy refuses a wrong key
+ok web saves to the cloud
+ok the TV took the cloud change: من السحابة 1798795226403
+ok a channel started from the web
+zap

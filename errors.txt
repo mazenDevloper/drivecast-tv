@@ -1,0 +1,69 @@
+01-01 13:16:41.143  2900  2900 E pp.drivecast.t: Not starting debugger since process cannot load the jdwp agent.
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: FATAL EXCEPTION: main
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: Process: com.google.android.tvlauncher, PID: 3242
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: java.lang.RuntimeException: Unable to create application com.google.android.tvlauncher.application.TvLauncherApplication: java.lang.IllegalArgumentException: No such service ComponentInfo{com.google.android.tvlauncher/com.google.android.tvlauncher.util.DailyCheckInService}
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6717)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at android.app.ActivityThread.access$1300(ActivityThread.java:237)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1913)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:223)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: Caused by: java.lang.IllegalArgumentException: No such service ComponentInfo{com.google.android.tvlauncher/com.google.android.tvlauncher.util.DailyCheckInService}
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:2378)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at android.os.Parcel.createException(Parcel.java:2358)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:2341)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:2283)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at android.app.job.IJobScheduler$Stub$Proxy.schedule(IJobScheduler.java:308)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at android.app.JobSchedulerImpl.schedule(JobSchedulerImpl.java:47)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at com.google.android.tvlauncher.application.TvLauncherApplication.onCreate(PG:97)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1192)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6712)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	... 8 more
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: Caused by: android.os.RemoteException: Remote stack trace:
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at com.android.server.job.JobSchedulerService$JobSchedulerStub.enforceValidJobRequest(JobSchedulerService.java:2565)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at com.android.server.job.JobSchedulerService$JobSchedulerStub.schedule(JobSchedulerService.java:2627)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at android.app.job.IJobScheduler$Stub.onTransact(IJobScheduler.java:153)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at android.os.Binder.execTransactInternal(Binder.java:1154)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 	at android.os.Binder.execTransact(Binder.java:1123)
+01-01 13:16:51.077  3242  3242 E AndroidRuntime: 
+01-01 13:16:53.208  2336  2398 E chromium: [2336:2398:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+01-01 13:16:53.209  2336  2336 E chromium: [2336:2336:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+01-01 13:16:53.217  2336  2398 E chromium: [2336:2398:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+01-01 13:16:53.471  2336  2336 E chromium: [2336:2336:ERROR:cast_web_service.cc(203)] Failed to erase session: 6a4faf91-6d56-4c22-9c26-4af709e121c1
+01-01 13:16:53.487  2336  2336 E chromium: [2336:2336:ERROR:apk_audio_service_impl.cc(88)] kEnableAndroidTVC2NMultizone is not enabled.
+01-01 13:16:54.403  2336  2336 E chromium: [2336:2336:ERROR:gcm_manager.cc(343)] App com.google.cast.cloud_lycra unable to register with GCM result = 7
+01-01 13:16:54.404  2336  2365 E chromium: [2336:2365:ERROR:cert_util.cc(174)] Certs missing,
+01-01 13:16:54.404  2336  2365 E chromium: [2336:2365:ERROR:client_auth_signer.cc(205)] Cast certificate verification: CastCertError::ERR_CERTS_MISSING
+01-01 13:16:54.988  2336  2336 E chromium: [2336:2336:ERROR:gcm_manager.cc(343)] App com.google.cast.cloud unable to register with GCM result = 7
+01-01 13:17:05.407  2336  2336 E chromium: [2336:2336:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+01-01 13:17:05.407  2336  2336 E chromium: [2336:2336:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+01-01 13:17:05.528  2336  2336 E chromium: [2336:2336:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = f9bc04f2-c8cd-40f6-b638-2e42365ac99b - 
+01-01 13:17:05.528  2336  2398 E chromium: [2336:2398:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+01-01 13:17:20.818  2336  2336 E chromium: [2336:2336:ERROR:gcm_manager.cc(343)] App com.google.cast.cloud unable to register with GCM result = 7
+01-01 13:17:22.908  2336  2336 E chromium: [2336:2336:ERROR:gcm_manager.cc(343)] App com.google.cast.cloud_lycra unable to register with GCM result = 7
+01-01 13:17:42.917  1171  4122 E chromium: [FTL:1171:4122:ERROR:action_processor.cc(537)] Module "feedback" tried to
+01-01 13:17:42.917  1171  4122 E chromium: shadow action_path "feedback.UPLOAD_CRASH_REPORT", but it is already registered
+01-01 13:17:42.917  1171  4122 E chromium: by "android_feedback"
+01-01 13:17:43.583  1171  4122 E chromium: [FTL:1171:4122:ERROR:action_processor.cc(537)] Module "feedback" tried to
+01-01 13:17:43.583  1171  4122 E chromium: shadow action_path "feedback.UPLOAD_CRASH_REPORT", but it is already registered
+01-01 13:17:43.583  1171  4122 E chromium: by "android_feedback"
+01-01 13:17:45.112  2336  2336 E chromium: [2336:2336:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+01-01 13:17:45.112  2336  2336 E chromium: [2336:2336:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+01-01 13:17:45.165  2336  2336 E chromium: [2336:2336:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = c0f62e33-7ec0-4831-9df3-edcd78c0f422 - 
+01-01 13:17:45.166  2336  2398 E chromium: [2336:2398:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+01-01 13:18:11.245  2336  2336 E chromium: [2336:2336:ERROR:gcm_manager.cc(343)] App com.google.cast.cloud_lycra unable to register with GCM result = 7
+01-01 13:18:16.349  2336  2336 E chromium: [2336:2336:ERROR:gcm_manager.cc(343)] App com.google.cast.cloud unable to register with GCM result = 7
+01-01 13:18:35.803  2336  2336 E chromium: [2336:2336:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+01-01 13:18:35.803  2336  2336 E chromium: [2336:2336:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+01-01 13:18:35.851  2336  2336 E chromium: [2336:2336:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = 5d4e94e2-3c3d-4324-a859-d52a430df6fd - 
+01-01 13:18:35.851  2336  2398 E chromium: [2336:2398:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+01-01 13:20:00.198  2336  2336 E chromium: [2336:2336:ERROR:gcm_manager.cc(343)] App com.google.cast.cloud_lycra unable to register with GCM result = 7
+01-01 13:20:13.140  2336  2336 E chromium: [2336:2336:ERROR:gcm_manager.cc(343)] App com.google.cast.cloud unable to register with GCM result = 7
+01-01 13:21:15.799  2336  2336 E chromium: [2336:2336:ERROR:ccs_transport_https.cc(1198)] CreateAndSignJwtAsync() returned invalid JWT. Not attaching to headers.
+01-01 13:21:15.799  2336  2336 E chromium: [2336:2336:ERROR:cast_auth_headers.cc(169)] Unable to update signature header
+01-01 13:21:15.939  2336  2336 E chromium: [2336:2336:ERROR:ccs_transport_https.cc(1846)] Received response code 401 for message_id = c9048d1a-75d6-4164-b5eb-5e15f2ac7db8 - 
+01-01 13:21:15.940  2336  2398 E chromium: [2336:2398:ERROR:structure_info_from_trusted_devices.cc(379)] Failed to get trusted devices from HDS.
+01-01 13:23:35.942  2336  2336 E chromium: [2336:2336:ERROR:gcm_manager.cc(343)] App com.google.cast.cloud_lycra unable to register with GCM result = 7
