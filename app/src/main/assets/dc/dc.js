@@ -13,7 +13,7 @@ function link() {
     if (m.ins) { const f = document.activeElement; if (f && C && C.mode === 'hand') document.execCommand('insertText', false, m.ins); return; }   // letters that have no key (Arabic), from his phone
     if ('fit' in m) { fit = m.fit; if (x && x.classList.contains('__dcv')) shape(x); }
     if (m.roll) return roll(m.roll);
-    if (m.fr) { if (C) C.fr = 1; return; }   // (its picture stands in a frame, and waits there, unheard, until this page is known to show what was asked for)
+    if (m.fr) { if (C) { C.fr = 1; if (C.mark) C.mark.moved = 1; } return; }   // (its picture stands in a frame, and waits there, unheard, until this page is known to show what was asked for)
     if (m.free) { if (C) C.hold1 = 0; return; }
     if ('fin' in m) { if (C) { C.fin = 1; look(); } return; }
     if ('hush' in m) { quiet = m.hush; if (x) quiet ? x.muted = true : loud(x); }   // the adhan: silent until it ends
@@ -76,7 +76,7 @@ const hits = (t, e) => !!t && (t === e || e.contains(t) || t.contains(e));
 const tight = (t, e) => !!t && (t === e || e.contains(t) || (t.contains(e) && area(t) < area(e) * 6));
 // 🎯 (1 Jan, match day: «يبحث عن دبي الرياضية 1 ويضغط دبي ريسنج 1») the TV touches a place, and a list may move under the finger: what would land on anything else than what was meant never reaches the page
 for (const q of ['touchstart', 'pointerdown', 'mousedown', 'touchend', 'pointerup', 'mouseup', 'click']) addEventListener(q, e => {
-  const k = C && C.mode === 'live' && C.mark, b = k && k.goal; if (!b || !e.isTrusted || performance.now() - k.t > 2500) return; if (e.composedPath().includes(b) || tight(e.target, b)) return;
+  const k = C && C.mode === 'live' && C.mark, b = k && k.goal; if (!b || k.on || !e.isTrusted || performance.now() - k.t > 2500) return; if (e.composedPath().includes(b) || tight(e.target, b)) { k.on = 1; return; }   // (touched: what follows is that same touch, though the guide may have drawn itself anew under it)
   e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); if (!k.off) { k.off = 1; say({ k: 'log', t: 'the list moved: that touch was stopped' }); }
 }, { capture: true, passive: false });
 function touch(e, k0) {
@@ -300,7 +300,7 @@ function prove(m) {
   }
   if (came ? now - p.bad > 4500 : p.n > 2 ? now - p.t > 4500 : now - p.bad > 14000) { why('other'); return false; } if (!came && p.n < 3 && now - p.bad > 1200 && now - p.t > 3500) { const e = tile(); if (e) { p.n++; p.t = now; again(e, p.n === 3); } } return false;
 }
-const again = (e, how) => { act(e, names(e)[0] ? tidy(names(e)[0]).slice(0, 50) : '', how); C.next = performance.now() + 1500; };
+const again = (e, how) => { act(e, names(e)[0] ? tidy(names(e)[0]).slice(0, 50) : '', how); if (C.mark) C.mark.again = 1; C.next = performance.now() + 1500; };   // (again: not clicked a third time while a slow box brings it)
 const other = () => { if (C.list) return document.title.slice(0, 60); const e = tile(), r = e && row(e), on = r && r.all.find(isOn); return tidy((on && names(on)[0]) || document.title).slice(0, 60); };
 /** a «watch» that stands on the card of another match */
 function alien(e) { if (!C.list || (C.want || []).length < 2) return false; const a = e.closest('a[href]'); if (a && a.matches(C.list) && !both(text(a) + ' ' + a.href)) return true; for (let p = e.parentElement, k = 0; p && k < 6 && area(p) < innerWidth * innerHeight * .4; p = p.parentElement, k++) { const t = tidy(p.textContent); if (t.length > 160) return false; if (PAIR.test(t) || p.querySelectorAll('img[alt]').length > 1) return !both([t, ...[...p.querySelectorAll('img[alt]')].map(i => i.alt)].join(' ')) && sides(t).some(g => !g) && PAIR.test(t); } return false; }
@@ -357,7 +357,7 @@ function quick() {
   if (!C || C.mode !== 'live' || C.link || done || begun || hold || (C.list && !C.picked) || !document.body) return; const now = performance.now(), m = C.mark; if (!C.full && (much() > 150 || (now - C.t0 > 1500 && document.readyState === 'complete' && much() > 8))) { C.full = now; say({ k: 'log', t: 'its words are here after ' + ((now - C.t0) / 1000).toFixed(1) + ' s' }); }
   if (C.fr && !C.frok && prove(null)) { C.frok = 1; return say({ k: 'sure' }); }
   if (m && !m.sent && !m.how) return;   // (not touched yet: it waits until it stands still)
-  if (m && m.tap && !m.heard && now - m.t > 1300) { const b = m.tap; m.tap = null; m.t = now; if (b.isConnected && !m.off) { say({ k: 'log', t: 'that touch was not heard: its own click' }); return press(b); } m.off = 1; }
+  if (m && m.tap && !m.heard && now - m.t > 1300) { const b = m.tap; m.tap = null; m.t = now; if (b.isConnected && !m.off) { say({ k: 'log', t: 'that touch was not heard: its own click' }); return press(b); } if (!m.off) m.heard = 1; }   // (gone since: the guide drew itself anew under the finger, so it was heard)
   if (m && m.off && !m.heard && !m.moved && now - m.t > 260 && (C.offs || 0) < 6) { C.offs = (C.offs || 0) + 1; if (m.step !== undefined) C.step = m.step; C.mark = null; C.next = C.eye = 0; return; }   // (it was not where it stood, or is drawn anew: looked for again)
   if (now < (C.next || 0)) return;
   if (C.step < C.press.length) {   // what is asked for by name (a channel of the guide): «?…» is pressed when it is there, and passed by when it is not
